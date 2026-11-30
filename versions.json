@@ -683,44 +683,44 @@
     {
       "name": "doca-aes-gcm",
       "path": "skills/doca-aes-gcm",
-      "content_digest": "sha256:c1d03c5581a423c7289994e88de646a9bd6f1bf4d809b41773016b5bf6046eda",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:d4b5583bdd68e91764889b9995957ee9f8801db9975c20bc8325ecb4220a627e",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-argp",
       "path": "skills/doca-argp",
-      "content_digest": "sha256:18d1ae5847dd23526ab73af36889dd1edeb7d828bf6d280d971db4976dc1497a",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:575001582bdb6a9828640f89a3cde337a96df2f3f8c0265b7753cd74ac1807f0",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-argus",
       "path": "skills/doca-argus",
-      "content_digest": "sha256:2af81181dd1ab92f2fd06507894f80d49800c4c797f8add9bb3c6d8cad66ad3a",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:69283207eab6d86012528f9a8f98dd697dd215fa8811931b6a67f78f2f0d424c",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bare-metal-deployment",
       "path": "skills/doca-bare-metal-deployment",
-      "content_digest": "sha256:9db28d345965216b66c1e355894e0c106ede22c9f1e11618bd3ab71040fe3b5f",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:55f84fc0cd361039d740c26adb437ea9b027853a5a20503fd383b5eedc4e18bb",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bench",
       "path": "skills/doca-bench",
-      "content_digest": "sha256:8ba99cad80f13663f0a9dfddbdd4a6c1f34e832b8e9551c07e4dbf5aec613a7b",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:df781aea2d43421b44e5798959329d2880e29ccc92d9c7d8351794518c540bd9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bf3-deployment",
       "path": "skills/doca-bf3-deployment",
-      "content_digest": "sha256:e8c0eac19838caff1e676b9bd7735d823bdd0ea73776d632ffe7b9a65e03b5ba",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:4dd83b5d86aecd8a98b5a54bcf4580dbe3849737f8c6734d5f8aa7e104ef881a",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bf4-deployment",
@@ -732,37 +732,37 @@
     {
       "name": "doca-caps",
       "path": "skills/doca-caps",
-      "content_digest": "sha256:cfe3162c648b72ee8b6195c3db1b4b04895a8141f11bf52cb2a0c8690b8cfd21",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:4bc0f2f8c71678d64cf5d96e8a827a4e0bc981d21ffa56930b5caf1ae94dda84",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-comch",
       "path": "skills/doca-comch",
-      "content_digest": "sha256:fcc0db9ed156817cc8edb4afc6aca33e91ba3c2b73451cfa94655c9cdb1d0bba",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:c9c12eddcf9a55269473bde915f164e097ba7f7ed60e6d545b2d2d1a812cef75",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-comm-channel-admin",
       "path": "skills/doca-comm-channel-admin",
-      "content_digest": "sha256:a11778f818ebf482460e4c2937f2dbb1149905465682117a21aca9c0fae21ac8",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:cb84a4d9fc2e68b4c987fa4b635a41f247b844271fe93f0815f9f8a9e502bb15",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-common",
       "path": "skills/doca-common",
-      "content_digest": "sha256:5cb44d13cc8e82119580117d5ab16ea62d338295edadbee371d7446b5010c77a",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:c66fc87bf78e96964e6e446a231a6f3bcaa5630db018139d6604d6bb57dab0be",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-compress",
       "path": "skills/doca-compress",
-      "content_digest": "sha256:b4b6d6d7ab84569950aaea4e033a14706d207275fe807a2feff7d403d41a45f8",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:7c2b3f23dc7bdaa83895ca1e62c04b8bf7c47e1ee9c17e2e92095c1593db1257",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-container-deployment",
@@ -774,212 +774,212 @@
     {
       "name": "doca-debug",
       "path": "skills/doca-debug",
-      "content_digest": "sha256:baab01ddb9a496c53071aa6cbee695540f318a22e7b7c21e29d433179655c08b",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:68e9eb79a0fa0a52a4bafffc8453ecb387fb1577cdcb160223c6bd2c1dd80921",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-devemu",
       "path": "skills/doca-devemu",
-      "content_digest": "sha256:c2d381a1b1a649de6854b04873008169239efcbc7d5a457f1c8686e3f03329e4",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:76666c9bf6b56d610d88966029617286e171f5bb598086b3321a23d84befbd47",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dma",
       "path": "skills/doca-dma",
-      "content_digest": "sha256:ec709cfad4e4e596067267589b020f51227bc3740c2935b10aaa5e1c7a19b4cd",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:7b34da83b099dfbdceb6a56a69110fb0484fe54ca9132b986887cb8ecb7af14f",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dms",
       "path": "skills/doca-dms",
-      "content_digest": "sha256:d8aa3ce06b26ac845453bb14a38094b16b969933b40bcbf327452ba0500ad70e",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:c00ec1c11b2babfaa75c256e7e179de96ccace994692a3a89649400b15e81e4d",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dpa",
       "path": "skills/doca-dpa",
-      "content_digest": "sha256:7523267f8a91f3402eb8e73d47a77bb7e34889c6e87845ca7b6b55f9ee239eb3",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:0681a229138804569efd376150ee5c30b2c061b5ff60d032e380c38f5f086f32",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dpdk-bridge",
       "path": "skills/doca-dpdk-bridge",
-      "content_digest": "sha256:ab421148b68dd30443f7905298441ba6964025d4e1698dfaf16c2e5cdafb3812",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:9c84a1f625f9501128c21d687f2063d570675368dcf673f8028aef71cd64b6e4",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dts",
       "path": "skills/doca-dts",
-      "content_digest": "sha256:6be2393bcaec4a85660dd2b0c1611dcbe32a2efe792c6cad14628922de331806",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:405a38858887a8b05fd03e5c49ab1f49e0d1d9588576b0d717e29b6b592a3507",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-erasure-coding",
       "path": "skills/doca-erasure-coding",
-      "content_digest": "sha256:0a73fe493de28fe4d11b2d5e1a4486763e032181f4b0327ff30092f2414fd628",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:06ffaffaf5289c96a97b98356a525b4da9c6815afa801223b700d8fa4ad18c55",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-eth",
       "path": "skills/doca-eth",
-      "content_digest": "sha256:7206f095af3e626d64c29ca76b7c8abc64c3a2e53214b2ed8751cfe6861adf89",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:af78549e253a958ac679df55445f16479e1088783659c1ff4b71413411098782",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-firefly",
       "path": "skills/doca-firefly",
-      "content_digest": "sha256:27c251d5a2375a3b91925033aa9102a3b457c5a67f443e576f886753f385d682",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:cd9a500e9bae73c9c32e06e37333ff9102a7e0ca57613ca56207b3dd208a5068",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-flow",
       "path": "skills/doca-flow",
-      "content_digest": "sha256:ec0e44ab597b3bea75791b5f2eff10ff4041d76ac12cd0f037793f9bf7bec27e",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:453b06e8fdab717891937f2de382480bfa39869beb8cf6f53cfffbb26c95ba51",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-flow-tune",
       "path": "skills/doca-flow-tune",
-      "content_digest": "sha256:a60e076496e95230e250787ba0ab7e55a7e91b3c1383fad2253e18a0aff989fb",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:154d3f71702b22510ea9a28db7b8c5e163e6d69c743b58d45a05071b57deac36",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-gpunetio",
       "path": "skills/doca-gpunetio",
-      "content_digest": "sha256:977303df81268871eb148deaaf093dbbb05c34f56e7f3ea7d5d3b2b61c9d4587",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:85d913da4f3834b25d5a07153690703ce13c32b406ac288a56d4ede324a461f9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-hardware-safety",
       "path": "skills/doca-hardware-safety",
-      "content_digest": "sha256:66a6d42203fd906b1fa83c8e0daf7a6cbfe75dc8286b18bf2b8cae5662079c12",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:a2a7913704671ef46055082ce622f75b44d8b45ab8b16a52f73dad2c3cdb734d",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-mgmt",
       "path": "skills/doca-mgmt",
-      "content_digest": "sha256:628064f1dcc6b696c89b83efd2eade092c26fca03d719a6c2d3e7888387f1af7",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:c1fb94d2e7f35fdcd0708941d93f63fa1c0cef6ddb2946881ed54b6bb8308f7f",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-ngauge",
       "path": "skills/doca-ngauge",
-      "content_digest": "sha256:674594325905db4fb916c95e6ea347155a1d5ee4aecf3805c7452a02bd51ac0a",
-      "last_commit": "f3c215fec3fcde3acf684700c71d0d77f45fa5ac",
-      "last_modified": "2026-11-18"
+      "content_digest": "sha256:ce0976da6504bc07f6cdc4c71a1317d2228b2a41ef318217c20363cb93580c81",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-pcc",
       "path": "skills/doca-pcc",
-      "content_digest": "sha256:38d05218eea34ffbf484566f1a77b6c59dd0614a4f9c1cd7f232295cfc647d13",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:ad107588a3b378fd3d5a62ec73432a9717473f34a9802f1f0628f50c02f82da3",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-pcc-counters",
       "path": "skills/doca-pcc-counters",
-      "content_digest": "sha256:90cef2e8011d42af40e7833e6278b5da78603cdcd396298e302172a3f795efdc",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:62370681dfcdd507ae53900c3578a822b82807754596978d446d62dbaea38880",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-perftest",
       "path": "skills/doca-perftest",
-      "content_digest": "sha256:aa3cb54488411f195f28f56c0841a256b878da9e5224623e7265afe13c8c4601",
-      "last_commit": "f3c215fec3fcde3acf684700c71d0d77f45fa5ac",
-      "last_modified": "2026-11-18"
+      "content_digest": "sha256:bb5dd1a1d93699ec605277d947b7b15677d1b39aefb58aeec70ccd2d75cfc11c",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-pipeline-language-developer-tools",
       "path": "skills/doca-pipeline-language-developer-tools",
-      "content_digest": "sha256:0b166c965cd1aba9f6c5d97a315e25338839534d401da16298bdd01f757f379c",
-      "last_commit": "f3c215fec3fcde3acf684700c71d0d77f45fa5ac",
-      "last_modified": "2026-11-18"
+      "content_digest": "sha256:5038997ca136b8219a6ed8ff813cce3cefbe7e001e1f5b33ac09a96373ffcd4b",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-programming-guide",
       "path": "skills/doca-programming-guide",
-      "content_digest": "sha256:d47e205b548a64716a42d1da2b2242b9592c150303261bcac95f1def7ae9fd66",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:784aec5a067f8003611092199089f424c6e4f7868386fda93cead8c0936e337d",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-public-knowledge-map",
       "path": "skills/doca-public-knowledge-map",
-      "content_digest": "sha256:85ea82d43ff9dc4ae14d2d220bf3d59b3e708130c4561c53fdd2da0ca08dff52",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:74355f238a03baee5b9e7559e67f520152e7286368cae1745a53be93a35d2f13",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-rdma",
       "path": "skills/doca-rdma",
-      "content_digest": "sha256:22bff048e96515c2f6807b3c4887fed8e427dd25a038467065f2e3fe7abd70e4",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:e6d2de24c998f50070281b4532054b99e2ca3da0dc322d235157ed7555fbf35c",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-rmax",
       "path": "skills/doca-rmax",
-      "content_digest": "sha256:bfc370a55525e3546b72f69a1ba7a479246c7032d6451cabc285fdd1ff06e823",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:c9aece1b9e1255b36ac8f9ea437d35171b5f8f262c91a3384aad2dcfb4145e76",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-setup",
       "path": "skills/doca-setup",
-      "content_digest": "sha256:24ecd992e0a833fccc3575db70849f17d3822db5ca50f0a6b8899be6e9262a1c",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:05642e928849ca438017cd1abcfaa67bc91596b00076c54a83373ef39d35c420",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-sha",
       "path": "skills/doca-sha",
-      "content_digest": "sha256:39fa9807b5a464fadc4c1865e716af97f696b8a09834a51f9fb813b72337eb73",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:998d200a8a5017ccee58531501f5249baae86db41638811dc1afd3ffef5cc8a9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-sha-offload-engine",
       "path": "skills/doca-sha-offload-engine",
-      "content_digest": "sha256:1f3029b96ecf6da9eff4eb8305c6bac1e57b20fd7581e74d8535384fbad50861",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:609c26f9860616216a82f9adb9f1b4bfae0f85ada65e2c4a1dd79c1a50b77052",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-socket-relay",
       "path": "skills/doca-socket-relay",
-      "content_digest": "sha256:8198f8f6bf5c2a9faa09190d1b45c626ec3f6ba9e78f5eccdbcb31a92d8ec84e",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:65022d3ab46d22dc7b3c2cecc31d4dfff490d67ec184c9eb83b170d6940edd6b",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-spcx-cc",
       "path": "skills/doca-spcx-cc",
-      "content_digest": "sha256:c06a691e02b2eb0d3b9931fc6e0e88937c6ed6a569db0c2d3362f6387af09636",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:f9a74b3c15cb8884158b8d560348af0b39b6caf6054f2c702009c409a89b45f1",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-sta",
       "path": "skills/doca-sta",
-      "content_digest": "sha256:8c1f7b2f818ef1331a9c36ce488fab2f28730254adc8abc7301f52e20d9420fa",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:ce2aaf342e133c4bbc7a075554cd8b35add2c719b28fa9cc505fecb2547427b9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-structured-tools-contract",
@@ -991,30 +991,30 @@
     {
       "name": "doca-telemetry",
       "path": "skills/doca-telemetry",
-      "content_digest": "sha256:4433fafb4cc7287e87862a3f338b647c48b11ffb7b3bec7147a2324cc4100d0d",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:78e9017270fd8454fb5b26a49536bd0f3423253f2ca1396225d4334c037e2cdc",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-telemetry-exporter",
       "path": "skills/doca-telemetry-exporter",
-      "content_digest": "sha256:d9f3ebcf83cf0775f457d499fef77df2a04ac70786f670b63fb5f523eeb06b5e",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:783e700f0bfbf2571578ea3c7b536ac412380bd74a33fd4daa9d18e6aa78c2ad",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-telemetry-traceback-application",
       "path": "skills/doca-telemetry-traceback-application",
-      "content_digest": "sha256:cf5c32b10078610987c4fb1fc9829d76cf75f3a366f94def653fa1b8204dff5c",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:9d20c42af23879c13c9752e062322cec0d112b74aa95c503697d02cd0622185a",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-telemetry-utils",
       "path": "skills/doca-telemetry-utils",
-      "content_digest": "sha256:3e74db41886f53a0e1456eb92ee6bde5c3bc6a531fdc4e0799b351fae8e80c4a",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:bb7caf8edd9fc794787a3c7a1d416bc9f1b8cdc6379ed018d0261bcc69f5ebf1",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-upgrade",
@@ -1026,30 +1026,30 @@
     {
       "name": "doca-urom",
       "path": "skills/doca-urom",
-      "content_digest": "sha256:7bb49185fcc5f3b2a56dc4aaef7b200f2427da52a81010ac5b6305ed69060c22",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:0ad5b1a51046a56585a7f1387afe3b2d7c2b535751be976c1e9610135160b7b2",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-urom-svc",
       "path": "skills/doca-urom-svc",
-      "content_digest": "sha256:98e98a98244fff4dafd7c86863f330d2f57b5be33991e7f18035e25db93db243",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:d1709e924b7542e62fc224923443da5324df6ffba5ba0f3c7aab33cccc0b452e",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-verbs",
       "path": "skills/doca-verbs",
-      "content_digest": "sha256:636f684edde7e54027822d9a663034330efc4b54a9ba526e28820ed5376f1e0e",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:5cfdc44873ecbb74fd5c7cd8d62534ed7570a436bf7c9304dd02bb4bc0faf540",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-version",
       "path": "skills/doca-version",
-      "content_digest": "sha256:983bb184c3903ee2aa1bf43cc12ce6f2a6a99241f4b76dab39a30cfa4fa06c27",
-      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
-      "last_modified": "2026-11-25"
+      "content_digest": "sha256:057c0e5be7fe44a129419412b48e6d3c09a57f800bbe4af4d241ce81fb6063a3",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "dynamo-interconnect-check",
