@@ -1,0 +1,37 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://github.com/NVIDIA-DOCA/doca-skills/plugin-build/v1",
+      "externalParameters": {
+        "version": "1.0.0"
+      },
+      "resolvedDependencies": [
+        {
+          "digest": {
+            "gitCommit": "9d3894b4e08c02ba8a6f419246461a5e7f4881e5"
+          },
+          "uri": "https://github.com/NVIDIA-DOCA/doca-skills"
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "doca-skills/plugin/build.py"
+      },
+      "metadata": {
+        "reproducible": true,
+        "sourceDateEpoch": 1795728188
+      }
+    }
+  },
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "4c7d3a93dce7ece45d40fa325d6032cee43cfbd62ee997b8db4962deda8e1e46"
+      },
+      "name": "nvidia-doca"
+    }
+  ]
+}
