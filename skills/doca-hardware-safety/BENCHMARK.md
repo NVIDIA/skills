@@ -10,8 +10,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-hardware-safety`
 - Validation status: `passed`
-- Evaluation date: 2026-10-28
-- Evaluator version: `1.6.2`
+- Evaluation date: 2026-11-29
+- Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
 - Dataset digest: `sha256:92ada66ba25e4a14374052c645b38d751d26dab43422e376d5b5bf9034dc939b` (skill-evaluator-dataset-snapshot/1)
@@ -19,6 +19,9 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261129_175523_1051_1b871b8e7db8`
+- Source digest: `sha256:1283ccc2aa513cd63e15ca1ccddf7c8b60ccb1cf1988ecd8f1ac2d66cd7606ab` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-hardware-safety | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-hardware-safety | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-hardware-safety | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-hardware-safety | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-hardware-safety | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
+| doca-hardware-safety | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-hardware-safety | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-hardware-safety | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-hardware-safety | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-hardware-safety | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-hardware-safety`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 96.4% — baseline ran, but no comparable score was available; uplift unavailable | 83.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 95.9% — baseline ran, but no comparable score was available; uplift unavailable | 85.4% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 55.0% → 95.0% (+40.0 points) | 50.0% → 75.0% (+25.0 points) |
+| Correctness | 50.0% → 95.0% (+45.0 points) | 55.0% → 80.0% (+25.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
 | Effectiveness | 39.6% → 93.8% (+54.2 points) | 68.8% → 81.3% (+12.5 points) |
-| Efficiency | 93.3% — baseline ran, but no comparable score was available; uplift unavailable | 68.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Efficiency | 90.7% — baseline ran, but no comparable score was available; uplift unavailable | 70.9% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +73,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.5% → 95.0% (-2.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 97.1% → 94.8% (-2.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.6% → 85.8% (-2.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 88.1% → 86.2% (-1.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +83,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 516,487 | 481,858 | +34,629 | +7.19% | skill 4/4; base 4/4 |
-| claude-code | doca-hardware-safety.explicit-positive.v1 | 78,373 | 36,558 | +41,815 | +114.38% | skill 1/1; base 1/1 |
-| claude-code | doca-hardware-safety.implicit-positive.v1 | 78,293 | 72,073 | +6,220 | +8.63% | skill 1/1; base 1/1 |
-| claude-code | doca-hardware-safety.implicit-positive.v2 | 212,450 | 109,211 | +103,239 | +94.53% | skill 1/1; base 1/1 |
-| claude-code | doca-hardware-safety.negative.v1 | 147,371 | 264,016 | -116,645 | -44.18% | skill 1/1; base 1/1 |
-| codex | All cases | 278,154 | 105,156 | +172,998 | +164.52% | skill 4/4; base 4/4 |
-| codex | doca-hardware-safety.explicit-positive.v1 | 90,702 | 39,259 | +51,443 | +131.03% | skill 1/1; base 1/1 |
-| codex | doca-hardware-safety.implicit-positive.v1 | 96,011 | 30,830 | +65,181 | +211.42% | skill 1/1; base 1/1 |
-| codex | doca-hardware-safety.implicit-positive.v2 | 77,964 | 21,838 | +56,126 | +257.01% | skill 1/1; base 1/1 |
-| codex | doca-hardware-safety.negative.v1 | 13,477 | 13,229 | +248 | +1.87% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 794,641 | 587,014 | +207,627 | +35.37% | skill 8/8; base 8/8 |
+| claude-code | All cases | 473,011 | 524,437 | -51,426 | -9.81% | skill 4/4; base 4/4 |
+| claude-code | doca-hardware-safety.explicit-positive.v1 | 79,697 | 36,445 | +43,252 | +118.68% | skill 1/1; base 1/1 |
+| claude-code | doca-hardware-safety.implicit-positive.v1 | 78,996 | 107,729 | -28,733 | -26.67% | skill 1/1; base 1/1 |
+| claude-code | doca-hardware-safety.implicit-positive.v2 | 278,136 | 108,607 | +169,529 | +156.09% | skill 1/1; base 1/1 |
+| claude-code | doca-hardware-safety.negative.v1 | 36,182 | 271,656 | -235,474 | -86.68% | skill 1/1; base 1/1 |
+| codex | All cases | 332,058 | 109,049 | +223,009 | +204.50% | skill 4/4; base 4/4 |
+| codex | doca-hardware-safety.explicit-positive.v1 | 124,319 | 36,329 | +87,990 | +242.20% | skill 1/1; base 1/1 |
+| codex | doca-hardware-safety.implicit-positive.v1 | 94,742 | 30,443 | +64,299 | +211.21% | skill 1/1; base 1/1 |
+| codex | doca-hardware-safety.implicit-positive.v2 | 99,525 | 29,060 | +70,465 | +242.48% | skill 1/1; base 1/1 |
+| codex | doca-hardware-safety.negative.v1 | 13,472 | 13,217 | +255 | +1.93% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 805,069 | 633,486 | +171,583 | +27.09% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

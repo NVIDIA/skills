@@ -10,8 +10,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-pcc-counters`
 - Validation status: `passed`
-- Evaluation date: 2026-10-28
-- Evaluator version: `1.6.2`
+- Evaluation date: 2026-11-26
+- Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
 - Dataset digest: `sha256:d4cf11046a7a83cd5f672ca04e9d52a3d7ec7e75196f5e27915e2f5df99a3fc7` (skill-evaluator-dataset-snapshot/1)
@@ -28,11 +28,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-pcc-counters | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-pcc-counters | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-pcc-counters | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-pcc-counters | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-pcc-counters | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
+| doca-pcc-counters | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pcc-counters | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pcc-counters | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pcc-counters | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pcc-counters | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-pcc-counters`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 97.0% — baseline ran, but no comparable score was available; uplift unavailable | 88.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 97.0% — baseline ran, but no comparable score was available; uplift unavailable | 89.9% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 20.0% → 100.0% (+80.0 points) | 80.0% → 100.0% (+20.0 points) |
+| Correctness | 10.0% → 100.0% (+90.0 points) | 80.0% → 100.0% (+20.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 31.3% → 87.5% (+56.2 points) | 62.5% → 75.0% (+12.5 points) |
-| Efficiency | 97.4% — baseline ran, but no comparable score was available; uplift unavailable | 73.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 25.0% → 87.5% (+62.5 points) | 87.5% → 81.3% (-6.2 points) |
+| Efficiency | 97.3% — baseline ran, but no comparable score was available; uplift unavailable | 73.4% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.5% → 94.9% (-3.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.7% → 94.6% (-4.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 90.0% → 87.3% (-2.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 89.4% → 86.8% (-2.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +80,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 521,129 | 462,991 | +58,138 | +12.56% | skill 4/4; base 4/4 |
-| claude-code | doca-pcc-counters.explicit-positive.v1 | 161,496 | 142,645 | +18,851 | +13.22% | skill 1/1; base 1/1 |
-| claude-code | doca-pcc-counters.implicit-positive.v1 | 161,289 | 142,234 | +19,055 | +13.40% | skill 1/1; base 1/1 |
-| claude-code | doca-pcc-counters.implicit-positive.v2 | 161,934 | 106,338 | +55,596 | +52.28% | skill 1/1; base 1/1 |
-| claude-code | doca-pcc-counters.negative.v1 | 36,410 | 71,774 | -35,364 | -49.27% | skill 1/1; base 1/1 |
-| codex | All cases | 255,793 | 128,990 | +126,803 | +98.30% | skill 4/4; base 4/4 |
-| codex | doca-pcc-counters.explicit-positive.v1 | 73,813 | 39,822 | +33,991 | +85.36% | skill 1/1; base 1/1 |
-| codex | doca-pcc-counters.implicit-positive.v1 | 73,656 | 47,423 | +26,233 | +55.32% | skill 1/1; base 1/1 |
-| codex | doca-pcc-counters.implicit-positive.v2 | 73,599 | 19,775 | +53,824 | +272.18% | skill 1/1; base 1/1 |
-| codex | doca-pcc-counters.negative.v1 | 34,725 | 21,970 | +12,755 | +58.06% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 776,922 | 591,981 | +184,941 | +31.24% | skill 8/8; base 8/8 |
+| claude-code | All cases | 526,791 | 355,649 | +171,142 | +48.12% | skill 4/4; base 4/4 |
+| claude-code | doca-pcc-counters.explicit-positive.v1 | 163,221 | 70,654 | +92,567 | +131.01% | skill 1/1; base 1/1 |
+| claude-code | doca-pcc-counters.implicit-positive.v1 | 163,467 | 141,843 | +21,624 | +15.25% | skill 1/1; base 1/1 |
+| claude-code | doca-pcc-counters.implicit-positive.v2 | 163,564 | 71,275 | +92,289 | +129.48% | skill 1/1; base 1/1 |
+| claude-code | doca-pcc-counters.negative.v1 | 36,539 | 71,877 | -35,338 | -49.16% | skill 1/1; base 1/1 |
+| codex | All cases | 261,694 | 160,678 | +101,016 | +62.87% | skill 4/4; base 4/4 |
+| codex | doca-pcc-counters.explicit-positive.v1 | 77,666 | 39,781 | +37,885 | +95.23% | skill 1/1; base 1/1 |
+| codex | doca-pcc-counters.implicit-positive.v1 | 79,478 | 47,298 | +32,180 | +68.04% | skill 1/1; base 1/1 |
+| codex | doca-pcc-counters.implicit-positive.v2 | 74,070 | 20,263 | +53,807 | +265.54% | skill 1/1; base 1/1 |
+| codex | doca-pcc-counters.negative.v1 | 30,480 | 53,336 | -22,856 | -42.85% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 788,485 | 516,327 | +272,158 | +52.71% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -107,11 +107,28 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **CRITICAL** CONTENT_DEDUP/llm_error: LLM analysis failed for a content cluster (`skills/tools/doca-pcc-counters`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
+  "# DOCA PCC Counters (`pcc_counters.sh`) — Capabilities" in CAPABILITIES.md (lines 1-18)
+  vs "## Pattern overview" in CAPABILITIES.md (lines 19-44)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 53-56)
+  vs "## Version compatibility" in CAPABILITIES.md (lines 102-128)
+  vs "## Error taxonomy" in CAPABILITIES.md (lines 129-176)
+  vs "## Examples" in SKILL.md (lines 5-24)
+  vs "## Instructions" in SKILL.md (lines 25-56)
+  vs "## Example questions this skill answers well" in SKILL.md (lines 57-92)
+  vs "## Audience" in SKILL.md (lines 93-126)
+  vs "## What this skill provides" in SKILL.md (lines 149-185)
+  vs "## Related skills" in SKILL.md (lines 224-254)
+  vs "# DOCA PCC Counters (`pcc_counters.sh`) — Tasks" in TASKS.md (lines 1-22)
+  vs "## configure" in TASKS.md (lines 23-70)
+  vs "## run" in TASKS.md (lines 109-160)
+  vs "## debug" in TASKS.md (lines 183-226)
+  vs "## Deferred task verbs" in TASKS.md (lines 227-252)
+  vs "## Command appendix" in TASKS.md (lines 253-284) (`CAPABILITIES.md:1`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/tools/doca-pcc-counters/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/tools/doca-pcc-counters`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo   (`BENCHMARK.md:87`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo   (`BENCHMARK.md:88`)
+- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo           (`BENCHMARK.md:130`)
+- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo           (`BENCHMARK.md:131`)
 - 29 additional finding(s) are available in the full evaluation artifacts.
 
 </details>

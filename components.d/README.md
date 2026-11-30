@@ -38,6 +38,24 @@ Each entry under `skills:` requires:
 | `links.security`       | `true`             | Set to `false` if the repo has no `SECURITY.md`.           |
 | `links.primary`        | `true`             | Set to `false` when this component shares its `name` with another component, so the shared README row keeps the other component's help links. |
 
+## Plugins (optional)
+
+A component may also publish one or more **plugins** — a directory in the product repo that bundles skills with their evals, MCP servers, hooks and assets, plus a `plugin.json`, `plugin-card.md`, `plugin.oms.sig` and `BENCHMARK.md` whose verdict is PASS or PASS WITH WARNINGS (plugin-level eval data is optional). Plugins are mirrored byte-for-byte into `plugins/<catalog_dir>/` by a separate hourly workflow (`sync-plugins.yml`, PR branch `automated/sync-plugins`). A missing, drifted or mismatched `plugin.oms.sig` holds the plugin back, as for skills; any other gap (a missing file, a non-PASS verdict, a name mismatch, a bundled skill without its own `skill.oms.sig`, `skill-card.md` or evals, or an unbumped version) is synced and flagged for the reviewer in the sync PR. The catalog never generates or edits anything inside a mirrored plugin; `version` in `plugin.json` is owned by the product repo and must increase whenever the plugin's content changes.
+
+| Field         | Type   | Description                                                                                     |
+|---------------|--------|-------------------------------------------------------------------------------------------------|
+| `plugins`     | list   | Plugin source locations — one entry per plugin.                                                 |
+| `plugins[].path`        | string | Directory in the source repo containing the plugin (`plugin.json` at its root). Use `plugins/<name>/` as the source layout. The required NVSkills CI status check watches only `skills/` and `team-skills/`; `plugins/` changes are excluded. |
+| `plugins[].catalog_dir` | string | Directory name under `plugins/` in this catalog and the plugin's install name (must equal `name` in `plugin.json`, unique across components). |
+
+```yaml
+plugins:
+  - path: plugins/nvidia-your-product/   # plugins/<name>/ in the product repo
+    catalog_dir: nvidia-your-product     # must equal `name` in plugin.json; not a plugins.d name
+```
+
+Skills bundled inside a plugin are independent copies of the standalone `skills/` entries; the sync does not deduplicate them.
+
 ## Declared product mapping
 
 `product_primary` is separate from the display `name`. Use it when the display
@@ -92,6 +110,19 @@ This produced nested paths like `skills/your-product/<skill-name>/` for every sk
 - The `catalog_dir` per skill makes the catalog naming explicit at onboarding time rather than relying on whatever subdirectory names happened to ship in the source `skills/` tree.
 - Source skills can be added, removed, or renamed without changing the catalog's top-level shape silently.
 
+## Catalog metadata for a registered plugin
+
+A `plugins:` entry gives the plugin its taxonomy on build.nvidia.com, the same way a `skills:` entry does for a skill. `.github/scripts/marketplace/generate-skill-metadata.py` reads this file, finds the mirrored tree at `plugins/<catalog_dir>/`, identifies the skills bundled inside it, and rolls them up into a `plugins` entry in `metadata.json`: one Domain, the set of Libraries, and the Audience values held by at least half of them. Nothing is authored per plugin and no inference runs.
+
+A bundled skill is identified by the `name` in its `SKILL.md` frontmatter, or failing that by its path resolved through this file's own `skills:` entries. **It is not identified by its directory name**, because `catalog_dir` renames a skill on the way into the catalog and the two names often differ — BioIR ships `skills/bench-perf-oss/` and the catalog publishes it as `skills/bioir-bench-perf-oss`.
+
+Two consequences worth knowing:
+
+- Changing what a plugin bundles changes `metadata.json`. The plugin sync does not regenerate it; the Generate Skill Metadata workflow does, on its own run once the sync PR merges to `main`, and opens a regeneration PR. A hand-edited PR that touches `plugins/` is checked before it merges, so it must re-run the generator and commit the result, or CI's byte-stability check fails.
+- A plugin registered here but not yet present at `plugins/<catalog_dir>/` is reported and left out, not treated as an error. That is the normal state before the first successful sync, and also while the plugin sync holds a plugin back over signature integrity. Either way, a plugin already published keeps its previous entry rather than disappearing.
+
+A plugin whose name is declared in `plugins.d/` is built by the catalog rather than mirrored, and is read from there instead. The match is on the `name:` field inside the file, not on the filename, because that is the name `build-plugins.py` builds `plugins/<name>/` from. This matches the plugin sync, which resolves the same set through `list-built-plugins.sh` and never mirrors, prunes or lists such a directory.
+
 ## How aggregation works
 
 The sync workflow runs:
@@ -105,3 +136,5 @@ Then iterates the resulting `components` list. Files are read in alphabetical or
 ## Removal and orphan pruning
 
 Removing a skill entry from a component file removes its `skills/<catalog_dir>/` copy from the catalog on the next sync — the sync's orphan-pruning step (`.github/scripts/prune-orphans.sh`) deletes any top-level `skills/` dir with no `components.d` registration. Dirs that intentionally exist without a registration (e.g. contributor-facing or manually curated skills) must be listed in `catalog-exceptions.yml` at the repository root, with a reason and owner. Pruning is skipped for the whole run if any component file fails to parse, and refuses to act (flagging for human triage instead) if more than 5 dirs would be removed at once.
+
+Removing a `plugins:` entry likewise removes `plugins/<catalog_dir>/` on the next plugin sync (`.github/scripts/prune-orphan-plugins.sh`, same parse guard and a separate cap of 5). Plugins built from `plugins.d/` (currently `nvidia-skills`) are outside the plugin sync entirely; other unregistered plugin dirs go under `plugin_exceptions:` in `catalog-exceptions.yml`.

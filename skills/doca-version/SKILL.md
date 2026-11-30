@@ -1,24 +1,11 @@
 ---
 license: Apache-2.0
 name: doca-version
-description: >
-  DOCA version handling: detect the installed release and validate the
-  four-way match across pkg-config doca-common, applications/VERSION,
-  doca_caps --version, and bfver/mlnx-release on BlueField; reason about
-  NGC tags; look up whether a capability exists on this release; diagnose
-  build-vs-runtime drift. Use this skill alongside doca-debug when a symptom
-  smells of version skew: "built but nothing on the wire", "undefined
-  reference to a symbol the docs claim exists", "DOCA_ERROR_NOT_SUPPORTED
-  at runtime", "what does latest mean for this tag", or "is my LTS still
-  supported". Once all four sources match, the component's build / run
-  workflow belongs to its own library, service or tool skill. Refuse
-  install / package choice (doca-setup), per-library API questions
-  (matching library skill), DOCA_ERROR_* taxonomy
-  (doca-programming-guide), and the general debug ladder (doca-debug).
+description: "DOCA version handling: detect the installed release and validate the four-way match across pkg-config doca-common, applications/VERSION, doca_caps --version, and bfver/mlnx-release on BlueField; reason about NGC tags; look up whether a capability exists on this release; diagnose build-vs-runtime drift. Use this skill alongside doca-debug when a symptom smells of version skew: \"built but nothing on the wire\", \"undefined reference to a symbol the docs claim exists\", \"DOCA_ERROR_NOT_SUPPORTED at runtime\", \"which NGC tag should I pull\", \"what does latest mean for this tag\", or \"is my LTS still supported\". Once all four sources match, the component's build / run workflow belongs to its own library, service or tool skill. Refuse install / package choice (doca-setup), per-library API questions (matching library skill), DOCA_ERROR_* taxonomy (doca-programming-guide), and the general debug ladder (doca-debug).\n"
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
-  doca_version: "3.5"
+  doca_version: "3.6"
   tags:
     - doca
     - version
@@ -30,6 +17,8 @@ compatibility: >
 ---
 
 # DOCA version
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Examples
 
@@ -77,9 +66,9 @@ instance.
   ## debug.
 - **"Is this DOCA capability / API / sample on the version I
   have?"** — worked example: *"is the symmetric-RSS hash mode in
-  Flow 2.6.0"*. Answered by the version-matrix lookup procedure in
+  Flow 2.6.0"*. Answered by the capability-availability lookup procedure in
   ## test (which uses the
-  `version-matrix.json` schema defined in
+  capability-availability table schema defined in
   `doca-structured-tools-contract/SKILL.md#schemas`
   with fallback to per-library docs via
   `doca-public-knowledge-map/SKILL.md`).
@@ -169,7 +158,7 @@ version-handling material lives in two companion files:
   version verbs: `configure` (detect on this host), `build`
   (build-time match), `modify` (update a version pin in a build
   manifest), `run` (runtime check), `test` (four-way validation +
-  version-matrix lookup), `debug` (diagnose mismatch / partial
+  capability-availability lookup), `debug` (diagnose mismatch / partial
   install). Plus a `Deferred task verbs` block.
 
 ## Loading order
@@ -187,7 +176,7 @@ version-handling material lives in two companion files:
 - `doca-structured-tools-contract/SKILL.md` —
   the JSON schemas for the helper tools the agent should prefer
   when present. This skill's `## test` workflow uses the
-  `version-matrix.json` schema defined there; do not redefine the
+  capability-availability table schema defined there; do not redefine the
   schema here.
 - `doca-public-knowledge-map/SKILL.md` —
   the routing table to public DOCA docs, including the

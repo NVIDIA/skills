@@ -19,23 +19,25 @@ description: >
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
-  doca_version: "3.5"
+  doca_version: "3.6"
   tags:
     - doca
     - dpa
     - accelerator
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU whose generation
-  exposes the DPA processor to the host, plus the matching DPACC
-  compiler at a version listed compatible by the DOCA Compatibility
-  Policy. Reads `pkg-config --modversion doca-dpa` and the installed
-  `dpacc` version, and inspects
+  Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
+  host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
+  whose generation exposes the DPA processor to the host, plus the
+  matching DPACC compiler at a version listed compatible by the DOCA
+  Compatibility Policy. Reads `pkg-config --modversion doca-dpa` and the
+  installed `dpacc` version, and inspects
   /opt/mellanox/doca/{lib,include,samples/doca_dpa,applications}. The
   validation steps require a live DOCA install.
 ---
 
 # DOCA DPA
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Examples
 

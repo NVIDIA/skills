@@ -25,6 +25,13 @@ Inputs (hand-maintained):
   plugins/<name>/assets/<file>      Hand-maintained logo/image assets.
   plugins/<name>/README.md          Optional plugin-specific notes.
 
+  plugins/<name>/plugin.json  (no plugins.d/<name>.yml, no .skills-manifest.yml)
+      Mirrored plugin: the whole directory is rsynced verbatim from a
+      product repo by sync-plugins.yml (declared under `plugins:` in
+      components.d/<slug>.yml) and signed there. Nothing inside it is
+      generated here; only its marketplace entries are derived from
+      plugin.json.
+
 Generated outputs (committed):
   plugins/<name>/skills/<skill>/    Real dir or symlink (see below)
   plugins/<name>/.claude-plugin/plugin.json   (catalog plugins only)
@@ -33,7 +40,13 @@ Generated outputs (committed):
   plugins/<name>/plugin.json                  (catalog plugins only; Agent
                                                Plugins 1.0.0, read by Agent
                                                Plugins compatible clients
-                                               such as Hermes)
+                                               such as Hermes; skipped when
+                                               the spec sets
+                                               `agent_plugin: false`)
+
+Per-host manifest paths: a catalog spec may set `hooks:` and `commands:` as
+maps from host to path (see plugins.d/README.md). Each path is written only
+into that host's manifest; the root plugin.json never carries them.
   .claude-plugin/marketplace.json   (catalog plugin entries; others preserved)
   .agents/plugins/marketplace.json  (catalog plugin entries; others preserved)
   .cursor-plugin/marketplace.json   (catalog plugin entries; others preserved)
@@ -55,6 +68,12 @@ Usage:
   build-plugins.py --check     Build, then fail if the working tree changed
                                (CI drift guard).
   build-plugins.py --only NAME Restrict to a single plugin name.
+  build-plugins.py --marketplaces-only
+                               Skip all plugin builds; only re-derive the
+                               three marketplace.json files from plugins.d/
+                               and plugins/*/plugin.json. Used by
+                               sync-plugins.yml so it never touches
+                               skills-derived files.
 """
 from __future__ import annotations
 
@@ -217,6 +236,54 @@ def expand_skill_paths(entries: list[str]) -> list[tuple[str, Path]]:
     return deduped
 
 
+# Per-host manifest paths: field -> hosts whose manifest accepts that field.
+HOST_PATH_FIELDS: dict[str, tuple[str, ...]] = {
+    "hooks": ("claude", "codex", "cursor"),
+    "commands": ("claude", "cursor"),
+}
+
+
+def host_path(spec: dict[str, Any], field: str, host: str) -> str | None:
+    """Return spec[field][host] when the plugin yaml sets a per-host path,
+    e.g. `hooks: {codex: ./hooks/codex-hooks.json}`; otherwise None."""
+    paths = spec.get(field)
+    if isinstance(paths, dict) and isinstance(paths.get(host), str) and paths[host]:
+        return paths[host]
+    return None
+
+
+def validate_host_paths(spec: dict[str, Any]) -> None:
+    """Warn about per-host keys the build would silently ignore."""
+    name = spec.get("name", "?")
+    for field, hosts in HOST_PATH_FIELDS.items():
+        if field not in spec:
+            continue
+        paths = spec[field]
+        if not isinstance(paths, dict):
+            log(
+                f"  ! warning: plugin {name!r}: `{field}:` must map a host "
+                f"({', '.join(hosts)}) to a path; ignoring it"
+            )
+            continue
+        for host, path in paths.items():
+            if host not in hosts:
+                log(
+                    f"  ! warning: plugin {name!r}: `{field}.{host}` is ignored "
+                    f"(supported hosts: {', '.join(hosts)})"
+                )
+            elif not isinstance(path, str) or not path:
+                log(
+                    f"  ! warning: plugin {name!r}: `{field}.{host}` must be a "
+                    f"non-empty path string; ignoring it"
+                )
+    agent_plugin = spec.get("agent_plugin", True)
+    if not isinstance(agent_plugin, bool):
+        log(
+            f"  ! warning: plugin {name!r}: `agent_plugin` must be true or "
+            f"false, got {agent_plugin!r}; treating it as true"
+        )
+
+
 VALID_MATERIALIZATIONS = ("copy", "symlink")
 
 
@@ -304,6 +371,10 @@ def render_claude_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
     # Anthropic spec requires "./" prefixes). Container path; Claude scans
     # immediate children for SKILL.md.
     out["skills"] = ["./skills/"]
+    for field in ("hooks", "commands"):
+        path = host_path(spec, field, "claude")
+        if path:
+            out[field] = path
     return out
 
 
@@ -326,6 +397,9 @@ def render_codex_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
 
     # Skills tree is always inside the plugin (Codex rejects ".." paths).
     out["skills"] = "./skills/"
+    path = host_path(spec, "hooks", "codex")
+    if path:
+        out["hooks"] = path
 
     interface: dict[str, Any] = {}
     if "display_name" in spec:
@@ -403,6 +477,10 @@ def render_cursor_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
     logo = spec.get("logo")
     if isinstance(logo, str) and logo:
         out["logo"] = logo[2:] if logo.startswith("./") else logo
+    for field in ("hooks", "commands"):
+        path = host_path(spec, field, "cursor")
+        if path:
+            out[field] = path
     return out
 
 
@@ -451,6 +529,7 @@ def build_catalog_plugin(spec: dict[str, Any]) -> str:
 
     mode = spec.get("skill_files", "copy")
     materialize_skills(name, spec.get("include_skills", []), mode=mode)
+    validate_host_paths(spec)
 
     write_json(plugin_dir / ".claude-plugin" / "plugin.json", render_claude_plugin_json(spec))
     log("  ✓ .claude-plugin/plugin.json")
@@ -458,8 +537,17 @@ def build_catalog_plugin(spec: dict[str, Any]) -> str:
     log("  ✓ .codex-plugin/plugin.json")
     write_json(plugin_dir / ".cursor-plugin" / "plugin.json", render_cursor_plugin_json(spec))
     log("  ✓ .cursor-plugin/plugin.json")
-    write_json(plugin_dir / "plugin.json", render_agent_plugin_json(spec))
-    log("  ✓ plugin.json")
+    agent_manifest = plugin_dir / "plugin.json"
+    if spec.get("agent_plugin") is False:
+        # Some hosts read a root Agent Plugins plugin.json in preference to
+        # their own manifest, which has no hooks field, so a plugin that
+        # ships per-host hooks can opt out of the root file.
+        if agent_manifest.is_file():
+            agent_manifest.unlink()
+        log("  - plugin.json skipped (agent_plugin: false)")
+    else:
+        write_json(agent_manifest, render_agent_plugin_json(spec))
+        log("  ✓ plugin.json")
 
     asset_fields = ["logo", "composer_icon"]
     asset_paths: list[str] = [spec[f] for f in asset_fields if isinstance(spec.get(f), str)]
@@ -625,7 +713,37 @@ def merge_with_defaults(defaults: dict[str, Any], plugin: dict[str, Any]) -> dic
     return merged
 
 
-def discover() -> tuple[dict[str, dict[str, Any]], list[Path]]:
+def mirrored_spec(plugin_dir: Path) -> dict[str, Any] | None:
+    """Synthesize a marketplace spec for a mirrored plugin from its
+    plugin.json (and .codex-plugin/plugin.json for the Codex category)."""
+    manifest = plugin_dir / "plugin.json"
+    try:
+        data = json.loads(manifest.read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        error(f"  ! skipping mirrored plugin {plugin_dir.name!r} — {manifest.relative_to(REPO_ROOT)}: {exc}")
+        return None
+    name = data.get("name")
+    if name != plugin_dir.name:
+        error(
+            f"  ! skipping mirrored plugin {plugin_dir.name!r} — plugin.json "
+            f"name {name!r} does not match its directory"
+        )
+        return None
+    spec: dict[str, Any] = {
+        "name": name,
+        "description": data.get("description", ""),
+        "__source": str(manifest.relative_to(REPO_ROOT)),
+    }
+    codex = plugin_dir / ".codex-plugin" / "plugin.json"
+    if codex.is_file():
+        try:
+            spec["category"] = json.loads(codex.read_text()).get("category", "Developer Tools")
+        except (OSError, json.JSONDecodeError):
+            pass
+    return spec
+
+
+def discover() -> tuple[dict[str, dict[str, Any]], list[Path], dict[str, dict[str, Any]]]:
     # _defaults.yml is structural (every plugin merges from it); a parse
     # failure there makes downstream merges meaningless, so keep strict.
     defaults: dict[str, Any] = {}
@@ -667,6 +785,7 @@ def discover() -> tuple[dict[str, dict[str, Any]], list[Path]]:
             catalog[name] = spec
 
     curated: list[Path] = []
+    mirrored: dict[str, dict[str, Any]] = {}
     if PLUGINS_DIR.is_dir():
         for plugin_dir in sorted(PLUGINS_DIR.iterdir()):
             if not plugin_dir.is_dir():
@@ -675,7 +794,11 @@ def discover() -> tuple[dict[str, dict[str, Any]], list[Path]]:
                 continue
             if (plugin_dir / ".skills-manifest.yml").is_file():
                 curated.append(plugin_dir)
-    return catalog, curated
+            elif (plugin_dir / "plugin.json").is_file():
+                spec = mirrored_spec(plugin_dir)
+                if spec is not None:
+                    mirrored[plugin_dir.name] = spec
+    return catalog, curated, mirrored
 
 
 def main(argv: list[str]) -> int:
@@ -686,27 +809,42 @@ def main(argv: list[str]) -> int:
         action="store_true",
         help="After building, fail if the working tree changed (CI drift guard).",
     )
+    p.add_argument(
+        "--marketplaces-only",
+        action="store_true",
+        help="Skip plugin builds; only re-derive the marketplace.json files.",
+    )
     args = p.parse_args(argv)
 
-    catalog, curated = discover()
+    catalog, curated, mirrored = discover()
     if args.only:
         catalog = {k: v for k, v in catalog.items() if k == args.only}
         curated = [d for d in curated if d.name == args.only]
-        if not catalog and not curated:
+        mirrored = {k: v for k, v in mirrored.items() if k == args.only}
+        if not catalog and not curated and not mirrored:
             die(f"no plugin named '{args.only}' found in plugins.d/ or plugins/")
 
-    log(f"Found {len(catalog)} catalog plugin(s) and {len(curated)} curated plugin(s).")
+    log(
+        f"Found {len(catalog)} catalog plugin(s), {len(curated)} curated "
+        f"plugin(s) and {len(mirrored)} mirrored plugin(s)."
+    )
 
-    for name in sorted(catalog):
-        build_catalog_plugin(catalog[name])
-    for plugin_dir in curated:
-        build_curated_plugin(plugin_dir)
+    if not args.marketplaces_only:
+        for name in sorted(catalog):
+            build_catalog_plugin(catalog[name])
+        for plugin_dir in curated:
+            build_curated_plugin(plugin_dir)
+        # Mirrored plugins are never built here — their content is owned
+        # and signed in the product repo.
 
     log("── marketplaces ──")
+    # Mirrored plugins get generated entries exactly like catalog plugins;
+    # they carry no marketplace_enabled flags so they appear in all three.
+    marketplace_specs = {**mirrored, **catalog}
     curated_names = {d.name for d in curated}
-    upsert_claude_marketplace(catalog, curated_names)
-    upsert_agents_marketplace(catalog, curated_names)
-    upsert_cursor_marketplace(catalog, curated_names)
+    upsert_claude_marketplace(marketplace_specs, curated_names)
+    upsert_agents_marketplace(marketplace_specs, curated_names)
+    upsert_cursor_marketplace(marketplace_specs, curated_names)
 
     if args.check:
         log("── drift check ──")

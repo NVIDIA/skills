@@ -5,9 +5,26 @@ This repo generates two catalog-wide metadata files:
 - `.github/scripts/marketplace/metadata.json` — canonical inventory of every
   catalog skill plus its taxonomy assignments (`product.primary`,
   `classification.category.primary`, `catalog.subdomain`, `audience`,
-  `discovery.activity_tags`).
+  `discovery.activity_tags`), plus a `plugins` block carrying one entry per
+  plugin. A plugin's taxonomy is rolled up from the skills it bundles rather
+  than authored per plugin. Two kinds of plugin feed that block:
+  - plugins the catalog builds itself, declared by a `name:` in a
+    `plugins.d/*.yml` and rolled up from their `include_skills` paths — see
+    [`plugins.d/README.md`](../../../plugins.d/README.md);
+  - plugins a product team owns, registered under `plugins:` in
+    `components.d/<product>.yml` and mirrored into `plugins/<catalog_dir>/`,
+    rolled up from the skills bundled in that tree — see
+    [`components.d/README.md`](../../../components.d/README.md).
+
+  A plugin whose name is declared in `plugins.d/` is the catalog's own built
+  plugin and is read from there, never claimed as mirrored. The match is on
+  the `name:` field inside the file, not on the filename, because that is the
+  name `build-plugins.py` builds `plugins/<name>/` from. This matches the
+  plugin sync, which resolves the same set through `list-built-plugins.sh` and
+  never mirrors, prunes or lists such a directory.
 - `skills.sh.json` (repo root) — marketplace/index file derived from
-  `metadata.json`, grouping skills by `catalog.subdomain`.
+  `metadata.json`, grouping skills by `catalog.subdomain`. Skills only;
+  plugins have no `catalog.subdomain`.
 
 Both files are produced by
 [`generate-skill-metadata.py`](./generate-skill-metadata.py) (this directory).
@@ -103,7 +120,7 @@ Defined in
 | --- | --- | --- |
 | `pull_request` (paths: `skills/**`, metadata config, generator) | `--check --no-ai`; fails on drift or schema/taxonomy errors. | No |
 | `workflow_dispatch` | Regenerate; open a PR if outputs changed. | Yes |
-| `workflow_run` after `Sync Skills from Product Repos` | Regenerate; open a PR if outputs changed. | Yes |
+| `push` to `main` touching `skills/**`, `plugins/**`, `plugins.d/**` or `components.d/**` (for example a merged sync PR) | Regenerate; open a PR if outputs changed. | Yes |
 
 On validation failure, a single tracking issue
 (`[skill-metadata] generator validation failed`) is opened or updated with

@@ -1,47 +1,52 @@
 ---
 license: Apache-2.0
 name: doca-common
-description: >
-  Use this skill whenever the user is doing hands-on DOCA programming on
-  a BlueField DPU or ConnectX NIC and needs the foundation primitives
-  every per-library context rests on — walking the doca_ctx lifecycle,
-  discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before
-  trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf
-  for zero-copy I/O across libraries, driving doca_pe for completions,
-  or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger
-  even when the user does not say "DOCA Common" — typical implicit
-  phrasings include "my tasks submit but nothing completes",
-  "DOCA_ERROR_BAD_STATE from doca_ctx_start", "--sdk-log-level does
-  nothing for my DOCA_LOG_DBG lines", "share a buf between doca_dma and
-  doca_rdma", or "crashes far from the offending line". Refuse and route
-  elsewhere for per-library questions in isolation (load doca-flow /
-  doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc
-  lookup (doca-public-knowledge-map).
+description: "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Refuse debugging a failing DOCA call (doca-debug), per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n"
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
-  doca_version: "3.5"
+  doca_version: "3.6"
   tags:
     - doca
     - common
     - core
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU or ConnectX NIC
-  attached. doca-common is present on every healthy DOCA install;
-  reads the user's local install via `pkg-config --modversion
-  doca-common` and inspects /opt/mellanox/doca/{lib,include,samples,applications}.
-  The validation steps require a live DOCA install.
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) with a BlueField DPU or ConnectX NIC attached. doca-common
+  is present on every healthy DOCA install; reads the user's local
+  install via `pkg-config --modversion doca-common` and inspects
+  /opt/mellanox/doca/{lib,include,samples,applications}. The validation
+  steps require a live DOCA install.
 ---
 
 # DOCA Common
 
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
+
 ## Examples
 
+- **Any app-foundation answer: version first, progress loop, drain last.**
+  1. Start: `pkg-config --modversion doca-common`, four-way matched with
+     `doca_caps --version` and `cat /opt/mellanox/doca/applications/VERSION`.
+  2. Run: `doca_pe_create` (one per worker thread), `doca_<library>_create`,
+     `doca_pe_connect_ctx` BEFORE `doca_ctx_start`, then a loop that calls
+     `doca_pe_progress`; nothing completes without it.
+  3. End: drain before `doca_ctx_stop` and any destroy, with
+     `doca_ctx_flush_tasks` or `doca_pe_progress` until
+     `doca_ctx_get_num_inflight_tasks` is 0; then stop, destroy the context,
+     the buffer inventory, the mmap and the PE, in reverse order.
 - **"Tasks submit but nothing completes."** — start at the progress
   engine and ctx lifecycle, not a per-library rewrite.
 - **"DOCA_ERROR_BAD_STATE from doca_ctx_start."** — walk the Common
   lifecycle order before blaming Flow or RDMA.
+- **"Set up and tear down the runtime foundation for my app."** Anchor first
+  on `pkg-config --modversion doca-common`, four-way matched with
+  `doca_caps --version` and `cat /opt/mellanox/doca/applications/VERSION`.
+  On shutdown drain first: `doca_ctx_flush_tasks` or loop `doca_pe_progress`
+  until `doca_ctx_get_num_inflight_tasks` is 0, then `doca_ctx_stop`, the
+  library destroy, `doca_buf_inventory_stop` / destroy, `doca_mmap_stop` /
+  destroy, `doca_pe_destroy`, and close the device.
 
 ## Instructions
 

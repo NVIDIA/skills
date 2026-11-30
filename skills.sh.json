@@ -11,6 +11,7 @@
         "ethos-write",
         "nemo-fabric-build-adapter",
         "nemo-fabric-integrate",
+        "nemo-gym-run-and-babysit-eval",
         "nemo-relay-debug-runtime-integration",
         "nemo-relay-get-started",
         "nemo-relay-install",
@@ -203,7 +204,13 @@
         "tao-train-sparse4d",
         "tao-train-visual-changenet",
         "tao-validate-recipe-transfer",
-        "vss-build-vision-ai"
+        "vss-ask-video",
+        "vss-build-vision-ai",
+        "vss-generate-video-report",
+        "vss-generate-video-report-rag",
+        "vss-query-analytics",
+        "vss-search-archive",
+        "vss-summarize-video"
       ]
     },
     {
@@ -224,6 +231,11 @@
       "title": "Simulation and Modeling",
       "description": "Create, run, validate, and analyze simulation and modeling workflows for systems, environments, processes, and physical phenomena.",
       "skills": [
+        "cupotential-benchmark",
+        "cupotential-custom-potentials",
+        "cupotential-install",
+        "cupotential-openmm",
+        "cupotential-validate",
         "earth2studio-create-datasource",
         "earth2studio-create-diagnostic",
         "earth2studio-create-prognostic",
@@ -267,12 +279,20 @@
       "description": "Prepare, analyze, explore, and model data for AI and accelerated analytics workflows that are not specific to one training, inference, or agent task.",
       "skills": [
         "accelerated-computing-cudf",
+        "accelerated-computing-cugraph",
         "codonfm-setup",
         "complexa-target",
         "cuml",
+        "kumo-custom-populations",
+        "kumo-data-science",
+        "kumo-graph-visualization",
+        "kumo-model-explanations",
+        "kumo-model-persistence",
+        "kumoai-reference",
         "nvflare-fed-stats",
         "nvidia-ontology-management",
         "parabricks",
+        "sdm-tabular-prediction",
         "tao-mine-nearest-neighbors"
       ]
     },
@@ -281,6 +301,7 @@
       "description": "Build, validate, tune, and maintain large-scale model training workflows, including distributed training, model support, training validation, performance tuning, and training-stack CI.",
       "skills": [
         "codonfm-finetune",
+        "convert-hf-to-te",
         "cuequivariance",
         "dali-dynamic-mode",
         "data-designer",
@@ -300,6 +321,8 @@
         "kermt-monitor",
         "kermt-pretrain-scratch",
         "kermt-setup",
+        "kumo-model-tuning",
+        "kumo-training-diagnostics",
         "launch-nemo-rl",
         "mcore-create-issue",
         "mcore-linting-and-formatting",
@@ -310,6 +333,8 @@
         "nemo-automodel-launcher-config",
         "nemo-automodel-model-onboarding",
         "nemo-automodel-recipe-development",
+        "nemo-gym-analyzing-results",
+        "nemo-gym-reward-profiling",
         "nemo-mbridge-mlm-bridge-training",
         "nemo-mbridge-multi-node-slurm",
         "nemo-mbridge-perf-activation-recompute",
@@ -370,6 +395,7 @@
       "title": "Inference AI",
       "description": "Deploy, serve, optimize, and evaluate models for production inference, including quantization, runtime performance, and serving configuration.",
       "skills": [
+        "bench-perf-oss",
         "boltz2-nim",
         "codonfm-embed",
         "codonfm-score",
@@ -390,30 +416,38 @@
         "jetson-speculative-decoding",
         "kermt-embed",
         "kermt-infer",
+        "make-data-pipeline",
         "medtech-model-evidence-export",
+        "model-onboard",
+        "modelopt-day0-release",
+        "modelopt-quant-recipe-search",
         "molmim-nim",
         "msa-search-nim",
         "msa-structure-prediction-pipeline",
+        "nim-benchmark",
+        "nim-deploy",
+        "nim-select",
+        "nim-smoke-check",
+        "nim-tune",
+        "nixl-docs",
         "nv-reason-ct",
+        "nv-reason-pathwsi",
         "openfold2-nim",
         "openfold3-nim",
         "proteinmpnn-nim",
         "rfd4-proteina-nim",
         "rfdiffusion-nim",
-        "tao-run-inference-service"
+        "tao-run-inference-service",
+        "triton-onnx-model-repository",
+        "triton-pytorch-model-repository",
+        "trtllm-serve-config-guide"
       ]
     },
     {
       "title": "Decision Optimization",
       "description": "Formulate and solve routing, scheduling, and numerical optimization problems using optimization solvers, APIs, services, and deployment workflows.",
       "skills": [
-        "cuopt-developer",
-        "cuopt-install",
         "cuopt-multi-objective-exploration",
-        "cuopt-numerical-optimization-api",
-        "cuopt-numerical-optimization-formulation",
-        "cuopt-routing-api-python",
-        "cuopt-server-api-python",
         "portfolio-optimization"
       ]
     },
@@ -421,6 +455,7 @@
       "title": "GPU Development",
       "description": "Develop, tune, profile, and integrate GPU kernels and accelerated code, including CUDA-adjacent workflows, autotuning, low-level performance work, and framework integration.",
       "skills": [
+        "cccl",
         "compileiq-author-objective",
         "compileiq-booster-pack",
         "compileiq-bootstrap",
@@ -429,7 +464,10 @@
         "compileiq-search-space",
         "compileiq-validate-result",
         "compute-sanitizer-diagnose-cuda-bugs",
+        "cuda-python",
         "cudf-query-engine-builder",
+        "cudnn-compile-and-serialize",
+        "cudnn-install",
         "cuequivariance-jax",
         "cuequivariance-torch",
         "genomics-workflow-acceleration",
@@ -473,7 +511,8 @@
       "description": "Build, run, and validate quantum and hybrid quantum-classical applications, including CUDA-Q development workflows.",
       "skills": [
         "cudaq-guide",
-        "cudaq-importing"
+        "cudaq-importing",
+        "ising-calibration-setup"
       ]
     },
     {
@@ -524,6 +563,7 @@
       "title": "Networking",
       "description": "Configure, operate, optimize, and troubleshoot networking workflows for data centers, clusters, edge systems, and accelerated infrastructure.",
       "skills": [
+        "daqiri-onboarding",
         "doca-aes-gcm",
         "doca-argp",
         "doca-bare-metal-deployment",
@@ -581,7 +621,10 @@
       "title": "Cybersecurity",
       "description": "Secure systems, detect threats, analyze vulnerabilities, and support secure AI and infrastructure workflows.",
       "skills": [
-        "doca-argus"
+        "doca-argus",
+        "nvat-corim-attestation",
+        "nvat-install-and-guide",
+        "nvat-troubleshooting"
       ]
     },
     {

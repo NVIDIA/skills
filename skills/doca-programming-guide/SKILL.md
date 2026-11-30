@@ -1,22 +1,11 @@
 ---
 license: Apache-2.0
 name: doca-programming-guide
-description: >
-  Use this skill when the user is writing their first DOCA app or asking
-  a library-agnostic programming question — picking a shipped sample to
-  copy and modify, wiring pkg-config + meson (or FFI from Rust / Go /
-  Python against the public C ABI), walking the Core lifecycle (create →
-  configure → start → connect → use → stop → destroy), or decoding a
-  DOCA_ERROR_*. Trigger on implicit phrasing: "write my first DOCA
-  program", "meson line for doca_rdma_*", "DOCA_ERROR_BAD_STATE on first
-  call", "call DOCA from Rust", "built clean but nothing on the wire".
-  Refuse install / hugepages / pkg-config (doca-setup), docs or version
-  lookup (doca-public-knowledge-map), and library-internal API work
-  (matching library skill).
+description: "Use this skill when the user is writing their first DOCA app or asking a library-agnostic programming question — picking a shipped sample to copy and modify, wiring pkg-config + meson (or FFI from Rust / Go / Python against the public C ABI), walking the Core lifecycle (create → configure → start → connect → use → stop → destroy), or decoding a DOCA_ERROR_*. Trigger on implicit phrasing: \"write my first DOCA program\", \"meson line for an app using several DOCA libraries\", \"DOCA_ERROR_BAD_STATE on first call\", \"call DOCA from Rust\", \"built clean but nothing on the wire\". Refuse install / hugepages / pkg-config (doca-setup), docs or version lookup (doca-public-knowledge-map), and one library's build, link or API work (that library's skill, e.g. doca-rdma).\n"
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
-  doca_version: "3.5"
+  doca_version: "3.6"
   tags:
     - doca
     - programming
@@ -28,6 +17,8 @@ compatibility: >
 ---
 
 # DOCA programming guide
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Examples
 

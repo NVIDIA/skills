@@ -7,9 +7,6 @@ identity:
   name: "doca-bench"
   artifact_id: "doca-bench"
   kind: "tool"
-  version: "TBD-at-sign-time"          # NVCARPS fills from the source ref
-  signature: "TBD-at-sign-time"        # NVCARPS-generated SHA + ed25519 sig
-  signed_by: "TBD-at-sign-time"        # NVCARPS identity (NVIDIA-PSIRT signing key)
 
 description: "Use this skill when the user is running `doca_bench` (DOCA ≥\n2.7.0) — the cross-library micro-benchmark harness — to measure\nthroughput, bulk-latency or precision-latency (the three\ndocumented modes) of a\nDOCA library (RDMA, COMPRESS, AES-GCM, SHA, DMA, EC, ETH,\nComch, GPUNetIO) on host or BlueField Arm, probe the granular-\nbuild query for which libraries the install exposes, capture a\nbaseline four-tuple (command, version, device, environment), or\ndiagnose a bench failure in the config-syntax, device-binding,\nlibrary/workload-precondition, or measurement-soundness layer.\nTrigger even without the word \"doca_bench\" — typical implicit\nforms include \"how fast is compress on my BlueField\", \"what\nRDMA throughput can this NIC do\", \"measure AES-GCM latency\",\nor \"baseline before a firmware update\". Refuse and route\nelsewhere for application-level end-to-end timing, custom\nbenchmark programs, DOCA install/upgrade, or patching the\nbinary."
 
@@ -20,8 +17,6 @@ source:
   license: "Apache-2.0 AND CC-BY-4.0"
 
 provenance:
-  scan_run_id: "TBD-at-sign-time"      # NVCARPS scan run UUID
-  signed_at:   "TBD-at-sign-time"      # ISO-8601 timestamp from NVCARPS
   upstream_catalog: "https://github.com/NVIDIA/skills"
   upstream_component: "doca"
 

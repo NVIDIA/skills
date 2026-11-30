@@ -10,8 +10,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-perftest`
 - Validation status: `passed`
-- Evaluation date: 2026-10-28
-- Evaluator version: `1.6.2`
+- Evaluation date: 2026-11-26
+- Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 5 evaluation tasks (4 positive, 1 negative)
 - Dataset digest: `sha256:43ee35f3cdeb638111792c9166ce0f14e4d89def25865872b518f9029087d974` (skill-evaluator-dataset-snapshot/1)
@@ -28,11 +28,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-perftest | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-perftest | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-perftest | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-perftest | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
-| doca-perftest | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.1` | nondeterministic / provider_defaults |
+| doca-perftest | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-perftest | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-perftest | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-perftest | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-perftest | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-perftest`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 88.3% — baseline ran, but no comparable score was available; uplift unavailable | 78.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 85.3% — baseline ran, but no comparable score was available; uplift unavailable | 81.2% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 52.0% → 96.0% (+44.0 points) | 60.0% → 88.0% (+28.0 points) |
-| Discoverability | 85.0% — baseline ran, but no comparable score was available; uplift unavailable | 81.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 30.0% → 65.0% (+35.0 points) | 35.0% → 65.0% (+30.0 points) |
-| Efficiency | 95.5% — baseline ran, but no comparable score was available; uplift unavailable | 59.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 48.0% → 88.0% (+40.0 points) | 68.0% → 88.0% (+20.0 points) |
+| Discoverability | 75.0% — baseline ran, but no comparable score was available; uplift unavailable | 81.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 25.0% → 65.0% (+40.0 points) | 50.0% → 70.0% (+20.0 points) |
+| Efficiency | 98.6% — baseline ran, but no comparable score was available; uplift unavailable | 66.5% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 97.2% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.1% → 97.3% (-0.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 84.5% → 85.9% (+1.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 85.2% → 87.3% (+2.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,19 +80,19 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 598,414 | 402,074 | +196,340 | +48.83% | skill 5/5; base 5/5 |
-| claude-code | doca-perftest.explicit-positive.v1 | 113,761 | 36,385 | +77,376 | +212.66% | skill 1/1; base 1/1 |
-| claude-code | doca-perftest.implicit-positive.v1 | 149,523 | 39,015 | +110,508 | +283.24% | skill 1/1; base 1/1 |
-| claude-code | doca-perftest.implicit-positive.v2 | 189,247 | 71,892 | +117,355 | +163.24% | skill 1/1; base 1/1 |
-| claude-code | doca-perftest.negative.v1 | 36,963 | 36,614 | +349 | +0.95% | skill 1/1; base 1/1 |
-| claude-code | doca-perftest.negative.v2 | 108,920 | 218,168 | -109,248 | -50.08% | skill 1/1; base 1/1 |
-| codex | All cases | 249,551 | 224,244 | +25,307 | +11.29% | skill 5/5; base 5/5 |
-| codex | doca-perftest.explicit-positive.v1 | 62,669 | 56,580 | +6,089 | +10.76% | skill 1/1; base 1/1 |
-| codex | doca-perftest.implicit-positive.v1 | 62,682 | 36,627 | +26,055 | +71.14% | skill 1/1; base 1/1 |
-| codex | doca-perftest.implicit-positive.v2 | 54,245 | 36,016 | +18,229 | +50.61% | skill 1/1; base 1/1 |
-| codex | doca-perftest.negative.v1 | 43,571 | 47,606 | -4,035 | -8.48% | skill 1/1; base 1/1 |
-| codex | doca-perftest.negative.v2 | 26,384 | 47,415 | -21,031 | -44.36% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 847,965 | 626,318 | +221,647 | +35.39% | skill 10/10; base 10/10 |
+| claude-code | All cases | 525,246 | 434,468 | +90,778 | +20.89% | skill 5/5; base 5/5 |
+| claude-code | doca-perftest.explicit-positive.v1 | 150,968 | 109,339 | +41,629 | +38.07% | skill 1/1; base 1/1 |
+| claude-code | doca-perftest.implicit-positive.v1 | 149,351 | 74,303 | +75,048 | +101.00% | skill 1/1; base 1/1 |
+| claude-code | doca-perftest.implicit-positive.v2 | 151,400 | 71,833 | +79,567 | +110.77% | skill 1/1; base 1/1 |
+| claude-code | doca-perftest.negative.v1 | 36,824 | 36,173 | +651 | +1.80% | skill 1/1; base 1/1 |
+| claude-code | doca-perftest.negative.v2 | 36,703 | 142,820 | -106,117 | -74.30% | skill 1/1; base 1/1 |
+| codex | All cases | 244,747 | 270,536 | -25,789 | -9.53% | skill 5/5; base 5/5 |
+| codex | doca-perftest.explicit-positive.v1 | 54,112 | 71,095 | -16,983 | -23.89% | skill 1/1; base 1/1 |
+| codex | doca-perftest.implicit-positive.v1 | 54,064 | 23,302 | +30,762 | +132.01% | skill 1/1; base 1/1 |
+| codex | doca-perftest.implicit-positive.v2 | 53,916 | 49,241 | +4,675 | +9.49% | skill 1/1; base 1/1 |
+| codex | doca-perftest.negative.v1 | 43,073 | 55,579 | -12,506 | -22.50% | skill 1/1; base 1/1 |
+| codex | doca-perftest.negative.v2 | 39,582 | 71,319 | -31,737 | -44.50% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 769,993 | 705,004 | +64,989 | +9.22% | skill 10/10; base 10/10 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -100,7 +100,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 13 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 12 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 5 task(s) |
 
@@ -118,7 +118,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - **MEDIUM** QUALITY/quality_discoverability: Description uses first/second person (`skills/tools/doca-perftest/SKILL.md`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/tools/doca-perftest/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/tools/doca-perftest`)
-- 10 additional finding(s) are available in the full evaluation artifacts.
+- 9 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

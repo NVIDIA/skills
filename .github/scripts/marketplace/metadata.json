@@ -13,6 +13,18 @@
       }
     },
     {
+      "path": "skills/accelerated-computing-cugraph",
+      "name": "accelerated-computing-cugraph",
+      "description": "Accelerate existing graph analytics workflows with NVIDIA cuGraph and pylibcugraph, preserving graph semantics and validating GPU results. Use for PageRank, traversal, community detection, centrality, similarity, and single- or multi-node GPU graph analytics; route GNN training requests to the appropriate engine.",
+      "metadata": {
+        "product.primary": "cuGraph",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,data_engineer,hpc_developer,application_developer,ml_engineer",
+        "discovery.activity_tags": "migrate,optimize,scale,validate,integrate"
+      }
+    },
+    {
       "path": "skills/ambient-healthcare-agent-with-nemotron-voice-agent",
       "name": "ambient-healthcare-agent-with-nemotron-voice-agent",
       "description": "Customize NVIDIA Nemotron Voice Agent's Generic Pipecat example for healthcare appointment, five-field patient intake, or custom tool-calling workflows without a separate backend.",
@@ -70,6 +82,42 @@
         "catalog.subdomain": "vision-ai",
         "audience": "devops_engineer,platform_engineer,application_developer,developer",
         "discovery.activity_tags": "deploy,configure,get_started,operate"
+      }
+    },
+    {
+      "path": "skills/bioir-bench-perf-oss",
+      "name": "bench-perf-oss",
+      "description": "Compare BioIR vs OSS folding performance: model.forward() latency, GPU use, lDDT and DockQ with matched inputs. Use for benchmark setup, execution or audits; excludes affinity heads and Ray throughput.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "computational_biologist,bioinformatician,ml_engineer,ai_engineer,hpc_developer",
+        "discovery.activity_tags": "benchmark,compare,measure,profile,evaluate"
+      }
+    },
+    {
+      "path": "skills/bioir-make-data-pipeline",
+      "name": "make-data-pipeline",
+      "description": "Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. Use when the user asks to create, port, convert, or write a new data pipeline from OSS code, or add a new model's data processing to the BioIR system. Level 2 is one full build_workflow run of the sample manifest, serial and Ray.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "bioinformatician,computational_biologist,genomics_researcher,application_developer,data_engineer",
+        "discovery.activity_tags": "convert,integrate,validate,test,benchmark"
+      }
+    },
+    {
+      "path": "skills/bioir-model-onboard",
+      "name": "model-onboard",
+      "description": "Implement an upstream pretrained model natively in BioIR using its optimized components, with checkpoint conversion and numerical validation. Use when adding a new model or architecture to BioIR; includes data pipeline integration when requested.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,developer,bioinformatician,computational_biologist",
+        "discovery.activity_tags": "integrate,convert,validate,optimize,test"
       }
     },
     {
@@ -202,6 +250,66 @@
         "catalog.subdomain": "gpu-development",
         "audience": "application_developer,ml_engineer,ai_engineer,research_academic,hpc_developer",
         "discovery.activity_tags": "debug,integrate,test,validate,optimize"
+      }
+    },
+    {
+      "path": "skills/bionemo-cupotential-benchmark",
+      "name": "cupotential-benchmark",
+      "description": "Benchmark cuPotential against stock OpenMM on a user's molecular system while checking accuracy and matching simulation settings. Use for speedup measurements, startup overhead, performance regressions, or diagnosing unexpectedly slow cuPotential simulations.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "simulation-modeling",
+        "audience": "computational_biologist,simulation_engineer,hpc_developer,research_academic,developer",
+        "discovery.activity_tags": "benchmark,compare,measure,validate,profile"
+      }
+    },
+    {
+      "path": "skills/bionemo-cupotential-custom-potentials",
+      "name": "cupotential-custom-potentials",
+      "description": "Build and validate cuPotential custom pair potentials through its OpenMM expression API, including WCA, LJ fusion, soft-core interactions and live globals. Review path-specific support for alchemical estimators and analytic energy-parameter derivatives.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "simulation-modeling",
+        "audience": "computational_biologist,simulation_engineer,research_academic,hpc_developer,application_developer",
+        "discovery.activity_tags": "validate,generate,test,integrate,assess"
+      }
+    },
+    {
+      "path": "skills/bionemo-cupotential-install",
+      "name": "cupotential-install",
+      "description": "Install cuPotential's OpenMM plugin in a selected Python environment, verify CUDA execution, and diagnose driver, package, or shared-library loading problems. Use for installation, upgrade planning, missing nv_openmm_plugin, or a plugin that imports but cannot run.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "simulation-modeling",
+        "audience": "computational_biologist,simulation_engineer,research_academic,hpc_developer,application_developer",
+        "discovery.activity_tags": "configure,troubleshoot,validate,debug,get_started"
+      }
+    },
+    {
+      "path": "skills/bionemo-cupotential-openmm",
+      "name": "cupotential-openmm",
+      "description": "Adapt an OpenMM simulation to cuPotential, run NVT or NPT, and save or resume checkpoints while preserving the supplied force field and simulation settings. Use for nv_openmm_plugin force replacement, simulation setup, parameter changes, and restart problems.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "simulation-modeling",
+        "audience": "computational_biologist,simulation_engineer,research_academic,hpc_developer,application_developer",
+        "discovery.activity_tags": "integrate,configure,convert,operate,recover"
+      }
+    },
+    {
+      "path": "skills/bionemo-cupotential-validate",
+      "name": "cupotential-validate",
+      "description": "Investigate cuPotential energy or force differences, validate a converted simulation, and assess numerical or physical simulation failures. Use for comparison with OpenMM, custom-force finite differences, cutoff artifacts, energy drift, or questionable simulation results.",
+      "metadata": {
+        "product.primary": "BioNeMo Libraries",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "simulation-modeling",
+        "audience": "computational_biologist,simulation_engineer,research_academic,hpc_developer,application_developer",
+        "discovery.activity_tags": "validate,compare,troubleshoot,debug,measure"
       }
     },
     {
@@ -481,6 +589,18 @@
       }
     },
     {
+      "path": "skills/cccl",
+      "name": "cccl",
+      "description": "Use for CUDA C++ work. Use when asked to \"write a kernel that ...\". Use before hand-writing a CUDA kernel for something CCCL provides or can be composed of: sum/min/max/argmax reductions, prefix sums, sorting, top-k, histograms, stream compaction, per-segment or per-key reductions, search, merge, or an elementwise transform. Use for anything that touches NVIDIA CCCL (Thrust, CUB, libcu++ / cuda::std): writing, porting, reviewing, optimizing, debugging, fusing passes, streams, deterministic float results, cuda::std parallel algorithms, and the libcu++ runtime API (cuda::stream, cuda::launch). Use when Thrust/CUB code returns wrong results, is slow, or stops compiling or building after a CUDA 13 / CCCL 3.x upgrade. Not for Python (CuPy, PyTorch, cuda.compute) or for other CUDA libraries such as cuBLAS or cuDNN.",
+      "metadata": {
+        "product.primary": "CCCL-CUDA Core Compute Library",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "developer,application_developer,hpc_developer,platform_engineer,hands_on_builder",
+        "discovery.activity_tags": "generate,optimize,debug,migrate,integrate"
+      }
+    },
+    {
       "path": "skills/cdf-anomalygen",
       "name": "cdf-anomalygen",
       "description": "Use when running the CDF AnomalyGen pipeline over a defect dataset — mask placement, fine-tuning, synthetic defect-image generation (SDG), evaluation, quality refinement, and pseudo-labeling — even when the user names only one stage.",
@@ -733,6 +853,30 @@
       }
     },
     {
+      "path": "skills/convert-hf-to-te",
+      "name": "convert-hf-to-te",
+      "description": "Adapt a Hugging Face PyTorch model for training with compatible Transformer Engine modules. Replace a decoder layer, sublayer or individual operation and map its checkpoint weights. Choose fusions that preserve the requested workload's behavior.",
+      "metadata": {
+        "product.primary": "Transformer Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,ai_engineer,developer,application_developer",
+        "discovery.activity_tags": "convert,integrate,optimize,fine_tune,train"
+      }
+    },
+    {
+      "path": "skills/cuda-python",
+      "name": "cuda-python",
+      "description": "Use for any task or question involving CUDA Python Core libraries: cuda-core, cuda-bindings and cuda-pathfinder. Use when asked to write, port, review, debug Python code that compiles and launches its own CUDA kernels (Program, launch, LaunchConfig, Device, Stream, Buffer, Linker, CUDA graphs). When porting PyCUDA or old CUDA bindings APIs to cuda.core and cuda.bindings. When interacting with passing CuPy, PyTorch or Numba arrays and streams to a custom kernel. When locating CUDA headers or libraries from Python, and for install questions about cuda-python, cuda-core or conda. Use before hand-rolling cuda.bindings driver / nvrtc / nvml calls for something cuda.core provides. Not for plain CuPy, Numba or PyTorch array code, or for cuda.compute (CCCL).",
+      "metadata": {
+        "product.primary": "CUDA Python",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "application_developer,hpc_developer,developer,ml_engineer,platform_engineer",
+        "discovery.activity_tags": "generate,debug,migrate,integrate,configure"
+      }
+    },
+    {
       "path": "skills/cudaq-guide",
       "name": "cudaq-guide",
       "description": "Use for CUDA-Q setup, simulation targets, QPU access, and @cudaq.kernel authoring guidance.",
@@ -769,6 +913,30 @@
       }
     },
     {
+      "path": "skills/cudnn-compile-and-serialize",
+      "name": "cudnn-compile-and-serialize",
+      "description": "Explain or implement cuDNN Frontend C++ parallel plan compilation, graph serialization, cached plan loading, and deviceless ahead-of-time compilation. Adapt the C++ samples into application code with explicit plan selection, tensor bindings, and error handling.",
+      "metadata": {
+        "product.primary": "cuDNN",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "application_developer,hpc_developer,developer,ml_engineer",
+        "discovery.activity_tags": "integrate,optimize,configure,deploy,debug"
+      }
+    },
+    {
+      "path": "skills/cudnn-install",
+      "name": "cudnn-install",
+      "description": "Install, verify, or upgrade the cuDNN backend and Python or C++ frontend. Check existing PyTorch, JAX, and NVIDIA NGC installations, select package extras, and diagnose cuDNN library conflicts.",
+      "metadata": {
+        "product.primary": "cuDNN",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "developer,application_developer,ml_engineer,ai_engineer,platform_engineer",
+        "discovery.activity_tags": "configure,validate,troubleshoot,get_started,select"
+      }
+    },
+    {
       "path": "skills/cuml",
       "name": "cuml",
       "description": "Use when writing, running, debugging or upgrading Python code that uses NVIDIA cuML (GPU machine learning), cuml.accel (zero-code-change GPU acceleration of scikit-learn, umap-learn and hdbscan), or GPU UMAP/HDBSCAN/RandomForest/KMeans/SVC, including through libraries that wrap cuML (BERTopic, rapids-singlecell). Covers APIs removed or renamed in 2025-2026 releases, verifying code really ran on the GPU, large-data UMAP/HDBSCAN memory recipes, and exporting trained models. Not for cuDF-only dataframe work, PyTorch or XGBoost.",
@@ -778,30 +946,6 @@
         "catalog.subdomain": "data-science",
         "audience": "data_scientist,ml_engineer,ai_engineer,developer,data_engineer",
         "discovery.activity_tags": "debug,optimize,migrate,validate,train"
-      }
-    },
-    {
-      "path": "skills/cuopt-developer",
-      "name": "cuopt-developer",
-      "description": "Modify, build, test, debug, and contribute to NVIDIA cuOpt (C++/CUDA, Python, server, CI). Use for solver internals, PRs, DCO, and code conventions.",
-      "metadata": {
-        "product.primary": "cuOpt",
-        "classification.category.primary": "developer_tools",
-        "catalog.subdomain": "decision-optimization",
-        "audience": "developer,hpc_developer",
-        "discovery.activity_tags": "contribute,test,debug,extend"
-      }
-    },
-    {
-      "path": "skills/cuopt-install",
-      "name": "cuopt-install",
-      "description": "Install cuOpt for Python, C, or server via pip, conda, or Docker; verify the install. For building cuOpt from source, see cuopt-developer.",
-      "metadata": {
-        "product.primary": "cuOpt",
-        "classification.category.primary": "accelerated_computing",
-        "catalog.subdomain": "decision-optimization",
-        "audience": "developer,application_developer,devops_engineer",
-        "discovery.activity_tags": "get_started,configure,validate,deploy"
       }
     },
     {
@@ -817,54 +961,6 @@
       }
     },
     {
-      "path": "skills/cuopt-numerical-optimization-api",
-      "name": "cuopt-numerical-optimization-api",
-      "description": "LP, MILP, and QP (beta) with cuOpt — Python, C, and CLI. Use when the user is solving LP, MILP, or QP with any cuOpt interface.",
-      "metadata": {
-        "product.primary": "cuOpt",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "decision-optimization",
-        "audience": "application_developer,data_scientist,hpc_developer,solutions_architect,developer",
-        "discovery.activity_tags": "optimize,integrate,configure,get_started,benchmark"
-      }
-    },
-    {
-      "path": "skills/cuopt-numerical-optimization-formulation",
-      "name": "cuopt-numerical-optimization-formulation",
-      "description": "LP, MILP, QP — concepts, problem-text parsing, and formulation patterns (parameters, constraints, decisions, objective). Concepts only; no API.",
-      "metadata": {
-        "product.primary": "cuOpt",
-        "classification.category.primary": "accelerated_computing",
-        "catalog.subdomain": "decision-optimization",
-        "audience": "developer,application_developer,data_scientist",
-        "discovery.activity_tags": "assess,select,optimize,validate"
-      }
-    },
-    {
-      "path": "skills/cuopt-routing-api-python",
-      "name": "cuopt-routing-api-python",
-      "description": "Vehicle routing (VRP, TSP, PDP) with cuOpt — Python API only. Use when the user is building or solving routing in Python.",
-      "metadata": {
-        "product.primary": "cuOpt",
-        "classification.category.primary": "accelerated_computing",
-        "catalog.subdomain": "decision-optimization",
-        "audience": "developer,application_developer",
-        "discovery.activity_tags": "configure,optimize,validate,debug"
-      }
-    },
-    {
-      "path": "skills/cuopt-server-api-python",
-      "name": "cuopt-server-api-python",
-      "description": "cuOpt REST server — start server, endpoints, Python/curl client examples. Use when the user is deploying or calling the REST API.",
-      "metadata": {
-        "product.primary": "cuOpt",
-        "classification.category.primary": "accelerated_computing",
-        "catalog.subdomain": "decision-optimization",
-        "audience": "developer,application_developer,devops_engineer",
-        "discovery.activity_tags": "deploy,configure,integrate,validate,debug"
-      }
-    },
-    {
       "path": "skills/dali-dynamic-mode",
       "name": "dali-dynamic-mode",
       "description": "DALI imperative dynamic mode (`nvidia.dali.experimental.dynamic`, ndd): use when working on ndd code or migrating pipelines; skip pipeline-only tasks.",
@@ -874,6 +970,18 @@
         "catalog.subdomain": "training-ai",
         "audience": "developer,ai_engineer,ml_engineer",
         "discovery.activity_tags": "configure,migrate,debug,validate"
+      }
+    },
+    {
+      "path": "skills/daqiri-onboarding",
+      "name": "daqiri-onboarding",
+      "description": "Guide DAQIRI setup and configuration generation or repair. Diagnose DAQIRI initialization failures, packet drops, RX-worker/application deficits, buffer errors and saved benchmark/counter evidence, including analysis-only requests with an existing runtime. Explain DAQIRI memory paths, select polling and RX reorder modes, and handle explicitly requested customer demos.",
+      "metadata": {
+        "product.primary": "DAQIRI",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "networking",
+        "audience": "developer,hpc_developer,platform_engineer,devops_engineer,application_developer",
+        "discovery.activity_tags": "configure,troubleshoot,benchmark,debug,get_started"
       }
     },
     {
@@ -1083,7 +1191,7 @@
     {
       "path": "skills/doca-argus",
       "name": "doca-argus",
-      "description": "Use this skill when the user is deploying or operating the DOCA Argus Service — the packaged BlueField-side runtime-security container that watches the BlueField and attached host for suspicious activity, integrity violations, and operational anomalies, and forwards findings to a SIEM (Splunk / ELK / Sentinel / syslog). Covers the four-axis config (detection policy, forwarding, sampling, host coverage), running the NGC container on BlueField Arm, and wiring the forwarder. Trigger even without \"DOCA Argus\" by name — typical implicit phrasings: \"container green but no findings arrive\", \"false-positive flood in Splunk\", or \"runtime security on a fleet of BlueField-3s\". Refuse and route elsewhere for installing DOCA, SIEM-side ingest stanzas, pre-baked detection-rule packs, and metrics observability (DOCA Telemetry). Argus is NVIDIA's currently- promoted runtime-security framework, superseding the older App Shield library; name it first for new runtime-security work.\n",
+      "description": "Use this skill when the user is deploying or operating the DOCA Argus Service — the packaged BlueField-side runtime-security container that watches the BlueField and attached host for suspicious activity, integrity violations, and operational anomalies, and forwards findings to a SIEM (Splunk / ELK / Sentinel / syslog). Covers the four-axis config (detection policy, forwarding, sampling, host coverage), running the NGC container on BlueField Arm, and wiring the forwarder. Trigger even without \"DOCA Argus\" by name — typical implicit phrasings: \"container green but no findings arrive\", \"false-positive flood in Splunk\", or \"runtime security on a fleet of BlueField-3s\". Refuse and route elsewhere for installing DOCA, SIEM-side ingest stanzas, pre-baked detection-rule packs, and metrics observability (DOCA Telemetry). Argus is the packaged runtime-security service; App Shield is the library; name Argus first for packaged runtime-security work.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1095,7 +1203,7 @@
     {
       "path": "skills/doca-bare-metal-deployment",
       "name": "doca-bare-metal-deployment",
-      "description": "Running a DOCA-linked binary directly on the hardware, with no container or kubelet: on host x86 with a BlueField NIC over PCIe, or bare-metal on BlueField Arm. Use this skill for launching and supervising it (direct, tmux, systemd), and when it \"exits 1 right after launch\", \"systemd keeps restarting it\", reports \"no matching device on the BF\", or the BlueField itself is unhealthy: \"bfb-install exited 0 but DPU is dead\", \"ping 192.168.100.2 works but ssh fails\", \"host PFs aren't showing netdevs\". Refuse service containers under kubelet (doca-container-deployment). Covers PCI/NUMA/CPU/IRQ binding, co-tenant isolation (cgroup-v2/netns/numactl), a seven-layer error taxonomy, platform lifecycle (BFB install, RShim/TMFIFO, host PF rebind, post-BFB recovery) and a six-state BlueField lifecycle classifier. Destructive firmware burn / mlxconfig set requires explicit confirmation via doca-hardware-safety; library APIs, env prep, and build use other skills.\n",
+      "description": "Running a DOCA-linked binary directly on the hardware, with no container or kubelet: on host x86 with a BlueField NIC over PCIe, or bare-metal on BlueField Arm. Use this skill for launching and supervising it (direct, tmux, systemd), and when it \"exits 1 right after launch\", \"systemd keeps restarting it\", reports \"no matching device on the BF\", or the BlueField itself is unhealthy: \"bfb-install exited 0 but DPU is dead\", \"ping 192.168.100.2 works but ssh fails\", \"host PFs aren't showing netdevs\". Refuse service containers under kubelet (doca-container-deployment). Covers PCI/NUMA/CPU/IRQ binding, co-tenant isolation (cgroup-v2/netns/numactl), a seven-layer error taxonomy, platform lifecycle (BFB install, RShim/TMFIFO, host PF rebind, post-BFB recovery) and a six-state BlueField lifecycle classifier. If container vs bare metal is not decided yet, start with doca-setup. Firmware burn / mlxconfig set: doca-hardware-safety; APIs, env prep and build: other skills.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1119,7 +1227,7 @@
     {
       "path": "skills/doca-bf3-deployment",
       "name": "doca-bf3-deployment",
-      "description": "Use this skill for BlueField-3 (BF3) day-1 platform bring-up via the classic RShim/BFB path: pushing a BlueField bundle (BFB) to the DPU over RShim with bfb-install from the host, the host-to-DPU TMFIFO management channel (tmfifo_net0, the 192.168.100.x convention), RShim daemon state and console-over-rshim, DPU mode selection (DPU/embedded-function vs separated-host/NIC mode) via mlxconfig, post-BFB recovery, a six-state BlueField-state classifier, and verifying the install (cat /etc/mlnx-release plus version checks). Trigger even when the user does not say \"BF3\" — typical phrasings include {push a BFB to my BlueField-3}, {bfb-install exited 0 but the DPU never came back}, {ping 192.168.100.2 works but ssh fails}, or {is DOCA on the host or the Arm side?}. BFB reflash, mlxconfig set, mode changes, and firmware burns are destructive: require explicit target-bound confirmation and load doca-hardware-safety. App launch, container deploy, env install, and the BF4 BMC-Redfish path route elsewhere.\n",
+      "description": "Use this skill for BlueField-3 (BF3) day-1 platform bring-up via the classic RShim/BFB path: pushing a BlueField bundle (BFB) to the DPU over RShim with bfb-install from the host, the host-to-DPU TMFIFO management channel (tmfifo_net0, the 192.168.100.x convention), RShim daemon state and console-over-rshim, DPU mode selection (DPU/embedded-function vs separated-host/NIC mode) via mlxconfig, post-BFB recovery, a six-state BlueField-state classifier, and verifying the install (cat /etc/mlnx-release plus version checks). Trigger even when the user does not say \"BF3\" — typical phrasings include {push a BFB to my BlueField-3}, {bfb-install exited 0 but the DPU never came back}, or {ping 192.168.100.2 works but ssh fails}. BFB reflash, mlxconfig set, mode changes, and firmware burns are destructive: require explicit target-bound confirmation and load doca-hardware-safety. App launch, container deploy, env install, the BF4 BMC-Redfish path and custom BFB/BSP image builds route elsewhere.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1131,7 +1239,7 @@
     {
       "path": "skills/doca-bf4-deployment",
       "name": "doca-bf4-deployment",
-      "description": "WARNING: guides IRREVERSIBLE BlueField-4 hardware operations (PLDM firmware burns, ISO reflashes, power cycles, BMC factory resets); every mutating step is governed by doca-hardware-safety (window, rollback). BlueField-4 only: BlueField-3 bring-up is doca-bf3-deployment. Use this skill for BlueField-4 (BF4) day-1 platform bring-up from the BMC: installing the BlueField/DOCA bundle ISO onto the DPU (Grace, the Arm complex) over UEFI HTTP Boot, PXE, or Redfish Virtual Media; the PLDM platform-firmware update via the Redfish UpdateService and pldmtool; and a Grace Ubuntu image with optional cloud-init. Trigger on BlueField-4/BF4 bring-up phrasings even without \"BF4\": {bring up my new BlueField-4}, {the BlueField ISO will not boot over HTTP from the BMC}, {attach BF4 virtual media via Redfish}, {BF4 firmware Task stuck at Running}, {prepare a BlueField-4 host: platform support, version alignment, safest first smoke test}. Route application launch and library APIs to other skills.\n",
+      "description": "WARNING: guides IRREVERSIBLE BlueField-4 hardware operations (PLDM firmware burns, ISO reflashes, power cycles, BMC factory resets); every mutating step is governed by doca-hardware-safety (window, rollback). BlueField-4 only: BlueField-3 bring-up is doca-bf3-deployment. Use this skill for BlueField-4 (BF4) day-1 platform bring-up from the BMC: installing the BlueField/DOCA bundle ISO onto the DPU (Grace, the Arm complex) over UEFI HTTP Boot, PXE, or Redfish Virtual Media; the PLDM platform-firmware update via the Redfish UpdateService and pldmtool; and a Grace Ubuntu image with optional cloud-init. Trigger on BlueField-4/BF4 bring-up phrasings even without \"BF4\": {bring up my new BlueField-4}, {the BlueField ISO will not boot over HTTP from the BMC}, {attach BF4 virtual media via Redfish}, {BF4 firmware Task stuck at Running}, or preparing a BlueField-4 host (platform support, version alignment, safest first smoke test). Route application launch and library APIs to other skills.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1179,7 +1287,7 @@
     {
       "path": "skills/doca-common",
       "name": "doca-common",
-      "description": "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Refuse and route elsewhere for per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n",
+      "description": "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Refuse debugging a failing DOCA call (doca-debug), per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1215,7 +1323,7 @@
     {
       "path": "skills/doca-debug",
       "name": "doca-debug",
-      "description": "Use this skill when the user is debugging any DOCA symptom — a build that won't compile, a link step that can't resolve a doca_* symbol, a runtime call returning DOCA_ERROR_*, a silent service or tool, or a stack trace / valgrind / core dump — and needs the layered ladder (install → version → build → link → runtime → program → driver), verbosity controls (--sdk-log-level, DOCA_LOG_LEVEL, the doca-{lib}-trace flavor), container-debug constraints, or how to capture state for a Developer Forum post. Trigger even when the user does not say \"DOCA debug\" — implicit phrasings include \"undefined reference to doca_*\", \"how do I get more logs\", \"packets aren't reaching the wire\", \"doca_caps returned nothing\", or \"hugepages empty in the container\". Refuse and route elsewhere for library-specific debug (Flow pipe trace, RDMA QP, Comch stats), env-class pkg-config or hugepages symptoms, the DOCA_ERROR_* taxonomy and lifecycle interpretation, and performance or incident-response work — those belong to other skills.\n",
+      "description": "Use this skill when the user is debugging any DOCA symptom — a build that won't compile, a link step that can't resolve a doca_* symbol, a runtime call returning DOCA_ERROR_*, a silent service or tool, or a stack trace / valgrind / core dump — and needs the layered ladder (install → version → build → link → runtime → program → driver), verbosity controls (--sdk-log-level, DOCA_LOG_LEVEL, the doca-{lib}-trace flavor), container-debug constraints, or how to capture state for a Developer Forum post. Trigger even when the user does not say \"DOCA debug\" — implicit phrasings include \"undefined reference to doca_*\", \"how do I get more logs\", \"packets aren't reaching the wire\", \"doca_caps returned nothing\", \"hugepages empty in the container\", or \"DOCA_ERROR_NOT_SUPPORTED when my context starts\". Refuse library-specific debug (Flow pipe trace, RDMA QP, Comch stats), env-class pkg-config or hugepages symptoms, DOCA_ERROR_* taxonomy lookups, and performance work — other skills own those.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1227,7 +1335,7 @@
     {
       "path": "skills/doca-devemu",
       "name": "doca-devemu",
-      "description": "Use this skill when the user is doing hands-on DOCA Device Emulation on a BlueField DPU — exposing a custom emulated PCIe device the host sees as a real peripheral while DPU-side code runs the backend, picking the sub-library (PCI Generic, virtio-net, virtio-fs), wiring the per-sub-library Core context plus doorbell / DMA primitives, querying `doca_devemu_*_cap_*`, or debugging DOCA_ERROR_* from a `doca_devemu_*` call. Trigger even when the user does not say \"devemu\" — typical implicit phrasings include \"expose a custom PCIe device from BlueField to the host\", \"host should see a virtio NIC backed by my DPU code\", \"lspci does not show my emulated device\", \"device enumerated but no driver binds\", \"DPU sees nothing when host kicks the queue\", or \"virtio feature negotiation failed at bind\". Refuse and route elsewhere for the packaged DOCA SNAP / Virtio-net Services, host-side virtio kernel drivers, backend body design, or standard BlueField NIC behavior — those belong to other skills.\n",
+      "description": "Use this skill when the user is doing hands-on DOCA Device Emulation on a BlueField DPU — exposing a custom emulated PCIe device the host sees as a real peripheral while DPU-side code runs the backend, picking the sub-library (PCI Generic, virtio-net, virtio-fs, virtio-blk, NVMe), wiring the per-sub-library Core context plus doorbell / DMA primitives, querying `doca_devemu_*_cap_*`, or debugging DOCA_ERROR_* from a `doca_devemu_*` call. Trigger even when the user does not say \"devemu\" — typical implicit phrasings include \"expose a custom PCIe device from BlueField to the host\", \"host should see a virtio NIC backed by my DPU code\", \"lspci does not show my emulated device\", \"device enumerated but no driver binds\", \"DPU sees nothing when host kicks the queue\", or \"virtio feature negotiation failed at bind\". Refuse and route elsewhere for the packaged DOCA SNAP / Virtio-net Services, host-side virtio kernel drivers, backend body design, or standard BlueField NIC behavior — those belong to other skills.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1359,7 +1467,7 @@
     {
       "path": "skills/doca-gpunetio",
       "name": "doca-gpunetio",
-      "description": "Use this skill when the user is doing hands-on DOCA GPUNetIO programming — wiring a CUDA kernel on an NVIDIA GPU to a doca-eth queue via doca_gpu_eth_rxq / doca_gpu_eth_txq, standing up the per-CUDA-device doca_gpu context, designing the persistent CUDA kernel that drains the GPU-visible queue, running the dual capability check (DOCA cap-query plus cudaGetDeviceProperties), registering cudaMalloc pools via doca_buf_arr_create_*, or debugging DOCA_ERROR_* returns from the GPUNetIO API. Trigger even when the user does not explicitly mention \"DOCA GPUNetIO\" or \"persistent kernel\" — typical implicit phrasings include \"CUDA kernel reading packets directly from the NIC\", \"GPU-initiated networking on BlueField\", \"DOCA_ERROR_DRIVER on doca_gpu_create\", \"nvidia_peermem not loaded\", \"kernel-per-packet is too slow\", or \"which GPU supports GPU-side packet I/O\". Refuse and route elsewhere for general CUDA programming, DOCA Ethernet queue bring-up, DOCA DPA, or DOCA install — those belong to other skills.\n",
+      "description": "Use this skill when the user is doing hands-on DOCA GPUNetIO programming — wiring a CUDA kernel on an NVIDIA GPU to a doca-eth queue via doca_gpu_eth_rxq / doca_gpu_eth_txq, standing up the per-CUDA-device doca_gpu context, designing the persistent CUDA kernel that drains the GPU-visible queue, running the dual capability check (DOCA cap-query plus cudaGetDeviceProperties), registering cudaMalloc pools via doca_buf_arr_create, or debugging DOCA_ERROR_* returns from the GPUNetIO API. Trigger even when the user does not explicitly mention \"DOCA GPUNetIO\" or \"persistent kernel\" — typical implicit phrasings include \"CUDA kernel reading packets directly from the NIC\", \"GPU-initiated networking on BlueField\", \"DOCA_ERROR_DRIVER on doca_gpu_create\", \"nvidia_peermem not loaded\", \"kernel-per-packet is too slow\", or \"GPU kernels sending packets\". Refuse and route elsewhere for general CUDA programming, DOCA Ethernet queue bring-up, DOCA DPA, or DOCA install — those belong to other skills.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "accelerated_computing",
@@ -1371,7 +1479,7 @@
     {
       "path": "skills/doca-hardware-safety",
       "name": "doca-hardware-safety",
-      "description": "Use this skill whenever the agent is about to recommend or apply a change that touches DPU / NIC hardware state on a live system — mlxconfig firmware-parameter write, NIC firmware burn, BFB reflash, NIC ↔ DPU mode flip, SR-IOV or device-emulation slot enable, kernel boot-parameter change (IOMMU, hugepages, VFIO), PCIe rebind / rescan / link-state flip, BlueField cold reboot, or remediation of a BlueField thermal shutdown. Wrap the change in pre-flight inventory, OOB reachability, a maintenance window, replica rehearsal, and rollback. Trigger on implicit phrasing: \"flip BlueField mode over SSH\", \"enable SR-IOV and reboot\", \"burned firmware but mlxconfig shows old value\", \"BlueField thermal shutdown\". Not for read-only inventory or version queries (doca-version, doca-caps). Refuse orientation (doca-public-knowledge-map), install or env debug (doca-setup), and program-side debug (doca-debug, doca-programming-guide).\n",
+      "description": "Use this skill whenever the agent is about to recommend or apply a change that touches DPU / NIC hardware state on a live system — mlxconfig firmware-parameter write, NIC firmware burn, BFB reflash, NIC ↔ DPU mode flip, SR-IOV or device-emulation slot enable, kernel boot-parameter change (IOMMU, hugepages, VFIO), PCIe rebind / rescan / link-state flip, BlueField cold reboot, or remediation of a BlueField thermal shutdown. Wrap the change in pre-flight inventory, OOB reachability, a maintenance window, replica rehearsal, and rollback. Trigger on implicit phrasing: \"flip BlueField mode over SSH\", \"enable SR-IOV and reboot\", \"change an mlxconfig setting\", \"flash new NIC firmware\", \"burned firmware but mlxconfig shows old value\", \"BlueField thermal shutdown\". Not for read-only inventory or version queries (doca-version, doca-caps). Refuse orientation (doca-public-knowledge-map), install or env debug (doca-setup), and program-side debug (doca-debug, doca-programming-guide).\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1455,7 +1563,7 @@
     {
       "path": "skills/doca-programming-guide",
       "name": "doca-programming-guide",
-      "description": "Use this skill when the user is writing their first DOCA app or asking a library-agnostic programming question — picking a shipped sample to copy and modify, wiring pkg-config + meson (or FFI from Rust / Go / Python against the public C ABI), walking the Core lifecycle (create → configure → start → connect → use → stop → destroy), or decoding a DOCA_ERROR_*. Trigger on implicit phrasing: \"write my first DOCA program\", \"meson line for doca_rdma_*\", \"DOCA_ERROR_BAD_STATE on first call\", \"call DOCA from Rust\", \"built clean but nothing on the wire\". Refuse install / hugepages / pkg-config (doca-setup), docs or version lookup (doca-public-knowledge-map), and library-internal API work (matching library skill).\n",
+      "description": "Use this skill when the user is writing their first DOCA app or asking a library-agnostic programming question — picking a shipped sample to copy and modify, wiring pkg-config + meson (or FFI from Rust / Go / Python against the public C ABI), walking the Core lifecycle (create → configure → start → connect → use → stop → destroy), or decoding a DOCA_ERROR_*. Trigger on implicit phrasing: \"write my first DOCA program\", \"meson line for an app using several DOCA libraries\", \"DOCA_ERROR_BAD_STATE on first call\", \"call DOCA from Rust\", \"built clean but nothing on the wire\". Refuse install / hugepages / pkg-config (doca-setup), docs or version lookup (doca-public-knowledge-map), and one library's build, link or API work (that library's skill, e.g. doca-rdma).\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1467,7 +1575,7 @@
     {
       "path": "skills/doca-public-knowledge-map",
       "name": "doca-public-knowledge-map",
-      "description": "Use this skill to locate authoritative NVIDIA DOCA information without the source tree: the docs.nvidia.com page for a library/service/tool, which DOCA libraries are installed and at what version, a sample on disk or GitHub, a path under /opt/mellanox/doca, or a 404'd/renamed doc URL. Activate on implicit phrasing only when the conversation already names DOCA, BlueField, ConnectX, or /opt/mellanox. Do not activate for generic 'which version is installed' or 'where is the sample' questions with none of that context. Refuse and route elsewhere for hands-on programming, env prep, API tutorials, or hardware/firmware mutation — those belong to doca-programming-guide, doca-setup, the per-library skills, and doca-hardware-safety.\n",
+      "description": "Use this skill to locate authoritative NVIDIA DOCA information without the source tree: the docs.nvidia.com page for a library/service/tool, which DOCA libraries are installed and at what version, a sample on disk or GitHub, a path under /opt/mellanox/doca, or a 404'd/renamed doc URL. Activate on implicit phrasing only when the conversation already names DOCA, BlueField, ConnectX, or /opt/mellanox. Do not activate for generic 'which version is installed' or 'where is the sample' questions with none of that context. Also the entry point for products outside this bundle (DPF, SNAP and other DOCA microservices, BFB/BSP image builds, Network Operator): name them as out of scope and route to their official docs. Refuse hands-on programming, env prep, API tutorials, or hardware/firmware mutation — those belong to doca-programming-guide, doca-setup, the per-library skills, and doca-hardware-safety.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1503,7 +1611,7 @@
     {
       "path": "skills/doca-setup",
       "name": "doca-setup",
-      "description": "Use this skill when the user is dealing with the DOCA environment around their workload — verifying an install is healthy, preparing the build env (pkg-config, headers, LD_LIBRARY_PATH, hugepages, devlink, representors), debugging env-class failures, deciding container-vs-bare-metal deployment shape, or reaching a DOCA install from a host that doesn't have one yet via the NGC DOCA container Stage-1 fallback. Trigger even when the user does not explicitly mention \"DOCA setup\" — typical implicit phrasings include \"just got a BlueField, what now\", \"code is built, how to run it\", \"pkg-config can't find doca-flow\", \"no free 2048 kB hugepages\", \"representor X not found\", \"on a Mac and want to learn DOCA\". Refuse and route elsewhere for library API specifics (Flow pipes, RDMA queues), the modify-a-sample first-app workflow or DOCA_ERROR_* program-side debugging, and \"where is X documented\" knowledge-map questions — those belong to other skills.\n",
+      "description": "Use this skill when the user is dealing with the DOCA environment around their workload — verifying an install is healthy, preparing the build env (pkg-config, headers, LD_LIBRARY_PATH, hugepages, devlink, representors), debugging env-class failures, deciding container-vs-bare-metal deployment shape, or reaching a DOCA install from a host that doesn't have one yet via the NGC DOCA container Stage-1 fallback. Trigger even when the user does not explicitly mention \"DOCA setup\" — typical implicit phrasings include \"just got a BlueField, what now\", \"code is built, how to run it\", \"pkg-config can't find doca-flow\", \"no free 2048 kB hugepages\", \"representor X not found\", \"which DOCA libraries are on my server\", \"on a Mac and want to learn DOCA\". Refuse and route elsewhere for library API specifics (Flow pipes, RDMA queues), the modify-a-sample first-app workflow or DOCA_ERROR_* program-side debugging, and \"where is X documented\" knowledge-map questions — those belong to other skills.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1575,7 +1683,7 @@
     {
       "path": "skills/doca-structured-tools-contract",
       "name": "doca-structured-tools-contract",
-      "description": "Not for writing library code (name that library skill). Use this skill whenever another DOCA skill says \"prefer the structured tool per doca-structured-tools-contract\", or when the user wants a one-shot answer consolidating what multiple manual commands would produce — DOCA env / version / devices / capabilities / validate / host vs DPU state. Trigger even without the phrases \"structured tool\" or \"doca-env --json\" — typical phrasings include \"is there one command that tells me everything about my DOCA install\", \"what version is X capability available since\", \"every PF/VF/SF visible on this BlueField with PCIe address\", or \"will this pipe pass validate before commit\". Refuse and route elsewhere for general DOCA orientation, library API how-to, or install-from-scratch guidance — those belong to the per-library skill, doca-public-knowledge-map, or doca-setup.\n",
+      "description": "Not for writing library code (name that library skill). Use this skill whenever another DOCA skill says \"prefer the structured tool per doca-structured-tools-contract\", or when the user wants a one-shot answer consolidating what multiple manual commands would produce — DOCA env / version / devices / capabilities / validate / host vs DPU state. Trigger even without the phrases \"structured tool\" or \"env report as JSON\" — typical phrasings include \"is there one command that tells me everything about my DOCA install\", \"what version is X capability available since\", \"every PF/VF/SF visible on this BlueField with PCIe address\", or \"will this pipe pass validate before commit\". Refuse and route elsewhere for general DOCA orientation, library API how-to, or install-from-scratch guidance — those belong to the per-library skill, doca-public-knowledge-map, or doca-setup.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1683,7 +1791,7 @@
     {
       "path": "skills/doca-version",
       "name": "doca-version",
-      "description": "DOCA version handling: detect the installed release and validate the four-way match across pkg-config doca-common, applications/VERSION, doca_caps --version, and bfver/mlnx-release on BlueField; reason about NGC tags; look up whether a capability exists on this release; diagnose build-vs-runtime drift. Use this skill alongside doca-debug when a symptom smells of version skew: \"built but nothing on the wire\", \"undefined reference to a symbol the docs claim exists\", \"DOCA_ERROR_NOT_SUPPORTED at runtime\", \"what does latest mean for this tag\", or \"is my LTS still supported\". Once all four sources match, the component's build / run workflow belongs to its own library, service or tool skill. Refuse install / package choice (doca-setup), per-library API questions (matching library skill), DOCA_ERROR_* taxonomy (doca-programming-guide), and the general debug ladder (doca-debug).\n",
+      "description": "DOCA version handling: detect the installed release and validate the four-way match across pkg-config doca-common, applications/VERSION, doca_caps --version, and bfver/mlnx-release on BlueField; reason about NGC tags; look up whether a capability exists on this release; diagnose build-vs-runtime drift. Use this skill alongside doca-debug when a symptom smells of version skew: \"built but nothing on the wire\", \"undefined reference to a symbol the docs claim exists\", \"DOCA_ERROR_NOT_SUPPORTED at runtime\", \"which NGC tag should I pull\", \"what does latest mean for this tag\", or \"is my LTS still supported\". Once all four sources match, the component's build / run workflow belongs to its own library, service or tool skill. Refuse install / package choice (doca-setup), per-library API questions (matching library skill), DOCA_ERROR_* taxonomy (doca-programming-guide), and the general debug ladder (doca-debug).\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -2425,6 +2533,18 @@
       }
     },
     {
+      "path": "skills/ising-calibration-setup",
+      "name": "ising-calibration-setup",
+      "description": "Use when connecting to the NVIDIA Ising Calibration model via the hosted API or a self-hosted NIM. Covers auth, keys and connectivity checks only.",
+      "metadata": {
+        "product.primary": "Ising",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "quantum-computing",
+        "audience": "quantum_researcher,application_developer,devops_engineer,platform_engineer,developer",
+        "discovery.activity_tags": "get_started,configure,validate,troubleshoot,integrate"
+      }
+    },
+    {
       "path": "skills/jetson-build-source",
       "name": "jetson-build-source",
       "description": "Use when you need to rebuild the BSP overlay — DT, OOT modules, or kernel — from changes under bsp_sources/. Triggers: build bsp, rebuild dtb, rebuild kernel.",
@@ -2881,6 +3001,102 @@
       }
     },
     {
+      "path": "skills/kumo-custom-populations",
+      "name": "kumo-custom-populations",
+      "description": "Train with caller-supplied labels, weights and splits or score exact entity/anchor rows through Snowflake source tables using the local Kumo API. Use when generated populations do not represent the requested rows.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,ml_engineer,data_engineer,developer",
+        "discovery.activity_tags": "train,inference,configure,integrate,validate"
+      }
+    },
+    {
+      "path": "skills/kumo-data-science",
+      "name": "kumo-data-science",
+      "description": "Use for KumoAI graphs and predictive models on relational data in a warehouse, an object store or local files: inspect, visualize or export a graph's schema and relationships; train a model, score data with a trained one, explain its predictions, diagnose its training, publish, reload or retain it, train or score on custom labels or rows, or tune it. Covers churn, propensity, fraud, recommendation, forecasting and link prediction. For a new model it checks that the request names the data, outcome and time window, confirms the inferred tables and task, then generates one notebook or script; it runs it only when asked, in the notebook or as a host job. Also use it, before any general jobs or workspace skill, for a job, schedule, run or cluster that runs a Kumo notebook or scores a model published from one: creating, scheduling, pausing, submitting or debugging it.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,ml_engineer,data_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "train,inference,inspect,deploy,debug"
+      }
+    },
+    {
+      "path": "skills/kumo-graph-visualization",
+      "name": "kumo-graph-visualization",
+      "description": "Provide graph visuals in Kumo notebooks and SDK scripts, display or export relationships on request, and inspect Markdown schemas during model iteration.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,developer,ml_engineer,application_developer",
+        "discovery.activity_tags": "inspect,generate,convert,integrate"
+      }
+    },
+    {
+      "path": "skills/kumo-model-explanations",
+      "name": "kumo-model-explanations",
+      "description": "Inspect and interpret gradient attribution (including requests called radiant attribution), column analysis and sampled explanation subgraphs from Kumo training and batch prediction runs in Python. Locate the correct run's explanation artifacts, explain feature scores and cohorts, and identify missing or unsupported explanations without automatically rerunning work.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,ml_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "inspect,evaluate,assess,summarize,validate"
+      }
+    },
+    {
+      "path": "skills/kumo-model-persistence",
+      "name": "kumo-model-persistence",
+      "description": "Publish and reload Kumo models through the Snowflake registry, reconstruct compatible scoring inputs, and retain or retrieve run diagnostics and output files through a Snowflake stage. Use for saved-model scoring and artifact retention without retraining by default.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,ml_engineer,data_engineer,developer",
+        "discovery.activity_tags": "deploy,inference,package,recover,integrate"
+      }
+    },
+    {
+      "path": "skills/kumo-model-tuning",
+      "name": "kumo-model-tuning",
+      "description": "Configure a Kumo model plan for a user-defined task, including encoders, run mode, bounded experiments, sampling, optimization, architecture, metrics and refits. Preserve target and evaluation constraints and use existing diagnostics for comparisons.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "data_scientist,ml_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "configure,optimize,train,evaluate,compare"
+      }
+    },
+    {
+      "path": "skills/kumo-training-diagnostics",
+      "name": "kumo-training-diagnostics",
+      "description": "Evaluate an existing Kumo training run in a Python notebook using aggregate metrics, trial results, learning curves, refit evidence, and training progress. Use for model-quality questions or training diagnostics; inspect existing results without automatically tuning, rerunning, or deploying a model.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "data_scientist,ml_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "evaluate,inspect,measure,validate,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/kumoai-reference",
+      "name": "kumoai-reference",
+      "description": "Reference for translating a validated ML request into KumoAI graph configuration, PQL (predictive query language), and Kumo Predict SDK code. Normally loaded by the kumo-data-science skill after its intake checks pass, rather than invoked directly. Triggers: kumo graph, PQL, predictive query, kumo.Table, kumo.Graph, kumo.Trainer, kumo sdk.",
+      "metadata": {
+        "product.primary": "Kumo Engine",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,ml_engineer,data_engineer,developer",
+        "discovery.activity_tags": "generate,configure,train,inference,integrate"
+      }
+    },
+    {
       "path": "skills/launch-nemo-rl",
       "name": "launch-nemo-rl",
       "description": "Playbook for launching, monitoring, stopping, and debugging NeMo-RL recipes on a Kubernetes cluster via the nrl-k8s CLI. Covers ephemeral vs long-lived RayCluster modes, iterating on runs, and debugging hung or failed training jobs.",
@@ -2965,6 +3181,30 @@
       }
     },
     {
+      "path": "skills/modelopt-day0-release",
+      "name": "modelopt-day0-release",
+      "description": "Deterministic end-to-end driver for day-0 quantized-checkpoint releases — chains PTQ → evaluation → comparison with enforced gates between stages (the evaluation stage deploys the checkpoint itself), and returns a publish decision (ACCEPT / REGRESSION / INDETERMINATE / ANOMALOUS / INFEASIBLE). Use when the user asks to \"release a model at day-0\", \"quantize and validate model X is within N% of baseline and tell me if it's publishable\", or \"run the full day-0 workflow\". Do NOT use for single-stage requests — quantizing only (use modelopt-ptq), serving only (use modelopt-deployment), evaluating only (use modelopt-evaluation), or comparing two existing runs (use modelopt-compare-results).",
+      "metadata": {
+        "product.primary": "Model Optimizer",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,developer,devops_engineer,platform_engineer",
+        "discovery.activity_tags": "orchestrate,validate,optimize,evaluate,compare"
+      }
+    },
+    {
+      "path": "skills/modelopt-quant-recipe-search",
+      "name": "modelopt-quant-recipe-search",
+      "description": "Use when the user asks to find, search for, or optimize the best quantization recipe for a model, including direct requests like \"find the best quantization recipe and generate a PTQ checkpoint.\" Guides the multi-candidate loop: choose compute-vs-memory success metrics, select ModelOpt recipe baselines, design AutoQuant/manual recipe deltas, interpret sensitivity, and decide next candidates. Do NOT use for a single known PTQ recipe run (use modelopt-ptq), serving (use modelopt-deployment), creating/running evals (use modelopt-evaluation or modelopt-launching-evals), monitoring jobs (use modelopt-monitor), MLflow browsing (use modelopt-accessing-mlflow), or comparing completed baseline-vs-candidate scores only (use modelopt-compare-results).",
+      "metadata": {
+        "product.primary": "Model Optimizer",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "optimize,select,evaluate,benchmark,configure"
+      }
+    },
+    {
       "path": "skills/nemo-automodel-distributed-training",
       "name": "nemo-automodel-distributed-training",
       "description": "Guide for selecting and configuring distributed training strategies in NeMo AutoModel, including FSDP2, Megatron FSDP, DDP, and parallelism settings.",
@@ -3034,6 +3274,42 @@
         "catalog.subdomain": "agentic-ai",
         "audience": "application_developer,platform_engineer,ai_engineer,ml_engineer,devops_engineer",
         "discovery.activity_tags": "integrate,configure,validate,deploy,evaluate"
+      }
+    },
+    {
+      "path": "skills/nemo-gym-analyzing-results",
+      "name": "nemo-gym-analyzing-results",
+      "description": "Use when finished NeMo Gym evaluation results need explaining: whether a score change is real or noise, whether two runs or a run and a published number are comparable, what the confidence interval and task flips from gym eval compare mean, which tasks failed and why, and what to fix. Not for running, resuming or speeding up evaluations, adding benchmarks or metrics, choosing RL training tasks or fixing training, planning repeats before a run, or debugging crashed runs.",
+      "metadata": {
+        "product.primary": "NeMo Gym",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,ai_engineer,data_scientist,developer",
+        "discovery.activity_tags": "evaluate,compare,benchmark,troubleshoot,assess"
+      }
+    },
+    {
+      "path": "skills/nemo-gym-reward-profiling",
+      "name": "nemo-gym-reward-profiling",
+      "description": "Use when deciding which NeMo Gym tasks to train on with RL: collecting repeated rollouts with gym eval run, profiling their rewards with gym eval profile, reading per-task pass rates and reward spread, finding tasks that never or always pass, and reporting coverage honestly for partial runs. Not for benchmark scoring runs, comparing runs or explaining score gaps, planning benchmark repeats, or debugging crashed runs.",
+      "metadata": {
+        "product.primary": "NeMo Gym",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "profile,evaluate,select,train,measure"
+      }
+    },
+    {
+      "path": "skills/nemo-gym-run-and-babysit-eval",
+      "name": "nemo-gym-run-and-babysit-eval",
+      "description": "Take a NeMo Gym evaluation from a request to a trusted result: compose the eval config when none exists (by following add-model-eval-config, in the same task), submit it, let the resumable Slurm chain continue through walltime limits, preemption and node loss, inspect and recover the run with `gym eval resubmit --recover`, check health and the acceptance gates, and decide when to stop a chain or start a fresh run. The entry point for \"run evaluations on model Y on benchmark Z\", with or without a ready config. Not for building a benchmark or harness (use add-benchmark or add-harness). Triggered by: \"run the eval\", \"run evaluations on model Y on benchmark Z with serving params X\", \"submit this benchmark\", \"the job timed out\", \"the chain stopped\", \"resume the run\", \"recover the run\", \"is the run done\", \"inspect the run\", \"gate the score\", \"restart the evaluation\". Also covers local runs, existing API endpoints, supported agents and Gym task folders.\n",
+      "metadata": {
+        "product.primary": "NeMo Gym",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "agentic-ai",
+        "audience": "ml_engineer,ai_engineer,developer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "evaluate,benchmark,recover,orchestrate,monitor"
       }
     },
     {
@@ -3577,6 +3853,78 @@
       }
     },
     {
+      "path": "skills/nim-benchmark",
+      "name": "nim-benchmark",
+      "description": "Measures a running NIM endpoint, text or vision-language, for speed with AIPerf and for accuracy with NeMo Gym, against an optional baseline, behind an approved plan id. Use when asked to benchmark a NIM, measure its latency or throughput, or check its accuracy.",
+      "metadata": {
+        "product.primary": "NIM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,developer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "benchmark,measure,evaluate,compare,validate"
+      }
+    },
+    {
+      "path": "skills/nim-deploy",
+      "name": "nim-deploy",
+      "description": "Deploys and verifies NVIDIA NIM LLMs with Docker, Helm (nim-llm) or the NIM Operator. Use when someone asks to deploy, render, apply, check, troubleshoot, stop or clean up a NIM image on a GPU host or Kubernetes cluster, or asks to free GPUs on such a host by stopping, killing or removing what uses them.",
+      "metadata": {
+        "product.primary": "NIM",
+        "classification.category.primary": "infrastructure",
+        "catalog.subdomain": "inference-ai",
+        "audience": "devops_engineer,platform_engineer,solutions_architect,ai_engineer,ml_engineer",
+        "discovery.activity_tags": "deploy,configure,validate,troubleshoot,operate"
+      }
+    },
+    {
+      "path": "skills/nim-select",
+      "name": "nim-select",
+      "description": "Checks if an NVIDIA NIM fits a GPU host or cluster before a pull, never from memory; lists models that fit; picks the NGC or China distributor image, tag and profile. Use when asked which NIM or profile to use, what fits these GPUs, if a model can run here, or to pull one to test fit. Not to deploy.",
+      "metadata": {
+        "product.primary": "NIM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "platform_engineer,devops_engineer,solutions_architect,ai_engineer,developer",
+        "discovery.activity_tags": "select,validate,inspect,configure,test"
+      }
+    },
+    {
+      "path": "skills/nim-smoke-check",
+      "name": "nim-smoke-check",
+      "description": "Tests which features of a running NVIDIA NIM LLM or VLM work, local, Kubernetes or hosted: health, chat, streaming, tools, reasoning, JSON schema, images, concurrency. Use when asked to smoke test or smoke check a NIM or its URL, or why a feature fails (before a restart or fix), or after a deploy.",
+      "metadata": {
+        "product.primary": "NIM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "devops_engineer,platform_engineer,ai_engineer,ml_engineer,developer",
+        "discovery.activity_tags": "test,validate,troubleshoot,debug,deploy"
+      }
+    },
+    {
+      "path": "skills/nim-tune",
+      "name": "nim-tune",
+      "description": "Tunes a running vLLM-backed NVIDIA NIM's runtime settings on measured AIPerf evidence, one setting per candidate, against the untuned NIM, on the NIM Operator or Docker. Use when asked to tune or speed up a NIM's engine settings or speculative decoding for a GPU budget, workload and latency target, or to pick or recommend the fastest configuration that still meets a latency target (never one that breaks it).",
+      "metadata": {
+        "product.primary": "NIM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,platform_engineer,devops_engineer,solutions_architect",
+        "discovery.activity_tags": "optimize,benchmark,configure,measure,select"
+      }
+    },
+    {
+      "path": "skills/nixl-docs",
+      "name": "nixl-docs",
+      "description": "Find and read NIXL documentation for APIs, architecture, backends, installation and builds, environment variables, telemetry, troubleshooting, examples, benchmarks, and contribution.",
+      "metadata": {
+        "product.primary": "Inference Xfer Library (NIXL)",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "inference-ai",
+        "audience": "developer,application_developer,platform_engineer,devops_engineer,ai_engineer",
+        "discovery.activity_tags": "get_started,troubleshoot,configure,benchmark,contribute"
+      }
+    },
+    {
       "path": "skills/nsight-port-cpu-to-gpu",
       "name": "nsight-port-cpu-to-gpu",
       "description": "Guide an agent through GPU-accelerating a codebase: setup interview, flavor-specific translation (Fortran OpenACC, Fortran OpenMP, C++ CUDA, C++ Kokkos), and NVIDIA Nsight Systems (nsys) profile-guided orchestration. Use when porting HPC applications to GPU. Do not use for porting or optimizing  individual standalone kernels.",
@@ -3673,6 +4021,18 @@
       }
     },
     {
+      "path": "skills/nv-reason-pathwsi",
+      "name": "nv-reason-pathwsi",
+      "description": "Run NV-Reason-PathWSI inference on user-provided PNG/JPEG pathology patches or tiles for engineering and research workflows. Not for diagnosis, treatment, clinical reporting, or whole-slide files.",
+      "metadata": {
+        "product.primary": "MONAI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "application_developer,ai_engineer,ml_engineer,research_academic,research_non_academic",
+        "discovery.activity_tags": "inference,generate,inspect,evaluate"
+      }
+    },
+    {
       "path": "skills/nv-segment-ct",
       "name": "nv-segment-ct",
       "description": "Used for running NV-Segment-CT VISTA3D on CT NIfTI volumes and recording label-map evidence.",
@@ -3718,6 +4078,42 @@
         "catalog.subdomain": "simulation-modeling",
         "audience": "simulation_engineer,research_academic,hpc_developer,ml_engineer,developer",
         "discovery.activity_tags": "train,fine_tune,optimize,generate,integrate"
+      }
+    },
+    {
+      "path": "skills/nvat-corim-attestation",
+      "name": "nvat-corim-attestation",
+      "description": "Use when collecting CMW evidence or performing GPU attestation with the NVIDIA Attestation SDK CoRIM verifier, selecting an appraisal policy, or interpreting EAR results from nvattest.",
+      "metadata": {
+        "product.primary": "Attestation",
+        "classification.category.primary": "infrastructure",
+        "catalog.subdomain": "cybersecurity",
+        "audience": "security_engineer,platform_engineer,devops_engineer,developer",
+        "discovery.activity_tags": "validate,assess,select,inspect,configure"
+      }
+    },
+    {
+      "path": "skills/nvat-install-and-guide",
+      "name": "nvat-install-and-guide",
+      "description": "Use when installing or upgrading the NVIDIA Attestation SDK (NVAT or nvattest), checking platform compatibility, or answering questions about its CLI, C API, or Rust bindings from official documentation.",
+      "metadata": {
+        "product.primary": "Attestation",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "cybersecurity",
+        "audience": "security_engineer,application_developer,platform_engineer,devops_engineer,developer",
+        "discovery.activity_tags": "get_started,configure,integrate,validate,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/nvat-troubleshooting",
+      "name": "nvat-troubleshooting",
+      "description": "Use when NVAT installation, linking, evidence collection, CoRIM appraisal, EAR verification, or relying-party policy fails, or when investigating runtime versus reference measurements, measurement indices, and OID meanings.",
+      "metadata": {
+        "product.primary": "Attestation",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "cybersecurity",
+        "audience": "security_engineer,developer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "troubleshoot,debug,validate,inspect,configure"
       }
     },
     {
@@ -3855,7 +4251,7 @@
     {
       "path": "skills/nvidia-ontology-management",
       "name": "nvidia-ontology-management",
-      "description": "Model and publish semantic definitions in Auto Ontology. Use for terms, relationships, measures, imports, and governed results—not deployment or querying.",
+      "description": "Model and publish Auto Ontology semantics. Use for terms, relationships, measures, imports, MCP write requests, and governed results; not deployment or querying.",
       "metadata": {
         "product.primary": "Auto Ontology",
         "classification.category.primary": "developer_tools",
@@ -3867,7 +4263,7 @@
     {
       "path": "skills/nvidia-ontology-query",
       "name": "nvidia-ontology-query",
-      "description": "Query Auto Ontology and validate generated SQL, rows, and answers. Use for MCP or REST access, readiness, authentication, conversations, and grounded questions.",
+      "description": "Query Auto Ontology and validate what it returns. Use for MCP or REST access, readiness, auth, conversations, empty or unanswered ask_question results, and checking generated SQL and rows for wrong measures, units, populations, lineage, joins, source columns, or truncation.",
       "metadata": {
         "product.primary": "Auto Ontology",
         "classification.category.primary": "developer_tools",
@@ -4393,6 +4789,18 @@
       }
     },
     {
+      "path": "skills/sdm-tabular-prediction",
+      "name": "sdm-tabular-prediction",
+      "description": "Runs single-table classification and regression with NVIDIA Structured Data Models (SDM), a PyTorch-native library. Defaults to KumoTabular, a pretrained tabular foundation model. Use for in-context prediction from labeled tables, including holdout evaluation, batch scoring, and exporting predictions.",
+      "metadata": {
+        "product.primary": "Structured Data Models",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,ml_engineer,ai_engineer,developer",
+        "discovery.activity_tags": "inference,classify,evaluate,generate"
+      }
+    },
+    {
       "path": "skills/skill-card-generator",
       "name": "skill-card-generator",
       "description": "Use only to generate or update a governance skill card for a specified existing agent skill directory. Do not use for explaining, listing, comparing, or discussing skill capabilities.",
@@ -4527,7 +4935,7 @@
     {
       "path": "skills/tao-finetune-cosmos-embed",
       "name": "tao-finetune-cosmos-embed",
-      "description": "Cosmos-Embed1 video-text embedding for text-to-video retrieval, video-to-video search, semantic deduplication, and fine-tuning. Use when the user asks to \"fine-tune Cosmos-Embed1\", \"run cosmos-embed inference\", \"export Cosmos-Embed1\", \"embed videos\", or \"search videos with text\".",
+      "description": "Cosmos-Embed1 video-text embedding for text-to-video retrieval, video-to-video search, semantic deduplication, and LoRA fine-tuning. Use when the user asks to \"fine-tune Cosmos-Embed1\", \"LoRA fine-tune Cosmos-Embed1 on PhysicalAI-Event-Videos\", \"train Cosmos-Embed1 on vad_r1_chunks manifests\", \"score the text-to-video retrieval benchmark during training\", \"run cosmos-embed inference\", \"export Cosmos-Embed1 to ONNX\", \"embed videos\", or \"search videos with text\".",
       "metadata": {
         "product.primary": "TAO Toolkit",
         "classification.category.primary": "ai_and_machine_learning",
@@ -4971,7 +5379,7 @@
     {
       "path": "skills/tao-token-efficient-execution",
       "name": "tao-token-efficient-execution",
-      "description": "Token-efficient execution kit for repeated TAO agentic workflows. Compiles a skill into stage cards once (with a strong model), then executes them forever in fresh, small headless sessions coordinated by a bash driver — measured 67-91% token reduction and 3-5x lower peak context vs one long conversation. Use when a TAO workflow will be run repeatedly, when token cost matters, when the target model has a small context window, or on trigger phrases like \"token efficient\", \"reduce token cost\", \"card pack\", \"stage cards\", \"run this workflow on a small model\", \"compile this skill into cards\".",
+      "description": "Token-efficient execution kit for repeated TAO agentic workflows. Compiles a skill into stage cards once (with a strong model), then executes them forever in fresh, small headless sessions coordinated by a bash driver — measured 74-91% token reduction and 4-5x lower peak context vs one long conversation. Use when a TAO workflow will be run repeatedly, when token cost matters, when the target model has a small context window, or on trigger phrases like \"token efficient\", \"reduce token cost\", \"card pack\", \"stage cards\", \"run this workflow on a small model\", \"compile this skill into cards\".",
       "metadata": {
         "product.primary": "TAO Toolkit",
         "classification.category.primary": "developer_tools",
@@ -5461,6 +5869,54 @@
       }
     },
     {
+      "path": "skills/triton-onnx-model-repository",
+      "name": "triton-onnx-model-repository",
+      "description": "Deploy a user's ONNX file as a working Triton Inference Server endpoint, end to end. Use when the user has a .onnx file and wants it served, wants a config.pbtxt generated from the ONNX graph, or wants to debug a Triton load or inference failure on an ONNX model. Use triton-pytorch-model-repository for .pt files and triton-tensorrt-model-repository for .plan engines.",
+      "metadata": {
+        "product.primary": "Triton Inference Server",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,devops_engineer,application_developer,platform_engineer",
+        "discovery.activity_tags": "deploy,configure,debug,inference,validate"
+      }
+    },
+    {
+      "path": "skills/triton-pytorch-model-repository",
+      "name": "triton-pytorch-model-repository",
+      "description": "Deploy a user's PyTorch model as a working Triton Inference Server endpoint, end to end. Use when the user has a TorchScript .pt file or a PT2 archive (.pt2 from torch.export + AOT Inductor) and wants it served, wants a config.pbtxt written from scratch, or wants to debug a Triton load or inference failure on a PyTorch model. Use triton-onnx-model-repository for .onnx files and triton-tensorrt-model-repository for .plan engines.",
+      "metadata": {
+        "product.primary": "Triton Inference Server",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,application_developer,devops_engineer,platform_engineer",
+        "discovery.activity_tags": "deploy,configure,inference,debug,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/trtllm-serve-config-guide",
+      "name": "trtllm-serve-config-guide",
+      "description": "Generate a source-backed starting `trtllm-serve --config` YAML for basic aggregate single-node PyTorch serving, aligned with checked-in TensorRT-LLM configs and deployment docs. Preserves explicit latency / balanced / throughput objectives. Excludes disaggregated, multi-node, and non-MTP speculative configs.",
+      "metadata": {
+        "product.primary": "TensorRT-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,platform_engineer,devops_engineer,developer",
+        "discovery.activity_tags": "configure,deploy,inference,optimize,generate"
+      }
+    },
+    {
+      "path": "skills/vss-ask-video",
+      "name": "vss-ask-video",
+      "description": "Use this skill when answering a question about previously analyzed or freshly scoped VSS video, or when reading a stored VSS memory job or record by id, or whenever a question should be answered by running the `vss memory introspect` command. Route through hot context, agent Markdown notes, `vss memory get` or `vss memory query`, `vss memory introspect`, or an exact-window `vss vlm run`. Not for video retrieval or metadata-answerable questions.",
+      "metadata": {
+        "product.primary": "Video Search and Summarization (VSS)",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,ai_engineer,ml_engineer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "inspect,summarize,inference,operate,extract"
+      }
+    },
+    {
       "path": "skills/vss-build-vision-ai",
       "name": "vss-build-vision-ai",
       "description": "Add agent-ready vision capabilities — dense captioning, detection, search, alerting, summarization — to an agent or application through a customizable, self-contained vision stack built on the NVIDIA VSS Blueprint. Use this skill when a developer or agent wants to give their app vision: pick capabilities via guided intake (\"build a vision agent\", \"add vision capabilities\") or describe them in natural language (\"create a profile for streaming dense captioning\", \"add agentic search to my base deployment\", \"deploy warehouse 3d\"). Route, compose, configure, and deploy stock base, alerts, LVS, search developer profiles, or the warehouse industry profile and lean custom combinations expressed as delta overlays using one current developer profile as the Foundation. Not for operating a stack that is already deployed — searching, asking about a video, summarizing, managing alerts, or generating a report — and not for deploying a single microservice on its own; use the matching vss-* skill for those.",
@@ -5470,6 +5926,66 @@
         "catalog.subdomain": "vision-ai",
         "audience": "application_developer,ai_engineer,solutions_architect,devops_engineer,platform_engineer",
         "discovery.activity_tags": "orchestrate,configure,deploy,integrate,generate"
+      }
+    },
+    {
+      "path": "skills/vss-generate-video-report",
+      "name": "vss-generate-video-report",
+      "description": "Use this skill when producing a VSS analysis report — Mode A per-clip VLM, Mode B incident-range via video-analytics, Mode C SOP compliance via the SOP tools. Not for standalone video summarization, real-time alerts or ad-hoc Q&A.",
+      "metadata": {
+        "product.primary": "Video Search and Summarization (VSS)",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,production_operator,solutions_architect,ai_engineer",
+        "discovery.activity_tags": "generate,summarize,synthesize,assess,extract"
+      }
+    },
+    {
+      "path": "skills/vss-generate-video-report-rag",
+      "name": "vss-generate-video-report-rag",
+      "description": "Generates VSS video summary reports with LVS HITL and optional Enterprise RAG document grounding. Trigger when the user asks for a frag/RAG-assisted video report, knowledge-enhanced analysis, or Enterprise RAG context in a video summary.",
+      "metadata": {
+        "product.primary": "Video Search and Summarization (VSS)",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,ai_engineer,solutions_architect,ml_engineer,developer",
+        "discovery.activity_tags": "summarize,generate,inference,integrate,configure"
+      }
+    },
+    {
+      "path": "skills/vss-query-analytics",
+      "name": "vss-query-analytics",
+      "description": "Query read-only video analytics with `vss analytics` for incidents, occupancy metrics, average speed, places, and analytics sensors. Load this skill for video-analytics questions about these records and metrics, including requests asking which skill to use for analytics. Not for live VLM, incident-range narrative reports, deployment, or alert-rule management.",
+      "metadata": {
+        "product.primary": "Video Search and Summarization (VSS)",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,production_operator,ai_engineer",
+        "discovery.activity_tags": "inspect,measure,monitor,operate,extract"
+      }
+    },
+    {
+      "path": "skills/vss-search-archive",
+      "name": "vss-search-archive",
+      "description": "Use this skill to search archived VSS video or indexed live RTSP camera streams already registered in a configured deployment — by natural-language, similarity, attribute, object-ID, or lexical tag query — and for follow-up questions about displayed search results or their verification. For fresh clip Q&A use vss-ask-video; for full-recording summaries use vss-summarize-video; for source ingestion/deletion use vss-manage-video-io-storage; for deployment use vss-build-vision-ai. Route those requests to the named workflow without loading this skill, including when media, the CLI, or the deployment is unavailable. Not for live captioning.",
+      "metadata": {
+        "product.primary": "Video Search and Summarization (VSS)",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,production_operator,ai_engineer,solutions_architect",
+        "discovery.activity_tags": "inspect,extract,inference,operate,validate"
+      }
+    },
+    {
+      "path": "skills/vss-summarize-video",
+      "name": "vss-summarize-video",
+      "description": "Use when summarizing a recorded video through HITL-gated LVS, falling back to `vss vlm run` when LVS is not ready. Not for reports, archive search, or live RTSP captioning.",
+      "metadata": {
+        "product.primary": "Video Search and Summarization (VSS)",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,ai_engineer,production_operator,devops_engineer",
+        "discovery.activity_tags": "summarize,inference,operate,integrate"
       }
     },
     {
@@ -5506,6 +6022,213 @@
         "catalog.subdomain": "gpu-development",
         "audience": "simulation_engineer,application_developer,hpc_developer,developer,robotics_developer",
         "discovery.activity_tags": "evaluate,benchmark,profile,optimize,assess"
+      }
+    }
+  ],
+  "plugins": [
+    {
+      "name": "nvidia-doca",
+      "path": "plugins/nvidia-doca",
+      "source": "components.d/doca.yml",
+      "description": "NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices.",
+      "skills": [
+        "skills/doca-aes-gcm",
+        "skills/doca-argp",
+        "skills/doca-argus",
+        "skills/doca-bare-metal-deployment",
+        "skills/doca-bench",
+        "skills/doca-bf3-deployment",
+        "skills/doca-bf4-deployment",
+        "skills/doca-caps",
+        "skills/doca-comch",
+        "skills/doca-comm-channel-admin",
+        "skills/doca-common",
+        "skills/doca-compress",
+        "skills/doca-container-deployment",
+        "skills/doca-debug",
+        "skills/doca-devemu",
+        "skills/doca-dma",
+        "skills/doca-dms",
+        "skills/doca-dpa",
+        "skills/doca-dpdk-bridge",
+        "skills/doca-dts",
+        "skills/doca-erasure-coding",
+        "skills/doca-eth",
+        "skills/doca-firefly",
+        "skills/doca-flow",
+        "skills/doca-flow-tune",
+        "skills/doca-gpunetio",
+        "skills/doca-hardware-safety",
+        "skills/doca-mgmt",
+        "skills/doca-ngauge",
+        "skills/doca-pcc",
+        "skills/doca-pcc-counters",
+        "skills/doca-perftest",
+        "skills/doca-pipeline-language-developer-tools",
+        "skills/doca-programming-guide",
+        "skills/doca-public-knowledge-map",
+        "skills/doca-rdma",
+        "skills/doca-rmax",
+        "skills/doca-setup",
+        "skills/doca-sha",
+        "skills/doca-sha-offload-engine",
+        "skills/doca-socket-relay",
+        "skills/doca-spcx-cc",
+        "skills/doca-sta",
+        "skills/doca-structured-tools-contract",
+        "skills/doca-telemetry",
+        "skills/doca-telemetry-exporter",
+        "skills/doca-telemetry-traceback-application",
+        "skills/doca-telemetry-utils",
+        "skills/doca-upgrade",
+        "skills/doca-urom",
+        "skills/doca-urom-svc",
+        "skills/doca-verbs",
+        "skills/doca-version"
+      ],
+      "metadata": {
+        "classification.category.primary": "infrastructure",
+        "product.primary": [
+          "DOCA"
+        ],
+        "audience": "application_developer,developer,devops_engineer,platform_engineer"
+      }
+    },
+    {
+      "name": "nvidia-nvflare",
+      "path": "plugins/nvidia-nvflare",
+      "source": "components.d/nvflare.yml",
+      "description": "NVIDIA FLARE skills for federated learning conversion, job diagnosis, federated statistics, and Auto-FL optimization and reporting.",
+      "skills": [
+        "skills/nvflare-autofl",
+        "skills/nvflare-autofl-report",
+        "skills/nvflare-convert-huggingface",
+        "skills/nvflare-convert-lightning",
+        "skills/nvflare-convert-pytorch",
+        "skills/nvflare-diagnose-job",
+        "skills/nvflare-fed-stats",
+        "skills/nvflare-orient",
+        "skills/nvflare-shared"
+      ],
+      "metadata": {
+        "classification.category.primary": "ai_and_machine_learning",
+        "product.primary": [
+          "NVIDIA FLARE"
+        ],
+        "audience": "ai_engineer,developer,ml_engineer"
+      }
+    },
+    {
+      "name": "nvidia-skills",
+      "path": "plugins/nvidia-skills",
+      "source": "plugins.d/nvidia-skills.yml",
+      "description": "Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows.",
+      "skills": [
+        "skills/nvidia-skill-finder"
+      ],
+      "metadata": {
+        "classification.category.primary": "developer_tools",
+        "product.primary": [
+          "Learning"
+        ],
+        "audience": "ai_engineer,application_developer,developer,platform_engineer,solutions_architect"
+      }
+    },
+    {
+      "name": "nvidia-tao-toolkit",
+      "path": "plugins/nvidia-tao-toolkit",
+      "source": "components.d/tao-toolkit.yml",
+      "description": "NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution.",
+      "skills": [
+        "skills/paidf-cosmos-predict",
+        "skills/tao-analyze-changenet-rca",
+        "skills/tao-analyze-detection-kpi",
+        "skills/tao-analyze-gaps-od-map",
+        "skills/tao-analyze-gaps-visual-changenet",
+        "skills/tao-analyze-gaps-vlm-bcq",
+        "skills/tao-artifacts",
+        "skills/tao-convert-dataset-format",
+        "skills/tao-data-io",
+        "skills/tao-finetune-anomalygennext",
+        "skills/tao-finetune-clip",
+        "skills/tao-finetune-cosmos-embed",
+        "skills/tao-finetune-cosmos-reason",
+        "skills/tao-finetune-huggingface-model",
+        "skills/tao-finetune-kumo-anomaly",
+        "skills/tao-finetune-kumo-forecast",
+        "skills/tao-finetune-video-clip",
+        "skills/tao-generate-anomalies",
+        "skills/tao-generate-image-embeddings",
+        "skills/tao-generate-image-grounding",
+        "skills/tao-generate-od-defects",
+        "skills/tao-generate-referring-expressions",
+        "skills/tao-generate-video-reasoning-annotations",
+        "skills/tao-launch-workflow",
+        "skills/tao-list-capabilities",
+        "skills/tao-mine-aoi-images",
+        "skills/tao-mine-nearest-neighbors",
+        "skills/tao-mine-od-images",
+        "skills/tao-port-huggingface-model",
+        "skills/tao-prepare-anomalygennext-inputs",
+        "skills/tao-route-visual-changenet-samples",
+        "skills/tao-run-automl",
+        "skills/tao-run-automl-deft-pipeline",
+        "skills/tao-run-deft-aoi",
+        "skills/tao-run-deft-aoi-cosmos3",
+        "skills/tao-run-deft-cr-its-mining",
+        "skills/tao-run-deft-object-detection",
+        "skills/tao-run-deft-od-aoi",
+        "skills/tao-run-deft-pas",
+        "skills/tao-run-dinov3-ssl-deft",
+        "skills/tao-run-inference-service",
+        "skills/tao-run-on-brev",
+        "skills/tao-run-on-docker",
+        "skills/tao-run-on-kubernetes",
+        "skills/tao-run-on-slurm",
+        "skills/tao-run-on-virtualenv",
+        "skills/tao-setup",
+        "skills/tao-setup-nvidia-gpu-host",
+        "skills/tao-token-efficient-execution",
+        "skills/tao-train-action-recognition",
+        "skills/tao-train-bevfusion",
+        "skills/tao-train-centerpose",
+        "skills/tao-train-codetr",
+        "skills/tao-train-deformable-detr",
+        "skills/tao-train-depth-anything-v2",
+        "skills/tao-train-dino",
+        "skills/tao-train-dinov3",
+        "skills/tao-train-fast-foundation-stereo",
+        "skills/tao-train-foundation-stereo",
+        "skills/tao-train-grounding-dino",
+        "skills/tao-train-image-classification",
+        "skills/tao-train-mask-auto-encoder",
+        "skills/tao-train-mask-auto-label",
+        "skills/tao-train-mask-grounding-dino",
+        "skills/tao-train-mask2former",
+        "skills/tao-train-metric-learning-recognition",
+        "skills/tao-train-nvdinov2",
+        "skills/tao-train-nvpanoptix3d",
+        "skills/tao-train-ocdnet",
+        "skills/tao-train-ocrnet",
+        "skills/tao-train-oneformer",
+        "skills/tao-train-optical-inspection",
+        "skills/tao-train-pointpillars",
+        "skills/tao-train-pose-classification",
+        "skills/tao-train-reid",
+        "skills/tao-train-rtdetr",
+        "skills/tao-train-segformer",
+        "skills/tao-train-single-step",
+        "skills/tao-train-sparse4d",
+        "skills/tao-train-visual-changenet",
+        "skills/tao-validate-dataset-format",
+        "skills/tao-validate-recipe-transfer"
+      ],
+      "metadata": {
+        "classification.category.primary": "ai_and_machine_learning",
+        "product.primary": [
+          "TAO Toolkit"
+        ],
+        "audience": "ai_engineer,data_scientist,developer,ml_engineer"
       }
     }
   ]

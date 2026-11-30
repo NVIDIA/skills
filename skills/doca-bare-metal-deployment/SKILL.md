@@ -1,26 +1,11 @@
 ---
 license: Apache-2.0
 name: doca-bare-metal-deployment
-description: >
-  Running a DOCA-linked binary directly on the hardware, with no container
-  or kubelet: on host x86 with a BlueField NIC over PCIe, or bare-metal on
-  BlueField Arm. Use this skill for launching and supervising it (direct, tmux,
-  systemd), and when it "exits 1 right after launch", "systemd keeps
-  restarting it", reports "no matching device on the BF", or the BlueField
-  itself is unhealthy: "bfb-install exited 0 but DPU is dead", "ping
-  192.168.100.2 works but ssh fails", "host PFs aren't showing netdevs".
-  Refuse service containers under kubelet (doca-container-deployment).
-  Covers PCI/NUMA/CPU/IRQ binding, co-tenant isolation
-  (cgroup-v2/netns/numactl), a seven-layer error taxonomy, platform
-  lifecycle (BFB install, RShim/TMFIFO, host PF rebind, post-BFB recovery)
-  and a six-state BlueField lifecycle classifier. Destructive firmware
-  burn / mlxconfig set requires explicit confirmation via
-  doca-hardware-safety; library APIs, env prep, and build use other
-  skills.
+description: "Running a DOCA-linked binary directly on the hardware, with no container or kubelet: on host x86 with a BlueField NIC over PCIe, or bare-metal on BlueField Arm. Use this skill for launching and supervising it (direct, tmux, systemd), and when it \"exits 1 right after launch\", \"systemd keeps restarting it\", reports \"no matching device on the BF\", or the BlueField itself is unhealthy: \"bfb-install exited 0 but DPU is dead\", \"ping 192.168.100.2 works but ssh fails\", \"host PFs aren't showing netdevs\". Refuse service containers under kubelet (doca-container-deployment). Covers PCI/NUMA/CPU/IRQ binding, co-tenant isolation (cgroup-v2/netns/numactl), a seven-layer error taxonomy, platform lifecycle (BFB install, RShim/TMFIFO, host PF rebind, post-BFB recovery) and a six-state BlueField lifecycle classifier. If container vs bare metal is not decided yet, start with doca-setup. Firmware burn / mlxconfig set: doca-hardware-safety; APIs, env prep and build: other skills.\n"
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
-  doca_version: "3.5"
+  doca_version: "3.6"
   tags:
     - doca
     - deployment
@@ -33,6 +18,8 @@ compatibility: >
 ---
 
 # DOCA bare-metal deployment
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Examples
 

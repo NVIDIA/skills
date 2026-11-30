@@ -17,21 +17,24 @@ description: >
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
-  doca_version: "3.5"
+  doca_version: "3.6"
   tags:
     - doca
     - telemetry
     - tools
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with the Telemetry optional component and a
-  BlueField DPU visible to DOCA on a known PCI address. Invokes
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) with the Telemetry optional component and a BlueField DPU
+  visible to DOCA on a known PCI address. Invokes
   /opt/mellanox/doca/tools/doca_telemetry_utils; per-device probe
   typically requires elevated privileges. The validation steps require a
   live DOCA install.
 ---
 
 # DOCA Telemetry Utils
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Examples
 

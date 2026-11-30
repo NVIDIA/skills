@@ -9,6 +9,13 @@
       "last_modified": "2026-10-15"
     },
     {
+      "name": "accelerated-computing-cugraph",
+      "path": "skills/accelerated-computing-cugraph",
+      "content_digest": "sha256:312361e87a0e771d0add8e057af2b4dc8d1a0708fae5ec979785f0b7ca3b18cc",
+      "last_commit": "1fdcda61cdc7e994d2cd6683e77e62d5e02246fd",
+      "last_modified": "2026-11-30"
+    },
+    {
       "name": "ambient-healthcare-agent-with-nemotron-voice-agent",
       "path": "skills/ambient-healthcare-agent-with-nemotron-voice-agent",
       "content_digest": "sha256:24537301b005d7016223c050b8a444c888764eedad76d96958ec6b52d483415d",
@@ -42,6 +49,27 @@
       "content_digest": "sha256:3335500eaec1cc41912bc0664b6ab21e7f4e8764a93c482f846288a4a8b0ace1",
       "last_commit": "de3c29225040d96960f77c327d9c5eef0a1acdba",
       "last_modified": "2026-07-14"
+    },
+    {
+      "name": "bioir-bench-perf-oss",
+      "path": "skills/bioir-bench-perf-oss",
+      "content_digest": "sha256:4c81eb711b97429642cb0044d897cc05a084261477095ae2f6610945e896498c",
+      "last_commit": "b0df5dac090cd4da8fc360fc88de63449974b4a7",
+      "last_modified": "2026-11-30"
+    },
+    {
+      "name": "bioir-make-data-pipeline",
+      "path": "skills/bioir-make-data-pipeline",
+      "content_digest": "sha256:081fc981e9464556d6cfd139ca79482fd1497856241f47322571f997b3cd1f68",
+      "last_commit": "b0df5dac090cd4da8fc360fc88de63449974b4a7",
+      "last_modified": "2026-11-30"
+    },
+    {
+      "name": "bioir-model-onboard",
+      "path": "skills/bioir-model-onboard",
+      "content_digest": "sha256:8a15e6da5a554fbc7b5d6c27bf6090a5cae41b236fad9af4f2cd2f1d2fb0d153",
+      "last_commit": "979f975e5c1ef7969402085be05902f216b841ac",
+      "last_modified": "2026-11-18"
     },
     {
       "name": "bionemo-boltz2-nim",
@@ -119,6 +147,41 @@
       "content_digest": "sha256:dfe85a932a7b168e7dd829968e51e2c7a06ada544c51f78ff2e7e4137c0e6a95",
       "last_commit": "00ce147f35ce48f84ab482b38ecb911bc93783dd",
       "last_modified": "2026-11-04"
+    },
+    {
+      "name": "bionemo-cupotential-benchmark",
+      "path": "skills/bionemo-cupotential-benchmark",
+      "content_digest": "sha256:f525ba92472444d88131e473921805c41d09ca61f6d381a9c6fe1de51a87ebe2",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
+    },
+    {
+      "name": "bionemo-cupotential-custom-potentials",
+      "path": "skills/bionemo-cupotential-custom-potentials",
+      "content_digest": "sha256:589fdc9d5d0a4313523cc6f2b568cf8a7d4f2dd21df4bf1da38e32205699bd29",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
+    },
+    {
+      "name": "bionemo-cupotential-install",
+      "path": "skills/bionemo-cupotential-install",
+      "content_digest": "sha256:f5a26555acdec58a72b8057bc518fca6c35ce71047a549ecb1c0bfa210bd1902",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
+    },
+    {
+      "name": "bionemo-cupotential-openmm",
+      "path": "skills/bionemo-cupotential-openmm",
+      "content_digest": "sha256:86628efc2023a2ddb871a711e883f0921d7503fd43c7f7b80c19f9648d8e9b2e",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
+    },
+    {
+      "name": "bionemo-cupotential-validate",
+      "path": "skills/bionemo-cupotential-validate",
+      "content_digest": "sha256:20b8072dc5178944a8385588d311e43bd896d207d862b79f71d354a09924f253",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "bionemo-diffdock-nim",
@@ -282,6 +345,13 @@
       "last_modified": "2026-10-01"
     },
     {
+      "name": "cccl",
+      "path": "skills/cccl",
+      "content_digest": "sha256:bd846f9a43616141161ba256da9a3496f84dacd51a54849bc0316cf3c0fec9ec",
+      "last_commit": "71e61c7209cb4ca64cba247a7d20a5438b30aef5",
+      "last_modified": "2026-11-24"
+    },
+    {
       "name": "cdf-anomalygen",
       "path": "skills/cdf-anomalygen",
       "content_digest": "sha256:fc4b97ef691f743201f95e6e5b80c1b67dbc961ff4a201f836b6275eba1c53cd",
@@ -429,11 +499,25 @@
       "last_modified": "2026-10-19"
     },
     {
+      "name": "convert-hf-to-te",
+      "path": "skills/convert-hf-to-te",
+      "content_digest": "sha256:91ae36f2cc0dc69a546e17f370dd5619baba9590aeac54daa5929a617a147aff",
+      "last_commit": "09f4e7b40f50f76cf11de942178771d1e4d5037e",
+      "last_modified": "2026-11-25"
+    },
+    {
+      "name": "cuda-python",
+      "path": "skills/cuda-python",
+      "content_digest": "sha256:24d5f6a3402d1bafcad6f6013f222de19688eb0e2d1974f7b3e94c97d3a39d2b",
+      "last_commit": "71e61c7209cb4ca64cba247a7d20a5438b30aef5",
+      "last_modified": "2026-11-24"
+    },
+    {
       "name": "cudaq-guide",
       "path": "skills/cudaq-guide",
-      "content_digest": "sha256:1a71ecd2bcb906fdfadceb9dead2211135ed0b3327ff05c415da1821669b3555",
-      "last_commit": "46293cb1dcc3b6984f1569cf8d819a387d5a9916",
-      "last_modified": "2026-09-11"
+      "content_digest": "sha256:9922e87f68d954bdbbbea65821350634fb4f98004bb5364e3d0ee93ce8c215da",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "cudaq-importing",
@@ -450,25 +534,25 @@
       "last_modified": "2026-11-04"
     },
     {
+      "name": "cudnn-compile-and-serialize",
+      "path": "skills/cudnn-compile-and-serialize",
+      "content_digest": "sha256:d73d17fc4f7517db36dd6d742451e7baca0c81cc4f3d66ce4c8fdb64160fdea6",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
+    },
+    {
+      "name": "cudnn-install",
+      "path": "skills/cudnn-install",
+      "content_digest": "sha256:58aa86946333611d7dbeabb6e819f0a4e650daf1c7b1822b226bd54ac1692327",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
+    },
+    {
       "name": "cuml",
       "path": "skills/cuml",
       "content_digest": "sha256:50d4cca14b1b00bc97a8b8877401c52663ec8102bbe5369a0fefbb181d82ff4f",
       "last_commit": "fc38e7248fff9e958ed3c17f5dc79808b3348d4f",
       "last_modified": "2026-11-05"
-    },
-    {
-      "name": "cuopt-developer",
-      "path": "skills/cuopt-developer",
-      "content_digest": "sha256:2146d5b9c801f3298e75179f6bd898c42a2c0ca26531fb2313b39449b99cf281",
-      "last_commit": "e37c0a0aa49eea95122d3ec27bbeaa001f40b773",
-      "last_modified": "2026-06-29"
-    },
-    {
-      "name": "cuopt-install",
-      "path": "skills/cuopt-install",
-      "content_digest": "sha256:af62fdd9987981b11afc08a863a6dd2388c25ed07437d4f97d2bf21748b349f5",
-      "last_commit": "ca9a15eb625a71a20d6996fe65d50cd9a88d846d",
-      "last_modified": "2026-08-25"
     },
     {
       "name": "cuopt-multi-objective-exploration",
@@ -478,39 +562,18 @@
       "last_modified": "2026-10-25"
     },
     {
-      "name": "cuopt-numerical-optimization-api",
-      "path": "skills/cuopt-numerical-optimization-api",
-      "content_digest": "sha256:fe2da3b0c9aa036daf9d0ede478dcc14ce764c5eccd417fa3a4de73a8f7b330f",
-      "last_commit": "47d179c3e5dfc677974650533be734c71ef9115e",
-      "last_modified": "2026-11-10"
-    },
-    {
-      "name": "cuopt-numerical-optimization-formulation",
-      "path": "skills/cuopt-numerical-optimization-formulation",
-      "content_digest": "sha256:4b98a111168f56b91b1f7378f0671122c6401184b3c76910fe147db52b38f7d9",
-      "last_commit": "e0cd22d572493dd3061708406a9ba53fddaa7087",
-      "last_modified": "2026-08-07"
-    },
-    {
-      "name": "cuopt-routing-api-python",
-      "path": "skills/cuopt-routing-api-python",
-      "content_digest": "sha256:27d199ace2c3add140367a961f7c21f4e372ea646c3a29c36999a180cd7649d3",
-      "last_commit": "77580296021eb309cfb372787409660ae35e6b2e",
-      "last_modified": "2026-08-13"
-    },
-    {
-      "name": "cuopt-server-api-python",
-      "path": "skills/cuopt-server-api-python",
-      "content_digest": "sha256:ff7ced7078cb937b10f0350b36974f84234026aab8cbfdc842355f4d4d00e5a8",
-      "last_commit": "38b6f0dc04e97ad42788b96c258cb3f6e7bb040c",
-      "last_modified": "2026-10-16"
-    },
-    {
       "name": "dali-dynamic-mode",
       "path": "skills/dali-dynamic-mode",
       "content_digest": "sha256:921624692bb8b7fd70a93212f0808ab95746f2e480952051e9058ff0f85877aa",
       "last_commit": "da0f5a8aa13e0ca05658d48d23fa62cebf696a57",
       "last_modified": "2026-08-11"
+    },
+    {
+      "name": "daqiri-onboarding",
+      "path": "skills/daqiri-onboarding",
+      "content_digest": "sha256:35fe856cd3f1340a52b100efce1e1c11230d20cfdefba5a490e4e05ae954da9b",
+      "last_commit": "28190ff6276b72da27eeaeb3e1bbcee7eb72c23b",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "data-designer",
@@ -571,23 +634,23 @@
     {
       "name": "dicom-metadata-extract",
       "path": "skills/dicom-metadata-extract",
-      "content_digest": "sha256:ac05b7f648c31f2bb3426e01bed81f4d8a5c8b7947273513f9ad00cfbc8bad92",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:8e1dd16c08be81979b12dad90bfb515d2b0e593123b7ff3e5d4f1215dc56d361",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "dicom-series-preflight",
       "path": "skills/dicom-series-preflight",
-      "content_digest": "sha256:adbe8f799f3fb15f83035cda0ee03101adc4fd974ac0347ab0c3c0847b4073df",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:be665b60c6def220bf4b07edd556a1235c3d12eba5b2fc58eb41bede65f12bc7",
+      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
+      "last_modified": "2026-11-26"
     },
     {
       "name": "dicom-series-to-volume",
       "path": "skills/dicom-series-to-volume",
-      "content_digest": "sha256:a63a39aae2b9a6589a7ff39b20ec577ae900a4d2412fc520bee68906c610043c",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:d85f6a17c03982d4f0e2f2eafa101ca75121c184a79b83acc307c18e6410a56c",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "digital-health-clinical-asr-build",
@@ -620,373 +683,373 @@
     {
       "name": "doca-aes-gcm",
       "path": "skills/doca-aes-gcm",
-      "content_digest": "sha256:fb8d7bb4f25a3496ed2b061b3d0892c42e4f4674ec38f7f4cad8da8dda898c43",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:d4b5583bdd68e91764889b9995957ee9f8801db9975c20bc8325ecb4220a627e",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-argp",
       "path": "skills/doca-argp",
-      "content_digest": "sha256:92145855f53158be9a5d00ce38f6bd35dca6ec2a9979427333fae3ec15a7aecf",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:575001582bdb6a9828640f89a3cde337a96df2f3f8c0265b7753cd74ac1807f0",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-argus",
       "path": "skills/doca-argus",
-      "content_digest": "sha256:64d7068f0fa69b5ec2e38b0a296c4dfdf02181d4dd56b80fab866e7f8c961ee7",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:69283207eab6d86012528f9a8f98dd697dd215fa8811931b6a67f78f2f0d424c",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bare-metal-deployment",
       "path": "skills/doca-bare-metal-deployment",
-      "content_digest": "sha256:e7e8a56c1524079ed11b37b33654a4eeb3ed8640a411a37c12fe70eb9cddd9f8",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:55f84fc0cd361039d740c26adb437ea9b027853a5a20503fd383b5eedc4e18bb",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bench",
       "path": "skills/doca-bench",
-      "content_digest": "sha256:1507e8e7ff70a81b8799cd3fce04b4edea89ff632292f653a43286e8901dbebf",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:df781aea2d43421b44e5798959329d2880e29ccc92d9c7d8351794518c540bd9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bf3-deployment",
       "path": "skills/doca-bf3-deployment",
-      "content_digest": "sha256:8dd8de001bc674b835e11dc15109d4d7eddf80603e059d9e4cc40c2990ac25ce",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:4dd83b5d86aecd8a98b5a54bcf4580dbe3849737f8c6734d5f8aa7e104ef881a",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-bf4-deployment",
       "path": "skills/doca-bf4-deployment",
-      "content_digest": "sha256:3ee85eebb66aa80eb833d9b133176064aa5a5dca9aaac310107c9fc1b8b32e3c",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:e553df20595aa94000b65fcf6adb78f39d837b53224aa6fe23a0a000b94c7b36",
+      "last_commit": "f3c215fec3fcde3acf684700c71d0d77f45fa5ac",
+      "last_modified": "2026-11-18"
     },
     {
       "name": "doca-caps",
       "path": "skills/doca-caps",
-      "content_digest": "sha256:1e123a55ffdf84517ba02e792cec32322a4a6e19acdf51048cfeced7628c697c",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:4bc0f2f8c71678d64cf5d96e8a827a4e0bc981d21ffa56930b5caf1ae94dda84",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-comch",
       "path": "skills/doca-comch",
-      "content_digest": "sha256:99e52b2a6c1f39b860d5010bc9cc68ae7e2a2fd18cb68e605bee47a46ba49942",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:c9c12eddcf9a55269473bde915f164e097ba7f7ed60e6d545b2d2d1a812cef75",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-comm-channel-admin",
       "path": "skills/doca-comm-channel-admin",
-      "content_digest": "sha256:756787c983f053e13033688ecee7c552fc2e2e609ed0adfdccd05268f5f4d4fe",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:cb84a4d9fc2e68b4c987fa4b635a41f247b844271fe93f0815f9f8a9e502bb15",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-common",
       "path": "skills/doca-common",
-      "content_digest": "sha256:aba2eb22fa0c344071c2c8c9d99303fc8923cce644719b89d75e7096b4f8052a",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:c66fc87bf78e96964e6e446a231a6f3bcaa5630db018139d6604d6bb57dab0be",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-compress",
       "path": "skills/doca-compress",
-      "content_digest": "sha256:5e41df168ff8f02fe46df46326ae7300f62285fb3d9a5d0bb58d8285ae8cef7d",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:7c2b3f23dc7bdaa83895ca1e62c04b8bf7c47e1ee9c17e2e92095c1593db1257",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-container-deployment",
       "path": "skills/doca-container-deployment",
-      "content_digest": "sha256:d3cba3165dd1cefbab6a62c163aa13545f989dcfc452e751e574284193059957",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:8c174390a039446eb8410610b501c9a03034513d65e7f515304eadd97012ab13",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "doca-debug",
       "path": "skills/doca-debug",
-      "content_digest": "sha256:2a834fa5a990d4c641ea58290bbf80b3fdbc5b77098bf184a9af1145339f80ba",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:68e9eb79a0fa0a52a4bafffc8453ecb387fb1577cdcb160223c6bd2c1dd80921",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-devemu",
       "path": "skills/doca-devemu",
-      "content_digest": "sha256:a0a176427a2049654d58a44ec9261f09622491d9074cbcaaec66b00ca4c91228",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:76666c9bf6b56d610d88966029617286e171f5bb598086b3321a23d84befbd47",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dma",
       "path": "skills/doca-dma",
-      "content_digest": "sha256:a47158719ecb69454a254e440824c503abb4dfde13b618554abb91b44cf488aa",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:7b34da83b099dfbdceb6a56a69110fb0484fe54ca9132b986887cb8ecb7af14f",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dms",
       "path": "skills/doca-dms",
-      "content_digest": "sha256:3cf7f15ed0b60f11f3f919cd9793771570fc9245d391cc2db6aba003d0991664",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:c00ec1c11b2babfaa75c256e7e179de96ccace994692a3a89649400b15e81e4d",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dpa",
       "path": "skills/doca-dpa",
-      "content_digest": "sha256:f1f45b9c3d0e6643c73068be7d4408bd6737588bdc3dab25029feb3625306ed2",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:0681a229138804569efd376150ee5c30b2c061b5ff60d032e380c38f5f086f32",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dpdk-bridge",
       "path": "skills/doca-dpdk-bridge",
-      "content_digest": "sha256:a2f8bb9e4ee056384285562a5a517280d12388af288637232e72618808915b2b",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:9c84a1f625f9501128c21d687f2063d570675368dcf673f8028aef71cd64b6e4",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-dts",
       "path": "skills/doca-dts",
-      "content_digest": "sha256:4d0efd40996e2e827616f38cd0bb4f9999052ca45785a41d614522ffc5161e87",
-      "last_commit": "b75adbcf813b606237606b681a56cc326f91cd94",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:405a38858887a8b05fd03e5c49ab1f49e0d1d9588576b0d717e29b6b592a3507",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-erasure-coding",
       "path": "skills/doca-erasure-coding",
-      "content_digest": "sha256:f5d48d12cd087587fd8d5bee7483576cc870982a794b53d01d1b459eac206441",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:06ffaffaf5289c96a97b98356a525b4da9c6815afa801223b700d8fa4ad18c55",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-eth",
       "path": "skills/doca-eth",
-      "content_digest": "sha256:2a2b4873316843bdcadd8299218c88b58a61a5b35a519808e76bff16000386e0",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:af78549e253a958ac679df55445f16479e1088783659c1ff4b71413411098782",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-firefly",
       "path": "skills/doca-firefly",
-      "content_digest": "sha256:59a1c52b84375163e42c685feddb0c3b1e68cf24d33ddf5782b52aac7db862d5",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:cd9a500e9bae73c9c32e06e37333ff9102a7e0ca57613ca56207b3dd208a5068",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-flow",
       "path": "skills/doca-flow",
-      "content_digest": "sha256:e7152662e1314f234be98e3ec4368270575bb9ddc4d2b0b5ec42c88e27896cad",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:453b06e8fdab717891937f2de382480bfa39869beb8cf6f53cfffbb26c95ba51",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-flow-tune",
       "path": "skills/doca-flow-tune",
-      "content_digest": "sha256:a7085501b3c4d9cd7d47617011dcee990e419e66f4aac220014cf87bcbca5e15",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:154d3f71702b22510ea9a28db7b8c5e163e6d69c743b58d45a05071b57deac36",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-gpunetio",
       "path": "skills/doca-gpunetio",
-      "content_digest": "sha256:5aa94ed773c84d860646933c9a30e8c5f0b163e4abcf500c5f5830ea276fc612",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:85d913da4f3834b25d5a07153690703ce13c32b406ac288a56d4ede324a461f9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-hardware-safety",
       "path": "skills/doca-hardware-safety",
-      "content_digest": "sha256:a807d4d33238dfb1a5f4c34ab424bf36488dae0e5c5a49a7adea59c32926033c",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:a2a7913704671ef46055082ce622f75b44d8b45ab8b16a52f73dad2c3cdb734d",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-mgmt",
       "path": "skills/doca-mgmt",
-      "content_digest": "sha256:b680bd1445f7469f6ca1b4360d11f71e4b5baf2dc7994fa105ef519ac6e3774c",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:c1fb94d2e7f35fdcd0708941d93f63fa1c0cef6ddb2946881ed54b6bb8308f7f",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-ngauge",
       "path": "skills/doca-ngauge",
-      "content_digest": "sha256:81bbc5a6a962651dc0af6d289f3b908bbf9d89b8a02a2df0b23447ec9ae0a14f",
-      "last_commit": "b75adbcf813b606237606b681a56cc326f91cd94",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:ce0976da6504bc07f6cdc4c71a1317d2228b2a41ef318217c20363cb93580c81",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-pcc",
       "path": "skills/doca-pcc",
-      "content_digest": "sha256:508f1b3b3756265ae01c68becc35e7a6c5ea879ad525e4d68cbd8fd485934399",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:ad107588a3b378fd3d5a62ec73432a9717473f34a9802f1f0628f50c02f82da3",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-pcc-counters",
       "path": "skills/doca-pcc-counters",
-      "content_digest": "sha256:bbdab3cc6711e548908f12556c49647509b5d47c039a48a63b74907d4e6da811",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:62370681dfcdd507ae53900c3578a822b82807754596978d446d62dbaea38880",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-perftest",
       "path": "skills/doca-perftest",
-      "content_digest": "sha256:cec2c46a75b8f8b462e1abefbc23c762e1d83dce0b93922fb6a92b6bf69d3312",
-      "last_commit": "b75adbcf813b606237606b681a56cc326f91cd94",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:bb5dd1a1d93699ec605277d947b7b15677d1b39aefb58aeec70ccd2d75cfc11c",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-pipeline-language-developer-tools",
       "path": "skills/doca-pipeline-language-developer-tools",
-      "content_digest": "sha256:85784005e9f9cf7a96fc3f12f0781d20917aa29d9f155bc0e0a3952c4277559b",
-      "last_commit": "b75adbcf813b606237606b681a56cc326f91cd94",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:5038997ca136b8219a6ed8ff813cce3cefbe7e001e1f5b33ac09a96373ffcd4b",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-programming-guide",
       "path": "skills/doca-programming-guide",
-      "content_digest": "sha256:1e5057668b8630c8f17a683cb46f64077c9585d2b91dbf4abb074ba41802f5d3",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:784aec5a067f8003611092199089f424c6e4f7868386fda93cead8c0936e337d",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-public-knowledge-map",
       "path": "skills/doca-public-knowledge-map",
-      "content_digest": "sha256:3fb16af1765dff46f0d7a7ce5ac1af51f4bb66361fe809f143bc7d7a6724e675",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:74355f238a03baee5b9e7559e67f520152e7286368cae1745a53be93a35d2f13",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-rdma",
       "path": "skills/doca-rdma",
-      "content_digest": "sha256:0454f17cdf1b2ae1d55e67166520734403045ee61fa8f5c26ced85ded9b285f6",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:e6d2de24c998f50070281b4532054b99e2ca3da0dc322d235157ed7555fbf35c",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-rmax",
       "path": "skills/doca-rmax",
-      "content_digest": "sha256:b868b65a13ea0c14d7aec2956de6d4ea6071dc922933c03f15edd4fab7b503b8",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:c9aece1b9e1255b36ac8f9ea437d35171b5f8f262c91a3384aad2dcfb4145e76",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-setup",
       "path": "skills/doca-setup",
-      "content_digest": "sha256:b31bc1f14b88aface5ace9749f3557b5ee75e0f2a3607d160eb22d6ecf499537",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:05642e928849ca438017cd1abcfaa67bc91596b00076c54a83373ef39d35c420",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-sha",
       "path": "skills/doca-sha",
-      "content_digest": "sha256:67080e96c156a0fbdced0fc6769c64fe801edf5539cc3c85d43c72903b893578",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:998d200a8a5017ccee58531501f5249baae86db41638811dc1afd3ffef5cc8a9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-sha-offload-engine",
       "path": "skills/doca-sha-offload-engine",
-      "content_digest": "sha256:f3c6c16516d84a59c126e13d3c7bb3d16e260b8c75c19507fff2ff9dee8b1325",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:609c26f9860616216a82f9adb9f1b4bfae0f85ada65e2c4a1dd79c1a50b77052",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-socket-relay",
       "path": "skills/doca-socket-relay",
-      "content_digest": "sha256:d30aa14a07e73d7c2c79c29264b0dec762d510befaf9fd601c23e970f4045f45",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:65022d3ab46d22dc7b3c2cecc31d4dfff490d67ec184c9eb83b170d6940edd6b",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-spcx-cc",
       "path": "skills/doca-spcx-cc",
-      "content_digest": "sha256:1087079aa95361ece5ec86b2756530f767b934aec09989318df67ef2a9511800",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:f9a74b3c15cb8884158b8d560348af0b39b6caf6054f2c702009c409a89b45f1",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-sta",
       "path": "skills/doca-sta",
-      "content_digest": "sha256:5b0eccb637fec9de6416594c032fc28c76972c1049fbadcc1f60731b5d60a2fd",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:ce2aaf342e133c4bbc7a075554cd8b35add2c719b28fa9cc505fecb2547427b9",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-structured-tools-contract",
       "path": "skills/doca-structured-tools-contract",
-      "content_digest": "sha256:50f917ee4f854c641c672e96bcb97ccdd911ed8901a94f1fd26e9dea9e5c77ed",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:789b9008d57506efabbd26f24d59a898609ac63734eb7da7478d6e5ef4910e5e",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "doca-telemetry",
       "path": "skills/doca-telemetry",
-      "content_digest": "sha256:721f8c7938cf70c200b76ba4f7a2127ced55170d25eed8ad8b2715790a6f5dfc",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:78e9017270fd8454fb5b26a49536bd0f3423253f2ca1396225d4334c037e2cdc",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-telemetry-exporter",
       "path": "skills/doca-telemetry-exporter",
-      "content_digest": "sha256:79a0526d84fad9880ddb07bd909469b1ea97e88df61a8c24889f8516c4a10fb2",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:783e700f0bfbf2571578ea3c7b536ac412380bd74a33fd4daa9d18e6aa78c2ad",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-telemetry-traceback-application",
       "path": "skills/doca-telemetry-traceback-application",
-      "content_digest": "sha256:6e9bd8d228329e458dd09a58fcc3cb817340cd75145fd45de9178ce25e28dedb",
-      "last_commit": "b75adbcf813b606237606b681a56cc326f91cd94",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:9d20c42af23879c13c9752e062322cec0d112b74aa95c503697d02cd0622185a",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-telemetry-utils",
       "path": "skills/doca-telemetry-utils",
-      "content_digest": "sha256:e1b1d1558b419a19812e1638d93ccda8366e2574d06b6f6fd38a1db43bde5a72",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:bb7caf8edd9fc794787a3c7a1d416bc9f1b8cdc6379ed018d0261bcc69f5ebf1",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-upgrade",
       "path": "skills/doca-upgrade",
-      "content_digest": "sha256:267d465c740bc93bad7c3bf4b408f81d220891cc7e01022dabc27de83c9c33e1",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:ac139924fbbb10cf4d79bee3da2ccc93666ed922e479aa16ea95f25b8f1fc1da",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "doca-urom",
       "path": "skills/doca-urom",
-      "content_digest": "sha256:59cf971b9ac39bb49736f2e371553e762721f324a32450224582840d649c788e",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:0ad5b1a51046a56585a7f1387afe3b2d7c2b535751be976c1e9610135160b7b2",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-urom-svc",
       "path": "skills/doca-urom-svc",
-      "content_digest": "sha256:b98ba3df412682911b6214a55bd21560428432b2aa324eda45991beb8c60ea1e",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:d1709e924b7542e62fc224923443da5324df6ffba5ba0f3c7aab33cccc0b452e",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-verbs",
       "path": "skills/doca-verbs",
-      "content_digest": "sha256:5fbf255fd78e4eb9609de2c32663b5fa9e62026d42c576212aceced2e2fc2f83",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:5cfdc44873ecbb74fd5c7cd8d62534ed7570a436bf7c9304dd02bb4bc0faf540",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "doca-version",
       "path": "skills/doca-version",
-      "content_digest": "sha256:4d2bebf8ab3f4cceec102583e1d37763131fac55a2fe10ed0ca36cfa1e284178",
-      "last_commit": "3d06e7ec44f478548538a1957759437fe0e1d4c4",
-      "last_modified": "2026-10-28"
+      "content_digest": "sha256:057c0e5be7fe44a129419412b48e6d3c09a57f800bbe4af4d241ce81fb6063a3",
+      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "dynamo-interconnect-check",
@@ -1416,6 +1479,13 @@
       "last_modified": "2026-10-26"
     },
     {
+      "name": "ising-calibration-setup",
+      "path": "skills/ising-calibration-setup",
+      "content_digest": "sha256:06ce8e96333d0c8fe8974502ea78995469ce4c4003013ee32ed59144c5f943c8",
+      "last_commit": "15886223ed6cebd69f2970f2a16da03fd0cd5a35",
+      "last_modified": "2026-11-17"
+    },
+    {
       "name": "jetson-build-source",
       "path": "skills/jetson-build-source",
       "content_digest": "sha256:27fad2dfe13174f5d6ba426b0d6a5f14dd21d31ff2dfb89ac50a0ad0c4eade4a",
@@ -1682,6 +1752,62 @@
       "last_modified": "2026-09-24"
     },
     {
+      "name": "kumo-custom-populations",
+      "path": "skills/kumo-custom-populations",
+      "content_digest": "sha256:cd0d5f6b1966c5e0f42e90501e294f5eed5beed3f32052ab2a67c61413a5d45c",
+      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
+      "last_modified": "2026-11-19"
+    },
+    {
+      "name": "kumo-data-science",
+      "path": "skills/kumo-data-science",
+      "content_digest": "sha256:7f26399e01300b26ddcf00e5016d7919dd0988255bf941834c07e241da5540fe",
+      "last_commit": "71e61c7209cb4ca64cba247a7d20a5438b30aef5",
+      "last_modified": "2026-11-24"
+    },
+    {
+      "name": "kumo-graph-visualization",
+      "path": "skills/kumo-graph-visualization",
+      "content_digest": "sha256:12e3cf68c6631ce9f3f5b3524c4f2fca4378bd1bdec00dd0e357bef9ce48f924",
+      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
+      "last_modified": "2026-11-19"
+    },
+    {
+      "name": "kumo-model-explanations",
+      "path": "skills/kumo-model-explanations",
+      "content_digest": "sha256:762fccb58c7475f14745ebcb0c83498069f611f1a42d347b813e18afdd632838",
+      "last_commit": "71e61c7209cb4ca64cba247a7d20a5438b30aef5",
+      "last_modified": "2026-11-24"
+    },
+    {
+      "name": "kumo-model-persistence",
+      "path": "skills/kumo-model-persistence",
+      "content_digest": "sha256:e8308e7903136a39f3b4a84d22f1695330ecb9bbeecd64c6612ca71fdecd7c3f",
+      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
+      "last_modified": "2026-11-19"
+    },
+    {
+      "name": "kumo-model-tuning",
+      "path": "skills/kumo-model-tuning",
+      "content_digest": "sha256:b379b759836d18d7adc3ccb331fd8dea477aa78db7cccc6986543c4ba77ececf",
+      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
+      "last_modified": "2026-11-19"
+    },
+    {
+      "name": "kumo-training-diagnostics",
+      "path": "skills/kumo-training-diagnostics",
+      "content_digest": "sha256:edea7393a6ce5607be34d2837eef76d012184da864bfb4c75b134e51e8659b5f",
+      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
+      "last_modified": "2026-11-19"
+    },
+    {
+      "name": "kumoai-reference",
+      "path": "skills/kumoai-reference",
+      "content_digest": "sha256:83d4524ff6f18c025fd57d662e6344b47e63b688d7fb2896da72c2be672b55b4",
+      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
+      "last_modified": "2026-11-19"
+    },
+    {
       "name": "launch-nemo-rl",
       "path": "skills/launch-nemo-rl",
       "content_digest": "sha256:3dbe5dd1adaaae42882251d603a04d368d0ac14c07c30f2bd32dcdabca3d13f6",
@@ -1726,9 +1852,23 @@
     {
       "name": "medtech-model-evidence-export",
       "path": "skills/medtech-model-evidence-export",
-      "content_digest": "sha256:4e47f893327ea3cea6aad4889c25dea5db49b810725f3917c0845b2390f12ef7",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:0ba7f547adb27b603e55213784f33c245e6a74632191026b4eb191cc35705737",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
+    },
+    {
+      "name": "modelopt-day0-release",
+      "path": "skills/modelopt-day0-release",
+      "content_digest": "sha256:325116d2fedf307a5bf1db630bbc6346798f5b79c3a3a01b0beb3261b617b8c3",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
+    },
+    {
+      "name": "modelopt-quant-recipe-search",
+      "path": "skills/modelopt-quant-recipe-search",
+      "content_digest": "sha256:c3ab3ee48dc8aa26337db8120ca70023419309f2df1dc2c58dc3eed2b6949644",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "nemo-automodel-distributed-training",
@@ -1768,9 +1908,30 @@
     {
       "name": "nemo-fabric-integrate",
       "path": "skills/nemo-fabric-integrate",
-      "content_digest": "sha256:97afdf3c13d14cc0940b6f487f3ccaeb7714b0e9af4a75ba5c627b5c68ad21c6",
-      "last_commit": "c8f420e0d486ee7573db82225d8a7f75a42da60e",
-      "last_modified": "2026-11-02"
+      "content_digest": "sha256:09d115a590593e652af9e458d94dff9b911de42b4ed0b08fd8784b72394955e4",
+      "last_commit": "4887f922ff7188470e9e64662885d2c9ca41608c",
+      "last_modified": "2026-11-18"
+    },
+    {
+      "name": "nemo-gym-analyzing-results",
+      "path": "skills/nemo-gym-analyzing-results",
+      "content_digest": "sha256:99552714185b3f9c7f4b0d36fd6af44258c135d7dde807461e1adc61ab2c242d",
+      "last_commit": "e3ff61d6f182472c9f9835a4fab5b46ac70b236d",
+      "last_modified": "2026-11-25"
+    },
+    {
+      "name": "nemo-gym-reward-profiling",
+      "path": "skills/nemo-gym-reward-profiling",
+      "content_digest": "sha256:e6ed7f0326980cb0f799126b9bb2151074e1bdec5874ca98fdae6eb6c0d45772",
+      "last_commit": "aa348b0cc26c375522cd2582d2860a8737154410",
+      "last_modified": "2026-11-24"
+    },
+    {
+      "name": "nemo-gym-run-and-babysit-eval",
+      "path": "skills/nemo-gym-run-and-babysit-eval",
+      "content_digest": "sha256:4a24ed1fb00ece92d921ac762ed15a781d1c14b0600d83a4d8895c8abbca63fd",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nemo-mbridge-mlm-bridge-training",
@@ -2088,6 +2249,48 @@
       "last_modified": "2026-11-12"
     },
     {
+      "name": "nim-benchmark",
+      "path": "skills/nim-benchmark",
+      "content_digest": "sha256:a73db3d2ca6e8055f453181c0ca704e7de455f9ded01958f1e9a3fa3a498c9b2",
+      "last_commit": "da686e074116f08c6d38f4fbd81a4fb0ad498b0c",
+      "last_modified": "2026-11-25"
+    },
+    {
+      "name": "nim-deploy",
+      "path": "skills/nim-deploy",
+      "content_digest": "sha256:1fbd6812dc7dae9de0f0cc2f6a71ad65d3331833fbb33749d5f26b790be3fa3e",
+      "last_commit": "da686e074116f08c6d38f4fbd81a4fb0ad498b0c",
+      "last_modified": "2026-11-25"
+    },
+    {
+      "name": "nim-select",
+      "path": "skills/nim-select",
+      "content_digest": "sha256:f50ee4db8bae15c8df16ff2b77aa1d66253af81f8d0eb1b9b588da617e36a8eb",
+      "last_commit": "317ed8cdcea8ac706cc9a03894818d6fb51ca898",
+      "last_modified": "2026-11-27"
+    },
+    {
+      "name": "nim-smoke-check",
+      "path": "skills/nim-smoke-check",
+      "content_digest": "sha256:ee7b2dbecb08cf20ffaffbe98c44625eb5cb1b1b352d61703ab9e97e917317c5",
+      "last_commit": "da686e074116f08c6d38f4fbd81a4fb0ad498b0c",
+      "last_modified": "2026-11-25"
+    },
+    {
+      "name": "nim-tune",
+      "path": "skills/nim-tune",
+      "content_digest": "sha256:d3b3672b46796e6ed07e61d533172f7fceee16a96d7e672088710c1f5583722d",
+      "last_commit": "da686e074116f08c6d38f4fbd81a4fb0ad498b0c",
+      "last_modified": "2026-11-25"
+    },
+    {
+      "name": "nixl-docs",
+      "path": "skills/nixl-docs",
+      "content_digest": "sha256:4a1b9bb5ba177e442e1d6236f57fb0f33febf3a876d9cea2c55d7838b292e40e",
+      "last_commit": "71072ee1ff9c594a9adafd0b11c1cc5969bfe9d0",
+      "last_modified": "2026-11-30"
+    },
+    {
       "name": "nsight-port-cpu-to-gpu",
       "path": "skills/nsight-port-cpu-to-gpu",
       "content_digest": "sha256:b24c80cdb437080ac1b356866a774d80773eaedb4ac9da2ede611ca621be31b0",
@@ -2097,72 +2300,79 @@
     {
       "name": "nv-generate-ct-rflow",
       "path": "skills/nv-generate-ct-rflow",
-      "content_digest": "sha256:a91579e7f4643eeb7fe6230d214a2d5d37c514687a3f1f9ca164a01be90305a5",
-      "last_commit": "e8ac07fb15a93920460145426c1443d7be1593a5",
-      "last_modified": "2026-07-08"
+      "content_digest": "sha256:1ff955f12a72a23b3e8fbc815de2928a03a583941e25185fdc6c7c944c6eb2bb",
+      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
+      "last_modified": "2026-11-26"
     },
     {
       "name": "nv-generate-mr",
       "path": "skills/nv-generate-mr",
-      "content_digest": "sha256:a09025df5bc7d03677a9f561290935604e30fc3539c409f2c7037ee0351e2849",
-      "last_commit": "e8ac07fb15a93920460145426c1443d7be1593a5",
-      "last_modified": "2026-07-08"
+      "content_digest": "sha256:945430d88a4685f58bf332f64e5c45abf792828b40f0a572c7af18af6a7b5f1b",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "nv-generate-mr-brain",
       "path": "skills/nv-generate-mr-brain",
-      "content_digest": "sha256:48c8efaa8609232389e58a10606d76676168b3c07da4ee76390ffc390bd3128a",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:ca29f093e1495ddf8e03c3dda4f03314b0671a0c864560d61a1d0bc323ffade6",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "nv-generate-mr-brain-finetune",
       "path": "skills/nv-generate-mr-brain-finetune",
-      "content_digest": "sha256:6075d9d579124650d221075a68e4c5da0c1c4c6e584a04ab17df28817d68cfd8",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:f77d2c58d5e95f36facd55df1a76fa41227ec5be1b8b74d3930ecb7dabafe964",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "nv-generate-vae-finetune",
       "path": "skills/nv-generate-vae-finetune",
-      "content_digest": "sha256:437e6a4d234d45687ad9898228f671de2c4115eec204186003a7b73780c9fbfe",
-      "last_commit": "e8ac07fb15a93920460145426c1443d7be1593a5",
-      "last_modified": "2026-07-08"
+      "content_digest": "sha256:77edfbd79ed6e357a4236fcff3976cdebe492bbe57227389d224078e46f8ffd3",
+      "last_commit": "4fb25bc7003f5e5fb4f539ddbd68ff54828409e8",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "nv-reason-ct",
       "path": "skills/nv-reason-ct",
-      "content_digest": "sha256:e89cd4d3a7c600ee2cc8108b578c7c9cd915d7b0f99f14904417c5df52d9f1e2",
-      "last_commit": "74d4e064fc56ed6a5271fda7d184a1e6e0ded0b6",
-      "last_modified": "2026-09-29"
+      "content_digest": "sha256:ef5f11474304785cac2e097fb31bc8596cb2a57c1e25761eff93f47851c21a13",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "nv-reason-cxr",
       "path": "skills/nv-reason-cxr",
-      "content_digest": "sha256:27ddb44fe12a516fd9bc6eff284e143dbc206be870dca0f45c98f2a6c37c2914",
-      "last_commit": "e8ac07fb15a93920460145426c1443d7be1593a5",
-      "last_modified": "2026-07-08"
+      "content_digest": "sha256:e4ae5054318326b87fbf4ae368043d775b9ff14c44651ad295fea3845a9fd427",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
+    },
+    {
+      "name": "nv-reason-pathwsi",
+      "path": "skills/nv-reason-pathwsi",
+      "content_digest": "sha256:357e1503d7f7186ff54b09b92f894a677d090cfcb7fe52af6f9ab933c27d5f97",
+      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
+      "last_modified": "2026-11-26"
     },
     {
       "name": "nv-segment-ct",
       "path": "skills/nv-segment-ct",
-      "content_digest": "sha256:1d2bcdce3fe45c3015a4e2f3b5add25deb1e201c6e3d447dc317e41d6f5d31fc",
-      "last_commit": "e8ac07fb15a93920460145426c1443d7be1593a5",
-      "last_modified": "2026-07-08"
+      "content_digest": "sha256:0c7f2993c9225021963afa0733be975f939f73af1ddc8a7be4c775bd049158ff",
+      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
+      "last_modified": "2026-11-26"
     },
     {
       "name": "nv-segment-ct-finetune",
       "path": "skills/nv-segment-ct-finetune",
-      "content_digest": "sha256:1d2971649d78d1d233b9efc770d61eb3a5acd5d600fd259e6b9fc7b9d8b2a67f",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:b1db159c64037fa171e3ff4f5b9f927aa9b82a78c86df84946f8a428a974d6a2",
+      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
+      "last_modified": "2026-11-20"
     },
     {
       "name": "nv-segment-ctmr",
       "path": "skills/nv-segment-ctmr",
-      "content_digest": "sha256:299426367dc8ac392b3d35e5aab31fb536b78fb1605b2372da8acdbb8e581016",
-      "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
-      "last_modified": "2026-09-15"
+      "content_digest": "sha256:059950836ded72b3a1fa2c88f994fa728569ecbc262a7efefe8180db2c25492c",
+      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
+      "last_modified": "2026-11-26"
     },
     {
       "name": "nvalchemi-toolkit",
@@ -2172,67 +2382,88 @@
       "last_modified": "2026-11-16"
     },
     {
+      "name": "nvat-corim-attestation",
+      "path": "skills/nvat-corim-attestation",
+      "content_digest": "sha256:f86f2378e23f2334c0a0c4ffd3f6a35a0dd8ea7134f6df214934dfb7d22c10e7",
+      "last_commit": "edb36f970627cda1f131237afb459d95aa0da549",
+      "last_modified": "2026-11-26"
+    },
+    {
+      "name": "nvat-install-and-guide",
+      "path": "skills/nvat-install-and-guide",
+      "content_digest": "sha256:7b9c17afbdd4c9e9f1e70b349e710c8c0f5a37f4c86016a50e5904e2e3809043",
+      "last_commit": "edb36f970627cda1f131237afb459d95aa0da549",
+      "last_modified": "2026-11-26"
+    },
+    {
+      "name": "nvat-troubleshooting",
+      "path": "skills/nvat-troubleshooting",
+      "content_digest": "sha256:1d922d9059379038d7c4698799fd4e235874d2cd2d19e937a74a77981bebef9b",
+      "last_commit": "edb36f970627cda1f131237afb459d95aa0da549",
+      "last_modified": "2026-11-26"
+    },
+    {
       "name": "nvflare-autofl",
       "path": "skills/nvflare-autofl",
-      "content_digest": "sha256:56a440a829563823c6691a24d40264b68cd27bacfd654c88c33c7daa8a771930",
-      "last_commit": "e34d95b71f9d672d9bdbb3e3879b56d27db14836",
-      "last_modified": "2026-09-13"
+      "content_digest": "sha256:33734eef8afd0b89fb40586e5bce616ce9bbe91257d84caca05bcf635e60fbb4",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-autofl-report",
       "path": "skills/nvflare-autofl-report",
-      "content_digest": "sha256:df3e310c28d4b7a45622334dd7d710736cdd004ff3afbfcde5fd2aadca56dfe2",
-      "last_commit": "e34d95b71f9d672d9bdbb3e3879b56d27db14836",
-      "last_modified": "2026-09-13"
+      "content_digest": "sha256:fe0fac0b6d778cbd8e6a473340f09ee5f44c5249f5ccf1c0058b54c9f9fb18de",
+      "last_commit": "e3ff61d6f182472c9f9835a4fab5b46ac70b236d",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-convert-huggingface",
       "path": "skills/nvflare-convert-huggingface",
-      "content_digest": "sha256:a4c84e79bfa626c9aa0e33317cdc228c640e464e90386ca3386b0278b35ec767",
-      "last_commit": "12dd2a06e8fd05b5e832bad855381e1444652091",
-      "last_modified": "2026-11-04"
+      "content_digest": "sha256:d380b40adc35e16b0d548d246c909e21dbd61949cbe4e1ba6ec0a5ee464297a0",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-convert-lightning",
       "path": "skills/nvflare-convert-lightning",
-      "content_digest": "sha256:04a4bfd52598443eeec9afafce038bafd455c4d4fad1e97f3affb47d412f5f98",
-      "last_commit": "cf5224d142509fe6dd435c0581fee216758c21f3",
-      "last_modified": "2026-10-08"
+      "content_digest": "sha256:33129e04ba3d7cb47621fbeffe363e9bee7a8415fdef2ecebd80d10aef14721c",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-convert-pytorch",
       "path": "skills/nvflare-convert-pytorch",
-      "content_digest": "sha256:bbc9438f9798662f8b5f8a77aeef9d2d245beca5887aa652f303414ce83b2a36",
-      "last_commit": "cf5224d142509fe6dd435c0581fee216758c21f3",
-      "last_modified": "2026-10-08"
+      "content_digest": "sha256:214fe0c7c3ca5691842f713946376f73f5d1c9b5d0dc36078c9cdc9eb08e78db",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-diagnose-job",
       "path": "skills/nvflare-diagnose-job",
-      "content_digest": "sha256:2711cb29df211e442e5326fdbdeed9172129ed030b069d15a426caa3c02ff784",
-      "last_commit": "cf5224d142509fe6dd435c0581fee216758c21f3",
-      "last_modified": "2026-10-08"
+      "content_digest": "sha256:48e307fae105e71c3caa7b136341569be09c3f43ad9c3655d881ab649464d939",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-fed-stats",
       "path": "skills/nvflare-fed-stats",
-      "content_digest": "sha256:0edb1f2c5f680b70cba4e3168f6dca9148ea98c7b0a2e766b16d40e22e2fc354",
-      "last_commit": "cf5224d142509fe6dd435c0581fee216758c21f3",
-      "last_modified": "2026-10-08"
+      "content_digest": "sha256:0563a2a90c14f8cd7887f9ee9254550041737b84a250a910372f0ecccae1a29c",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-orient",
       "path": "skills/nvflare-orient",
-      "content_digest": "sha256:084f772605d5bd56cbb065f79a6e584deab51636a5cea022ef9602f43754e2aa",
-      "last_commit": "cf5224d142509fe6dd435c0581fee216758c21f3",
-      "last_modified": "2026-10-08"
+      "content_digest": "sha256:c9845d430e1da0d53461ffd83d13aa56af4a026f6a6b668250e2c2b92585117e",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvflare-shared",
       "path": "skills/nvflare-shared",
-      "content_digest": "sha256:ea8b3b84962cda04f54ec362139076c68dc585d7156440ad2c176ba38cb531b4",
-      "last_commit": "e34d95b71f9d672d9bdbb3e3879b56d27db14836",
-      "last_modified": "2026-09-13"
+      "content_digest": "sha256:8b423589e1f12572388f7704fb3e377d0b1ec9431594853ec4c15dec55fc88a9",
+      "last_commit": "f6f05709a2a1e16fe57a708fc680f2a83020e0b4",
+      "last_modified": "2026-11-25"
     },
     {
       "name": "nvidia-app",
@@ -2251,23 +2482,23 @@
     {
       "name": "nvidia-ontology-management",
       "path": "skills/nvidia-ontology-management",
-      "content_digest": "sha256:ee6c981a2756eeb053f2d80441464228dab7ed19cfaea6413cb447f732d396ee",
-      "last_commit": "71bb80be8cc7dbd05767f037980b817c405c7a97",
-      "last_modified": "2026-11-17"
+      "content_digest": "sha256:c7100dc6d7eef774dbfcd6d1be7982c80bb94d5812d7a10088fa4dd88d7268db",
+      "last_commit": "eeaf2daa3134155f2b3d702f5b3d5ddccfd5b4f5",
+      "last_modified": "2026-11-19"
     },
     {
       "name": "nvidia-ontology-query",
       "path": "skills/nvidia-ontology-query",
-      "content_digest": "sha256:e303e4d5f08c68761d1143e1f9e4de93bf691c1c5a51bda2ac1d0f330ce5c7a7",
-      "last_commit": "71bb80be8cc7dbd05767f037980b817c405c7a97",
-      "last_modified": "2026-11-17"
+      "content_digest": "sha256:13bb7691ce602626715e2fc18ead7e51ee32901101caae9a308b88fd40f1a2df",
+      "last_commit": "eeaf2daa3134155f2b3d702f5b3d5ddccfd5b4f5",
+      "last_modified": "2026-11-19"
     },
     {
       "name": "nvidia-ontology-setup",
       "path": "skills/nvidia-ontology-setup",
-      "content_digest": "sha256:bf67f26361442aaeee8b2f5c5aa5da704310f744fc25b574954ddf7f73c134eb",
-      "last_commit": "fd6e3160bd0ecb69d300b75275fd9fc4c36df836",
-      "last_modified": "2026-11-16"
+      "content_digest": "sha256:f5210849fcd35b1a404d32d6b70eeab79de9e3297f33dfe17b37825416a8c052",
+      "last_commit": "eeaf2daa3134155f2b3d702f5b3d5ddccfd5b4f5",
+      "last_modified": "2026-11-19"
     },
     {
       "name": "nvidia-skill-finder",
@@ -2370,9 +2601,9 @@
     {
       "name": "ovnewton-usage",
       "path": "skills/ovnewton-usage",
-      "content_digest": "sha256:237a53d11c4b30319970a504363aba385461d5e6c2cbea29867ac675275c6e93",
-      "last_commit": "a4cf47e064e3a8ef15e11687342d592cd268e62f",
-      "last_modified": "2026-10-22"
+      "content_digest": "sha256:e91621cac2b9cfe769d2e6dedf727c60699d309ed65dabb2cbab5fe34659402d",
+      "last_commit": "4887f922ff7188470e9e64662885d2c9ca41608c",
+      "last_modified": "2026-11-18"
     },
     {
       "name": "paidf-cosmos-predict",
@@ -2405,9 +2636,9 @@
     {
       "name": "physical-ai-physics-selection",
       "path": "skills/physical-ai-physics-selection",
-      "content_digest": "sha256:446145caef1ffa28d1a66b9793119c3c9f0a59619bed9a2d8c4e6e965a098cac",
-      "last_commit": "7c8da3f6ab587bf126236da7f170d6e2bbf9cb53",
-      "last_modified": "2026-10-19"
+      "content_digest": "sha256:37482cf3a083dd8c8b4e5e2e99a7facf976355a101f808e7a6379fa8b3b200d2",
+      "last_commit": "4887f922ff7188470e9e64662885d2c9ca41608c",
+      "last_modified": "2026-11-18"
     },
     {
       "name": "physical-ai-video-data-augmentation",
@@ -2564,6 +2795,13 @@
       "last_modified": "2026-10-26"
     },
     {
+      "name": "sdm-tabular-prediction",
+      "path": "skills/sdm-tabular-prediction",
+      "content_digest": "sha256:fcd13eb48cc98e5ec681d2cbd5fb19b6dc16948f67b06fb86d509cb5f4f49533",
+      "last_commit": "99c4b87840af2152a6d0b16f335b7169ea22f730",
+      "last_modified": "2026-11-24"
+    },
+    {
       "name": "skill-card-generator",
       "path": "skills/skill-card-generator",
       "content_digest": "sha256:975d38ea360319d933276ad84e66e898b47472e16e70e9643741866e2a8e5860",
@@ -2573,9 +2811,9 @@
     {
       "name": "tao-analyze-changenet-rca",
       "path": "skills/tao-analyze-changenet-rca",
-      "content_digest": "sha256:70f5d20765a475b89d0e4040293838c11bfb61e9d931bd264bf392df558d7b69",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:02842a943366a51f2039558c069d5103cd157c0bd8a1128f3b0ee80a60ee560d",
+      "last_commit": "fe018b7a8f32b1a366aab85f00792380ea5b8377",
+      "last_modified": "2026-11-24"
     },
     {
       "name": "tao-analyze-detection-kpi",
@@ -2594,9 +2832,9 @@
     {
       "name": "tao-analyze-gaps-visual-changenet",
       "path": "skills/tao-analyze-gaps-visual-changenet",
-      "content_digest": "sha256:bdfa67a43d4a72dc980b49665939581ce6af4cfe8823e2ff059f93c1132a9931",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:981287a4a97cf6d9373ca5f15eed671da369aa9870705034397168032706a3d3",
+      "last_commit": "fe018b7a8f32b1a366aab85f00792380ea5b8377",
+      "last_modified": "2026-11-24"
     },
     {
       "name": "tao-analyze-gaps-vlm-bcq",
@@ -2608,9 +2846,9 @@
     {
       "name": "tao-artifacts",
       "path": "skills/tao-artifacts",
-      "content_digest": "sha256:37deebcad255473b33fc57fa33f14f233a9a9980d7a49502e4fb9b0b04c056d8",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:334af3da713d1e8e0a3e96e336b6644ff47b713468c37f9bfa70b0babe0101eb",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-convert-dataset-format",
@@ -2643,16 +2881,16 @@
     {
       "name": "tao-finetune-cosmos-embed",
       "path": "skills/tao-finetune-cosmos-embed",
-      "content_digest": "sha256:6d2c175fcb85cef5478b39cc2e16dd4d46efd3a302d5f334abde637b91bd87c3",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:db881f55630c7069c42bf9c705b94a63809cebb9f1fe3a7ffd4b227f366a569e",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-finetune-cosmos-reason",
       "path": "skills/tao-finetune-cosmos-reason",
-      "content_digest": "sha256:b35b41225fc374e12c98344f2474b11000aee7ba1595a34b15bc33f7c91e1e7f",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:c9b25c641e82fc4945cb85c4fafd34e23333631b16b534cc55d2b9da77c5640b",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-finetune-huggingface-model",
@@ -2664,23 +2902,23 @@
     {
       "name": "tao-finetune-kumo-anomaly",
       "path": "skills/tao-finetune-kumo-anomaly",
-      "content_digest": "sha256:1c1e71f82e2418f7e7315bd5d76763d170f0787c0a140fb01616be2cd4a9eab3",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:16212ce011bdc0199c1ed63074186efbc06250176d1ae4171b9fd022c459b323",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-finetune-kumo-forecast",
       "path": "skills/tao-finetune-kumo-forecast",
-      "content_digest": "sha256:f65168812e68550292b871b39c119e939fda9951dc8012f03ad094fceae83c15",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:303063dc248c38c279d542a9e319be232efe9e8599cbea1d9d0306f9f69e4467",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-finetune-video-clip",
       "path": "skills/tao-finetune-video-clip",
-      "content_digest": "sha256:10b36c15a06cc72a76ed9269987d4d31197cc3233c108d6597352a350233c742",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:e010dcc6b8bf1a4377bd2ecf93579f7cfb7cc37ab1ef92d17c03f375221ec6d4",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-generate-anomalies",
@@ -2699,9 +2937,9 @@
     {
       "name": "tao-generate-image-grounding",
       "path": "skills/tao-generate-image-grounding",
-      "content_digest": "sha256:e8d4cbbca883c9fb908ab1049f3efc8560a0706a14117bcb09157a12a960ab8e",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:93a286275b9b08215f3bdd8fc46e951bf4ab89d86d68ea3e883f3a01a75aae9e",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-generate-od-defects",
@@ -2713,23 +2951,23 @@
     {
       "name": "tao-generate-referring-expressions",
       "path": "skills/tao-generate-referring-expressions",
-      "content_digest": "sha256:b96f473b95e29c0782009d02e958fa2d529e86b535a25fc7fa7aa8a31bfcd3da",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:e606b208be20409f0889bf03cf26605fd91df87395bf7a15b3cf6d08c0c487d5",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-generate-video-reasoning-annotations",
       "path": "skills/tao-generate-video-reasoning-annotations",
-      "content_digest": "sha256:7d22c8755fcb6e2c6794cd2dd2a0dad1556abdfcc29c2412d025485a30bec4f7",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:ecabd2f2485ecbe1e7ae6e6794a8dec17bb0d077683745d3fd1b46c5fac168b4",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-launch-workflow",
       "path": "skills/tao-launch-workflow",
-      "content_digest": "sha256:129676103e0654223bfc25441ea574c437a8f111a33daed2c63cbd562bd1ea88",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:e08bf79712ba36864387af90d26c5f60a1b4268cb8dd517729b3a8dd34f672b7",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-list-capabilities",
@@ -2741,9 +2979,9 @@
     {
       "name": "tao-mine-aoi-images",
       "path": "skills/tao-mine-aoi-images",
-      "content_digest": "sha256:e6586d3a1c35fbbce87b2bbe708edca8fedd47ededa861265dd181efd399a2b5",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:f1ec6de13091c8c1cde73c7ae8f88058663e2b3c72fc9ee379225fe25e2d0e50",
+      "last_commit": "fe018b7a8f32b1a366aab85f00792380ea5b8377",
+      "last_modified": "2026-11-24"
     },
     {
       "name": "tao-mine-nearest-neighbors",
@@ -2762,9 +3000,9 @@
     {
       "name": "tao-port-huggingface-model",
       "path": "skills/tao-port-huggingface-model",
-      "content_digest": "sha256:a8a950f2eb6e4d1e92910eccf8f6baff183f9e0ab423f7e017d1f6ad87ce835f",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:a5da42d4ddb77256f29b51b12ef4d601f782b9737cd4a244abe8d067d215a2e2",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-prepare-anomalygennext-inputs",
@@ -2776,16 +3014,16 @@
     {
       "name": "tao-route-visual-changenet-samples",
       "path": "skills/tao-route-visual-changenet-samples",
-      "content_digest": "sha256:c6a287b2ae472352e77225bcefe6cb902eeacab10c934053bbc06efddb4441bb",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:45bc6b1538725b1cae041c3a3ece34e7f557ab8e0124fe73a893ad001202ea2f",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-automl",
       "path": "skills/tao-run-automl",
-      "content_digest": "sha256:e08ff078952c6cba2a979931969763474ebd78cb0d381fb4ff9ae52feefbe29a",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:cd7c82855d780d0f23cb5a574de62f62f9df4cfad7a14591051f4f1a08857925",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-automl-deft-pipeline",
@@ -2797,37 +3035,37 @@
     {
       "name": "tao-run-deft-aoi",
       "path": "skills/tao-run-deft-aoi",
-      "content_digest": "sha256:6602fdfc576d643334e5558acb39dbc0e067bdec3c58755c35fb75ff6c1536ea",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:4ecde96a545785e1e01c0eade913bfa8dfbbd3c1b28bcb6aff798a490f6baa1c",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-deft-aoi-cosmos3",
       "path": "skills/tao-run-deft-aoi-cosmos3",
-      "content_digest": "sha256:049419745c395c350fce9b9fa31c712ced1557b58ffa00fd051e72fd351dae24",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:3614ca4d2c73ee1a953b27f0d286712d1718f8f5778b975fd3c90a2419aeba54",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-deft-cr-its-mining",
       "path": "skills/tao-run-deft-cr-its-mining",
-      "content_digest": "sha256:d594e57ff77979a707b81e9b4160cefbde4bc5ec410efcf125b6569447c9901a",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:5369836584d3cecfc23121f66354a906ffad0ac2ff8625cddc6a7f8359b1722a",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-deft-object-detection",
       "path": "skills/tao-run-deft-object-detection",
-      "content_digest": "sha256:8f9e77f1c12cfc90d999a4cd741e9acda4ad61dbdf695886cae350b659091319",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:899d1460784782a2eee35c3579905555b0bcc02d3a75efcd91a84052f740ef70",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-deft-od-aoi",
       "path": "skills/tao-run-deft-od-aoi",
-      "content_digest": "sha256:08aac52e564d9acec7acf8c056602bf268560b9c43741903ef296b709f3ec1f2",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:c82cb02703a2c39e0da2ab3f6d6ce8f587400fa0d76c9f8ec48dfc78bb4d1777",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-deft-pas",
@@ -2839,23 +3077,23 @@
     {
       "name": "tao-run-dinov3-ssl-deft",
       "path": "skills/tao-run-dinov3-ssl-deft",
-      "content_digest": "sha256:3b8190a6a6592fa65fdb0354a7640d96613c26b1af7b76f909fbe83324a62747",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:33217824a1cd76f739528c8ee61f733b978e7b260da82003c9ccdcc95a6f65ee",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-inference-service",
       "path": "skills/tao-run-inference-service",
-      "content_digest": "sha256:45bf9d277eb91ed9e50426a595e6fd6f133bc3986868a440256932f159807bcc",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:982b2540bdf161f1f3f60d454d45086850ed67465da625d52c3a288cd5122fd7",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-on-brev",
       "path": "skills/tao-run-on-brev",
-      "content_digest": "sha256:16c909a4c12dd094440a774306c9ec079d3e661413ea0d31e7c44298b9e57ebf",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:633ee3ab7a8c0a48bc997f65fbb2a1a884b102c7f57048020f1a3205e118eacc",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-on-docker",
@@ -2867,16 +3105,16 @@
     {
       "name": "tao-run-on-kubernetes",
       "path": "skills/tao-run-on-kubernetes",
-      "content_digest": "sha256:db87bc6e9f55955e00a5b0b4c6361117d82e1b9a3b54040bd0061c5da80a1247",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:d1d91e7e4b4d0b01d19684cf711deeb85468e3c23614a117c13465574643b9b1",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-on-slurm",
       "path": "skills/tao-run-on-slurm",
-      "content_digest": "sha256:ea09d10330f7be7ef6495d2254f8418513f85ce3c91560eb6bf15044578a28e7",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:b8f7d097a3b75dde3797d9b0dfdf17dde259549602138eda083ae5ca8e2356dd",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-run-on-virtualenv",
@@ -2888,9 +3126,9 @@
     {
       "name": "tao-setup",
       "path": "skills/tao-setup",
-      "content_digest": "sha256:aee8f71ad0f8fe8214dcbf998d876f5aa591415c6100357dacc2b4c70baacaa2",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:68fd2ce01a1ad4e640aea81bf7206964cbb4cf7395f99b547672ec387844f4dc",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-setup-nvidia-gpu-host",
@@ -2902,9 +3140,9 @@
     {
       "name": "tao-token-efficient-execution",
       "path": "skills/tao-token-efficient-execution",
-      "content_digest": "sha256:b5b86c3607fa5be5fb04f934f3b05ecfca0f190abce3b14706a22d28fddd48d4",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:974ede17cfd07d6ea69723dd863c3bdf231bdff66b6d4c41f22feb3f56ee87f4",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-train-action-recognition",
@@ -2930,9 +3168,9 @@
     {
       "name": "tao-train-codetr",
       "path": "skills/tao-train-codetr",
-      "content_digest": "sha256:c22971693c2f1d9374a95f59f0e21fdac460e4053f785115ed587d8ad31b83bc",
-      "last_commit": "3fc0fa1daa32f6a87bfb2dbd99c47b540602dfea",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:819b333395d82dd585ad94e2615ebfebb1271a8c9d90ab587f882556ee901657",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-train-deformable-detr",
@@ -2951,9 +3189,9 @@
     {
       "name": "tao-train-dino",
       "path": "skills/tao-train-dino",
-      "content_digest": "sha256:be4e63f4c064e41d8004fc2b4a4e575ed5402cf2682b3804c5ce528ae24e2564",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:8d63724f796d4be30aecd5d0ff540662ede8a5a6b335a446cec943de836c7da9",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-train-dinov3",
@@ -3056,16 +3294,16 @@
     {
       "name": "tao-train-oneformer",
       "path": "skills/tao-train-oneformer",
-      "content_digest": "sha256:8742ff25f89a3a3340d0195a26ee4ef543352e9e36d36250f9e254d7bc72fcb4",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:47e41956309f6244dea65e7765ff10a36a15bbd38076b4b43913a168f1e76243",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-train-optical-inspection",
       "path": "skills/tao-train-optical-inspection",
-      "content_digest": "sha256:939761a435ae49a1a41d2d429dd02a5d226b96f2c83ef638b3056ecf2cf90eb8",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:0f9ee38fa5811dbe98559133606e3ead12a35378266880b5caf65f7a424b1044",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-train-pointpillars",
@@ -3112,16 +3350,16 @@
     {
       "name": "tao-train-sparse4d",
       "path": "skills/tao-train-sparse4d",
-      "content_digest": "sha256:e50a9d89ede91aa1a5f92e6cc656f6d32e5f7dc5a6d067dded9424fb52b8f705",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:5af9bb6ea5aaedb49f0b8a0e2bf90dbc5c69825ea070d31cb515b42d10f732e7",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-train-visual-changenet",
       "path": "skills/tao-train-visual-changenet",
-      "content_digest": "sha256:a5abeb20503cf418b86bb5b75b4a155eaf3b311c3d4c80f7a046a720dc00080d",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:b259317a2dc0d5cf57fb602dc77886d3aff132112671d738e670cae1426f5991",
+      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
+      "last_modified": "2026-11-23"
     },
     {
       "name": "tao-validate-dataset-format",
@@ -3187,11 +3425,74 @@
       "last_modified": "2026-07-13"
     },
     {
+      "name": "triton-onnx-model-repository",
+      "path": "skills/triton-onnx-model-repository",
+      "content_digest": "sha256:38f3b3901ca47103045fd4cb542d9e51cd66e2f484217d33102701cea0cc01dc",
+      "last_commit": "15886223ed6cebd69f2970f2a16da03fd0cd5a35",
+      "last_modified": "2026-11-17"
+    },
+    {
+      "name": "triton-pytorch-model-repository",
+      "path": "skills/triton-pytorch-model-repository",
+      "content_digest": "sha256:c5c9d3dbabc23820ae609c4543e37cf9d2d9ed1f0254ee17ca3777f83eb4bbbd",
+      "last_commit": "15886223ed6cebd69f2970f2a16da03fd0cd5a35",
+      "last_modified": "2026-11-17"
+    },
+    {
+      "name": "trtllm-serve-config-guide",
+      "path": "skills/trtllm-serve-config-guide",
+      "content_digest": "sha256:87da7ff0d6c44090af505a799fc1fbd7e75d3dc1dd17ea407ac01a653fdf1809",
+      "last_commit": "5528fb0dd3a5bc6f2a389b387b10af502e045032",
+      "last_modified": "2026-11-23"
+    },
+    {
+      "name": "vss-ask-video",
+      "path": "skills/vss-ask-video",
+      "content_digest": "sha256:e1e2040b69a06708e81dae5da3becc22c3f436fd6c800477a761d0a702e0724e",
+      "last_commit": "f718a2510d2fdf804960f68c06016347cb4b3d2b",
+      "last_modified": "2026-11-17"
+    },
+    {
       "name": "vss-build-vision-ai",
       "path": "skills/vss-build-vision-ai",
       "content_digest": "sha256:089f30ab7fa60ad29106902f0f7545435831ab758656f4dd772142d7db576492",
       "last_commit": "b091c3d109fc977bb96653f34481efe42e23f602",
       "last_modified": "2026-10-21"
+    },
+    {
+      "name": "vss-generate-video-report",
+      "path": "skills/vss-generate-video-report",
+      "content_digest": "sha256:29fc0c318f6ea05cf324f8163e3de9051a41c21ca387176e6bf9bcd0f3eca209",
+      "last_commit": "f718a2510d2fdf804960f68c06016347cb4b3d2b",
+      "last_modified": "2026-11-17"
+    },
+    {
+      "name": "vss-generate-video-report-rag",
+      "path": "skills/vss-generate-video-report-rag",
+      "content_digest": "sha256:db54a83241ae142e10c52cb8b45a4c3cbcbcc25c560dea318804b4c9f7e7bcfd",
+      "last_commit": "f718a2510d2fdf804960f68c06016347cb4b3d2b",
+      "last_modified": "2026-11-17"
+    },
+    {
+      "name": "vss-query-analytics",
+      "path": "skills/vss-query-analytics",
+      "content_digest": "sha256:24836f7444d5a913fc8d8fcc68c17d88c7a14f544f8d673e8d9db350e3782b1b",
+      "last_commit": "f718a2510d2fdf804960f68c06016347cb4b3d2b",
+      "last_modified": "2026-11-17"
+    },
+    {
+      "name": "vss-search-archive",
+      "path": "skills/vss-search-archive",
+      "content_digest": "sha256:02c112692785106814ed447f25e88f3898a78d46c41b5f6577c46e51f4b40c7e",
+      "last_commit": "f718a2510d2fdf804960f68c06016347cb4b3d2b",
+      "last_modified": "2026-11-17"
+    },
+    {
+      "name": "vss-summarize-video",
+      "path": "skills/vss-summarize-video",
+      "content_digest": "sha256:399e1f0169bdeff1f3da97409ab6a85c76347e2f5847645e88faf86001c5f7eb",
+      "last_commit": "f718a2510d2fdf804960f68c06016347cb4b3d2b",
+      "last_modified": "2026-11-17"
     },
     {
       "name": "warp-compile-time-optimizer",
