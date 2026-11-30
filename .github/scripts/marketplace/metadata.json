@@ -99,7 +99,7 @@
     {
       "path": "skills/bioir-make-data-pipeline",
       "name": "make-data-pipeline",
-      "description": "Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. Use when the user asks to create, port, convert, or write a new data pipeline from OSS code, or add a new model's data processing to the BioIR system. Level 2 is one full build_processor run of the sample manifest, serial and Ray.",
+      "description": "Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. Use when the user asks to create, port, convert, or write a new data pipeline from OSS code, or add a new model's data processing to the BioIR system. Level 2 is one full build_workflow run of the sample manifest, serial and Ray.",
       "metadata": {
         "product.primary": "BioNeMo Libraries",
         "classification.category.primary": "ai_and_machine_learning",
