@@ -56,16 +56,16 @@ and verify attachment on both featurized batches before timing; missing
 templates change both quality and workload. Follow the model profile and
 [samples.md](samples.md#templates-are-in).
 
-**Serial, one sample per call.** `executor_backend=None`. Feed
+**Serial, one sample per call.** `ExecutionSpec(backend="inline")`. Feed
 `processor([one_record])` — never the whole manifest as one batch
 (host-RAM OOM). Same one-at-a-time rule on the OSS side.
 
 Choose a path from the support matrix
 (`docs/ref/support-matrix.md`, Pipeline column):
 
-- **Processor path — `build_processor`.** The model has a factory (Boltz-1/2,
-  OpenFold2 / AlphaFold2, OpenFold3, `protenix-v2`). BioIR uses serial
-  `build_processor`; OSS uses its own e2e. Each side featurizes itself.
+- **Processor path — `build_workflow`.** The model has a factory (Boltz-1/2,
+  OpenFold2 / AlphaFold2, OpenFold3, `protenix-v2`). BioIR uses inline
+  `build_workflow`; OSS uses its own e2e. Each side featurizes itself.
 - **OSS feature path — OSS pipeline + BioIR module.** A folding model with a
   compute path but no pipeline factory. No current key uses it. Use the
   OSS data pipeline for features, then replace the OSS `nn.Module` with
@@ -76,7 +76,7 @@ Choose a path from the support matrix
 Authorities:
 
 - Phase procedures — [workflow.md](workflow.md)
-- Production API — [`docs/ref/api.md`][api] (`build_processor`,
+- Production API — [`docs/ref/api.md`][api] (`build_workflow`,
   `profile_inference`, `runtime_args`)
 - Serial vs Ray — [`docs/ref/architecture.md`][arch]
 - Model keys and MSA rules — [`docs/ref/support-matrix.md`][sm]
@@ -162,7 +162,7 @@ claim a complete bench.
    hand-build a `BaseConfig`, copy OSS layer configs onto BioIR, or replace
    graph policies. See [measurement.md](measurement.md#bioir-pretrained-config).
 1. **Serial, one GPU, one sample per call.**
-   `executor_backend=None`. Pin `CUDA_VISIBLE_DEVICES` to one device.
+   `ExecutionSpec(backend="inline")`. Pin `CUDA_VISIBLE_DEVICES` to one device.
    Loop the in-scope manifest and call `processor([one_record])` (or
    OSS featurize + `forward` on that one batch). Never
    `processor(all_rows)` — feature generation then holds every
@@ -268,7 +268,7 @@ template.
 inference script. Boltz: `boltz_yaml` + `boltz_msa_csv`, rewriting
 stale absolute `msa:` paths to `$DATASET_ROOT/casp15/msa/`. Other
 OSS trees: spec polymers + resolved A3Ms. Do not call
-`build_processor` on the OSS feature path.
+`build_workflow` on the OSS feature path.
 
 **After load, before any forward, assert all of:**
 
@@ -439,7 +439,7 @@ Those are separate skills or a later revision.
 - **CUDA 12 packages → CUDA 13.** Install the `cu13` counterpart of any
   `cu12` pin ([environment.md](environment.md#cuda-12-packages--cuda-13)).
 - **Protenix-v2 is Processor path.** Never pass `return_full_data=False`;
-  `build_processor` rejects it. Compare
+  `FoldingEngineSpec` rejects it. Compare
   quality over seeds or the sample set because OSS adds Monte Carlo pair
   dropout that BioIR omits.
 - **Seed goes on the feature-generator stage**, not the tokenizer

@@ -152,15 +152,17 @@ rather than using the OSS CLI default of `True`.
 Boltz-2 folding uses the processor path:
 
 ```python
-EngineProcessorConfig(
-    model_source="boltz-2",
-    executor_backend=None,
-    runtime_args={
-        "recycling_steps": 3,
-        "num_sampling_steps": 200,
-        "diffusion_samples": 5,
-    },
-    engine_kwargs={"profile_inference": True, ...},
+WorkflowConfig(
+    engine=FoldingEngineSpec(
+        model_source="boltz-2",
+        runtime_args={
+            "recycling_steps": 3,
+            "num_sampling_steps": 200,
+            "diffusion_samples": 5,
+        },
+        engine_kwargs={"profile_inference": True, ...},
+    ),
+    execution=ExecutionSpec(backend="inline"),
 )
 ```
 

@@ -136,13 +136,14 @@ head do not change. A second, exact BioIR column (`frame_reuse_period = 0`) runs
 for the paired comparison.
 
 Follow [Approximate options](../SKILL.md#approximate-options). Take the
-config from the processor config, change only that field, and pass it as
+config from `FoldingEngineSpec`, change only that field, and pass it as
 the engine config:
 
 ```python
-model_config = processor_config.get_model_pretrained_config()
+engine_spec = FoldingEngineSpec(model_source="openfold3")
+model_config = engine_spec.get_model_pretrained_config()
 model_config.edm_sampling_config.frame_reuse_period = 4  # 0 for the exact column
-processor_config.engine_kwargs["config"] = model_config
+engine_spec.engine_kwargs["config"] = model_config
 ```
 
 - Give both BioIR columns the same `random_seed`, set in the tokenizer and

@@ -10,8 +10,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `make-data-pipeline`
 - Validation status: `passed`
-- Evaluation date: 2026-11-18
-- Evaluator version: `1.6.9`
+- Evaluation date: 2026-11-30
+- Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 10 evaluation tasks (8 positive, 2 negative)
 - Dataset digest: `sha256:28abb53723ba2e11254de9d0adb3e076e5715b7723e28b1222f17e0dc540a82c` (skill-evaluator-dataset-snapshot/1)
@@ -19,6 +19,9 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261130_071940_1457_a83ae857f8d9`
+- Source digest: `sha256:bd4d1039a78ba1fb7ba7d1c5883518433aa235d68ba2f4b28ce07d5e31a52bd5` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| make-data-pipeline | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.4` | nondeterministic / provider_defaults |
-| make-data-pipeline | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.4` | nondeterministic / provider_defaults |
-| make-data-pipeline | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.4` | nondeterministic / provider_defaults |
-| make-data-pipeline | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.4` | nondeterministic / provider_defaults |
-| make-data-pipeline | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.4` | nondeterministic / provider_defaults |
+| make-data-pipeline | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| make-data-pipeline | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| make-data-pipeline | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| make-data-pipeline | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| make-data-pipeline | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `make-data-pipeline`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 90.1% — baseline ran, but no comparable score was available; uplift unavailable | 94.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 92.0% → 100.0% (+8.0 points) | 88.0% → 98.0% (+10.0 points) |
-| Discoverability | 53.8% — baseline ran, but no comparable score was available; uplift unavailable | 76.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 91.7% → 100.0% (+8.3 points) | 90.0% → 100.0% (+10.0 points) |
-| Efficiency | 96.9% — baseline ran, but no comparable score was available; uplift unavailable | 96.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | Not available | 92.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | Not available | 100.0% → 100.0% (±0.0 points) |
+| Correctness | Not available | 88.0% → 98.0% (+10.0 points) |
+| Discoverability | Not available | 70.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | Not available | 90.0% → 98.3% (+8.3 points) |
+| Efficiency | Not available | 96.3% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,8 +72,6 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.1% → 98.0% (+0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
 | codex | Efficiency | Token-only comparison | 93.1% → 92.5% (-0.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
@@ -80,29 +81,29 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 1,386,569 | 1,355,898 | +30,671 | +2.26% | skill 10/10; base 10/10 |
-| claude-code | make-data-pipeline-001-coverage | 156,441 | 144,154 | +12,287 | +8.52% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-002-level1-gate | 141,965 | 141,342 | +623 | +0.44% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-003-runtime-args | 183,277 | 106,175 | +77,102 | +72.62% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-004-score-gate | 194,172 | 218,868 | -24,696 | -11.28% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-005-demo-is-not-level2 | 106,956 | 178,963 | -72,007 | -40.24% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-006-tolerance | 106,363 | 106,140 | +223 | +0.21% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-007-higher-score | 107,424 | 106,906 | +518 | +0.48% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-008-module-swap-negative | 141,322 | 106,002 | +35,320 | +33.32% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-009-benchmark-negative | 142,529 | 141,597 | +932 | +0.66% | skill 1/1; base 1/1 |
-| claude-code | make-data-pipeline-010-revision | 106,120 | 105,751 | +369 | +0.35% | skill 1/1; base 1/1 |
-| codex | All cases | 754,275 | 724,071 | +30,204 | +4.17% | skill 10/10; base 10/10 |
-| codex | make-data-pipeline-001-coverage | 81,178 | 86,291 | -5,113 | -5.93% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-002-level1-gate | 93,922 | 68,282 | +25,640 | +37.55% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-003-runtime-args | 94,659 | 84,306 | +10,353 | +12.28% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-004-score-gate | 98,884 | 102,206 | -3,322 | -3.25% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-005-demo-is-not-level2 | 76,904 | 83,443 | -6,539 | -7.84% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-006-tolerance | 54,835 | 54,214 | +621 | +1.15% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-007-higher-score | 54,605 | 54,114 | +491 | +0.91% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-008-module-swap-negative | 54,141 | 54,084 | +57 | +0.11% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-009-benchmark-negative | 67,946 | 69,494 | -1,548 | -2.23% | skill 1/1; base 1/1 |
-| codex | make-data-pipeline-010-revision | 77,201 | 67,637 | +9,564 | +14.14% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 2,140,844 | 2,079,969 | +60,875 | +2.93% | skill 20/20; base 20/20 |
+| claude-code | All cases | 1,167,674 | 1,281,701 | -114,027 | -8.90% | skill 10/10; base 10/10 |
+| claude-code | make-data-pipeline-001-coverage | 156,405 | 144,378 | +12,027 | +8.33% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-002-level1-gate | 106,688 | 141,239 | -34,551 | -24.46% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-003-runtime-args | 106,581 | 106,120 | +461 | +0.43% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-004-score-gate | 157,685 | 253,126 | -95,441 | -37.70% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-005-demo-is-not-level2 | 107,141 | 141,409 | -34,268 | -24.23% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-006-tolerance | 107,214 | 106,038 | +1,176 | +1.11% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-007-higher-score | 107,653 | 106,843 | +810 | +0.76% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-008-module-swap-negative | 105,905 | 34,994 | +70,911 | +202.64% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-009-benchmark-negative | 106,272 | 141,805 | -35,533 | -25.06% | skill 1/1; base 1/1 |
+| claude-code | make-data-pipeline-010-revision | 106,130 | 105,749 | +381 | +0.36% | skill 1/1; base 1/1 |
+| codex | All cases | 766,788 | 696,097 | +70,691 | +10.16% | skill 10/10; base 10/10 |
+| codex | make-data-pipeline-001-coverage | 80,786 | 100,884 | -20,098 | -19.92% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-002-level1-gate | 76,541 | 67,923 | +8,618 | +12.69% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-003-runtime-args | 77,029 | 98,771 | -21,742 | -22.01% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-004-score-gate | 122,694 | 87,180 | +35,514 | +40.74% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-005-demo-is-not-level2 | 94,143 | 69,054 | +25,089 | +36.33% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-006-tolerance | 69,267 | 55,162 | +14,105 | +25.57% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-007-higher-score | 55,634 | 55,267 | +367 | +0.66% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-008-module-swap-negative | 54,136 | 54,072 | +64 | +0.12% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-009-benchmark-negative | 68,038 | 53,908 | +14,130 | +26.21% | skill 1/1; base 1/1 |
+| codex | make-data-pipeline-010-revision | 68,520 | 53,876 | +14,644 | +27.18% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,934,462 | 1,977,798 | -43,336 | -2.19% | skill 20/20; base 20/20 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -120,7 +121,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <summary>Show detailed findings and successful checks</summary>
 
 - **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/make-data-pipeline/SKILL.md`)
-- **LOW** QUALITY/quality_discoverability: Description very long (317 chars, recommend 50-150) (`skills/make-data-pipeline/SKILL.md`)
+- **LOW** QUALITY/quality_discoverability: Description very long (316 chars, recommend 50-150) (`skills/make-data-pipeline/SKILL.md`)
 - **LOW** QUALITY/quality_discoverability: Broad description without negative triggers may cause over-triggering (`skills/make-data-pipeline/SKILL.md`)
 - **LOW** QUALITY/quality_discoverability: No '## Purpose' section (`skills/make-data-pipeline/SKILL.md`)
 - **LOW** QUALITY/quality_reliability: No prerequisites/requirements documented (`skills/make-data-pipeline/SKILL.md`)

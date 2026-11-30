@@ -24,7 +24,7 @@ Pipeline = Yes in `docs/ref/support-matrix.md`). Benchmark it on
 **Processor path**, like OpenFold3 and Boltz-2: each side featurizes itself.
 
 ```text
-dataset spec -> BioIR build_processor (native featurizer) -> BioIR forward
+dataset spec -> BioIR build_workflow (native featurizer) -> BioIR forward
 dataset spec -> pinned OSS runner/inference featurizer   -> OSS forward
 ```
 
@@ -41,10 +41,10 @@ so Processor path needs no shared OSS feature dump.
 - Model name on both sides: `protenix-v2`.
 - Checkpoint: the v2 weights are proprietary and BioIR has no Hub fallback.
   Obtain `protenix-v2.pt` from the Protenix authors and stage it yourself.
-- BioIR construction: serial
-  `build_processor(EngineProcessorConfig(model_source="protenix-v2", ...))`.
-  Start from the optimized pretrained config; pass an explicit config only for
-  the
+- BioIR construction: inline `build_workflow` with `WorkflowConfig`:
+  `FoldingEngineSpec(model_source="protenix-v2", ...)` and
+  `ExecutionSpec(backend="inline")`. Start from the optimized pretrained
+  config; pass an explicit config only for the
   [documented approximate option](#approximate-option-frame-aware-prediction-reuse-default-on)
   or an eager arm.
 - Set `PROTENIX_V2_CKPT` to the staged checkpoint. Record the
@@ -165,7 +165,7 @@ exceptions:
 After a change to the native featurizer, repeat that comparison before
 timing. Build the OSS dict with `get_inference_dataloader()` and
 `update_input_feature_dict()`, and the BioIR dict by running the
-processor's stages up to `FoldingEngineStage` and reading `__data__`.
+processor's prep stages up to `ProgramStage` and reading `__data__`.
 
 ## Approximate option: frame-aware prediction reuse (default on)
 
@@ -395,7 +395,7 @@ with `model_source="protenix-v2"`:
 - `FeatureGeneratorStageConfig(init_context={"random_seed": 101})`;
 - CIF writer under `$WORKDIR/results/`.
 
-`build_processor` rejects `return_full_data=False` for Protenix: the
+`FoldingEngineSpec` rejects `return_full_data=False` for Protenix: the
 postprocessor needs per-atom confidence. It also rejects
 `consume_input_features=True` when `keep_input_features` omits the
 postprocessor's inputs; the registry defaults set both. The default
@@ -420,7 +420,7 @@ semantic-preserving chunk policy: pair transition, diffusion pair
 transition, and pair-weighted averaging at 256; outer-product mean at
 64; contact probability at 256; each with `min_size=1024`. Set it on
 `CHUNK_REGISTRY` (`bionemo_ir/_torch/utils/auto_chunk.py`) in the BioIR
-harness process before `build_processor`, and apply the same values for
+harness process before `build_workflow`, and apply the same values for
 smoke and full runs. These chunks avoid materializing the corresponding
 full pair intermediates and do not change features, model weights, or
 requested sampling work.

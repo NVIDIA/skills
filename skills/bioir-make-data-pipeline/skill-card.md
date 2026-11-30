@@ -1,5 +1,5 @@
 ## Description: <br>
-Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. Use when the user asks to create, port, convert, or write a new data pipeline from OSS code, or add a new model's data processing to the BioIR system. Level 2 is one full build_processor run of the sample manifest, serial and Ray. <br>
+Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers use this skill to port an open-source model's data pipeline into BioNeMo Inference Runtime (BioIR), validate it with Level 1 feature comparison and a Level 2 full serial and Ray run, and score outputs with OpenStructure and DockQ. <br>
+Developers and engineers use this skill to port an open-source model's bioinformatics data pipeline into the BioIR (BioNeMo Inference Runtime) pipeline architecture, validate it at Level 1 (feature comparison) and Level 2 (one full build_workflow run of the sample manifest on serial and Ray), and produce a summary report with validation evidence. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -26,16 +26,16 @@ Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
 - [BioNeMo Inference Runtime (GitHub)](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime) <br>
-- [Port a Data Pipeline guide](../../docs/advanced/port-data-pipeline.md) <br>
-- [Validate a Data Pipeline guide](../../docs/advanced/validate-data-pipeline.md) <br>
-- [Development setup](../../docs/dev.md) <br>
+- [Port a data pipeline guide (docs/advanced/port-data-pipeline.md in the BioIR checkout)](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/main/docs/advanced/port-data-pipeline.md) <br>
+- [Validate a data pipeline guide (docs/advanced/validate-data-pipeline.md in the BioIR checkout)](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/main/docs/advanced/validate-data-pipeline.md) <br>
+- [BENCHMARK.md](BENCHMARK.md) <br>
 
 
 ## Skill Output: <br>
 **Output Type(s):** [Code, Files, Shell commands, Analysis] <br>
-**Output Format:** [Python pipeline code, implementation-notes.md log, and a Markdown summary report with inline bash code blocks] <br>
+**Output Format:** [Python source files, Markdown notes (NOTES.md, implementation-notes.md), and a Markdown summary report with inline bash code blocks] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Every reported PASS cites the command, exit code, artifact path, and exact sample set] <br>
+**Other Properties Related to Output:** [Every reported PASS cites the command, exit code, artifact path, and exact sample set.] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -44,7 +44,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-10 evaluation tasks (8 positive, 2 negative), 1 attempt per task, each attempt run in its own isolated sandbox pod in the `k8s-sandbox` environment; each task was also attempted without the skill as a baseline. <br>
+10 evaluation tasks (8 positive, 2 negative), 1 attempt per task, each task attempt run in its own isolated sandbox pod (`k8s-sandbox`). Evaluator version `1.6.10`; evaluation date 2026-11-30. <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -76,12 +76,12 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 90.1% — baseline ran, but no comparable score was available; uplift unavailable | 94.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 92.0% → 100.0% (+8.0 points) | 88.0% → 98.0% (+10.0 points) |
-| Discoverability | 53.8% — baseline ran, but no comparable score was available; uplift unavailable | 76.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 91.7% → 100.0% (+8.3 points) | 90.0% → 100.0% (+10.0 points) |
-| Efficiency | 96.9% — baseline ran, but no comparable score was available; uplift unavailable | 96.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | Not available | 92.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | Not available | 100.0% → 100.0% (±0.0 points) |
+| Correctness | Not available | 88.0% → 98.0% (+10.0 points) |
+| Discoverability | Not available | 70.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | Not available | 90.0% → 98.3% (+8.3 points) |
+| Efficiency | Not available | 96.3% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -89,14 +89,12 @@ Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
-### Comparison details
+#### Comparison details
 
 Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.1% → 98.0% (+0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
 | codex | Efficiency | Token-only comparison | 93.1% → 92.5% (-0.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
@@ -109,7 +107,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 10 task(s) |
 
 ## Skill Version(s): <br>
-025e11ee (source: git SHA, committed 2026-11-18) <br>
+da16b8ce (source: git SHA, committed 2026-11-30) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

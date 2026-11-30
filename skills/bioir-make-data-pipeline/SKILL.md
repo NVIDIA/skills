@@ -14,7 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 name: make-data-pipeline
-description: Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. Use when the user asks to create, port, convert, or write a new data pipeline from OSS code, or add a new model's data processing to the BioIR system. Level 2 is one full build_processor run of the sample manifest, serial and Ray.
+description: Port an open-source bioinformatics data pipeline into the BioIR pipeline architecture. Use when the user asks to create, port, convert, or write a new data pipeline from OSS code, or add a new model's data processing to the BioIR system. Level 2 is one full build_workflow run of the sample manifest, serial and Ray.
 license: Apache-2.0
 metadata:
   author: Tien Pham
@@ -38,7 +38,7 @@ record that choice in `implementation-notes.md`:
 1. `$BIOIR/docs/advanced/validate-data-pipeline.md`
 
 This file lists only what an agent must do on top of them. Level 2 is one
-full `build_processor` run of the manifest, defined below. The port guide's
+full `build_workflow` run of the manifest, defined below. The port guide's
 `examples/folding/run_demo.py` command folds one bundled file and only shows
 that the stages connect. That command does not satisfy Level 2.
 
@@ -126,11 +126,10 @@ import os
 import sys
 from pathlib import Path
 
-import ray
-
 import bionemo_ir
-from bionemo_ir.pipeline.processor.engine_proc import EngineProcessorConfig, build_processor
-from bionemo_ir.pipeline.stages.configs import FeatureGeneratorStageConfig, WriterStageConfig
+from bionemo_ir.experimental.workflows import ExecutionSpec, WorkflowConfig, build_workflow
+from bionemo_ir.experimental.workflows.tasks.folding import FoldingEngineSpec, FoldingStagesSpec
+from bionemo_ir.experimental.workflows.tasks.folding.stages.configs import FeatureGeneratorStageConfig, WriterStageConfig
 
 REPO = Path(bionemo_ir.__file__).resolve().parents[1]
 WORKDIR = Path(os.environ["WORKDIR"])
@@ -155,10 +154,10 @@ def assert_manifest_coverage(processed_ids):
         raise SystemExit(f"missing={sorted(missing)} extra={sorted(extra)}")
 
 
-def load_rows():
+def load_requests_from_manifest():
     with open(WORKDIR / "ref_data" / "sample_manifest.json") as handle:
         manifest = json.load(handle)
-    rows = []
+    requests = []
     for sample in manifest["samples"]:
         matched = [
             request
@@ -167,36 +166,36 @@ def load_rows():
         ]
         if not matched:
             raise SystemExit(f"no request matches manifest id {sample['sample_id']}")
-        rows.extend({"record": r, "__record_id": r["input_id"], "random_seed": SEED} for r in matched)
-    return rows
+        requests.extend(matched)
+    return requests
 
 
-def processor_config(executor_backend, output_path):
-    return EngineProcessorConfig(
-        model_source=MODEL_NAME,
-        executor_backend=executor_backend,
-        engine_kwargs=ENGINE_KWARGS,
-        runtime_args=RUNTIME_ARGS,
-        feature_generator_stage=FeatureGeneratorStageConfig(init_context={"random_seed": SEED}),
-        writer_stage=WriterStageConfig(output_path=output_path, format="cif"),
+def workflow_config(backend, output_path):
+    return WorkflowConfig(
+        engine=FoldingEngineSpec(
+            model_source=MODEL_NAME,
+            engine_kwargs=ENGINE_KWARGS,
+            runtime_args=RUNTIME_ARGS,
+        ),
+        stages=FoldingStagesSpec(
+            feature_generator=FeatureGeneratorStageConfig(init_context={"random_seed": SEED}),
+            writer=WriterStageConfig(output_path=output_path, format="cif"),
+        ),
+        execution=ExecutionSpec(backend=backend),
     )
 
 
-def run(executor_backend, output_path):
+def run(backend, output_path):
     if output_path.exists() and any(output_path.iterdir()):
         raise SystemExit(f"output directory is not empty: {output_path}")
-    rows = load_rows()
-    processor = build_processor(processor_config(executor_backend, str(output_path)))
-    if executor_backend == "ray":
-        results = list(processor(ray.data.from_items(rows)).materialize().iter_rows())
-    else:
-        results = processor(rows)
-    failed = [row["__record_id"] for row in results if (row.get("__inference_error__") or {}).get("error_msg")]
+    requests = load_requests_from_manifest()
+    with build_workflow(workflow_config(backend, str(output_path))) as workflow:
+        results = workflow.run(requests)
+    failed = [c.task_id for c in results if c.error]
     if failed:
         raise SystemExit(f"inference failed: {failed}")
-    assert_manifest_coverage(row["__record_id"] for row in results)
-    print(f"{executor_backend or 'serial'}: {len(results)} structures in {output_path}")
-    del processor, results
+    assert_manifest_coverage(c.task_id for c in results)
+    print(f"{backend}: {len(results)} structures in {output_path}")
 
 
 def release_serial_cuda():
@@ -212,8 +211,8 @@ def release_serial_cuda():
 if __name__ == "__main__":
     if SEED is None or RUNTIME_ARGS is None or ENGINE_KWARGS is None:
         raise SystemExit("set SEED, RUNTIME_ARGS, and ENGINE_KWARGS before running")
-    run(None, WORKDIR / "bioir" / "serial")
-    # The serial processor ran in this process. Return its cached CUDA blocks
+    run("inline", WORKDIR / "bioir" / "serial")
+    # The serial workflow ran in this process. Return its cached CUDA blocks
     # before Ray workers allocate.
     release_serial_cuda()
     run("ray", WORKDIR / "bioir" / "ray")

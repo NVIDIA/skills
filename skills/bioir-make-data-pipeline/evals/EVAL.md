@@ -6,7 +6,7 @@
 
 # Data-pipeline port evaluations
 
-This suite evaluates port gates on a CPU. It does not run `build_processor`,
+This suite evaluates port gates on a CPU. It does not run `build_workflow`,
 Ray, OpenStructure, or DockQ, and it does not measure feature or structure
 accuracy. Every fixture is a synthetic decision record.
 
