@@ -6831,7 +6831,7 @@
     },
     {
       "skill": "nixl-docs",
-      "evaluation_date": "2026-11-18",
+      "evaluation_date": "2026-11-30",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:0fac1cee47214d06c42d07dec03ba91af781c867621b04639baf1ee27bffc8c4",
@@ -6848,7 +6848,7 @@
       "catalog_dir": "nixl-docs",
       "component": "NIXL",
       "has_results": true,
-      "average_uplift_pct": 11.67
+      "average_uplift_pct": 10.78
     },
     {
       "skill": "nsight-port-cpu-to-gpu",
@@ -37852,7 +37852,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 28.0
+      "uplift_pct": 36.0
     },
     {
       "catalog_dir": "nixl-docs",
@@ -37869,7 +37869,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
+      "score_pct": 99.0,
       "uplift_pct": null
     },
     {
@@ -37878,7 +37878,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.6,
+      "score_pct": 92.0,
       "uplift_pct": null
     },
     {
@@ -37887,8 +37887,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
+      "score_pct": 96.7,
+      "uplift_pct": 16.7
     },
     {
       "catalog_dir": "nixl-docs",
@@ -37897,7 +37897,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 80.0,
-      "uplift_pct": 10.0
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nixl-docs",
@@ -37905,7 +37905,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 69.3,
+      "score_pct": 79.7,
       "uplift_pct": null
     },
     {
@@ -37914,7 +37914,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 78.7,
+      "score_pct": 77.1,
       "uplift_pct": null
     },
     {
