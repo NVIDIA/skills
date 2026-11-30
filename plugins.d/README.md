@@ -7,7 +7,7 @@ parses these files and (re)generates:
 - `plugins/<name>/.claude-plugin/plugin.json`
 - `plugins/<name>/.codex-plugin/plugin.json`
 - `plugins/<name>/.cursor-plugin/plugin.json`
-- `plugins/<name>/plugin.json` ([Agent Plugins 1.0.0](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) manifest, read by Agent Plugins compatible clients such as Hermes)
+- `plugins/<name>/plugin.json` ([Agent Plugins 1.0.0](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) manifest, read by Agent Plugins compatible clients such as Hermes; skipped when the spec sets `agent_plugin: false`)
 - `plugins/<name>/skills/<skill-basename>/` &nbsp;**symlinks** into the canonical `skills/` catalog
 - `.claude-plugin/marketplace.json` (top-level Claude marketplace registry)
 - `.agents/plugins/marketplace.json` (top-level Codex marketplace registry)
@@ -69,6 +69,34 @@ plugin by setting `skill_files: symlink` (or `copy`) in
 4. Commit the regenerated `plugins/<name>/` tree, the updated
    `marketplace.json` files, and `.github/scripts/marketplace/metadata.json`
    alongside the new yaml.
+
+## Per-host `hooks:` and `commands:`
+
+A plugin that ships hooks or commands sets their path per host, because each host reads a different file:
+
+```yaml
+hooks:
+  codex: ./hooks/codex-hooks.json   # written to .codex-plugin/plugin.json "hooks"
+  cursor: hooks/cursor-hooks.json   # written to .cursor-plugin/plugin.json "hooks"
+commands:
+  cursor: cursor/commands           # written to .cursor-plugin/plugin.json "commands"
+```
+
+- Supported hosts are `claude`, `codex` and `cursor` for `hooks:`, and `claude` and `cursor` for `commands:`.
+  The build warns about any other key and leaves it out.
+- Leave `claude:` unset when the file is `hooks/hooks.json`, which Claude Code loads by default.
+- Codex and Cursor also fall back to `hooks/hooks.json` when their manifest names no hooks, so a plugin whose `hooks/hooks.json` holds Claude Code commands should set `codex:` and `cursor:` explicitly.
+- The root `plugin.json` never carries these fields, because the Agent Plugins schema is closed.
+- The build copies only `skills/` and the manifests, so the hook and command files live in the plugin folder and are maintained there.
+
+## `agent_plugin: false`
+
+By default every catalog plugin also gets a root `plugin.json` (Agent Plugins manifest).
+Set `agent_plugin: false` to skip it; the build then also deletes a root `plugin.json` left by an earlier build.
+
+Use this for a plugin that ships Codex hooks.
+When a root Agent Plugins manifest is present, Codex loads it in preference to `.codex-plugin/plugin.json` and loads no plugin hooks for that format, so the Codex hooks would never run.
+The trade-off is that Agent Plugins clients such as Hermes no longer see the plugin through this manifest.
 
 ## Catalog metadata
 

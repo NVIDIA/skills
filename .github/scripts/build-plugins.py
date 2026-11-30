@@ -40,7 +40,13 @@ Generated outputs (committed):
   plugins/<name>/plugin.json                  (catalog plugins only; Agent
                                                Plugins 1.0.0, read by Agent
                                                Plugins compatible clients
-                                               such as Hermes)
+                                               such as Hermes; skipped when
+                                               the spec sets
+                                               `agent_plugin: false`)
+
+Per-host manifest paths: a catalog spec may set `hooks:` and `commands:` as
+maps from host to path (see plugins.d/README.md). Each path is written only
+into that host's manifest; the root plugin.json never carries them.
   .claude-plugin/marketplace.json   (catalog plugin entries; others preserved)
   .agents/plugins/marketplace.json  (catalog plugin entries; others preserved)
   .cursor-plugin/marketplace.json   (catalog plugin entries; others preserved)
@@ -230,6 +236,54 @@ def expand_skill_paths(entries: list[str]) -> list[tuple[str, Path]]:
     return deduped
 
 
+# Per-host manifest paths: field -> hosts whose manifest accepts that field.
+HOST_PATH_FIELDS: dict[str, tuple[str, ...]] = {
+    "hooks": ("claude", "codex", "cursor"),
+    "commands": ("claude", "cursor"),
+}
+
+
+def host_path(spec: dict[str, Any], field: str, host: str) -> str | None:
+    """Return spec[field][host] when the plugin yaml sets a per-host path,
+    e.g. `hooks: {codex: ./hooks/codex-hooks.json}`; otherwise None."""
+    paths = spec.get(field)
+    if isinstance(paths, dict) and isinstance(paths.get(host), str) and paths[host]:
+        return paths[host]
+    return None
+
+
+def validate_host_paths(spec: dict[str, Any]) -> None:
+    """Warn about per-host keys the build would silently ignore."""
+    name = spec.get("name", "?")
+    for field, hosts in HOST_PATH_FIELDS.items():
+        if field not in spec:
+            continue
+        paths = spec[field]
+        if not isinstance(paths, dict):
+            log(
+                f"  ! warning: plugin {name!r}: `{field}:` must map a host "
+                f"({', '.join(hosts)}) to a path; ignoring it"
+            )
+            continue
+        for host, path in paths.items():
+            if host not in hosts:
+                log(
+                    f"  ! warning: plugin {name!r}: `{field}.{host}` is ignored "
+                    f"(supported hosts: {', '.join(hosts)})"
+                )
+            elif not isinstance(path, str) or not path:
+                log(
+                    f"  ! warning: plugin {name!r}: `{field}.{host}` must be a "
+                    f"non-empty path string; ignoring it"
+                )
+    agent_plugin = spec.get("agent_plugin", True)
+    if not isinstance(agent_plugin, bool):
+        log(
+            f"  ! warning: plugin {name!r}: `agent_plugin` must be true or "
+            f"false, got {agent_plugin!r}; treating it as true"
+        )
+
+
 VALID_MATERIALIZATIONS = ("copy", "symlink")
 
 
@@ -317,6 +371,10 @@ def render_claude_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
     # Anthropic spec requires "./" prefixes). Container path; Claude scans
     # immediate children for SKILL.md.
     out["skills"] = ["./skills/"]
+    for field in ("hooks", "commands"):
+        path = host_path(spec, field, "claude")
+        if path:
+            out[field] = path
     return out
 
 
@@ -339,6 +397,9 @@ def render_codex_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
 
     # Skills tree is always inside the plugin (Codex rejects ".." paths).
     out["skills"] = "./skills/"
+    path = host_path(spec, "hooks", "codex")
+    if path:
+        out["hooks"] = path
 
     interface: dict[str, Any] = {}
     if "display_name" in spec:
@@ -416,6 +477,10 @@ def render_cursor_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
     logo = spec.get("logo")
     if isinstance(logo, str) and logo:
         out["logo"] = logo[2:] if logo.startswith("./") else logo
+    for field in ("hooks", "commands"):
+        path = host_path(spec, field, "cursor")
+        if path:
+            out[field] = path
     return out
 
 
@@ -464,6 +529,7 @@ def build_catalog_plugin(spec: dict[str, Any]) -> str:
 
     mode = spec.get("skill_files", "copy")
     materialize_skills(name, spec.get("include_skills", []), mode=mode)
+    validate_host_paths(spec)
 
     write_json(plugin_dir / ".claude-plugin" / "plugin.json", render_claude_plugin_json(spec))
     log("  ✓ .claude-plugin/plugin.json")
@@ -471,8 +537,17 @@ def build_catalog_plugin(spec: dict[str, Any]) -> str:
     log("  ✓ .codex-plugin/plugin.json")
     write_json(plugin_dir / ".cursor-plugin" / "plugin.json", render_cursor_plugin_json(spec))
     log("  ✓ .cursor-plugin/plugin.json")
-    write_json(plugin_dir / "plugin.json", render_agent_plugin_json(spec))
-    log("  ✓ plugin.json")
+    agent_manifest = plugin_dir / "plugin.json"
+    if spec.get("agent_plugin") is False:
+        # Some hosts read a root Agent Plugins plugin.json in preference to
+        # their own manifest, which has no hooks field, so a plugin that
+        # ships per-host hooks can opt out of the root file.
+        if agent_manifest.is_file():
+            agent_manifest.unlink()
+        log("  - plugin.json skipped (agent_plugin: false)")
+    else:
+        write_json(agent_manifest, render_agent_plugin_json(spec))
+        log("  ✓ plugin.json")
 
     asset_fields = ["logo", "composer_icon"]
     asset_paths: list[str] = [spec[f] for f in asset_fields if isinstance(spec.get(f), str)]
