@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-firefly`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-26
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 98.1% — baseline ran, but no comparable score was available; uplift unavailable | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 96.6% — baseline ran, but no comparable score was available; uplift unavailable | 92.7% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 87.5% → 100.0% (+12.5 points) |
-| Correctness | 55.0% → 100.0% (+45.0 points) | 75.0% → 90.0% (+15.0 points) |
+| Correctness | 55.0% → 100.0% (+45.0 points) | 75.0% → 100.0% (+25.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 93.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 100.0% (+50.0 points) | 81.3% → 93.8% (+12.5 points) |
-| Efficiency | 90.3% — baseline ran, but no comparable score was available; uplift unavailable | 72.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 100.0% (+50.0 points) | 75.0% → 93.8% (+18.8 points) |
+| Efficiency | 82.7% — baseline ran, but no comparable score was available; uplift unavailable | 76.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 92.8% (-5.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.0% → 92.5% (-5.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 83.3% → 84.1% (+0.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 83.6% → 85.2% (+1.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +80,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 654,830 | 325,349 | +329,481 | +101.27% | skill 4/4; base 4/4 |
-| claude-code | doca-firefly.explicit-positive.v1 | 273,624 | 73,131 | +200,493 | +274.16% | skill 1/1; base 1/1 |
-| claude-code | doca-firefly.implicit-positive.v1 | 132,782 | 73,025 | +59,757 | +81.83% | skill 1/1; base 1/1 |
-| claude-code | doca-firefly.implicit-positive.v2 | 212,283 | 107,907 | +104,376 | +96.73% | skill 1/1; base 1/1 |
-| claude-code | doca-firefly.negative.v1 | 36,141 | 71,286 | -35,145 | -49.30% | skill 1/1; base 1/1 |
-| codex | All cases | 399,036 | 260,568 | +138,468 | +53.14% | skill 4/4; base 4/4 |
-| codex | doca-firefly.explicit-positive.v1 | 140,658 | 121,360 | +19,298 | +15.90% | skill 1/1; base 1/1 |
-| codex | doca-firefly.implicit-positive.v1 | 140,881 | 58,218 | +82,663 | +141.99% | skill 1/1; base 1/1 |
-| codex | doca-firefly.implicit-positive.v2 | 78,825 | 50,418 | +28,407 | +56.34% | skill 1/1; base 1/1 |
-| codex | doca-firefly.negative.v1 | 38,672 | 30,572 | +8,100 | +26.49% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,053,866 | 585,917 | +467,949 | +79.87% | skill 8/8; base 8/8 |
+| claude-code | All cases | 752,105 | 361,626 | +390,479 | +107.98% | skill 4/4; base 4/4 |
+| claude-code | doca-firefly.explicit-positive.v1 | 284,693 | 108,809 | +175,884 | +161.64% | skill 1/1; base 1/1 |
+| claude-code | doca-firefly.implicit-positive.v1 | 262,417 | 73,066 | +189,351 | +259.15% | skill 1/1; base 1/1 |
+| claude-code | doca-firefly.implicit-positive.v2 | 168,761 | 108,271 | +60,490 | +55.87% | skill 1/1; base 1/1 |
+| claude-code | doca-firefly.negative.v1 | 36,234 | 71,480 | -35,246 | -49.31% | skill 1/1; base 1/1 |
+| codex | All cases | 377,252 | 266,540 | +110,712 | +41.54% | skill 4/4; base 4/4 |
+| codex | doca-firefly.explicit-positive.v1 | 111,671 | 147,130 | -35,459 | -24.10% | skill 1/1; base 1/1 |
+| codex | doca-firefly.implicit-positive.v1 | 105,887 | 58,218 | +47,669 | +81.88% | skill 1/1; base 1/1 |
+| codex | doca-firefly.implicit-positive.v2 | 104,108 | 39,054 | +65,054 | +166.57% | skill 1/1; base 1/1 |
+| codex | doca-firefly.negative.v1 | 55,586 | 22,138 | +33,448 | +151.09% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,129,357 | 628,166 | +501,191 | +79.79% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -107,7 +107,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **MEDIUM** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
   "## Pattern overview" in CAPABILITIES.md (lines 17-46)
   vs "### Service shape" in CAPABILITIES.md (lines 49-78)
   vs "## Deployment shape" in CAPABILITIES.md (lines 79-101)

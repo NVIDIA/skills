@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-rdma`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-26
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 96.1% — baseline ran, but no comparable score was available; uplift unavailable | 92.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 95.3% — baseline ran, but no comparable score was available; uplift unavailable | 92.7% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
 | Correctness | 50.0% → 100.0% (+50.0 points) | 70.0% → 100.0% (+30.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 100.0% (+50.0 points) | 75.0% → 93.8% (+18.8 points) |
-| Efficiency | 80.5% — baseline ran, but no comparable score was available; uplift unavailable | 75.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 93.8% (+43.8 points) | 81.3% → 93.8% (+12.5 points) |
+| Efficiency | 82.9% — baseline ran, but no comparable score was available; uplift unavailable | 74.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 99.1% → 94.4% (-4.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.5% → 93.6% (-4.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 87.6% → 86.4% (-1.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 88.8% → 85.6% (-3.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +80,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 555,665 | 287,493 | +268,172 | +93.28% | skill 4/4; base 4/4 |
-| claude-code | doca-rdma.explicit-positive.v1 | 171,204 | 36,331 | +134,873 | +371.23% | skill 1/1; base 1/1 |
-| claude-code | doca-rdma.implicit-positive.v1 | 169,757 | 107,655 | +62,102 | +57.69% | skill 1/1; base 1/1 |
-| claude-code | doca-rdma.implicit-positive.v2 | 177,472 | 106,972 | +70,500 | +65.91% | skill 1/1; base 1/1 |
-| claude-code | doca-rdma.negative.v1 | 37,232 | 36,535 | +697 | +1.91% | skill 1/1; base 1/1 |
-| codex | All cases | 298,927 | 168,349 | +130,578 | +77.56% | skill 4/4; base 4/4 |
-| codex | doca-rdma.explicit-positive.v1 | 80,175 | 66,914 | +13,261 | +19.82% | skill 1/1; base 1/1 |
-| codex | doca-rdma.implicit-positive.v1 | 96,722 | 34,140 | +62,582 | +183.31% | skill 1/1; base 1/1 |
-| codex | doca-rdma.implicit-positive.v2 | 74,470 | 40,701 | +33,769 | +82.97% | skill 1/1; base 1/1 |
-| codex | doca-rdma.negative.v1 | 47,560 | 26,594 | +20,966 | +78.84% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 854,592 | 455,842 | +398,750 | +87.48% | skill 8/8; base 8/8 |
+| claude-code | All cases | 554,255 | 323,698 | +230,557 | +71.23% | skill 4/4; base 4/4 |
+| claude-code | doca-rdma.explicit-positive.v1 | 168,458 | 36,508 | +131,950 | +361.43% | skill 1/1; base 1/1 |
+| claude-code | doca-rdma.implicit-positive.v1 | 178,941 | 143,470 | +35,471 | +24.72% | skill 1/1; base 1/1 |
+| claude-code | doca-rdma.implicit-positive.v2 | 169,201 | 106,846 | +62,355 | +58.36% | skill 1/1; base 1/1 |
+| claude-code | doca-rdma.negative.v1 | 37,655 | 36,874 | +781 | +2.12% | skill 1/1; base 1/1 |
+| codex | All cases | 332,727 | 155,777 | +176,950 | +113.59% | skill 4/4; base 4/4 |
+| codex | doca-rdma.explicit-positive.v1 | 105,092 | 65,949 | +39,143 | +59.35% | skill 1/1; base 1/1 |
+| codex | doca-rdma.implicit-positive.v1 | 95,157 | 26,123 | +69,034 | +264.27% | skill 1/1; base 1/1 |
+| codex | doca-rdma.implicit-positive.v2 | 92,875 | 40,950 | +51,925 | +126.80% | skill 1/1; base 1/1 |
+| codex | doca-rdma.negative.v1 | 39,603 | 22,755 | +16,848 | +74.04% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 886,982 | 479,475 | +407,507 | +84.99% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

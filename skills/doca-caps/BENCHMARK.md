@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-caps`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-29
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -19,6 +19,9 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261129_193842_8889_86cb8335d490`
+- Source digest: `sha256:aa036d9da46c35df2f2facb01718b022f71917a60f478a3ce3383c0da55ab035` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-caps | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-caps | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-caps | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-caps | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-caps | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-caps | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-caps | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-caps | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-caps | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-caps | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-caps`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 89.9% — baseline ran, but no comparable score was available; uplift unavailable | 94.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 87.5% → 100.0% (+12.5 points) |
-| Correctness | 55.0% → 95.0% (+40.0 points) | 80.0% → 100.0% (+20.0 points) |
+| Overall | 96.8% — baseline ran, but no comparable score was available; uplift unavailable | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 70.0% → 100.0% (+30.0 points) | 80.0% → 100.0% (+20.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 31.3% → 75.0% (+43.7 points) | 75.0% → 100.0% (+25.0 points) |
-| Efficiency | 79.6% — baseline ran, but no comparable score was available; uplift unavailable | 79.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 25.0% → 100.0% (+75.0 points) | 56.3% → 100.0% (+43.7 points) |
+| Efficiency | 83.9% — baseline ran, but no comparable score was available; uplift unavailable | 83.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +73,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.7% → 95.4% (-2.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 97.7% → 95.6% (-2.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 81.3% → 89.2% (+7.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 82.9% → 89.5% (+6.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +83,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 634,563 | 367,210 | +267,353 | +72.81% | skill 4/4; base 4/4 |
-| claude-code | doca-caps.explicit-positive.v1 | 200,175 | 71,533 | +128,642 | +179.84% | skill 1/1; base 1/1 |
-| claude-code | doca-caps.implicit-positive.v1 | 202,304 | 152,434 | +49,870 | +32.72% | skill 1/1; base 1/1 |
-| claude-code | doca-caps.implicit-positive.v2 | 159,555 | 71,543 | +88,012 | +123.02% | skill 1/1; base 1/1 |
-| claude-code | doca-caps.negative.v1 | 72,529 | 71,700 | +829 | +1.16% | skill 1/1; base 1/1 |
-| codex | All cases | 252,227 | 341,467 | -89,240 | -26.13% | skill 4/4; base 4/4 |
-| codex | doca-caps.explicit-positive.v1 | 77,436 | 115,887 | -38,451 | -33.18% | skill 1/1; base 1/1 |
-| codex | doca-caps.implicit-positive.v1 | 72,538 | 86,299 | -13,761 | -15.95% | skill 1/1; base 1/1 |
-| codex | doca-caps.implicit-positive.v2 | 72,090 | 51,611 | +20,479 | +39.68% | skill 1/1; base 1/1 |
-| codex | doca-caps.negative.v1 | 30,163 | 87,670 | -57,507 | -65.59% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 886,790 | 708,677 | +178,113 | +25.13% | skill 8/8; base 8/8 |
+| claude-code | All cases | 597,307 | 366,725 | +230,582 | +62.88% | skill 4/4; base 4/4 |
+| claude-code | doca-caps.explicit-positive.v1 | 201,373 | 108,660 | +92,713 | +85.32% | skill 1/1; base 1/1 |
+| claude-code | doca-caps.implicit-positive.v1 | 201,667 | 148,761 | +52,906 | +35.56% | skill 1/1; base 1/1 |
+| claude-code | doca-caps.implicit-positive.v2 | 158,090 | 37,493 | +120,597 | +321.65% | skill 1/1; base 1/1 |
+| claude-code | doca-caps.negative.v1 | 36,177 | 71,811 | -35,634 | -49.62% | skill 1/1; base 1/1 |
+| codex | All cases | 270,658 | 260,197 | +10,461 | +4.02% | skill 4/4; base 4/4 |
+| codex | doca-caps.explicit-positive.v1 | 73,083 | 72,093 | +990 | +1.37% | skill 1/1; base 1/1 |
+| codex | doca-caps.implicit-positive.v1 | 73,019 | 64,274 | +8,745 | +13.61% | skill 1/1; base 1/1 |
+| codex | doca-caps.implicit-positive.v2 | 94,333 | 41,433 | +52,900 | +127.68% | skill 1/1; base 1/1 |
+| codex | doca-caps.negative.v1 | 30,223 | 82,397 | -52,174 | -63.32% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 867,965 | 626,922 | +241,043 | +38.45% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

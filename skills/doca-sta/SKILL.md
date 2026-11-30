@@ -22,9 +22,10 @@ metadata:
     - sta
     - nvme
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU or ConnectX NIC
-  attached. On the user's DOCA host, reads the user's local install via `pkg-config doca-sta`
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) with a BlueField DPU or ConnectX NIC attached. On the user's
+  DOCA host, reads the user's local install via `pkg-config doca-sta`
   (and `pkg-config doca-rdma` for the NVMe-over-RDMA transport) and
   inspects /opt/mellanox/doca/{lib,include,samples,applications}. The
   validation steps require a live DOCA install.

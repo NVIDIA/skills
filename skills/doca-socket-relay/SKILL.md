@@ -26,12 +26,13 @@ metadata:
     - socket
     - relay
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU attached, plus the
-  socket-oriented host application that will be migrated onto the
-  fabric. Container-shape deployment additionally relies on the
-  BlueField kubelet-standalone runtime per doca-container-deployment.
-  The validation steps require a live DOCA install.
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) with a BlueField DPU attached, plus the socket-oriented host
+  application that will be migrated onto the fabric. Container-shape
+  deployment additionally relies on the BlueField kubelet-standalone
+  runtime per doca-container-deployment. The validation steps require a
+  live DOCA install.
 ---
 
 # DOCA Socket Relay

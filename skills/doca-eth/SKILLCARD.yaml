@@ -7,9 +7,6 @@ identity:
   name: "doca-eth"
   artifact_id: "doca-eth"
   kind: "library"
-  version: "TBD-at-sign-time"          # NVCARPS fills from the source ref
-  signature: "TBD-at-sign-time"        # NVCARPS-generated SHA + ed25519 sig
-  signed_by: "TBD-at-sign-time"        # NVCARPS identity (NVIDIA-PSIRT signing key)
 
 description: "Use this skill for hands-on DOCA Ethernet packet-queue work\non a BlueField DPU or ConnectX NIC — bringing up a\n`doca_eth_rxq` or `doca_eth_txq` on a port / representor /\nSF, picking among the four `enum doca_eth_rxq_type` values\n(`_REGULAR` / `_CYCLIC` / `_MANAGED_MEMPOOL` /\n`_SHARED_MEMPOOL`), sizing burst or scatter-gather length\nagainst the `_cap_*` queries, submitting\n`doca_eth_txq_task_send` / `_lso_send` (carrying packet\n`doca_buf`s — no `doca_eth_frame` struct exists), or\ndebugging DOCA_ERROR_* from an Ethernet call. Trigger on\nimplicit phrasings: \"my RX queue is up but no packets\narrive\", \"send-task returns AGAIN at line rate\", \"which\nqueue type for fixed-MTU ingress\", \"device open fails\nwithout sudo\", or \"is L3 checksum offload available here\".\nRefuse and route elsewhere for installing DOCA,\nflow-rule / steering programming, host↔DPU control\nmessaging, or RDMA data movement."
 
@@ -20,8 +17,6 @@ source:
   license: "Apache-2.0 AND CC-BY-4.0"
 
 provenance:
-  scan_run_id: "TBD-at-sign-time"      # NVCARPS scan run UUID
-  signed_at:   "TBD-at-sign-time"      # ISO-8601 timestamp from NVCARPS
   upstream_catalog: "https://github.com/NVIDIA/skills"
   upstream_component: "doca"
 

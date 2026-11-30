@@ -8,6 +8,8 @@ Goal: detect the user's **system shape and deployment target** before any other 
 
 **The decision tree the agent walks.** The agent asks the **minimum** number of questions needed to land on one of the five leaves below. Do not ask all of them; stop as soon as the leaf is unambiguous. The system-shape × deployment-shape matrix the bundle covers lives in [CAPABILITIES.md ## Capabilities and modes](../CAPABILITIES.md#capabilities-and-modes); this anchor is the *interactive* walk of that matrix.
 
+**Where does DOCA run? (ask before assuming a local install).** Many DOCA developers have no DOCA install on the machine the agent sees: they use the NGC DOCA container, a remote server or BlueField, or they are only writing code and reading docs. A missing `/opt/mellanox/doca` is normal, not an error. If it is not clear, ask one closed question: *"Where does DOCA run for you: this machine, the NGC DOCA container, a remote server or BlueField, or not installed yet?"* Run the detection commands below yourself only when the user confirms you are on that machine (see the Host checks note); otherwise give them to the user. Do not tell the user to install DOCA unless they want a local install; for the container or a remote host, continue with that environment.
+
 1. **Detect first; ask only the residual.** Before any question, the agent attempts a non-destructive auto-detect against what is already on the wire:
    - `uname -m` (x86_64 vs aarch64 — the BlueField Arm side is aarch64).
    - `lspci -d 15b3:` (BlueField NIC PCIe visibility — non-empty output proves a BlueField is reachable from this host).
