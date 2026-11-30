@@ -10,8 +10,8 @@
     },
     "plugins": [
         {
-            "name": "nvidia-doca-plugin",
-            "source": "./plugins/nvidia-doca-plugin",
+            "name": "nvidia-doca",
+            "source": "./plugins/nvidia-doca",
             "description": "NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices."
         },
         {

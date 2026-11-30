@@ -1,0 +1,920 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bb9acb16b299884a248095b9070b54b4afbdd5d85f56f8c2314c448b3dbce741"
+        }
+      ],
+      "name": "doca-bare-metal-deployment",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-bare-metal-deployment"
+        }
+      ],
+      "type": "data",
+      "version": "bb9acb16b299"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2cb9636cd66727305f858c717e188c77413c48d3e2f03d53e6af097d7edd5610"
+        }
+      ],
+      "name": "doca-bf3-deployment",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-bf3-deployment"
+        }
+      ],
+      "type": "data",
+      "version": "2cb9636cd667"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "809f253924bd841b2d43cdb631931919669b5add81ad9648ce412a0341bca0b2"
+        }
+      ],
+      "name": "doca-bf4-deployment",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-bf4-deployment"
+        }
+      ],
+      "type": "data",
+      "version": "809f253924bd"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1119cc786ea9a557b779bfdf8675923ae663cc2645c5f526e80ff263b38ce3fb"
+        }
+      ],
+      "name": "doca-container-deployment",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-container-deployment"
+        }
+      ],
+      "type": "data",
+      "version": "1119cc786ea9"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b2e9a33e140aeb5812360342c62d43e74f4f829ed4693dc0b43fb166d9da14fc"
+        }
+      ],
+      "name": "doca-debug",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-debug"
+        }
+      ],
+      "type": "data",
+      "version": "b2e9a33e140a"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2f83c648b8b990d28e3c12ae7f6f2edd3092b172b57c949c33d3c131f5150890"
+        }
+      ],
+      "name": "doca-hardware-safety",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-hardware-safety"
+        }
+      ],
+      "type": "data",
+      "version": "2f83c648b8b9"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "186c936b9ea1bd7235f56ed31f13cf8a1e68dff7f6947e22f943622af1dead10"
+        }
+      ],
+      "name": "doca-programming-guide",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-programming-guide"
+        }
+      ],
+      "type": "data",
+      "version": "186c936b9ea1"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "017e799fd1c2745a1d4a955c67489e8906886fdaa5fed1728bafd83aae3388a7"
+        }
+      ],
+      "name": "doca-public-knowledge-map",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-public-knowledge-map"
+        }
+      ],
+      "type": "data",
+      "version": "017e799fd1c2"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "36b850e5465a5bf4547c9738af775236d16d21502ff3c59f3c40fe05aff9a74d"
+        }
+      ],
+      "name": "doca-setup",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-setup"
+        }
+      ],
+      "type": "data",
+      "version": "36b850e5465a"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7ce41100eae6fe471f1f116e9558d1153d6614d543a43b2fccf8bb194a171661"
+        }
+      ],
+      "name": "doca-structured-tools-contract",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-structured-tools-contract"
+        }
+      ],
+      "type": "data",
+      "version": "7ce41100eae6"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b263e701d8eb4e8c9bfde9760e4c2de5308ee36c0cdbacbbd818e707c1b559a4"
+        }
+      ],
+      "name": "doca-upgrade",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-upgrade"
+        }
+      ],
+      "type": "data",
+      "version": "b263e701d8eb"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d38431c6480f52596aa1a6783090658e2a88ff00d915dab4b66556c526340b0f"
+        }
+      ],
+      "name": "doca-version",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/doca-version"
+        }
+      ],
+      "type": "data",
+      "version": "d38431c6480f"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a6931ad8df29f49f8f89585622ba5cbf2c1c52e8f7131e9f18ed879dd139ad6d"
+        }
+      ],
+      "name": "doca-aes-gcm",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-aes-gcm"
+        }
+      ],
+      "type": "data",
+      "version": "a6931ad8df29"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "51f3d4448b37b5fa357c7470dfad18daa0385b750d1c26496899549769bdec8c"
+        }
+      ],
+      "name": "doca-argp",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-argp"
+        }
+      ],
+      "type": "data",
+      "version": "51f3d4448b37"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "47737c58a8e86b47b4f988dd37115915fb6b761c1564d83c65926aca8e658216"
+        }
+      ],
+      "name": "doca-comch",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-comch"
+        }
+      ],
+      "type": "data",
+      "version": "47737c58a8e8"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7835f951c6b25a121fc7524217ebd23b4b36e3f204b55358eedbe565458bbc18"
+        }
+      ],
+      "name": "doca-common",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-common"
+        }
+      ],
+      "type": "data",
+      "version": "7835f951c6b2"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0c48974932a2e692121bada4ec8fe7a3510ae72e475f68fddef660cbbe220bd8"
+        }
+      ],
+      "name": "doca-compress",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-compress"
+        }
+      ],
+      "type": "data",
+      "version": "0c48974932a2"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8eb61fa885dfdcf50f5473f53648d818aefc39a8cac4ca376649fdf6a1f3a6fb"
+        }
+      ],
+      "name": "doca-devemu",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-devemu"
+        }
+      ],
+      "type": "data",
+      "version": "8eb61fa885df"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b7f98d4f98ebe9ec97af2721158ff53dcc067dc4d66d0e2f81f412896d9088f6"
+        }
+      ],
+      "name": "doca-dma",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-dma"
+        }
+      ],
+      "type": "data",
+      "version": "b7f98d4f98eb"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dbede3d754fe0dcfda63f9c026636e67fe074e63b0c134f67f27dc41b159dc10"
+        }
+      ],
+      "name": "doca-dpa",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-dpa"
+        }
+      ],
+      "type": "data",
+      "version": "dbede3d754fe"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "50502aa87cfaf4058f021aec5e58a8fce4cf9b766f396801b76be9a6589c9ae8"
+        }
+      ],
+      "name": "doca-dpdk-bridge",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-dpdk-bridge"
+        }
+      ],
+      "type": "data",
+      "version": "50502aa87cfa"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1136db7865efb9337210cce07076b6e5b43024b2231be75f46016e3d26278380"
+        }
+      ],
+      "name": "doca-erasure-coding",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-erasure-coding"
+        }
+      ],
+      "type": "data",
+      "version": "1136db7865ef"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f73a13cbf7d5988cfa0da657910afc0659c3d2304b94711640671fa088166358"
+        }
+      ],
+      "name": "doca-eth",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-eth"
+        }
+      ],
+      "type": "data",
+      "version": "f73a13cbf7d5"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "175e7ef30b79a614299cc8bc3d5d87514efcab394dbbabdbbfc0ce33abc5d132"
+        }
+      ],
+      "name": "doca-flow",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-flow"
+        }
+      ],
+      "type": "data",
+      "version": "175e7ef30b79"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "176631d1c9988b0c03e4cc9071dad1b85a0dfbb4574925d3aa37620d841b5960"
+        }
+      ],
+      "name": "doca-gpunetio",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-gpunetio"
+        }
+      ],
+      "type": "data",
+      "version": "176631d1c998"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "72499be5adb1ca9792925f455f6e4f7c5a54a1d618b31a0c0edb7bba9caa4f53"
+        }
+      ],
+      "name": "doca-mgmt",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-mgmt"
+        }
+      ],
+      "type": "data",
+      "version": "72499be5adb1"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "41753491335d7712aadbe1b5eb6e84dded2783a48bc76b114695ac92da397c1b"
+        }
+      ],
+      "name": "doca-pcc",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-pcc"
+        }
+      ],
+      "type": "data",
+      "version": "41753491335d"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ff0327ca891e4fd095f466753178125f91b15b91ed600fbfbb78f0e003e062d3"
+        }
+      ],
+      "name": "doca-rdma",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-rdma"
+        }
+      ],
+      "type": "data",
+      "version": "ff0327ca891e"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b8be0de62785cf33fac8b015aec41f75b718bef2dac0abd3fe667ea6f22291cc"
+        }
+      ],
+      "name": "doca-rmax",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-rmax"
+        }
+      ],
+      "type": "data",
+      "version": "b8be0de62785"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1324cd0063aa676253006bca8f7c05cab83d0ca9ef3eeabedf3d6e2b253337c2"
+        }
+      ],
+      "name": "doca-sha",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-sha"
+        }
+      ],
+      "type": "data",
+      "version": "1324cd0063aa"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "37f4e9d625466fca4e3b4631baf66b3162c5594d70cf8f63955fc4a75a66b786"
+        }
+      ],
+      "name": "doca-sta",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-sta"
+        }
+      ],
+      "type": "data",
+      "version": "37f4e9d62546"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c6af335a4a61c058b75544c05eb4e505a42ed1d97f31e99fa04072a35ad42d23"
+        }
+      ],
+      "name": "doca-telemetry",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-telemetry"
+        }
+      ],
+      "type": "data",
+      "version": "c6af335a4a61"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a8c58ba573fe533fd868f687648f616d69d4c08dbe478e5b12ceec5779304fa0"
+        }
+      ],
+      "name": "doca-telemetry-exporter",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-telemetry-exporter"
+        }
+      ],
+      "type": "data",
+      "version": "a8c58ba573fe"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "92e180904a5415bb19715cf99665717000bde75fb29996284997768356868296"
+        }
+      ],
+      "name": "doca-urom",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-urom"
+        }
+      ],
+      "type": "data",
+      "version": "92e180904a54"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b0123b01959268694de20f0dc52f8b104b12530430d14c2e2600436f406f42af"
+        }
+      ],
+      "name": "doca-verbs",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/libs/doca-verbs"
+        }
+      ],
+      "type": "data",
+      "version": "b0123b019592"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "86259a287f7cf8e359ca08614d288e3c819a915852cc600ec5c856cefad6209b"
+        }
+      ],
+      "name": "doca-argus",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/services/doca-argus"
+        }
+      ],
+      "type": "data",
+      "version": "86259a287f7c"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "902f3b39164bb20c20fd67baa48ae55445328dd186626657e7cbd4b5bd704917"
+        }
+      ],
+      "name": "doca-dms",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/services/doca-dms"
+        }
+      ],
+      "type": "data",
+      "version": "902f3b39164b"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e4fb0fba4493654c49d5d4e05ec84e1066df5fe473fc164660f990f633e1a7a8"
+        }
+      ],
+      "name": "doca-dts",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/services/doca-dts"
+        }
+      ],
+      "type": "data",
+      "version": "e4fb0fba4493"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "59f0a89a59602d546b07ecc77b5724fc9afa4d31c546b26267bf59836543dbf1"
+        }
+      ],
+      "name": "doca-firefly",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/services/doca-firefly"
+        }
+      ],
+      "type": "data",
+      "version": "59f0a89a5960"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3682e786b71030cc51dd910cc44282281abfed62dd197437d9ef6098f44984c2"
+        }
+      ],
+      "name": "doca-urom-svc",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/services/doca-urom-svc"
+        }
+      ],
+      "type": "data",
+      "version": "3682e786b710"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "530838d4d3f5858eb821b3e909f3d5463d90eedb5bd867a334bd740eb73895e3"
+        }
+      ],
+      "name": "doca-bench",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-bench"
+        }
+      ],
+      "type": "data",
+      "version": "530838d4d3f5"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8f648b92f6d11f4742cf95ede03fac708c362dda502f4cc69f11d6ec8106d7a8"
+        }
+      ],
+      "name": "doca-caps",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-caps"
+        }
+      ],
+      "type": "data",
+      "version": "8f648b92f6d1"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bffbbe1d2b63f50de49d062e9e392bab12883df5a591e864b247856ad3c64630"
+        }
+      ],
+      "name": "doca-comm-channel-admin",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-comm-channel-admin"
+        }
+      ],
+      "type": "data",
+      "version": "bffbbe1d2b63"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5ab41c2623f04ba880fbcbccfe025b877da787f0bd1492546763bcfff2810590"
+        }
+      ],
+      "name": "doca-flow-tune",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-flow-tune"
+        }
+      ],
+      "type": "data",
+      "version": "5ab41c2623f0"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "98df57b0df5b92c3c84e7692a98419979dde82b55d486d8261f19bb9938a2c6d"
+        }
+      ],
+      "name": "doca-ngauge",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-ngauge"
+        }
+      ],
+      "type": "data",
+      "version": "98df57b0df5b"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b45da7bd96605354454be72562352b381709b764a29c4687ab12cff7a240f4e"
+        }
+      ],
+      "name": "doca-pcc-counters",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-pcc-counters"
+        }
+      ],
+      "type": "data",
+      "version": "1b45da7bd966"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "75bd7031ed99508f81a4bc152aed7d3621939fd8517f84698e5ca515c8fdb2f2"
+        }
+      ],
+      "name": "doca-perftest",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-perftest"
+        }
+      ],
+      "type": "data",
+      "version": "75bd7031ed99"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "49114f818914280b230720f4453330274e17a396678a62cd43f740f2ec477897"
+        }
+      ],
+      "name": "doca-pipeline-language-developer-tools",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-pipeline-language-developer-tools"
+        }
+      ],
+      "type": "data",
+      "version": "49114f818914"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a1ff9faae3d86e59bdf07d226ab445797dcdd6f376bb2c5093f3f8ca7f04fae9"
+        }
+      ],
+      "name": "doca-sha-offload-engine",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-sha-offload-engine"
+        }
+      ],
+      "type": "data",
+      "version": "a1ff9faae3d8"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "03986a0509620053fded096e4697227286fdd6df8b20b7ee88f812b5a29a72b6"
+        }
+      ],
+      "name": "doca-socket-relay",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-socket-relay"
+        }
+      ],
+      "type": "data",
+      "version": "03986a050962"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38c01e6cbedd4ba075487708e362177c77db4fae0349b17f4cd2ca91078135ab"
+        }
+      ],
+      "name": "doca-spcx-cc",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-spcx-cc"
+        }
+      ],
+      "type": "data",
+      "version": "38c01e6cbedd"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "658738eb94c061dd91ebf9dcc4b998974f3c4e682e9044551505046980988618"
+        }
+      ],
+      "name": "doca-telemetry-traceback-application",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-telemetry-traceback-application"
+        }
+      ],
+      "type": "data",
+      "version": "658738eb94c0"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "38dbff6cc57034d3cefe255904cda8593401303a77bee1d3ff1de17d001d05a1"
+        }
+      ],
+      "name": "doca-telemetry-utils",
+      "properties": [
+        {
+          "name": "source_path",
+          "value": "skills/tools/doca-telemetry-utils"
+        }
+      ],
+      "type": "data",
+      "version": "38dbff6cc570"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "licenses": [
+        {
+          "expression": "Apache-2.0 AND CC-BY-4.0"
+        }
+      ],
+      "name": "nvidia-doca",
+      "type": "application",
+      "version": "1.0.0"
+    }
+  },
+  "specVersion": "1.6",
+  "version": 1
+}
