@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "repo": "https://github.com/NVIDIA/skills",
+  "commit": "a79ed3dca393fd894ddfb907f4b5e70a4098ec80",
+  "skills_path": "skills",
+  "skills_cli_version": "1.9.0",
+  "tarball_url": "https://codeload.github.com/NVIDIA/skills/tar.gz/a79ed3dca393fd894ddfb907f4b5e70a4098ec80",
+  "exclusion_rules": [
+    "any directory named evals, evals_old, benchmark or benchmarks (case-insensitive)",
+    "any file named evals.json, evals.jsonl, evals.yaml, expected*, rubric* (case-insensitive)",
+    "any file named BENCHMARK.md (case-insensitive): a skill's benchmark report is never staged or hashed",
+    "only top-level folders that hold a SKILL.md are skills; links and special files are refused"
+  ],
+  "tree_digest_algorithm": "sha256 over lines '<relpath>\\0<file sha256>\\n' for kept files sorted by relpath, relpath relative to <cache>/skills",
+  "tree_digest": "27dbaa38709c15db96919ca9f84b3cdf2953b59c4cd95cad63e0576bb5caa1a2",
+  "skills": 488,
+  "files": 5231,
+  "bytes": 54010400,
+  "provenance": "Computed by tools/compass/repin.py from the git objects of https://github.com/NVIDIA/skills at this commit (2026-11-24): kept files hashed in memory with the catalog_stage rule, answer-key paths and BENCHMARK.md files never read."
+}

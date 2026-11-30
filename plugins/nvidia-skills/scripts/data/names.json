@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "about": "The one source of the plugin's names. Former name sets let the plugin move a user's data folder from an earlier name on first run.",
+  "display_name": "NVIDIA Skill Finder",
+  "short_name": "Skill Finder",
+  "plugin_id": "nvidia-skills",
+  "marketplaces": {
+    "claude-code": "nvidia-official",
+    "codex": "nvidia-official",
+    "cursor": "nvidia-official"
+  },
+  "data_folder": "nvidia-skills",
+  "env_prefix": "COMPASS",
+  "command_prefix": "compass",
+  "former": [
+    {
+      "display_name": "NVIDIA Skill Compass",
+      "short_name": "Skill Compass",
+      "plugin_id": "nvidia-skill-compass",
+      "marketplaces": {
+        "claude-code": "nv-skill-compass",
+        "codex": "nv-skill-compass",
+        "cursor": "nv-skill-compass"
+      },
+      "data_folder": "nvidia-skill-compass",
+      "env_prefix": "COMPASS",
+      "command_prefix": "compass"
+    },
+    {
+      "display_name": "NVIDIA Skill Finder",
+      "short_name": "Skill Finder",
+      "plugin_id": "nvidia-skill-finder",
+      "marketplaces": {
+        "claude-code": "nv-skill-compass",
+        "codex": "nv-skill-compass",
+        "cursor": "nv-skill-compass"
+      },
+      "data_folder": "nvidia-skill-finder",
+      "env_prefix": "COMPASS",
+      "command_prefix": "compass"
+    },
+    {
+      "display_name": "NVIDIA Skill Finder",
+      "short_name": "Skill Finder",
+      "plugin_id": "nvidia-skills",
+      "marketplaces": {
+        "claude-code": "nv-skill-compass",
+        "codex": "nv-skill-compass",
+        "cursor": "nv-skill-compass"
+      },
+      "data_folder": "nvidia-skills",
+      "env_prefix": "COMPASS",
+      "command_prefix": "compass"
+    }
+  ]
+}

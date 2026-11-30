@@ -1,0 +1,38 @@
+{
+ "arm": "gd",
+ "files": {
+  "v2/weights/gd/weights.json": {
+   "sha256": "298bc367abef174a392739215e1e9dae33a8fd734018c102d7ecdf2543919112",
+   "bytes": 1255
+  },
+  "v2/router.py": {
+   "sha256": "ddbe84e413f58e94f145888956eeda7022505594d56606ffc2d45b23d8963200",
+   "bytes": 26699
+  },
+  "v2/index.dat": {
+   "sha256": "c6d77699c1ec41bd004eb1490b2fc19715d4054c268bc124130822d97a1987ae",
+   "bytes": 1141852
+  },
+  "v2/embed/embed.py": {
+   "sha256": "154b077b79ce6f53bbc8eccfe0bedcc94f9ba3d84702c413496b6a0d2a36c8bd",
+   "bytes": 9658
+  },
+  "v2/embed/table.dat": {
+   "sha256": "86937ba690ff3aa6295ca9ff964539c8030a133627e60e0f6d9741b2dad90406",
+   "bytes": 438548
+  },
+  "v2/embed/vocab.dat": {
+   "sha256": "13589293744630f8c442c52d9b1589421b4ae671bb3c516406a85252289ed79f",
+   "bytes": 111775
+  },
+  "v2/embed/skills.dat": {
+   "sha256": "15c11b3d70f013861c1117b6693f3e30a72940a88f623d425d66c2f8fde22e96",
+   "bytes": 33064
+  },
+  "v2/embed/skills.json": {
+   "sha256": "7a67babbc1359e8dde4de8007fc0c05f69f5d808d81cdb0d88deedec54665e2d",
+   "bytes": 12183
+  }
+ },
+ "total_bytes": 1775034
+}

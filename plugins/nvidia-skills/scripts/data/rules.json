@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "version": "0.1.0",
+  "description": "Reviewed routing rules applied by compass.route after the threshold step. A rule fires when every token in match.all (compass.index.tokenize form) is present in the prompt. effect.include prepends skill ids to the kept list (they still pass the trust check); effect.exclude removes skill ids. Each rule cites a dev-split task row or an issue. Rule ids that fire are written to the pick record. Ships empty: the one entry below is a documented, disabled example.",
+  "rules": [
+    {
+      "id": "example-vrptw-cuopt-routing",
+      "enabled": false,
+      "match": {"all": ["vehicle", "routing", "windows"]},
+      "effect": {"include": ["cuopt-routing-api-python"], "exclude": []},
+      "cites": "example only; a real rule cites a dev-split row id or an issue URL",
+      "added": "2026-11-05"
+    }
+  ]
+}
