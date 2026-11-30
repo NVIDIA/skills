@@ -8,7 +8,7 @@ description: >-
   "automl Kumo-Anomaly", "hyperparameter search Kumo-Anomaly", "hyperparameter optimization"
   or mentions "curriculum_medium.yaml", "final_model.pth",
   "kumo-anomaly", "sdk/anomaly_analysis", or "TSDiffuser_Generic".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires Python 3.12+ and uv. CUDA GPU recommended; CPU-only supported.
 metadata:
   author: NVIDIA Corporation

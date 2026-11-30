@@ -226,7 +226,7 @@ set -a; source /path/to/.env; set +a   # omit if already exported
 # WRITABLE mount (no :ro) so the container downloader can populate it.
 docker run --pull=never --rm \
   --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -e HF_TOKEN -e HF_HUB_DISABLE_XET=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
   -v $COSMOS:/workspace/paidf-anomalygen/checkpoints \
   -w /workspace/paidf-anomalygen $AG_IMAGE \
@@ -238,7 +238,7 @@ docker run --pull=never --rm \
 if [ ! -f "$DS/defect_spec.jsonl" ]; then
   docker run --pull=never --rm \
     --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-    -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+    -v /etc/group:/etc/group:ro \
     -e HF_TOKEN -e HF_HUB_DISABLE_XET=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
     -v $WS:$WS -w /workspace/paidf-anomalygen $AG_IMAGE \
     python3 -m scripts.utilities.prepare_dataset_uc1 $DS
@@ -255,7 +255,7 @@ set -a; source /path/to/.env; set +a   # omit if already exported
 if [ -z "$(find -L "$AG_CHECKPOINT_ROOT" -path '*/ag_config.yaml' -print -quit)" ]; then
   docker run --pull=never --rm \
     --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-    -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+    -v /etc/group:/etc/group:ro \
     -e HF_TOKEN -e HF_HUB_DISABLE_XET=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
     -v $WS:$WS -w /workspace/paidf-anomalygen $AG_IMAGE \
     bash -lc "bash scripts/utilities/download_anomalygen_checkpoints.sh \
@@ -301,7 +301,7 @@ SDG_LOG=$RUN_DIR/sdg.log
 # Phase 2: AMP routing → testcase.jsonl  (~10s, no GPU)
 docker run --pull=never --rm --gpus all --shm-size=8g --shm-size=16g \
   --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
   -v $WS:$WS -v $COSMOS:/workspace/paidf-anomalygen/checkpoints:ro \
   -w /workspace/paidf-anomalygen $AG_IMAGE \
@@ -316,7 +316,7 @@ test -s "$COSMOS/nvidia/Cosmos-Guardrail1/video_content_safety_filter/safety_fil
 set -o pipefail
 docker run --pull=never --rm --gpus all --shm-size=8g --shm-size=16g \
   --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
   -v $WS:$WS -v $COSMOS:/workspace/paidf-anomalygen/checkpoints:ro \
   -w /workspace/paidf-anomalygen $AG_IMAGE \

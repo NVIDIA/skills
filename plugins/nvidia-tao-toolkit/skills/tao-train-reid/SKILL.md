@@ -4,7 +4,7 @@ description: Person re-identification (ReID). Learns discriminative embeddings t
   camera views, based on metric learning. Use when training, evaluating, exporting, or running inference for a TAO person
   re-identification model. Trigger phrases include "train ReID", "person re-identification", "cross-camera person matching",
   "ReID embeddings", "person re-id".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

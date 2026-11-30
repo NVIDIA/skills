@@ -12,7 +12,7 @@ description: >
   refinement on the iteration-augmented dataset. Trigger phrases include "run the AOI
   workflow", "AOI end-to-end", "AutoML + DEFT", "AutoML then DEFT", "tune hyperparameters then
   DEFT", "DEFT with AutoML at both ends", "warm-start DEFT", "improve my AOI model".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit. Workflows (tao-run-automl, tao-run-deft-aoi) declare additional requirements.
 metadata:
   author: NVIDIA Corporation

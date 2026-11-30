@@ -10,7 +10,7 @@ description: >-
   Trigger phrases include "train this model", "run AutoML", "launch on
   SLURM/docker/k8s/brev/virtualenv", "evaluate my checkpoint", "start a TAO
   job".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires the packaged TAO skill bank helper scripts.
 metadata:
   author: NVIDIA Corporation

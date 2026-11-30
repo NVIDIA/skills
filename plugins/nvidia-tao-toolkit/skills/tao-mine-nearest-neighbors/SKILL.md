@@ -3,7 +3,7 @@ name: tao-mine-nearest-neighbors
 description: >-
   Run TAO Data Services TMM nearest-neighbor mining from embedding parquet files.
   Use when a workflow needs to mine source samples closest to target samples.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, one or more CUDA GPUs, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -79,7 +79,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
 
 Use at least one GPU. Choose `GPU_COUNT` from the hardware available to the host or platform that will run the container. If the user does not know the right value, inspect the host with `nvidia-smi -L` or ask which GPU allocation the run should use.
 
-Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container unless you have verified the image supports that UID. Some TAO DS images import Python packages that call `getpass.getuser()` at startup and fail when the UID is not present in `/etc/passwd`.
+Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container unless you have verified the image supports that UID. Some TAO DS images import Python packages that call `getpass.getuser()` at startup and fail when the UID is not present in the image's passwd file.
 
 ## Generate A Spec
 

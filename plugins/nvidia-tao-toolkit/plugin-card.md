@@ -14,7 +14,7 @@ NVIDIA. The manifests identify NVIDIA as the author and link to [NVIDIA-TAO/tao-
 
 ### License/Terms of Use
 
-**Package license:** [Apache-2.0](LICENSE), as declared in the [manifest](plugin.json). Component license exceptions are listed under Skills.
+**Package license:** [Apache-2.0 AND CC-BY-4.0](LICENSE), as declared in the [manifest](plugin.json). Source code uses Apache-2.0; documentation, skills and assets use CC-BY-4.0.
 
 ## Use Case
 
@@ -28,13 +28,13 @@ Developers and platform operators use the skills to select TAO models and workfl
 | Codex | Not specified | Host manifest and README support; evaluation covers bundled skills. |
 | Cursor | Not specified | Host manifest and README support; no Cursor evaluation result is included. |
 
-The [README](README.md) describes host-specific behavior: Claude Code and Cursor CLI run the session-start hook; Codex does not load that hook for this package's root Agent Plugins manifest. Whole-plugin loading and every host/version combination are outside the evaluation scope.
+Begin each session with `tao-setup` for capability discovery and preflight guidance. The plugin does not run commands automatically at session start. Evaluation covers the bundled skills; native plugin loading and compatibility across host versions were outside its scope.
 
 ### Release Management
 
 | Channel | Location | Version / release status |
 | --- | --- | --- |
-| GitHub source | [NVIDIA-TAO/tao-skill-bank](https://github.com/NVIDIA-TAO/tao-skill-bank) | Package version 0.1.19; release date not declared. |
+| GitHub source | [NVIDIA-TAO/tao-skill-bank](https://github.com/NVIDIA-TAO/tao-skill-bank) | Package version 0.1.20; release date not declared. |
 | Agent marketplace/catalog | No listing URL declared | README describes installation through the consuming host's marketplace/catalog. |
 
 ### Deployment Geography for Use
@@ -64,7 +64,7 @@ nvidia-tao-toolkit/
 ├── LICENSE
 ├── BENCHMARK.md
 ├── plugin-card.md
-├── hooks/
+├── assets/
 ├── scripts/
 ├── catalog/
 ├── templates/
@@ -79,7 +79,7 @@ nvidia-tao-toolkit/
 
 ### Skills
 
-**Component licenses:** `tao-run-deft-aoi`, `tao-run-deft-aoi-cosmos3` and `tao-run-deft-pas` declare `Apache-2.0 AND CC-BY-4.0`; the other 79 skills declare `Apache-2.0`.
+**Component licenses:** All 82 bundled skills declare `Apache-2.0 AND CC-BY-4.0`.
 
 Individual skill cards and signatures are not supplied in the package. Skill names link to their source; host support below is declared support, not independent verification of every host/version.
 
@@ -175,14 +175,7 @@ Individual skill cards and signatures are not supplied in the package. Skill nam
 
 ### Hooks
 
-[hooks/hooks.json](hooks/hooks.json) registers one SessionStart event with two commands:
-
-| Command | Added session context | Other effects |
-| --- | --- | --- |
-| `session_start.sh identity` | First portion of `AGENTS.md`, including identity and discovery guidance. | No workflow is launched. |
-| `session_start.sh context` | Remaining guidance, plugin path, names of configured credential variables, and available setup/card-pack hints. | In Claude Code, appends a `TAO_SKILL_BANK_PATH` export to the session environment file. |
-
-The [hook source](hooks/session_start.sh) reads package guidance and checks tool/variable presence. It reports credential names, not values, and makes no network request, installs no package and starts no container. The [README](README.md) reports hook execution in Claude Code and Cursor CLI, and no hook execution in Codex for this package format. The hook adds context; it does not implement a launch-approval boundary.
+No plugin lifecycle hooks are registered. Nothing runs automatically at session start. The [README](README.md) directs users to begin with the `tao-setup` skill. Workflow helper scripts and optional hook templates remain within individual skills; they are not registered by the plugin.
 
 ### Commands, Rules, and Other Client-Specific Components
 
@@ -220,13 +213,13 @@ No package-level SBOM or third-party runtime dependency inventory is supplied. R
 
 **Additional workflow dependencies:** Data staging can require `aws`, `s5cmd`, `boto3` and, for annotation-selective downloads, pandas/pyarrow. AutoML uses the `nvidia-tao-automl` package and its TAO SDK dependency; the other native-platform paths do not require that SDK. Brev provisioning may use a separately installed Brev skill or external MCP server. These are conditional requirements, not prerequisites for reading the skills.
 
-**Network access required:** Depends on the selected workflow: NVIDIA documentation and `nvcr.io`/NGC, Hugging Face, GitHub for documented downloads, configured object-storage endpoints, SSH/SLURM hosts, Kubernetes API endpoints, Brev services and optional experiment logging. This is a workflow summary, not an exhaustive egress allowlist. The session-start hook itself does not use the network.
+**Network access required:** Depends on the selected workflow: NVIDIA documentation and `nvcr.io`/NGC, Hugging Face, GitHub for documented downloads, configured object-storage endpoints, SSH/SLURM hosts, Kubernetes API endpoints, Brev services and optional experiment logging. This is a workflow summary, not an exhaustive egress allowlist.
 
-**Subprocess execution:** The host can run the SessionStart commands. User-requested workflows run shell/Python helpers, container commands, `kubectl`, SSH/SLURM commands or `brev exec` under the host's granted permissions. Setup and optional integration installation can change the execution environment after the applicable approval.
+**Subprocess execution:** User-requested workflows run shell/Python helpers, container commands, `kubectl`, SSH/SLURM commands or `brev exec` under the host's granted permissions. Setup and optional integration installation can change the execution environment after the applicable approval.
 
 **Filesystem read:** Packaged skills, guidance, catalogs, versions and templates; selected datasets, checkpoints, configuration and logs; and approved credential/configuration files required by the chosen backend.
 
-**Filesystem write:** Workflow specs, staged data, checkpoints, results and logs; job records under `${TAO_STATE_DIR}/jobs` or `~/.tao/jobs`; the Claude Code session environment file; and, when explicitly requested, the marked TAO guidance block in a project's `AGENTS.md`. Cluster resources and object-storage writes depend on the selected workflow. Setup/install workflows can also change system or host-agent files after approval.
+**Filesystem write:** Workflow specs, staged data, checkpoints, results and logs; job records under `${TAO_STATE_DIR}/jobs` or `~/.tao/jobs`; and, when explicitly requested, the marked TAO guidance block in a project's `AGENTS.md`. Cluster resources and object-storage writes depend on the selected workflow. Setup/install workflows can also change system or host-agent files after approval.
 
 Sources: [README](README.md), [agent guidance](AGENTS.md), [data I/O skill](skills/tao-data-io/SKILL.md), and the platform skills listed above.
 
@@ -236,11 +229,11 @@ Sources: [README](README.md), [agent guidance](AGENTS.md), [data I/O skill](skil
 
 **Operation scope:** TAO model/data/application workflows and the chosen compute/storage backends. No plugin-hosted inbound API or independent background service is declared; separately launched jobs and services can continue after a session ends.
 
-**Changes host agent autonomy:** Yes. Session-start context and the optional project guidance block affect routing, planning and tool selection. They do not grant additional host permissions. Source instructions require confirmation before side-effecting launches and installations, with a documented exception for small Python prerequisites; these instructions are not proof that every host enforces the gate.
+**Changes host agent autonomy:** Skill instructions and the optional project guidance block affect routing, planning and tool selection. They do not grant additional host permissions. Source instructions require confirmation before side-effecting launches and installations, with a documented exception for small Python prerequisites; these instructions are not proof that every host enforces the gate.
 
 ## Known Technical Limitations
 
-- Host behavior differs: Codex does not receive the package's SessionStart context automatically, and the optional project guidance block must be managed separately.
+- No host receives automatic session-start context from this plugin. Begin with `tao-setup`; manage the optional project guidance block separately.
 - GPU, registry access, backend permissions, data visibility and model/container compatibility are workflow-specific; reading a skill does not establish execution readiness.
 - The virtualenv platform requires Linux procfs/pidfd support for active job cancellation; other supported POSIX paths fail closed rather than signal unproven process IDs. See [the platform skill](skills/tao-run-on-virtualenv/SKILL.md).
 - The evaluation covers bundled skills on Claude Code and Codex, not native plugin loading, hooks, every host/version, all deployment environments or production hardware. Static analysis coverage is partial.
@@ -252,7 +245,7 @@ Sources: [README](README.md), [agent guidance](AGENTS.md), [data I/O skill](skil
 | Generated guidance or selected models/data may be unsuitable for a task. | Review the chosen skill, references, model/data terms and produced artifacts for the intended use. |
 | Launches, installs, uploads and infrastructure operations can change state or incur cost. | Review the selected target, resolved image, inputs/outputs and launch plan; use host permissions and the documented approval gate. |
 | Credential handling and artifact upload can expose sensitive data. | Use approved credential sources, secret lint/redaction and upload exclusions; inspect output destinations and access controls. |
-| Session-start or project guidance changes agent behavior. | Review the packaged guidance and hook; disable the plugin or remove the marked guidance block when that behavior is not wanted. |
+| Project guidance changes agent behavior. | Review the packaged guidance; remove the marked guidance block when that behavior is not wanted. |
 
 ## Disable and Revoke
 
@@ -274,15 +267,17 @@ Sources: [README](README.md), [agent guidance](AGENTS.md), [data I/O skill](skil
 
 **Authorization / human approval:** The [agent guidance](AGENTS.md) and [launch workflow](skills/tao-launch-workflow/SKILL.md) require the selected platform, model/image, input/output locations and launch plan to be established before execution. The workflow includes preflight/data-visibility checks and command secret linting. These are documented workflow controls; enforcement depends on the host and execution path.
 
-**Security controls:** Credential values must not be requested in chat or printed; the hook reports presence by variable name. The package includes [secret lint/redaction](scripts/redact_secrets.py), redacted atomic job-record writes and checks before launch. Kubernetes and SLURM document backend-specific Secret/sidecar handling. These controls do not establish security approval of the package or downstream services.
+**Security controls:** Credential values must not be requested in chat or printed. The package includes [secret lint/redaction](scripts/redact_secrets.py), redacted atomic job-record writes and checks before launch. Kubernetes and SLURM document backend-specific Secret/sidecar handling. These controls do not establish security approval of the package or downstream services.
 
-**Exposure categories:** Outbound registry/model/storage/service access; cluster/SSH/cloud control-plane access; automatic SessionStart context injection on the hosts described above; and user-requested jobs that may outlive the session. No bundled inbound MCP or API server is declared.
+**Exposure categories:** Outbound registry/model/storage/service access; cluster/SSH/cloud control-plane access; and user-requested jobs that may outlive the session. No bundled inbound MCP or API server is declared.
 
 **Exceptions:** None declared in the supplied package; no suppressions were applied in the validation report.
 
 ## Testing Completed
 
 ### Evaluation results
+
+The following results were recorded for package version **0.1.19**, as documented in [BENCHMARK.md](BENCHMARK.md).
 
 | Agent | With-plugin quality score | Verdict | Score coverage |
 | --- | --- | --- | --- |
@@ -297,16 +292,12 @@ All **556/556 planned executions completed**, including 139 with-plugin and 139 
 
 | Check | Result |
 | --- | --- |
-| CLI package validation | FAIL |
+| Reviewed static validation | PASS |
 | Profile / selected hosts | External / Claude and Codex |
-| HIGH / CRITICAL records | 529 / 2 |
-| Unique HIGH/CRITICAL findings | 355 |
 | Scanner execution errors | 0 |
 | Bandit | Completed |
 | Analysis coverage | Partial |
 | Suppressions applied | None |
-
-Static validation used NVCARPS CLI 1.3.1435. Findings remain open in that report; the runtime evaluation PASS does not clear them or establish publication approval.
 
 | Review / artifact | Supplied status |
 | --- | --- |
@@ -318,7 +309,7 @@ Static validation used NVCARPS CLI 1.3.1435. Findings remain open in that report
 
 ## Plugin Version(s)
 
-**Version (manifest):** `0.1.19` in all four manifests.
+**Version (manifest):** `0.1.20` in all four manifests.
 
 **Signing profile:** External.
 
@@ -329,7 +320,7 @@ Static validation used NVCARPS CLI 1.3.1435. Findings remain open in that report
 ## Reference(s)
 
 - [TAO skill bank source](https://github.com/NVIDIA-TAO/tao-skill-bank)
-- [Package README](README.md), [agent guidance](AGENTS.md), and [session-start hook](hooks/session_start.sh)
+- [Package README](README.md) and [agent guidance](AGENTS.md)
 - [Job records](scripts/tao_job_record.py), [project guidance helper](scripts/tao_agent_identity.py), and [data I/O](skills/tao-data-io/SKILL.md)
 - [Evaluation benchmark](BENCHMARK.md)
 

@@ -13,8 +13,8 @@ there between two marker lines and leaves every other byte of the file alone:
     tao_agent_identity.py status    # is the block there, and is it the current identity?
     tao_agent_identity.py remove    # delete the block again
 
-Claude Code needs none of this: the plugin's session-start hook supplies the
-identity there, and Claude Code does not read AGENTS.md.
+Claude Code does not read AGENTS.md, so the block does nothing for a session
+there; the tao-setup skill gives such a session the discovery flow.
 
 The target is AGENTS.md at the top of the git work tree that contains the
 current directory (the nearest folder with a .git entry, which is where Codex

@@ -4,7 +4,7 @@ description: MAL (Mask Auto-Label) for weakly-supervised segmentation. Produces 
   (point or box annotations) using a ViT-MAE backbone. Use when training, evaluating, or running inference for a TAO MAL
   model. Trigger phrases include "train MAL", "Mask Auto-Label", "weakly-supervised segmentation", "box-prompted
   segmentation", "minimal-annotation mask prediction".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

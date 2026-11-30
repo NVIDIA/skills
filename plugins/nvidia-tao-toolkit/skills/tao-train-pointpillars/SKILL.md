@@ -4,7 +4,7 @@ description: PointPillars for 3D object detection from LiDAR point clouds. Encod
   pillar-based representation, then applies 2D detection — used in autonomous driving and robotics. Use when training,
   evaluating, exporting, pruning, retraining, or running inference for a TAO PointPillars model. Trigger phrases include
   "train PointPillars", "LiDAR 3D detection", "point-cloud object detection", "pillar-based 3D detector".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

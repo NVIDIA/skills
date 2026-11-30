@@ -7,7 +7,7 @@ description: "Four-step image referring-expression pipeline: turns images plus K
   traffic / scene images for referring datasets, or run the image_referring_expression pipeline. Triggers include 'referring
   expression', 'region description', 'KITTI labels', 'spatial relationship annotation', 'auto-label image referring expression',
   'image_referring_expression'."
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit + at least one VLM endpoint (Gemini API key or OpenAI-compatible).
 metadata:
   author: NVIDIA Corporation
