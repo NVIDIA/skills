@@ -13,6 +13,18 @@
       }
     },
     {
+      "path": "skills/accelerated-computing-cugraph",
+      "name": "accelerated-computing-cugraph",
+      "description": "Accelerate existing graph analytics workflows with NVIDIA cuGraph and pylibcugraph, preserving graph semantics and validating GPU results. Use for PageRank, traversal, community detection, centrality, similarity, and single- or multi-node GPU graph analytics; route GNN training requests to the appropriate engine.",
+      "metadata": {
+        "product.primary": "cuGraph",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,data_engineer,hpc_developer,application_developer,ml_engineer",
+        "discovery.activity_tags": "migrate,optimize,scale,validate,integrate"
+      }
+    },
+    {
       "path": "skills/ambient-healthcare-agent-with-nemotron-voice-agent",
       "name": "ambient-healthcare-agent-with-nemotron-voice-agent",
       "description": "Customize NVIDIA Nemotron Voice Agent's Generic Pipecat example for healthcare appointment, five-field patient intake, or custom tool-calling workflows without a separate backend.",

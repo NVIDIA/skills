@@ -9,6 +9,13 @@
       "last_modified": "2026-10-15"
     },
     {
+      "name": "accelerated-computing-cugraph",
+      "path": "skills/accelerated-computing-cugraph",
+      "content_digest": "sha256:312361e87a0e771d0add8e057af2b4dc8d1a0708fae5ec979785f0b7ca3b18cc",
+      "last_commit": "1fdcda61cdc7e994d2cd6683e77e62d5e02246fd",
+      "last_modified": "2026-11-30"
+    },
+    {
       "name": "ambient-healthcare-agent-with-nemotron-voice-agent",
       "path": "skills/ambient-healthcare-agent-with-nemotron-voice-agent",
       "content_digest": "sha256:24537301b005d7016223c050b8a444c888764eedad76d96958ec6b52d483415d",
