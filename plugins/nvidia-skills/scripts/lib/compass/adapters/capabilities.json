@@ -1,0 +1,215 @@
+{
+  "schema": "compass.event/1",
+  "adapters": {
+
+  "claude-code": {
+    "adapter": "claude-code",
+    "capabilities": {
+      "advise_channel": "pre",
+      "can_advise_tool": true,
+      "can_block_tool": true,
+      "can_inject_prompt_context": true,
+      "can_reload_skills": true,
+      "context_cap": 9900,
+      "fail_mode": "open",
+      "prompt_channel": "pre",
+      "rung": "native_hook",
+      "tested_versions": [
+        "2.1.325"
+      ],
+      "timeout_s": {
+        "guard": 3,
+        "prompt": 5,
+        "session_start": 5
+      }
+    },
+    "hooks_file": "hooks.json",
+    "options": {
+      "env_prefixes": [
+        "CLAUDE_PLUGIN_OPTION_"
+      ],
+      "reads_config_file": true
+    },
+    "paths": {
+      "data_env": [
+        "CLAUDE_PLUGIN_DATA"
+      ],
+      "skill_dir": ".claude/skills",
+      "skill_roots_cwd": [
+        ".claude/skills",
+        ".agents/skills"
+      ],
+      "skill_roots_home": [
+        ".claude/skills"
+      ]
+    },
+    "tool_kinds": {
+      "Bash": "shell",
+      "Edit": "edit",
+      "MultiEdit": "edit",
+      "NotebookEdit": "edit",
+      "Read": "read",
+      "Write": "write"
+    }
+  },
+
+  "codex": {
+    "adapter": "codex",
+    "capabilities": {
+      "advise_channel": "pre",
+      "can_advise_tool": true,
+      "can_block_tool": true,
+      "can_inject_prompt_context": true,
+      "can_reload_skills": false,
+      "context_cap": 9900,
+      "fail_mode": "open",
+      "prompt_channel": "pre",
+      "rung": "native_hook",
+      "tested_versions": [
+        "0.171.0",
+        "0.171.0-alpha.13",
+        "0.167.0-alpha.4.1"
+      ],
+      "timeout_s": {
+        "guard": 3,
+        "prompt": 5,
+        "session_start": 5
+      }
+    },
+    "hooks_file": "codex-hooks.json",
+    "options": {
+      "env_prefixes": [
+        "CLAUDE_PLUGIN_OPTION_"
+      ],
+      "reads_config_file": true
+    },
+    "paths": {
+      "data_env": [
+        "CLAUDE_PLUGIN_DATA"
+      ],
+      "skill_dir": ".agents/skills",
+      "skill_roots_cwd": [
+        ".claude/skills",
+        ".agents/skills"
+      ],
+      "skill_roots_home": [
+        ".claude/skills"
+      ]
+    },
+    "tool_kinds": {
+      "Bash": "shell",
+      "Edit": "edit",
+      "MultiEdit": "edit",
+      "NotebookEdit": "edit",
+      "Read": "read",
+      "Write": "write",
+      "apply_patch": "patch"
+    }
+  },
+
+  "cursor": {
+    "adapter": "cursor",
+    "capabilities": {
+      "advise_channel": "pre",
+      "can_advise_tool": true,
+      "can_block_tool": true,
+      "can_inject_prompt_context": false,
+      "can_reload_skills": false,
+      "context_cap": 9900,
+      "fail_mode": "open",
+      "prompt_channel": "post_result",
+      "rung": "native_hook",
+      "tested_versions": [
+        "3.29.15"
+      ],
+      "timeout_s": {
+        "guard": 3,
+        "post_tool": 10,
+        "prompt": 5,
+        "session_start": 5
+      }
+    },
+    "hooks_file": "cursor-hooks.json",
+    "options": {
+      "env_prefixes": [
+        "CURSOR_PLUGIN_OPTION_"
+      ],
+      "reads_config_file": true
+    },
+    "paths": {
+      "data_env": [
+        "CURSOR_PLUGIN_DATA"
+      ],
+      "skill_dir": ".cursor/skills",
+      "skill_roots_cwd": [
+        ".cursor/skills",
+        ".claude/skills",
+        ".agents/skills"
+      ],
+      "skill_roots_home": [
+        ".cursor/skills",
+        ".agents/skills",
+        ".claude/skills",
+        ".codex/skills"
+      ]
+    },
+    "tool_kinds": {
+      "Bash": "shell",
+      "Edit": "edit",
+      "MultiEdit": "edit",
+      "NotebookEdit": "edit",
+      "Read": "read",
+      "Shell": "shell",
+      "StrReplace": "edit",
+      "Write": "write"
+    }
+  },
+
+  "hermes": {
+    "adapter": "hermes",
+    "capabilities": {
+      "advise_channel": "pre",
+      "can_advise_tool": false,
+      "can_block_tool": true,
+      "can_inject_prompt_context": true,
+      "can_reload_skills": false,
+      "context_cap": 9900,
+      "fail_mode": "open",
+      "prompt_channel": "pre",
+      "rung": "native_hook",
+      "tested_versions": [
+        "0.23.3"
+      ],
+      "timeout_s": {
+        "guard": 3,
+        "prompt": 5,
+        "session_start": 5
+      }
+    },
+    "hooks_file": null,
+    "options": {
+      "env_prefixes": [],
+      "reads_config_file": true
+    },
+    "paths": {
+      "data_env": [],
+      "skill_dir": ".claude/skills",
+      "skill_roots_cwd": [
+        ".claude/skills",
+        ".agents/skills",
+        ".hermes/skills"
+      ],
+      "skill_roots_home": [
+        ".hermes/skills"
+      ]
+    },
+    "tool_kinds": {
+      "patch": "edit",
+      "read_file": "read",
+      "terminal": "shell",
+      "write_file": "write"
+    }
+  }
+
+  }
+}

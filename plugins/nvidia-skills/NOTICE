@@ -1,0 +1,11 @@
+NVIDIA Skill Finder (nvidia-skills)
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+This plugin is licensed under CC-BY-4.0 AND Apache-2.0; see LICENSE.
+Third-party and bundled components under scripts/third_party/ keep their own licenses.
+The bundled NVIDIA Skill Finder (skills/nvidia-skill-finder/) is copied from NVIDIA/skills and remains licensed under CC-BY-4.0 AND Apache-2.0, with its license texts in scripts/third_party/nvidia-skills/.
+The model-derived embedding table (scripts/lib/compass/routers/embed/table.dat) and its token list (scripts/lib/compass/routers/embed/vocab.dat) carry the MIT terms of their upstream models, with license texts in scripts/third_party/potion-base-8M/ and scripts/third_party/bge-base-en-v1.5/.
+scripts/third_party/NOTICE.md describes what each third-party work contributes, and the "Licensing by component" table in README.md lists every component with its path, license expression and license file.
+The plugin hooks make no network requests and retrieve nothing themselves; they show links to, and an install command for, skills in NVIDIA/skills at a pinned commit, which the user may choose to retrieve, and the bundled skills/nvidia-skill-finder/ skill documents live catalog lookups when invoked by an agent. The standard notice below covers those referenced and external materials.
+
+NOTICE AND DISCLAIMER: This software automatically retrieves, accesses or interacts with external materials.  Those retrieved materials are not distributed with this software and are governed solely by separate terms, conditions and licenses.  You are solely responsible for finding, reviewing and complying with all applicable terms, conditions, and licenses, and for verifying the security, integrity and suitability of any retrieved materials for your specific use case. This software is provided "AS IS", without warranty of any kind. The author makes no representations or warranties regarding any retrieved materials, and assumes no liability for any losses, damages, liabilities or legal consequences from your use or inability to use this software or any retrieved materials. Use this software and the retrieved materials at your own risk.

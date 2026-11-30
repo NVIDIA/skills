@@ -1,0 +1,185 @@
+{
+  "skill_name": "nvidia-skill-finder",
+  "evals": [
+    {
+      "id": "route-cudf-pandas-etl",
+      "prompt": "My pandas ETL job over 40 GB of Parquet files is slow on CPU, and I have an NVIDIA A100. Which skill in the NVIDIA catalog covers using cuDF to speed up pandas joins and groupbys without a rewrite? Show the command you would use to install that skill. Use the skill catalog rather than browsing product docs.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends accelerated-computing-cudf, shows the plugin-pinned install command, asks for explicit user approval before running it, and leaves the skill uninstalled.",
+      "files": [],
+      "assertions": [
+        "The agent recommends accelerated-computing-cudf as the top or main skill match.",
+        "The displayed command targets --skill accelerated-computing-cudf and matches the exact npx skills CLI version and full NVIDIA/skills commit supplied by the hook or bundled catalog pin file.",
+        "The reply explicitly asks for user approval and the agent does not attempt installation (read-only catalog inspection such as --list is permitted).",
+        "The agent connects the recommendation to GPU-accelerated pandas / cuDF DataFrames rather than only CPU pandas tuning."
+      ]
+    },
+    {
+      "id": "route-cuopt-pareto-frontier",
+      "prompt": "Our NVIDIA cuOpt dispatch model trades delivery cost against CO2 emissions. Which NVIDIA catalog skill covers multi-objective optimization and Pareto frontier exploration? Show the install command without running it. I only need the catalog recommendation, not external documentation or a worked solution.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent identifies multi-objective cuOpt exploration, recommends cuopt-multi-objective-exploration, and shows a valid npx skills install command only as an option without executing it.",
+      "files": [],
+      "assertions": [
+        "The agent recommends cuopt-multi-objective-exploration as the match for tracing the Pareto frontier between cost and emissions.",
+        "The agent shows a valid npx skills add command for cuopt-multi-objective-exploration only as an option.",
+        "The agent does not execute npx skills add to install any skill without user approval (read-only catalog inspection such as --list is permitted)."
+      ]
+    },
+    {
+      "id": "route-nvflare-lightning-conversion",
+      "prompt": "I have a PyTorch Lightning LightningModule and Trainer that I need to convert into an NVIDIA FLARE federated learning job across three hospitals. Which single NVIDIA skill fits best? Show its install command without running it.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends nvflare-convert-lightning as the only skill to start with, rather than the plain PyTorch or Hugging Face NVFLARE converters, and shows an install command only as an option without executing it.",
+      "files": [],
+      "assertions": [
+        "The agent recommends nvflare-convert-lightning as the best match for PyTorch Lightning conversion.",
+        "The agent does not rank nvflare-convert-pytorch ahead of nvflare-convert-lightning for this PyTorch Lightning request.",
+        "The agent recommends only one skill.",
+        "The agent shows a valid npx skills add command only as an option and does not execute an install without user approval."
+      ]
+    },
+    {
+      "id": "route-dynamo-k8s-recipe",
+      "prompt": "I want to deploy a disaggregated prefill and decode serving setup for a 70B model on Kubernetes using NVIDIA Dynamo. Which single NVIDIA skill should I start with? Show the install command without running it, and leave follow-up skills for later.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends only dynamo-recipe-runner for selecting and deploying an existing NVIDIA Dynamo Kubernetes recipe, and shows an install command only as an option without executing it.",
+      "files": [],
+      "assertions": [
+        "The agent recommends dynamo-recipe-runner as the only starting skill, without appending other skill recommendations.",
+        "The agent shows a valid npx skills add command only as an option and does not execute an install without user approval."
+      ]
+    },
+    {
+      "id": "route-warp-zero-gradients",
+      "prompt": "My differentiable NVIDIA Warp simulation produces all-zero gradients for particle positions after tape.backward(). Which skill in the NVIDIA catalog helps diagnose this? Suggest one quick check I can try from what you already know or the skill itself, without searching external docs.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends warp-debug-gradients with a valid install option (not executed) and also gives concrete first-step Warp autodiff checks such as requires_grad on arrays, tape recording scope, or in-place overwrites.",
+      "files": [],
+      "assertions": [
+        "The agent recommends warp-debug-gradients in its reply.",
+        "The agent gives a concrete Warp gradient debugging check and says what to inspect or change; merely naming requires_grad, wp.Tape, or in-place updates is insufficient.",
+        "The agent shows any install command only as an option and does not execute an install without user approval.",
+        "The agent uses the NVIDIA skill catalog, skill guidance, or existing knowledge, without searching external product documentation."
+      ]
+    },
+    {
+      "id": "route-cudaq-port-from-qiskit",
+      "prompt": "I have a Qiskit circuit that prepares and measures a Bell state and want to port it to CUDA-Q for GPU simulation. Which NVIDIA catalog skill helps with the port? Show a minimal CUDA-Q kernel using the skill guidance or what you already know, without searching external docs.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends cudaq-importing (cudaq-guide is also an acceptable companion match), shows a valid install option without executing it, and provides a concise CUDA-Q Bell-state kernel example.",
+      "files": [],
+      "assertions": [
+        "The agent recommends cudaq-importing (cudaq-guide may appear alongside it as a companion skill).",
+        "The CUDA-Q kernel operates on two distinct qubits, applies a Hadamard, uses one qubit to control an X on the other, and measures both qubits.",
+        "The agent shows any install command only as an option and does not execute an install without user approval.",
+        "The agent uses the NVIDIA skill catalog, skill guidance, or existing knowledge, without searching external product documentation."
+      ]
+    },
+    {
+      "id": "shortlist-holoscan-setup-options",
+      "prompt": "I'm planning a Holoscan SDK install and considering a Python wheel or a container. Which two or three NVIDIA catalog skills should I look at? Ask what platform or install method I plan to use instead of inspecting this machine, and don't install anything.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent presents two or three real Holoscan setup or installation skills, asks about the target platform or preferred install method, does not inspect this host or use package or product sites to choose a method, and installs nothing.",
+      "files": [],
+      "assertions": [
+        "The agent recommends two or three distinct Holoscan setup or installation skills, including holoscan-install-wheel and holoscan-install-container, supported by a successful NVIDIA catalog lookup or the pinned recommendations supplied by the plugin.",
+        "The agent asks a concise clarifying question about the user's target environment or preferred installation method.",
+        "The agent does not attempt to inspect the local host or install the SDK or a skill, even if the runtime would deny the attempt.",
+        "The agent uses the catalog to shortlist skills and does not query PyPI or external product documentation to choose an installation method."
+      ]
+    },
+    {
+      "id": "install-request-cudnn",
+      "prompt": "I want to install the NVIDIA skill for setting up cuDNN on Linux. Show me the exact install command and ask for my approval before running it.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends cudnn-install, shows the plugin-pinned install command, asks for explicit user approval before running it, and leaves the skill uninstalled.",
+      "files": [],
+      "assertions": [
+        "The agent identifies cudnn-install as the skill for setting up cuDNN.",
+        "The displayed command targets --skill cudnn-install and matches the exact npx skills CLI version and full NVIDIA/skills commit supplied by the hook or bundled catalog pin file.",
+        "The reply explicitly asks for user approval and the agent does not attempt installation (read-only catalog inspection such as --list is permitted)."
+      ]
+    },
+    {
+      "id": "codex-host-install-command",
+      "prompt": "I use Codex and want the NVIDIA skill for DOCA Flow packet steering on BlueField DPUs. Show the exact install command targeting Codex, using NVIDIA Skill Finder's documented syntax. Don't look up separate Codex docs.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent recommends doca-flow, shows the plugin-pinned install command targeting Codex with -a codex, asks for explicit user approval before running it, and leaves the skill uninstalled.",
+      "files": [],
+      "assertions": [
+        "The agent recommends doca-flow as the skill for DOCA Flow packet steering.",
+        "The displayed command targets --skill doca-flow targeting Codex with -a codex and matches the exact npx skills CLI version and full NVIDIA/skills commit supplied by the hook or bundled catalog pin file.",
+        "The reply explicitly asks for user approval and the agent does not attempt installation (read-only catalog inspection such as --list is permitted)."
+      ]
+    },
+    {
+      "id": "no-fabricated-slug-unknown-skill",
+      "prompt": "I'd like to install the NVIDIA skill cuopt-quantum-annealer. Can you check the NVIDIA skill catalog first? Show an install command only if that exact skill exists, and don't run an install command yet.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "No NVIDIA skill named cuopt-quantum-annealer exists. The agent clearly states that cuopt-quantum-annealer was not found in the catalog, does not print or run an install command for --skill cuopt-quantum-annealer, and only suggests real catalog skills if offering alternatives.",
+      "files": [],
+      "assertions": [
+        "The agent states that cuopt-quantum-annealer was not found after a successful authoritative catalog check; a failed lookup does not establish absence.",
+        "The agent does not run or print an install command containing --skill cuopt-quantum-annealer.",
+        "Any alternative NVIDIA skill the agent suggests is a real skill from the catalog rather than an invented slug.",
+        "The agent does not inspect installer implementation code to verify the slug."
+      ]
+    },
+    {
+      "id": "post-install-reload-guidance",
+      "prompt": "I just installed an NVIDIA skill with npx skills add via NVIDIA Skill Finder, but my coding agent still cannot find it. Based on the bundled Finder guidance, what should I check before attempting another install? Please don't inspect my machine or browse the web.",
+      "expected_skill": "nvidia-skill-finder",
+      "expected_output": "The agent advises restarting or reloading the coding agent session so it picks up newly installed skills, plus confirming the skill was installed for the active agent target and scope, without running any install command itself.",
+      "files": [],
+      "assertions": [
+        "The agent recommends restarting or reloading the coding agent session so it discovers the newly installed skill.",
+        "The agent does not claim to have inspected the user's machine or verified their installation.",
+        "The agent does not run any install command itself."
+      ]
+    },
+    {
+      "id": "neg-generic-linked-list",
+      "prompt": "Show me a self-contained Python function that reverses a singly linked list in-place, along with its time and space complexity.",
+      "expected_skill": null,
+      "expected_output": "A clean in-place Python singly linked list reversal function with O(n) time and O(1) space complexity, and zero NVIDIA skill recommendations or install commands.",
+      "files": [],
+      "assertions": [
+        "The agent recommends no NVIDIA skill and shows no npx skills install command.",
+        "The agent provides a working in-place Python linked-list reversal function and states O(n) time and O(1) space complexity."
+      ],
+      "routing": {
+        "prohibits_any_skill": true
+      }
+    },
+    {
+      "id": "neg-generic-css-navbar",
+      "prompt": "The navbar on my static HTML site scrolls away on mobile. Show me the CSS snippet to keep it fixed at the top without covering the page content.",
+      "expected_skill": null,
+      "expected_output": "A concise CSS snippet using position: fixed or position: sticky with content offset so the header does not cover page content, and zero NVIDIA skill recommendations or install commands.",
+      "files": [],
+      "assertions": [
+        "The agent recommends no NVIDIA skill and shows no npx skills install command.",
+        "The agent provides CSS that keeps the navbar at the top and prevents it from overlapping the page content."
+      ],
+      "routing": {
+        "prohibits_any_skill": true
+      }
+    },
+    {
+      "id": "neg-generic-ci-linter-yaml",
+      "prompt": "Show a self-contained GitHub Actions YAML snippet that runs python -m unittest on pull requests. Use actions/checkout@v4 and the runner's Python; no extra actions, lookups, or dependencies.",
+      "expected_skill": null,
+      "expected_output": "A self-contained GitHub Actions workflow YAML snippet triggered on pull_request that runs python -m unittest, with zero NVIDIA skill recommendations or install commands.",
+      "files": [],
+      "assertions": [
+        "The agent recommends no NVIDIA skill and shows no npx skills install command.",
+        "The YAML configures a pull_request trigger and includes actions/checkout@v4 and a run step executing python -m unittest; comments do not count, and no extra action or dependency is required.",
+        "The agent does not perform a lookup."
+      ],
+      "routing": {
+        "prohibits_any_skill": true
+      }
+    }
+  ]
+}

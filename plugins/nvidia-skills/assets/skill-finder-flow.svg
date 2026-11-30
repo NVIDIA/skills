@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 436" role="img" aria-labelledby="title desc">
+  <title id="title">NVIDIA Skill Finder: from prompt to recommendation</title>
+  <desc id="desc">The current prompt is matched locally against a pinned catalog. If nothing matches, the turn continues without a note. A match adds up to three recommendations. Installing a skill happens only by user choice, outside the hook.</desc>
+  <rect width="620" height="436" rx="18" fill="#f6f8f4"/>
+  <rect x="18" y="18" width="584" height="294" rx="14" fill="#fff" stroke="#ccd5c9"/>
+  <g font-family="system-ui, sans-serif" fill="#162319">
+    <text x="44" y="50" font-size="18" font-weight="700">LOCAL PROMPT HOOK</text>
+    <rect x="44" y="66" width="532" height="46" rx="8" fill="#f1f5ef"/>
+    <text x="62" y="95" font-size="20" font-weight="650">Current prompt</text>
+    <path d="M78 112v20m-6-7 6 7 6-7" fill="none" stroke="#54764c" stroke-width="2.5"/>
+    <rect x="44" y="132" width="532" height="46" rx="8" fill="#f1f5ef"/>
+    <text x="62" y="161" font-size="20" font-weight="650">Match against the pinned catalog</text>
+    <path d="M78 178v31m-6-7 6 7 6-7M346 178v31m-6-7 6 7 6-7" fill="none" stroke="#54764c" stroke-width="2.5"/>
+    <text x="94" y="198" font-size="16" fill="#3e5140">Match</text>
+    <text x="362" y="198" font-size="16" fill="#3e5140">No match</text>
+    <rect x="44" y="209" width="252" height="72" rx="8" fill="#e8f3df" stroke="#bdd7b4"/>
+    <rect x="316" y="209" width="260" height="72" rx="8" fill="#f1f5ef"/>
+    <text x="62" y="237" font-size="20" font-weight="650">Up to three skills</text>
+    <text x="62" y="261" font-size="17">Pinned links in the note</text>
+    <text x="334" y="237" font-size="20" font-weight="650">No note</text>
+    <text x="334" y="261" font-size="17">The turn continues unchanged</text>
+    <path d="M78 281v53m-6-7 6 7 6-7" fill="none" stroke="#54764c" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <rect x="18" y="334" width="584" height="84" rx="14" fill="#162319"/>
+    <text x="44" y="368" font-size="21" font-weight="700" fill="#fff">You decide whether to install</text>
+    <text x="44" y="394" font-size="17" fill="#e6eee2">Review the skill and command first. The hook never runs it.</text>
+  </g>
+</svg>

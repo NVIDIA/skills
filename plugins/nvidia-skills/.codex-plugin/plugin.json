@@ -1,6 +1,6 @@
 {
     "name": "nvidia-skills",
-    "version": "1.5.0",
+    "version": "2.0.0",
     "description": "Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows.",
     "author": {
         "name": "NVIDIA",
@@ -27,10 +27,11 @@
         "cad"
     ],
     "skills": "./skills/",
+    "hooks": "./hooks/codex-hooks.json",
     "interface": {
         "displayName": "NVIDIA Skills",
         "shortDescription": "Find the right NVIDIA skill",
-        "longDescription": "Find and install the right NVIDIA skill for work across GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and more. The plugin checks NVIDIA's live skills catalog, recommends the best match, and provides an install command and a useful first prompt.",
+        "longDescription": "Find and install the right NVIDIA skill for work across GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and more. The plugin checks NVIDIA's live skills catalog, recommends the best match, and provides an install command and a useful first prompt. It also suggests matching skills as you work, chosen locally with no network call.",
         "developerName": "NVIDIA",
         "category": "Developer Tools",
         "capabilities": [
