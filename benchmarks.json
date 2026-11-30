@@ -5250,7 +5250,7 @@
     },
     {
       "skill": "kumo-custom-populations",
-      "evaluation_date": "2026-11-19",
+      "evaluation_date": "2026-11-24",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:ed3c0e36c21c14588ddb79e7ed42113b76bddfa7ad9f90f3e27392b0fffdf2f2",
@@ -5267,7 +5267,7 @@
       "catalog_dir": "kumo-custom-populations",
       "component": "Kumo Engine",
       "has_results": true,
-      "average_uplift_pct": 22.67
+      "average_uplift_pct": 24.67
     },
     {
       "skill": "kumo-data-science",
@@ -5397,7 +5397,7 @@
     },
     {
       "skill": "kumoai-reference",
-      "evaluation_date": "2026-11-19",
+      "evaluation_date": "2026-11-24",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:70c6edab12642418c73b37fd93ff86ac13f4ce8f782eac415e5aa695a3c59505",
@@ -5414,7 +5414,7 @@
       "catalog_dir": "kumoai-reference",
       "component": "Kumo Engine",
       "has_results": true,
-      "average_uplift_pct": 9.2
+      "average_uplift_pct": 22.87
     },
     {
       "skill": "launch-nemo-rl",
@@ -31687,7 +31687,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 48.0
+      "uplift_pct": 44.0
     },
     {
       "catalog_dir": "kumo-custom-populations",
@@ -31696,7 +31696,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 96.0,
-      "uplift_pct": 24.0
+      "uplift_pct": 28.0
     },
     {
       "catalog_dir": "kumo-custom-populations",
@@ -31722,8 +31722,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 86.0,
-      "uplift_pct": 34.0
+      "score_pct": 68.0,
+      "uplift_pct": 24.0
     },
     {
       "catalog_dir": "kumo-custom-populations",
@@ -31731,8 +31731,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.0,
-      "uplift_pct": 30.0
+      "score_pct": 84.0,
+      "uplift_pct": 52.0
     },
     {
       "catalog_dir": "kumo-custom-populations",
@@ -31740,7 +31740,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 98.1,
+      "score_pct": 94.0,
       "uplift_pct": null
     },
     {
@@ -31749,7 +31749,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 96.0,
+      "score_pct": 96.1,
       "uplift_pct": null
     },
     {
@@ -32299,7 +32299,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 80.0,
-      "uplift_pct": -20.0
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "kumoai-reference",
@@ -32307,8 +32307,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": -20.0
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "kumoai-reference",
@@ -32326,7 +32326,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 20.0
+      "uplift_pct": 16.0
     },
     {
       "catalog_dir": "kumoai-reference",
@@ -32334,7 +32334,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 96.3,
+      "score_pct": 98.8,
       "uplift_pct": null
     },
     {
@@ -32352,8 +32352,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 84.0,
-      "uplift_pct": 31.8
+      "score_pct": 98.0,
+      "uplift_pct": 47.8
     },
     {
       "catalog_dir": "kumoai-reference",
@@ -32361,8 +32361,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 71.6,
-      "uplift_pct": 11.4
+      "score_pct": 91.6,
+      "uplift_pct": 41.4
     },
     {
       "catalog_dir": "kumoai-reference",
@@ -32370,7 +32370,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 90.1,
+      "score_pct": 92.4,
       "uplift_pct": null
     },
     {
@@ -32379,7 +32379,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 85.2,
+      "score_pct": 84.5,
       "uplift_pct": null
     },
     {

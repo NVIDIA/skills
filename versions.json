@@ -1754,9 +1754,9 @@
     {
       "name": "kumo-custom-populations",
       "path": "skills/kumo-custom-populations",
-      "content_digest": "sha256:cd0d5f6b1966c5e0f42e90501e294f5eed5beed3f32052ab2a67c61413a5d45c",
-      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
-      "last_modified": "2026-11-19"
+      "content_digest": "sha256:98dd07989d4cbfcf2ab745e49fc7c2f50d3f2d173e59e6fc154706417255f907",
+      "last_commit": "bc0aab9448c253c76b8355e34945debf6b9f7169",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "kumo-data-science",
@@ -1803,9 +1803,9 @@
     {
       "name": "kumoai-reference",
       "path": "skills/kumoai-reference",
-      "content_digest": "sha256:83d4524ff6f18c025fd57d662e6344b47e63b688d7fb2896da72c2be672b55b4",
-      "last_commit": "6b75e9e3c9737a4985ab87462d2ecb02d5b2ada7",
-      "last_modified": "2026-11-19"
+      "content_digest": "sha256:34b03b82a19564aeb1f1afa1b280172bd297fa26c7abfdc905b5a48d79c8990f",
+      "last_commit": "bc0aab9448c253c76b8355e34945debf6b9f7169",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "launch-nemo-rl",
