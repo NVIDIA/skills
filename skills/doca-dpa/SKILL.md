@@ -25,12 +25,12 @@ metadata:
     - dpa
     - accelerator
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU whose generation
-  exposes the DPA processor to the host, plus the matching DPACC
-  compiler at a version listed compatible by the DOCA Compatibility
-  Policy. Reads `pkg-config --modversion doca-dpa` and the installed
-  `dpacc` version, and inspects
+  Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
+  host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
+  whose generation exposes the DPA processor to the host, plus the
+  matching DPACC compiler at a version listed compatible by the DOCA
+  Compatibility Policy. Reads `pkg-config --modversion doca-dpa` and the
+  installed `dpacc` version, and inspects
   /opt/mellanox/doca/{lib,include,samples/doca_dpa,applications}. The
   validation steps require a live DOCA install.
 ---

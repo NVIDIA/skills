@@ -7,9 +7,6 @@ identity:
   name: "doca-telemetry-utils"
   artifact_id: "doca-telemetry-utils"
   kind: "tool"
-  version: "TBD-at-sign-time"          # NVCARPS fills from the source ref
-  signature: "TBD-at-sign-time"        # NVCARPS-generated SHA + ed25519 sig
-  signed_by: "TBD-at-sign-time"        # NVCARPS identity (NVIDIA-PSIRT signing key)
 
 description: "doca_telemetry_utils command line on a host with DOCA: discover the\ndiagnostic-counter schema, translate counter names to binary Data IDs\nand back, and check per-device counter support before committing a DOCA\nTelemetry exporter config. Start here when telemetry counters vanish\nbetween the exporter and the collector: \"my exporter ships but the\ncollector sees nothing\", \"this metric silently drops downstream\", \"which\ncounters does this BlueField expose\", \"translate this 0x... back to a\ncounter name\", \"what do node / pcie_index / depth mean here\", or \"is\nthis counter supported on this device\", even without naming the tool.\nWriting exporter or collector code belongs to doca-telemetry-exporter /\ndoca-telemetry; DTS deployment to doca-dts; DOCA install or repair to\ndoca-setup."
 
@@ -20,8 +17,6 @@ source:
   license: "Apache-2.0 AND CC-BY-4.0"
 
 provenance:
-  scan_run_id: "TBD-at-sign-time"      # NVCARPS scan run UUID
-  signed_at:   "TBD-at-sign-time"      # ISO-8601 timestamp from NVCARPS
   upstream_catalog: "https://github.com/NVIDIA/skills"
   upstream_component: "doca"
 

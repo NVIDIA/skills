@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-telemetry-traceback-application`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-29
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 5 evaluation tasks (3 positive, 2 negative)
@@ -19,6 +19,9 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261129_195626_10312_3a7f3a575d85`
+- Source digest: `sha256:f78109e62e28396378be35bbb835e8715295328947332f80cc245b4cf463eab2` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-telemetry-traceback-application | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-traceback-application | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-traceback-application | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-traceback-application | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-traceback-application | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-traceback-application | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-traceback-application | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-traceback-application | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-traceback-application | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-traceback-application | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-telemetry-traceback-application`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 96.9% — baseline ran, but no comparable score was available; uplift unavailable | 88.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 90.0% (-10.0 points) |
-| Correctness | 56.0% → 100.0% (+44.0 points) | 84.0% → 96.0% (+12.0 points) |
+| Overall | 96.1% — baseline ran, but no comparable score was available; uplift unavailable | 93.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 56.0% → 96.0% (+40.0 points) | 92.0% → 100.0% (+8.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 90.0% (+40.0 points) | 80.0% → 85.0% (+5.0 points) |
-| Efficiency | 94.4% — baseline ran, but no comparable score was available; uplift unavailable | 74.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 90.0% (+40.0 points) | 85.0% → 95.0% (+10.0 points) |
+| Efficiency | 94.3% — baseline ran, but no comparable score was available; uplift unavailable | 75.3% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +73,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 94.3% (-3.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.1% → 94.2% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 82.9% → 83.9% (+1.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 83.0% → 85.7% (+2.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,19 +83,19 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 648,582 | 504,844 | +143,738 | +28.47% | skill 5/5; base 5/5 |
-| claude-code | doca-telemetry-traceback-application.explicit-positive.v1 | 170,537 | 107,722 | +62,815 | +58.31% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-traceback-application.implicit-positive.v1 | 164,088 | 107,749 | +56,339 | +52.29% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-traceback-application.implicit-positive.v2 | 203,475 | 142,984 | +60,491 | +42.31% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-traceback-application.negative.v1 | 36,546 | 36,261 | +285 | +0.79% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-traceback-application.negative.v2 | 73,936 | 110,128 | -36,192 | -32.86% | skill 1/1; base 1/1 |
-| codex | All cases | 465,505 | 238,598 | +226,907 | +95.10% | skill 5/5; base 5/5 |
-| codex | doca-telemetry-traceback-application.explicit-positive.v1 | 101,587 | 75,638 | +25,949 | +34.31% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-traceback-application.implicit-positive.v1 | 94,481 | 30,696 | +63,785 | +207.80% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-traceback-application.implicit-positive.v2 | 75,362 | 23,809 | +51,553 | +216.53% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-traceback-application.negative.v1 | 22,329 | 35,001 | -12,672 | -36.20% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-traceback-application.negative.v2 | 171,746 | 73,454 | +98,292 | +133.81% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,114,087 | 743,442 | +370,645 | +49.86% | skill 10/10; base 10/10 |
+| claude-code | All cases | 650,494 | 398,624 | +251,870 | +63.18% | skill 5/5; base 5/5 |
+| claude-code | doca-telemetry-traceback-application.explicit-positive.v1 | 170,556 | 108,246 | +62,310 | +57.56% | skill 1/1; base 1/1 |
+| claude-code | doca-telemetry-traceback-application.implicit-positive.v1 | 163,889 | 107,970 | +55,919 | +51.79% | skill 1/1; base 1/1 |
+| claude-code | doca-telemetry-traceback-application.implicit-positive.v2 | 206,136 | 71,609 | +134,527 | +187.86% | skill 1/1; base 1/1 |
+| claude-code | doca-telemetry-traceback-application.negative.v1 | 36,406 | 36,493 | -87 | -0.24% | skill 1/1; base 1/1 |
+| claude-code | doca-telemetry-traceback-application.negative.v2 | 73,507 | 74,306 | -799 | -1.08% | skill 1/1; base 1/1 |
+| codex | All cases | 324,596 | 236,958 | +87,638 | +36.98% | skill 5/5; base 5/5 |
+| codex | doca-telemetry-traceback-application.explicit-positive.v1 | 76,891 | 71,022 | +5,869 | +8.26% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-traceback-application.implicit-positive.v1 | 76,723 | 28,387 | +48,336 | +170.28% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-traceback-application.implicit-positive.v2 | 70,620 | 25,935 | +44,685 | +172.30% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-traceback-application.negative.v1 | 34,323 | 38,635 | -4,312 | -11.16% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-traceback-application.negative.v2 | 66,039 | 72,979 | -6,940 | -9.51% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 975,090 | 635,582 | +339,508 | +53.42% | skill 10/10; base 10/10 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -109,12 +112,12 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and TASKS.md:
-  "## Error taxonomy" in CAPABILITIES.md (lines 146-158)
-  vs "## debug" in TASKS.md (lines 292-312) (`CAPABILITIES.md:146`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found within CAPABILITIES.md:
   "## Capabilities and modes" in CAPABILITIES.md (lines 104-111)
   vs "## Observability" in CAPABILITIES.md (lines 159-185) (`CAPABILITIES.md:104`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and TASKS.md:
+  "## Error taxonomy" in CAPABILITIES.md (lines 146-158)
+  vs "## debug" in TASKS.md (lines 292-312) (`CAPABILITIES.md:146`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/tools/doca-telemetry-traceback-application/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/tools/doca-telemetry-traceback-application`)
 - **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: plist (`BENCHMARK.md:120`)

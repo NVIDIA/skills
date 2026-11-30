@@ -7,9 +7,6 @@ identity:
   name: "doca-ngauge"
   artifact_id: "doca-ngauge"
   kind: "tool"
-  version: "TBD-at-sign-time"          # NVCARPS fills from the source ref
-  signature: "TBD-at-sign-time"        # NVCARPS-generated SHA + ed25519 sig
-  signed_by: "TBD-at-sign-time"        # NVCARPS identity (NVIDIA-PSIRT signing key)
 
 description: "Use this skill when the operator is driving the DOCA ngauge tool to analyze, visualize, and debug network performance on a single node by probing NIC hardware counters and storing collected data in HDF5 format. Trigger even when the user does not say \"DOCA ngauge\" — implicit phrasings include \"probe NIC hardware counters\", \"collect HDF5 performance data\", \"plot ngauge output\", \"sample counters on BlueField/ConnectX\", \"measure network performance on a single node\", \"debug network performance with hardware counters\", \"run ngauge YAML config\", \"parse ngauge HDF5 output\". Refuse and route elsewhere for DOCA install/bring-up, version questions, hardware/firmware state changes, and other DOCA tools such as doca-eth or doca-comch."
 
@@ -20,8 +17,6 @@ source:
   license: "Apache-2.0 AND CC-BY-4.0"
 
 provenance:
-  scan_run_id: "TBD-at-sign-time"      # NVCARPS scan run UUID
-  signed_at:   "TBD-at-sign-time"      # ISO-8601 timestamp from NVCARPS
   upstream_catalog: "https://github.com/NVIDIA/skills"
   upstream_component: "doca"
 

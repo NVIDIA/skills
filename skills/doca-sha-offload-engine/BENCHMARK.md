@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-sha-offload-engine`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-26
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 97.8% — baseline ran, but no comparable score was available; uplift unavailable | 91.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 96.4% — baseline ran, but no comparable score was available; uplift unavailable | 92.1% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 45.0% → 100.0% (+55.0 points) | 95.0% → 100.0% (+5.0 points) |
+| Correctness | 45.0% → 100.0% (+55.0 points) | 90.0% → 100.0% (+10.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 100.0% (+50.0 points) | 68.8% → 93.8% (+25.0 points) |
-| Efficiency | 89.2% — baseline ran, but no comparable score was available; uplift unavailable | 68.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 37.5% → 100.0% (+62.5 points) | 93.8% → 93.8% (±0.0 points) |
+| Efficiency | 82.1% — baseline ran, but no comparable score was available; uplift unavailable | 71.9% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.5% → 95.1% (-3.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.5% → 94.7% (-3.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 86.1% → 85.1% (-1.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 84.7% → 87.2% (+2.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +80,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 527,600 | 287,578 | +240,022 | +83.46% | skill 4/4; base 4/4 |
-| claude-code | doca-sha-offload-engine.explicit-positive.v1 | 207,352 | 36,317 | +171,035 | +470.95% | skill 1/1; base 1/1 |
-| claude-code | doca-sha-offload-engine.implicit-positive.v1 | 77,753 | 108,436 | -30,683 | -28.30% | skill 1/1; base 1/1 |
-| claude-code | doca-sha-offload-engine.implicit-positive.v2 | 206,395 | 107,370 | +99,025 | +92.23% | skill 1/1; base 1/1 |
-| claude-code | doca-sha-offload-engine.negative.v1 | 36,100 | 35,455 | +645 | +1.82% | skill 1/1; base 1/1 |
-| codex | All cases | 352,998 | 157,368 | +195,630 | +124.31% | skill 4/4; base 4/4 |
-| codex | doca-sha-offload-engine.explicit-positive.v1 | 108,110 | 67,365 | +40,745 | +60.48% | skill 1/1; base 1/1 |
-| codex | doca-sha-offload-engine.implicit-positive.v1 | 107,664 | 36,876 | +70,788 | +191.96% | skill 1/1; base 1/1 |
-| codex | doca-sha-offload-engine.implicit-positive.v2 | 85,193 | 34,821 | +50,372 | +144.66% | skill 1/1; base 1/1 |
-| codex | doca-sha-offload-engine.negative.v1 | 52,031 | 18,306 | +33,725 | +184.23% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 880,598 | 444,946 | +435,652 | +97.91% | skill 8/8; base 8/8 |
+| claude-code | All cases | 571,597 | 287,282 | +284,315 | +98.97% | skill 4/4; base 4/4 |
+| claude-code | doca-sha-offload-engine.explicit-positive.v1 | 207,131 | 71,889 | +135,242 | +188.13% | skill 1/1; base 1/1 |
+| claude-code | doca-sha-offload-engine.implicit-positive.v1 | 164,039 | 108,554 | +55,485 | +51.11% | skill 1/1; base 1/1 |
+| claude-code | doca-sha-offload-engine.implicit-positive.v2 | 164,387 | 71,430 | +92,957 | +130.14% | skill 1/1; base 1/1 |
+| claude-code | doca-sha-offload-engine.negative.v1 | 36,040 | 35,409 | +631 | +1.78% | skill 1/1; base 1/1 |
+| codex | All cases | 272,809 | 172,124 | +100,685 | +58.50% | skill 4/4; base 4/4 |
+| codex | doca-sha-offload-engine.explicit-positive.v1 | 76,975 | 75,241 | +1,734 | +2.30% | skill 1/1; base 1/1 |
+| codex | doca-sha-offload-engine.implicit-positive.v1 | 80,085 | 35,022 | +45,063 | +128.67% | skill 1/1; base 1/1 |
+| codex | doca-sha-offload-engine.implicit-positive.v2 | 80,777 | 34,800 | +45,977 | +132.12% | skill 1/1; base 1/1 |
+| codex | doca-sha-offload-engine.negative.v1 | 34,972 | 27,061 | +7,911 | +29.23% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 844,406 | 459,406 | +385,000 | +83.80% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -99,7 +99,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
 | Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 14 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
 
 ## Findings and Observations
@@ -107,12 +107,39 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
+- **MEDIUM** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
+  "# DOCA SHA Offload Engine — Capabilities" in CAPABILITIES.md (lines 1-14)
+  vs "## Pattern overview" in CAPABILITIES.md (lines 18-25)
+  vs "## Pattern overview" in CAPABILITIES.md (lines 28-46)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 52-61)
+  vs "### Algorithm-coverage matrix" in CAPABILITIES.md (lines 62-73)
+  vs "### Engine vs library: selection rule" in CAPABILITIES.md (lines 74-86)
+  vs "### Engine-load pattern (the documented surface)" in CAPABILITIES.md (lines 110-143)
+  vs "## Version compatibility" in CAPABILITIES.md (lines 166-211)
+  vs "## Error taxonomy" in CAPABILITIES.md (lines 213-215)
+  vs "## Error taxonomy" in CAPABILITIES.md (lines 216-268)
+  vs "## Observability" in CAPABILITIES.md (lines 275-329)
+  vs "## Examples" in SKILL.md (lines 5-13)
+  vs "## Quick answer (answer from this file)" in SKILL.md (lines 14-27)
+  vs "## Instructions" in SKILL.md (lines 28-59)
+  vs "## Example questions this skill answers well" in SKILL.md (lines 60-118)
+  vs "## When to load this skill" in SKILL.md (lines 119-148)
+  vs "## What this skill provides" in SKILL.md (lines 149-194)
+  vs "## Loading order" in SKILL.md (lines 224-241)
+  vs "## Related skills" in SKILL.md (lines 242-276)
+  vs "## install" in TASKS.md (lines 16-60)
+  vs "## configure" in TASKS.md (lines 61-107)
+  vs "## build" in TASKS.md (lines 108-138)
+  vs "## run" in TASKS.md (lines 191-235)
+  vs "### Verification loop" in TASKS.md (lines 255-278)
+  vs "## debug" in TASKS.md (lines 307-356)
+  vs "## use" in TASKS.md (lines 357-396)
+  vs "## Deferred task verbs" in TASKS.md (lines 397-419) (`CAPABILITIES.md:1`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/tools/doca-sha-offload-engine/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/tools/doca-sha-offload-engine`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo       (`BENCHMARK.md:140`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo       (`BENCHMARK.md:141`)
-- **LOW** QUALITY/quality_discoverability: Description very long (993 chars, recommend 50-150) (`skills/tools/doca-sha-offload-engine/SKILL.md`)
-- 9 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo        (`BENCHMARK.md:112`)
+- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo        (`BENCHMARK.md:113`)
+- 10 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 
