@@ -67,10 +67,13 @@ for line in Path(sys.argv[1]).read_text().splitlines():
 
 rows = []
 for pdir in sorted(Path("plugins").glob("*/")):
+    catalog_built = pdir.name in built
     manifest = pdir / "plugin.json"
+    if not manifest.is_file() and catalog_built:
+        # Built with `agent_plugin: false`: no root manifest, same fields here.
+        manifest = pdir / ".claude-plugin" / "plugin.json"
     if not manifest.is_file():
         continue
-    catalog_built = pdir.name in built
     try:
         m = json.loads(manifest.read_text())
     except Exception:
