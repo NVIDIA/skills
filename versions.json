@@ -2286,9 +2286,9 @@
     {
       "name": "nixl-docs",
       "path": "skills/nixl-docs",
-      "content_digest": "sha256:dbf7b8cb83a75647c199829b630ff5050f47ec9e20f229df16c941fc3c8e99b5",
-      "last_commit": "741fc4f83899c432421fcedb0f072cd27e36ef0e",
-      "last_modified": "2026-11-19"
+      "content_digest": "sha256:4a1b9bb5ba177e442e1d6236f57fb0f33febf3a876d9cea2c55d7838b292e40e",
+      "last_commit": "71072ee1ff9c594a9adafd0b11c1cc5969bfe9d0",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "nsight-port-cpu-to-gpu",
