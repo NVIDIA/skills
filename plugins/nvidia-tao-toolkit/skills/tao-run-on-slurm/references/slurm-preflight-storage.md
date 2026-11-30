@@ -104,13 +104,8 @@ Set this up once per (host, login node, user) tuple:
 
    This is the only step that requires the user's password; run it interactively
    once per login host listed in `SLURM_HOSTNAME`. If `ssh-copy-id` is not
-   available, append the public key manually:
-
-   ```bash
-   cat ~/.ssh/id_ed25519.pub | ssh <SLURM_USER>@<login-host> \
-     'mkdir -p ~/.ssh && chmod 700 ~/.ssh && \
-      cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys'
-   ```
+   available, add the public key on the login node by hand, following the
+   steps the `ssh-copy-id` manual page describes.
 3. Trust the host key so SSH does not stall on the "authenticity of host" prompt
    inside the handler. Either log in once interactively to accept the prompt,
    or pre-populate `~/.ssh/known_hosts` with `ssh-keyscan -H <login-host> >> ~/.ssh/known_hosts`.

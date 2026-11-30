@@ -4,7 +4,7 @@ description: Optical Inspection for defect detection using Siamese networks. Com
   defects, anomalies, or quality issues. Use when training, evaluating, exporting, or running inference for a TAO Optical
   Inspection model on AOI / quality-control data. Trigger phrases include "train optical inspection", "AOI defect
   detection", "Siamese defect classifier", "PCB / manufacturing inspection".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

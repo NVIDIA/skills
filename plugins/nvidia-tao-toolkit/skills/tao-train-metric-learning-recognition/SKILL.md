@@ -4,7 +4,7 @@ description: Metric-learning recognition (ml-recog) for fine-grained visual reco
   retrieval-based matching (e.g., retail product recognition) using triplet / contrastive losses. Use when training,
   evaluating, exporting, or running inference for a TAO metric-learning recognition model. Trigger phrases include
   "train metric learning", "ml-recog", "retrieval embeddings", "triplet loss recognition", "fine-grained matching".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

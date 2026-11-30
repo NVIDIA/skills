@@ -105,8 +105,7 @@ section and `references/skill_info.yaml` — then route the
 `--check-only` mode. Do not duplicate the NCT / driver / `--gpus all` smoke
 logic here — if it needs to change, change it in `tao-setup-nvidia-gpu-host`.
 
-**Credentials preflight:** the SessionStart hook (`hooks/session_start.sh`)
-lists the variable names (never values) in the session banner. Step 2a only
+**Credentials preflight:** Step 2a only
 confirms presence of credentials that the current run *actually* needs —
 `HF_TOKEN` for gated downloads or `push_to_hub`, `WANDB_API_KEY`/
 `WANDB_PROJECT` if WandB is enabled — instead of hard-requiring them up front.
@@ -200,8 +199,8 @@ Single pass, sequential. Each step has a clear gate before the next begins.
 accept/reject, register applicable compat fixes, write the initial `config.yaml`.
 
 **Prerequisites (assumed set by the calling agent):**
-- `MODEL_ID`, optional `DATASET_ID`, optional `HF_TOKEN` (loaded from the
-  SessionStart hook when present).
+- `MODEL_ID`, optional `DATASET_ID`, optional `HF_TOKEN` (read from the
+  environment when set).
 - `OUTPUT_DIR` — defaults to `./output/<model_short_name>`. Same variable
   Steps 4–5 bind-mount into the training container, so any HF/pip cache the
   probe leaves behind under `$OUTPUT_DIR/.probe/.cache` survives for later

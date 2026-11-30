@@ -4,7 +4,7 @@ description: >-
   Run TAO Data Services TMM unique-neighbor matching mining from embedding parquet files for object detection workflows.
   Use when an object detection workflow needs to mine a bijectively-assigned set of unique source images closest to target samples.
   Use global allocation when mining without class constraints. Use class_stratified when rare classes are specified.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, one or more CUDA GPUs, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -92,7 +92,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
   tmm unique_neighbor_matching -e "$SPEC"
 ```
 
-Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container; some TAO DS images call `getpass.getuser()` at startup and fail when the UID is not in `/etc/passwd`.
+Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container; some TAO DS images call `getpass.getuser()` at startup and fail when the UID is not in the image's passwd file.
 
 ## Generate A Spec
 

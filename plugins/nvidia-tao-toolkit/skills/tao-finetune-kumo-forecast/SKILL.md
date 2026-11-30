@@ -8,7 +8,7 @@ description: >-
   "lag horizon attribution", "interpretability", "fine-tune forecasting",
   "fine-tune forecasting with automl", "hyper-parameter optimization with forecasting", or
   mentions "kumo-forecast", "moment_head_512_6hr", or "run8_best_model_cr".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires Python 3.10+ and uv. CUDA GPU recommended; Apple Silicon (MPS) and CPU supported.
 metadata:
   author: NVIDIA Corporation

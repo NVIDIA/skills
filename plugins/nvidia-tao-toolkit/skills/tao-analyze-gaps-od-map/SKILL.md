@@ -5,7 +5,7 @@ description: >-
   Use when an object detection workflow needs to identify weak images by comparing model predictions
   against ground truth using per-class recall, precision, and AP50 thresholds.
   Use when the user asks to "analyze OD gaps", "find weak OD images", or "run mAP gap analysis".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -102,7 +102,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
   gap_analysis object_detection -e "$SPEC"
 ```
 
-Keep `--user` and the identity env block above. TAO DS images call `getpass.getuser()` at startup; without `USER`/`LOGNAME` they fail with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no `/etc/passwd` entry. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
+Keep `--user` and the identity env block above. TAO DS images call `getpass.getuser()` at startup; without `USER`/`LOGNAME` they fail with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no entry in the image's passwd file. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
 
 ## Preflight
 

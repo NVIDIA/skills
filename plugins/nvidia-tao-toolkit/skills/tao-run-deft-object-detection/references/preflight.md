@@ -277,7 +277,7 @@ Resolve everything you can before asking the user. Parameter precedence is stric
 ## Container identity
 
 Every launch in this skill passes `--user "$(id -u):$(id -g)" $DOCKER_IDENTITY`. A uid that has no
-`/etc/passwd` entry inside the image — which is every uid but 1000 on the TAO images —
+passwd entry inside the image — which is every uid but 1000 on the TAO images —
 then has no name, and `getpass.getuser()` falls back to `pwd.getpwuid()` and raises.
 torch calls it while setting up the inductor cache directory, so the container dies at
 import with `KeyError: 'getpwuid(): uid not found: <uid>'` before the requested action

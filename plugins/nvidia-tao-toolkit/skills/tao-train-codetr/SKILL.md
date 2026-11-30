@@ -5,7 +5,7 @@ description: Co-DETR (CoDINO) for object detection. A DETR-family detector with 
   closed-set accuracy at high inference cost. Use when training, evaluating, or running inference for
   a TAO Co-DETR model. Trigger phrases include "train Co-DETR", "run CoDINO", "codetr inference",
   "collaborative DETR", "autolabel detections with Co-DETR".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

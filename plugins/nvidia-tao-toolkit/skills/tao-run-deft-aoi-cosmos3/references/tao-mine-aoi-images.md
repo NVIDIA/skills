@@ -25,17 +25,17 @@ novel candidates.
 The mining skill's setup notes tell you to drop `--user` because it raises a
 `getpwuid()` `KeyError` during the `transformers` import. Do not drop it here.
 That error is only the mapped uid having no entry inside the image, and this
-workflow already carries the fix — pass the account databases along with the
+workflow already carries the fix — pass the identity variables along with the
 mapping:
 
 ```bash
 --user $(id -u):$(id -g) \
 -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
--v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro
+-v /etc/group:/etc/group:ro
 ```
 
-Verified 2026-07-30 against the pinned data-services image: `pwd.getpwuid`
-resolves and `transformers` imports cleanly. This matters because mining writes
+With `LOGNAME` and `USER` set, `getpass.getuser()` never consults the passwd
+database, so that import no longer fails. This matters because mining writes
 into `${RESULTS_DIR}/iterN/mining`, a tree the operator owns; run as root and
 the parquet files come back root-owned and cannot be cleaned up afterwards.
 

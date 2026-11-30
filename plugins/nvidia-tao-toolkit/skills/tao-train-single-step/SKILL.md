@@ -4,7 +4,7 @@ description: Standard single-step train/eval/export workflow for any TAO model. 
   without iterative data augmentation, AutoML, or DEFT loops. Trigger phrases include "single train run", "train then evaluate
   then export", "plain TAO training", "normal training", "no AutoML", "skip the loop". Routes through the per-model SKILL.md
   for action specifics and through `tao-launch-workflow` for platform/credentials/dataset intake.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit. Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation

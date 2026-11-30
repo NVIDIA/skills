@@ -4,7 +4,7 @@ description: SegFormer for semantic segmentation. Lightweight transformer-based 
   extraction, efficient for real-time segmentation tasks. Use when training, evaluating, exporting, quantizing, or running
   inference for a TAO SegFormer model. Trigger phrases include "train SegFormer", "semantic segmentation", "lightweight
   transformer segmenter", "real-time semantic segmentation".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"
