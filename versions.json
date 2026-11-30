@@ -53,16 +53,16 @@
     {
       "name": "bioir-bench-perf-oss",
       "path": "skills/bioir-bench-perf-oss",
-      "content_digest": "sha256:55711df9f8035109620735ce25a60db67d3d515430c0bab4f1e368171ef4adb0",
-      "last_commit": "979f975e5c1ef7969402085be05902f216b841ac",
-      "last_modified": "2026-11-18"
+      "content_digest": "sha256:4c81eb711b97429642cb0044d897cc05a084261477095ae2f6610945e896498c",
+      "last_commit": "b0df5dac090cd4da8fc360fc88de63449974b4a7",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "bioir-make-data-pipeline",
       "path": "skills/bioir-make-data-pipeline",
-      "content_digest": "sha256:55929ce92f279d953928d279993e28de14fc1255b019a91a178c4c34464b7c7c",
-      "last_commit": "979f975e5c1ef7969402085be05902f216b841ac",
-      "last_modified": "2026-11-18"
+      "content_digest": "sha256:081fc981e9464556d6cfd139ca79482fd1497856241f47322571f997b3cd1f68",
+      "last_commit": "b0df5dac090cd4da8fc360fc88de63449974b4a7",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "bioir-model-onboard",
