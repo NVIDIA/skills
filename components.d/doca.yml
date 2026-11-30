@@ -114,7 +114,7 @@ skills:
   - path: skills/tools/doca-telemetry-utils/
     catalog_dir: doca-telemetry-utils
 plugins:
-  - path: plugins/nvidia-doca-plugin/
-    catalog_dir: nvidia-doca-plugin
+  - path: plugins/nvidia-doca/
+    catalog_dir: nvidia-doca
 links:
   discussions: false
