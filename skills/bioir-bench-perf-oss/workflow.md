@@ -142,7 +142,7 @@ Look up `model_source` in `docs/ref/support-matrix.md`. Set
 
 - Pipeline **Yes** → `processor` (folding factory)
 - Pipeline **No** and folding → `oss`
-  ([no-pipeline.md](no-pipeline.md)). Do not call `build_processor`.
+  ([no-pipeline.md](no-pipeline.md)). Do not call `build_workflow`.
 - Pipeline **No** and not folding (`boltz-2-affinity`) → stop.
   Extend the skill first
   ([Extending to other model kinds](#extending-to-other-model-kinds)).
@@ -309,7 +309,7 @@ internal `num_cycles` mapping is handled by its `forward`; pass
 `recycling_steps=3` to BioIR. For Protenix-v2, pass
 `recycling_steps=5` to BioIR and set OSS `model.N_cycle=6`; see
 [models/protenix.md](models/protenix.md#runtime-lock-and-recycle-semantics).
-Protenix-v2 `build_processor` rejects `return_full_data=False`. Its
+Protenix-v2 `FoldingEngineSpec` rejects `return_full_data=False`. Its
 registry default is the release's nine recycles, so the lock above is
 required.
 
@@ -445,14 +445,9 @@ here, not after the first suspiciously fast row.
 
 ```python
 from bionemo_ir.data.schemas import InputRequest, MSARecord, Polymer, Template
-from bionemo_ir.pipeline.processor.engine_proc import (
-    EngineProcessorConfig,
-    build_processor,
-)
-from bionemo_ir.pipeline.stages.configs import (
-    FeatureGeneratorStageConfig,
-    WriterStageConfig,
-)
+from bionemo_ir.experimental.workflows import ExecutionSpec, WorkflowConfig, build_workflow
+from bionemo_ir.experimental.workflows.tasks.folding import FoldingEngineSpec, FoldingStagesSpec
+from bionemo_ir.experimental.workflows.tasks.folding.stages.configs import FeatureGeneratorStageConfig, WriterStageConfig
 from scoring import score_dockq, score_lddt  # harness/, copied into bench/
 
 # Omit engine_kwargs["config"] unless the model profile documents one
@@ -461,19 +456,23 @@ from scoring import score_dockq, score_lddt  # harness/, copied into bench/
 # record only that delta.
 engine_kwargs = {"profile_inference": True}
 
-config = EngineProcessorConfig(
-    model_source="<model_source>",
-    executor_backend=None,  # serial: small dataset; Ray is for large jobs only
-    runtime_args=locked["runtime_args"],
-    engine_kwargs=engine_kwargs,
-    feature_generator_stage=FeatureGeneratorStageConfig(
-        init_context={"random_seed": locked["seed"]},
+config = WorkflowConfig(
+    engine=FoldingEngineSpec(
+        model_source="<model_source>",
+        runtime_args=locked["runtime_args"],
+        engine_kwargs=engine_kwargs,
     ),
-    writer_stage=WriterStageConfig(output_path=str(out_dir), format="cif"),
+    stages=FoldingStagesSpec(
+        feature_generator=FeatureGeneratorStageConfig(
+            init_context={"random_seed": locked["seed"]},
+        ),
+        writer=WriterStageConfig(output_path=str(out_dir), format="cif"),
+    ),
+    execution=ExecutionSpec(backend="inline"),
 )
-processor = build_processor(config)
+processor = build_workflow(config).as_processor()
 # Live model for the CUDA-graph audit (measurement.md).
-model = processor.get_stage_udf("FoldingEngineStage").folding.engine.model
+model = processor.get_stage_udf("ProgramStage").engine.model
 
 # sample.request = spec_item_to_request(item, DATASET_ROOT)  # samples.md
 for sample in in_scope_manifest:
@@ -592,7 +591,7 @@ Follow [no-pipeline.md](no-pipeline.md). Write three scripts:
    dump, `adapt_oss_batch_to_bioir`, construct BioIR `Protenix`
    (`include_load_weights=True`), then time `model.forward`.
 
-Do not call `build_processor`. Do not re-featurize on the BioIR side.
+Do not call `build_workflow`. Do not re-featurize on the BioIR side.
 
 ### Progress reporting — every harness shows a bar
 
@@ -853,7 +852,7 @@ Phase 4):
   polymer chains). Pick the
   quantity that drives compute (tokens, atoms, pocket+ligand
   size, …) and plot latency against it
-- **Feature loading** — factory (`build_processor`) or OSS features
+- **Feature loading** — factory (`build_workflow`) or OSS features
   - BioIR module (`docs/ref/support-matrix.md` Pipeline column)
 - **MSA / template rules** — only if that task uses them
 

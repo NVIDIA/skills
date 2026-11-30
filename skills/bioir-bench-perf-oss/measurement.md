@@ -61,7 +61,7 @@ The only dataset is the one `rebuild_dataset.py` builds
 ## Timing window
 
 Match `FoldingEngine.execute` when `profile_inference=True`
-(`bionemo_ir/pipeline/engine.py`):
+(`bionemo_ir/experimental/workflows/tasks/folding/engine.py`):
 
 1. Build or load the feature batch (untimed).
 1. Move the batch to the GPU (untimed).
@@ -163,7 +163,7 @@ The audit reads the live model. On the processor path, get it before the
 first request:
 
 ```python
-model = processor.get_stage_udf("FoldingEngineStage").folding.engine.model
+model = processor.get_stage_udf("ProgramStage").engine.model
 ```
 
 ### Audit CUDA-graph routing, not cache emptiness
@@ -702,7 +702,7 @@ the harness must never call `torch.compile` inside the sample loop.
 
 **Warmup 1, measure 1** for every family and both backends.
 
-- Construct the model / `build_processor` once. Construction is untimed.
+- Construct the model / `build_workflow` once. Construction is untimed.
 - Run one untimed forward (JIT, CUDA-graph capture, first
   `torch.compile`).
 - Run one timed `model.forward()`. That value is the headline.
@@ -850,7 +850,7 @@ Example: `8ic7-assembly1_A_B` is `867 + 867 = 1734`, not `867`.
 
 ```json
 {
-  "backend": "bioir_build_processor",
+  "backend": "bioir_build_workflow",
   "model_source": "boltz-2",
   "gpu": {
     "device_name": "...",
@@ -1053,7 +1053,7 @@ flag that silently overrides a locked key is a bug.
 Required keys:
 
 - `model_source` — `FoldingSupportMatrix` key
-- `feature_path` — `processor` (`build_processor`) or `oss` (OSS features)
+- `feature_path` — `processor` (`build_workflow`) or `oss` (OSS features)
 - `oss_root`, `oss_url`, `oss_ref`, `oss_commit` — pin from
   [environment.md](environment.md#oss-checkout-pins)
   (`3rdparty/` gitlink, `v2.2.1`, or `v2.2.0`)
@@ -1224,13 +1224,13 @@ Rules:
 ## Executor: serial, not Ray
 
 the bench set is small (tens of spec items, one request at
-a time). Use the serial processor:
+a time). Use the inline serial executor:
 
 ```python
-EngineProcessorConfig(..., executor_backend=None)
+ExecutionSpec(backend="inline")
 ```
 
-Ray (`executor_backend="ray"`) only pays off on a large dataset, where
+Ray (`backend="ray"`) only pays off on a large dataset, where
 CPU stages can overlap many GPU forwards. On this set the actor /
 `ray.init` / `map_batches` overhead dominates and the per-row times
 are not the model cost (`docs/ref/architecture.md`). Do not switch to

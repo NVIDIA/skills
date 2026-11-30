@@ -371,11 +371,13 @@ config = OpenFold2.get_pretrained_config(model_name)  # alphafold2_1 or alphafol
 config.max_recycling_iters = 2
 config.recycle_early_stop_tolerance = -1
 
-EngineProcessorConfig(
-    model_source=model_name,
-    executor_backend=None,
-    runtime_args={"recycling_steps": 3},
-    engine_kwargs={"profile_inference": True, "config": config},
+WorkflowConfig(
+    engine=FoldingEngineSpec(
+        model_source=model_name,
+        runtime_args={"recycling_steps": 3},
+        engine_kwargs={"profile_inference": True, "config": config},
+    ),
+    execution=ExecutionSpec(backend="inline"),
 )
 ```
 
@@ -491,7 +493,7 @@ passes the prefilter. Do not change model math.
 Verify by counting populated template slots on the featurized batch
 **before** `model.forward()`, same cap on both sides. BioIR builds
 direct-CIF features in
-`bionemo_ir/pipeline/models/openfold2/template_logic.py` (Kalign
+`bionemo_ir/models/openfold2/components/template_logic.py` (Kalign
 realign + top-k). OSS must attach the same CIF/chain per slot.
 
 Template-bearing monomer ids: `T1104`, `T1106s1`, `T1112`,

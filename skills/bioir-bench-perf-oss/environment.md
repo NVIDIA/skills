@@ -224,7 +224,7 @@ if [ -z "${BIOIR_PYTHON:-}" ]; then
 fi
 "$BIOIR_PYTHON" - <<'PY'
 import sys, torch, bionemo_ir
-from bionemo_ir.pipeline.processor.engine_proc import build_processor
+from bionemo_ir.experimental.workflows import build_workflow
 print("python", sys.executable, sys.version.split()[0])
 print("bionemo_ir", bionemo_ir.__file__)
 print("torch", torch.__version__, "cuda", torch.version.cuda)

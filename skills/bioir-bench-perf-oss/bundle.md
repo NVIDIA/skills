@@ -316,7 +316,7 @@ both scorers, result checker, speedup summary, charts), then keep one copy of:
 - OpenStructure lDDT + DockQ
 - GPU inventory and in-forward NVIDIA-SMI sampling
 - CUDA Event `model.forward()` timing
-- `build_processor` serial runner
+- `build_workflow` inline serial runner
 - CUDA-graph region audit
   ([measurement.md](measurement.md#audit-cuda-graph-routing-not-cache-emptiness))
 - speedup geomean/median, Markdown table; optional PNG charts
@@ -485,7 +485,7 @@ rediscovering the same failures.
 ### Processor path, BioIR side
 
 Serial engine UDFs are lazy. Before inference, get the live model through
-`processor.get_stage_udf("FoldingEngineStage").folding.engine.model` and
+`processor.get_stage_udf("ProgramStage").engine.model` and
 bind the graph audit to it. The processor
 reports `model_inference_time` from inside the engine. Sample power and
 clocks only while its model forward executes, as on the OSS side.
@@ -562,7 +562,7 @@ clocks only while its model forward executes, as on the OSS side.
   and `scipy`, already present via rdkit, torch, and the overlay
   list.
 - Run `prepare_ccd.py` under `$OSS_PYTHON` only. The BioIR column
-  runs `build_processor`, reads CCD topology from Biotite's bundled
+  runs `build_workflow`, reads CCD topology from Biotite's bundled
   CCD, and resolves conformers through `BIOIR_PROTENIX_CCD_MOLS_PATH`;
   point it at the same `common/components.cif.rdkit_mol.pkl` the OSS
   column uses.
@@ -578,7 +578,7 @@ clocks only while its model forward executes, as on the OSS side.
   this because its base interpreter already has them. See
   [models/protenix.md](models/protenix.md).
 - Never pass `return_full_data=False` to the BioIR column;
-  `build_processor` rejects it for Protenix.
+  `FoldingEngineSpec` rejects it for Protenix.
 - `LAYERNORM_TYPE=torch`, seed 101. BioIR `recycling_steps=5`
   corresponds to OSS `model.N_cycle=6`.
 

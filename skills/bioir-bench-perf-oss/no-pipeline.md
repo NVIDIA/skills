@@ -26,7 +26,7 @@ is the same *shape* (module only) but a different task — do not run it
 with this folding dump / CIF / lDDT path. See
 [Extending to other model kinds](workflow.md#extending-to-other-model-kinds).
 
-`build_processor` cannot run. Both timed forwards consume **the same
+`build_workflow` cannot run. Both timed forwards consume **the same
 OSS-featurized batch**. The BioIR side is the `nn.Module` constructor
 API (`docs/ref/api.md`), not the processor.
 
@@ -135,7 +135,7 @@ query / CIF / A3M (or Boltz YAML+CSV) layout the OSS pipeline
 expects. Rewrite stale Boltz `msa:` absolutes to
 `$DATASET_ROOT/casp15/msa/`. The MSA contract still applies — the
 OSS featurizer must receive every listed A3M / CSV. Do not call
-`load_requests` + `build_processor`. Do not use
+`load_requests` + `build_workflow`. Do not use
 `examples/data/samples/`.
 
 ## Isolation
