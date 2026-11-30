@@ -4,7 +4,7 @@ description: OCRNet for scene text recognition. Recognizes text content from cro
   and attention-based decoders. Use when training, evaluating, exporting, pruning, quantizing, retraining, or running
   inference for a TAO OCRNet model. Trigger phrases include "train OCRNet", "scene text recognition", "OCR cropped text",
   "CTC / attention text decoder".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

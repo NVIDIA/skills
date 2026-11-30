@@ -4,7 +4,7 @@ description: CLIP vision-language model for image-text retrieval, zero-shot clas
   export, and TensorRT deployment. Use when fine-tuning or training CLIP, running zero-shot classification, computing image
   embeddings, or deploying CLIP to ONNX/TensorRT. This is a single-action model skill; do not use it for an iterative
   weak-attribute improvement loop that keeps retraining and evaluating until progress stops, which belongs to tao-run-deft-pas.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   author: NVIDIA Corporation

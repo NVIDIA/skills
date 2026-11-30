@@ -4,7 +4,7 @@ description: OneFormer for universal image segmentation. Unifies panoptic, insta
   single architecture using task-conditioned queries. Use when training, evaluating, exporting, quantizing, or running
   inference for a TAO OneFormer model. Trigger phrases include "train OneFormer", "universal segmentation",
   "task-conditioned segmentation", "panoptic / instance / semantic in one model".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

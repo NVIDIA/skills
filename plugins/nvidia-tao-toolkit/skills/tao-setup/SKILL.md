@@ -1,7 +1,7 @@
 ---
 name: tao-setup
-description: One-time session setup and orchestration map for the TAO skill bank. Run this first when the TAO skills were installed individually (e.g. from a public skills catalog) so the session gets the cross-skill discovery flow, credential checks, and host preflight that the bundled plugin hook would otherwise inject automatically. Trigger phrases include "set up TAO skills", "TAO session setup", "prepare TAO environment", "TAO getting started".
-license: Apache-2.0
+description: One-time session setup and orchestration map for the TAO skill bank. Run this first, whether the TAO skills were installed as the plugin or individually (e.g. from a public skills catalog), so the session gets the cross-skill discovery flow, credential checks, and host preflight. Trigger phrases include "set up TAO skills", "TAO session setup", "prepare TAO environment", "TAO getting started".
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires bash and Python 3.10+ with PyYAML (the shared helper scripts import it). Docker plus the NVIDIA container toolkit are needed by most downstream TAO skills but are only checked (not installed) here.
 metadata:
   author: NVIDIA Corporation
@@ -22,10 +22,9 @@ evaluate, deploy). This skill provides the session-level pieces that make that
 chaining work when skills are installed individually: the discovery flow, the
 credential conventions, and the host preflight.
 
-When the full skill bank is installed as a plugin from this repository, a
-SessionStart hook injects this guidance automatically and you do not need to
-run this skill. When skills were installed one-by-one from a skills catalog,
-run this skill first.
+Nothing runs at session start, so run this skill first, whether the skill
+bank was installed as a plugin or the skills were installed one-by-one from a
+skills catalog.
 
 ## Quick Start
 
@@ -183,14 +182,14 @@ packs for other workflows.
 
 ## Optional: agent identity for Codex and Cursor
 
-In Claude Code the session-start hook of this plugin supplies the TAO agent
-identity, and nothing more is needed. Codex and Cursor do not load the
+Claude Code does not read `AGENTS.md`; this skill gives it the discovery
+flow, and nothing more is needed. Codex and Cursor do not load the
 `AGENTS.md` at the root of the plugin folder; they read the `AGENTS.md` at the
 root of the project the user works in. With user approval, add the identity
 to that file as a marked block. The helper creates the file when it is
 missing, leaves every other byte of an existing file alone, and never copies
 over a file or makes a backup. Run it in the project. When
-`TAO_SKILL_BANK_PATH` is not set (no session hook exported it, as in Codex),
+`TAO_SKILL_BANK_PATH` is not set (the plugin does not export it),
 replace `<this-skill-folder>` first, as in Quick Start:
 
 ```bash

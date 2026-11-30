@@ -1,7 +1,7 @@
 ---
 name: tao-train-sparse4d
 description: Prepare calibrated multi-camera data and train, evaluate, run inference, export, or quantize TAO Sparse4D 3D detection and tracking models. Includes 2D-to-3D geometric distillation with released LTT weights. Use for Sparse4D adaptation and temporal multi-camera perception workflows.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires a compatible TAO runtime; Docker execution requires docker and nvidia-container-toolkit.
 metadata:
   version: "0.2.0"

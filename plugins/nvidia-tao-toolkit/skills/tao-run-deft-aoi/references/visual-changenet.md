@@ -39,7 +39,7 @@ probe="$RESULTS_DIR/.tao-write-probe.$$"
 VCN_IDENTITY_ARGS=(
   --user "$(id -u):$(id -g)"
   -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro
+  -v /etc/group:/etc/group:ro
 )
 ```
 

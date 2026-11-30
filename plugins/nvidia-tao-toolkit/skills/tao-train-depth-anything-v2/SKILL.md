@@ -4,7 +4,7 @@ description: Monocular depth estimation using Metric Depth Anything v2 or Relati
   per-pixel depth from single RGB images. Use when training, evaluating, exporting, or running inference for a TAO
   monocular depth model. Trigger phrases include "train monocular depth", "DepthAnything v2", "metric depth from single
   image", "monocular depth estimation".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"
@@ -121,7 +121,7 @@ For mono training set `train.precision: fp32` (recommended) or `bf16` (Ampere SM
 ### Step 4 — Run
 
 Create writable home/cache directories inside the mounted output path before using
-`--user`. Some TAO containers do not have an `/etc/passwd` entry for the host UID,
+`--user`. Some TAO containers do not have a passwd entry for the host UID,
 and PyTorch / matplotlib need writable cache paths when running as that UID.
 
 ```bash

@@ -3,7 +3,7 @@ name: tao-route-visual-changenet-samples
 description: Routes the weakest VCN samples (output of `tao-analyze-gaps-visual-changenet`) into per-augmentation-module
   subsets based on each module's label eligibility. Use when the user asks to "route VCN gap samples", "split AOI gaps for
   k-NN mining and AnomalyGen", or prepare the immediate next step after DEFT gap analysis in a VCN AOI SDA iteration.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Standalone — no external runtime requirements.
 metadata:
   author: NVIDIA Corporation

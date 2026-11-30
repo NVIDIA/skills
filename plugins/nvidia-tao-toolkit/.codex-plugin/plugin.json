@@ -1,13 +1,13 @@
 {
   "name": "nvidia-tao-toolkit",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution.",
   "author": {
     "name": "NVIDIA",
     "url": "https://github.com/NVIDIA-TAO/tao-skill-bank"
   },
   "repository": "https://github.com/NVIDIA-TAO/tao-skill-bank",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND CC-BY-4.0",
   "keywords": [
     "nvidia",
     "tao",
@@ -32,11 +32,17 @@
       "Write",
       "Interactive"
     ],
+    "websiteURL": "https://build.nvidia.com/agentic-tools/plugins",
+    "supportURL": "https://github.com/NVIDIA/skills/issues",
+    "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-center/",
+    "termsOfServiceURL": "https://developer.nvidia.com/legal/terms",
     "defaultPrompt": [
       "What can NVIDIA TAO do?",
       "Choose and run a TAO workflow for my dataset.",
       "List TAO models, actions, AutoML, and platforms."
     ],
-    "brandColor": "#76B900"
+    "brandColor": "#76B900",
+    "logo": "./assets/nvidia.png",
+    "composerIcon": "./assets/nvidia.png"
   }
 }

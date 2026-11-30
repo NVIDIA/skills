@@ -10,7 +10,7 @@ description: >
   "mine and retrain my detection model", "improve OD mAP with gap analysis and mining", "prep the
   source pool", or "pseudo-label my unlabeled images for mining"; do not use for standalone TAO
   training, one-off inference, or gap analysis alone.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit and one or more CUDA GPUs. Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation

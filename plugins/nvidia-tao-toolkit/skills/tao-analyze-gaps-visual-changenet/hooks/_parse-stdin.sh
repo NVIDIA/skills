@@ -13,7 +13,7 @@
 
 _stdin_data=$(cat)
 
-HOOK_FILE_PATH=$(echo "$_stdin_data" | python3 -c "
+HOOK_FILE_PATH=$(printf '%s\n' "$_stdin_data" | python3 -c "
 import sys, json
 try:
     d = json.load(sys.stdin)
@@ -22,7 +22,7 @@ except:
     print('')
 " 2>/dev/null)
 
-HOOK_TRANSCRIPT=$(echo "$_stdin_data" | python3 -c "
+HOOK_TRANSCRIPT=$(printf '%s\n' "$_stdin_data" | python3 -c "
 import sys, json
 try:
     d = json.load(sys.stdin)
@@ -31,7 +31,7 @@ except:
     print('')
 " 2>/dev/null)
 
-HOOK_SESSION_ID=$(echo "$_stdin_data" | python3 -c "
+HOOK_SESSION_ID=$(printf '%s\n' "$_stdin_data" | python3 -c "
 import sys, json
 try:
     d = json.load(sys.stdin)
@@ -40,7 +40,7 @@ except:
     print('')
 " 2>/dev/null)
 
-HOOK_TOOL_NAME=$(echo "$_stdin_data" | python3 -c "
+HOOK_TOOL_NAME=$(printf '%s\n' "$_stdin_data" | python3 -c "
 import sys, json
 try:
     d = json.load(sys.stdin)

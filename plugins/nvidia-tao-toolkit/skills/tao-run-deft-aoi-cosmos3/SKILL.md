@@ -159,8 +159,8 @@ credential value.
   flat dotted keys into a spec.
 - Do not mount user data over `/workspace`; Framework is installed there.
 - Run every Docker container with a writable host mount as the invoking
-  UID:GID with `USER`, `LOGNAME`, `HOME=/tmp`, and read-only host
-  passwd/group databases. The submit helpers add automatic read-only identity
+  UID:GID with `USER`, `LOGNAME`, `HOME=/tmp`, and the read-only host
+  group database. The submit helpers add automatic read-only identity
   mounts for absolute model, annotation, media, config, and checkpoint paths.
   See `references/cosmos-reason.md` and
   `references/tao-mine-aoi-images.md`.
