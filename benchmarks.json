@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 505,
-  "result_row_count": 4734,
+  "skill_count": 508,
+  "result_row_count": 4764,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -5631,6 +5631,69 @@
       "component": "Model Optimizer",
       "has_results": true,
       "average_uplift_pct": 9.72
+    },
+    {
+      "skill": "nccl-build",
+      "evaluation_date": "2026-11-26",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:f03b50f651f4f48d1af4f775e1cabb71ecdf08c7ac90ab422a06f86cbe87b7ba",
+      "validation_status": "passed",
+      "tasks": 3,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "has_results": true,
+      "average_uplift_pct": 32.22
+    },
+    {
+      "skill": "nccl-docs",
+      "evaluation_date": "2026-11-26",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:0461a1faa4d8e85fe55c734fa6e1329c5b3757543ca8a38764a993e289ebd241",
+      "validation_status": "passed",
+      "tasks": 3,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "has_results": true,
+      "average_uplift_pct": 29.03
+    },
+    {
+      "skill": "nccl-tutorial",
+      "evaluation_date": "2026-11-26",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:57618ead27104ab945518f85008c0c9a3028b6076ecd07ade92c1bccb18d480c",
+      "validation_status": "passed",
+      "tasks": 3,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "has_results": true,
+      "average_uplift_pct": 18.65
     },
     {
       "skill": "nemo-automodel-distributed-training",
@@ -32938,6 +33001,276 @@
       "num": null,
       "agent": "codex",
       "score_pct": 78.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": 73.3
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 83.3,
+      "uplift_pct": 27.7
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 77.8,
+      "uplift_pct": 55.6
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 73.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-build",
+      "component": "NCCL",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 71.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 60.0
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 13.3
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 74.2
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 92.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-docs",
+      "component": "NCCL",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 13.3
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 80.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 44.4
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.5,
+      "uplift_pct": 54.2
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 89.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nccl-tutorial",
+      "component": "NCCL",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.6,
       "uplift_pct": null
     },
     {
