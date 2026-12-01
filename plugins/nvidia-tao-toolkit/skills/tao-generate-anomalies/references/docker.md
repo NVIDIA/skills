@@ -57,13 +57,13 @@ docker run --rm \
   -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
   -v /etc/group:/etc/group:ro \
   -v "$WORK/ag_inference:/mnt" <image> \
-  bash -lc 't=$(mktemp -d /mnt/.wtest.XXXXXX) && mkdir -p "$t/a/b" && rm -rf "$t" && echo OK \
+  bash -lc 't=$(mktemp -d /mnt/.wtest.XXXXXX) && mkdir -p "$t/a/b" && rmdir "$t/a/b" "$t/a" "$t" && echo OK \
             || { echo "mount not writable by uid $(id -u)"; exit 1; }'
 ```
 
 **Fallback (only when you cannot use `--user`** — e.g. shared host where output
 files *must* stay owned by uid 10000): keep the container at uid 10000 and make
-each **mount root** writable by it — `sudo chown -R 10000:10000 "$WORK"` (or
-`chmod -R 777 "$WORK"`). Apply it to the mount **root**, never just leaf output
+each **mount root** writable by it — `sudo chown -R 10000:10000 "$WORK"`.
+Apply it to the mount **root**, never just leaf output
 dirs: the pipeline creates deep subtrees (`amp/<sample>/`, `rounds/round_NN/`,
 `regens/regen_NN/`) at runtime, and one host-owned ancestor anywhere breaks it.
