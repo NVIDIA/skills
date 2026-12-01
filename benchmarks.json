@@ -2,7 +2,7 @@
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
   "skill_count": 508,
-  "result_row_count": 4764,
+  "result_row_count": 4759,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -2121,7 +2121,7 @@
     },
     {
       "skill": "doca-argp",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-01",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:00eed782d91c38f8c0b9ff88b81e2b137ce3f0533a3a7e49712ace4e29bfec0d",
@@ -2138,7 +2138,7 @@
       "catalog_dir": "doca-argp",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 11.05
+      "average_uplift_pct": 2.77
     },
     {
       "skill": "doca-argus",
@@ -2499,7 +2499,7 @@
     },
     {
       "skill": "doca-dts",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-01",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:1f0a5dec87b17e5f794f9aa7e1c80561854711f5e5b6fdd87c357e0f4a3b0a8c",
@@ -2516,7 +2516,7 @@
       "catalog_dir": "doca-dts",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 19.45
+      "average_uplift_pct": 23.45
     },
     {
       "skill": "doca-erasure-coding",
@@ -6348,11 +6348,11 @@
     },
     {
       "skill": "nemo-relay-install",
-      "evaluation_date": "2026-10-22",
+      "evaluation_date": "2026-12-01",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
+      "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:ac9a9cc622e67035055f7153d383fd5ea4ef6039a1dfb0eeb0bd7180f89dc9c1",
-      "validation_status": null,
+      "validation_status": "passed",
       "tasks": 15,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
@@ -6365,7 +6365,7 @@
       "catalog_dir": "nemo-relay-install",
       "component": "NeMo Relay",
       "has_results": true,
-      "average_uplift_pct": 20.08
+      "average_uplift_pct": 26.73
     },
     {
       "skill": "nemo-relay-instrument-calls",
@@ -19238,15 +19238,6 @@
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-argp",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -19256,27 +19247,9 @@
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-argp",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "doca-argp",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "score_pct": 95.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-argp",
@@ -19292,27 +19265,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 81.3,
-      "uplift_pct": 18.8
-    },
-    {
-      "catalog_dir": "doca-argp",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 79.2,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-argp",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.3,
-      "uplift_pct": null
+      "score_pct": 87.5,
+      "uplift_pct": 8.3
     },
     {
       "catalog_dir": "doca-argp",
@@ -19320,7 +19275,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.2,
+      "score_pct": 79.7,
       "uplift_pct": null
     },
     {
@@ -20877,7 +20832,7 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 90.0,
+      "score_pct": 86.7,
       "uplift_pct": 36.7
     },
     {
@@ -20886,8 +20841,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.7,
-      "uplift_pct": -3.3
+      "score_pct": 80.0,
+      "uplift_pct": 3.3
     },
     {
       "catalog_dir": "doca-dts",
@@ -20904,7 +20859,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -20913,8 +20868,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 74.3,
-      "uplift_pct": 61.8
+      "score_pct": 82.6,
+      "uplift_pct": 70.1
     },
     {
       "catalog_dir": "doca-dts",
@@ -20922,8 +20877,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 29.8
+      "score_pct": 86.1,
+      "uplift_pct": 38.9
     },
     {
       "catalog_dir": "doca-dts",
@@ -20931,7 +20886,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 86.2,
+      "score_pct": 85.5,
       "uplift_pct": null
     },
     {
@@ -20940,7 +20895,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 70.8,
+      "score_pct": 67.4,
       "uplift_pct": null
     },
     {
@@ -35980,7 +35935,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 76.7,
-      "uplift_pct": 6.7
+      "uplift_pct": -16.6
     },
     {
       "catalog_dir": "nemo-relay-install",
@@ -35989,7 +35944,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 76.7,
-      "uplift_pct": 3.4
+      "uplift_pct": -16.6
     },
     {
       "catalog_dir": "nemo-relay-install",
@@ -35997,8 +35952,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 82.7,
-      "uplift_pct": 32.0
+      "score_pct": 92.0,
+      "uplift_pct": 54.7
     },
     {
       "catalog_dir": "nemo-relay-install",
@@ -36006,8 +35961,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": 29.3
+      "score_pct": 88.0,
+      "uplift_pct": 58.7
     },
     {
       "catalog_dir": "nemo-relay-install",
@@ -36015,7 +35970,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 92.8,
+      "score_pct": 94.9,
       "uplift_pct": null
     },
     {
@@ -36024,7 +35979,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 71.8,
+      "score_pct": 91.4,
       "uplift_pct": null
     },
     {
@@ -36033,8 +35988,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 59.0,
-      "uplift_pct": 23.1
+      "score_pct": 73.2,
+      "uplift_pct": 41.6
     },
     {
       "catalog_dir": "nemo-relay-install",
@@ -36042,8 +35997,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 53.1,
-      "uplift_pct": 26.0
+      "score_pct": 68.2,
+      "uplift_pct": 38.6
     },
     {
       "catalog_dir": "nemo-relay-install",
@@ -36051,7 +36006,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 75.0,
+      "score_pct": 76.2,
       "uplift_pct": null
     },
     {
@@ -36060,7 +36015,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 65.7,
+      "score_pct": 77.4,
       "uplift_pct": null
     },
     {
