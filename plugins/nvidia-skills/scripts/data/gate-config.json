@@ -168,5 +168,80 @@
  },
  "v2_module": {
   "router_module_dir": "scripts/lib/compass/routers/wsp"
+ },
+ "provenance": {
+  "frozen_by": "experiments/compass-v1/gate_freeze.py --write",
+  "frozen_on": "2026-11-24",
+  "rule": "v2.min_score = min(0, 5th percentile of the v2 margin over positives the lexicon misses); bm25.min_score = 5th percentile of the top BM25 score over positives neither lexicon nor v2 recalls; dev negatives reported, never tuned on",
+  "positives": {
+   "dev_skill_rows": 243,
+   "generated_questions": 3724,
+   "files": [
+    "experiments/wsp-router/data/dev.jsonl",
+    "experiments/wsp-router/questions/chunk-01.jsonl",
+    "experiments/wsp-router/questions/chunk-02.jsonl",
+    "experiments/wsp-router/questions/chunk-03.jsonl",
+    "experiments/wsp-router/questions/chunk-04.jsonl",
+    "experiments/wsp-router/questions/chunk-05.jsonl",
+    "experiments/wsp-router/questions/chunk-06.jsonl",
+    "experiments/wsp-router/questions/chunk-pin-a79ed3dc.jsonl"
+   ]
+  },
+  "negatives": {
+   "dev_no_skill_rows": 18,
+   "file": "experiments/wsp-router/data/dev.jsonl",
+   "note": "the only non-NVIDIA prompts found outside experiments/wsp-router/fresh/ and the held-out split; too few to bound a false-fire rate, so reported only"
+  },
+  "lexicon_sources": [
+   "plugins/nvidia-skill-finder/data/corpus.json.gz",
+   "harness/local-discovery/skills-a79ed3dc/nvidia-skill-finder/SKILL.md"
+  ],
+  "input_sha256": {
+   "experiments/wsp-router/data/dev.jsonl": "b52157cf1f1a21947f211eed1a3e6adafe949cfe75ab5118c310393e58530dfb",
+   "datasets/routing/split.json": "0749ac26084c3a45344b13589601e03409ab7a368c0289c3974b8856f2912782",
+   "plugins/nvidia-skill-finder/data/corpus.json.gz": "93ff845438f4ebd03847a495121cd3e75a5d945048a7a0c4bd8149ada64f256e",
+   "plugins/nvidia-skill-finder/data/gate-index.json.gz": "28310649835cd575fd537b97f33c84f9108812ecb81c8bea3078e7a0e3695798",
+   "harness/local-discovery/skills-a79ed3dc/nvidia-skill-finder/SKILL.md": "42d3641643c1427928babcc726e0491129a14029cdbafbbabebcd27d32127c2d",
+   "experiments/wsp-router/questions/chunk-01.jsonl": "768a4fc066ad1a17546785966673c41f109978a0c620d3930e33a5e5a0e5485e",
+   "experiments/wsp-router/questions/chunk-02.jsonl": "d795c325af8343023a8cbcc529d196d3d531c000809f8e96caee41ca5ed339d7",
+   "experiments/wsp-router/questions/chunk-03.jsonl": "a9edc0edd182108a3017c185f4e9096da2b962dad7c4f2574941444fc9106cd8",
+   "experiments/wsp-router/questions/chunk-04.jsonl": "a01b18bc0d29018020a9d34947f740e6b2f7f96f7fcff42c57c2916c048f4961",
+   "experiments/wsp-router/questions/chunk-05.jsonl": "287a47813ab8c4be5f6f15db06a21710f5a04f3cb705b95def3f5285f6ea56b6",
+   "experiments/wsp-router/questions/chunk-06.jsonl": "5202272c3605b58cec6cb2b9b8ffb66e4f15c103c9552fa5044c5ccda47c614a",
+   "experiments/wsp-router/questions/chunk-pin-a79ed3dc.jsonl": "91fbd290fb33c53e3eaaf780d524f47714d8cf87a373f86c9921d4616016d3d7"
+  },
+  "not_read": [
+   "datasets/routing-fresh/",
+   "experiments/wsp-router/fresh/",
+   "held-out split rows",
+   "harness/sc-harness/tasks*.json"
+  ],
+  "known_bias": "dev rows are v2's training split and the generated questions are inside v2's index, so v2 margins on the positives are optimistic; task-style prompts are longer than every positive",
+  "analysis": {
+   "positives_dev": {
+    "n": 243,
+    "union": 243,
+    "lexicon": 107,
+    "v2": 235,
+    "bm25": 243
+   },
+   "positives_questions": {
+    "n": 3724,
+    "union": 3724,
+    "lexicon": 941,
+    "v2": 3724,
+    "bm25": 2726
+   },
+   "negatives_dev": {
+    "n": 18,
+    "union": 9,
+    "lexicon": 0,
+    "v2": 6,
+    "bm25": 9
+   },
+   "lexicon_miss_positives": 2919,
+   "lexicon_and_v2_miss_positives": 8,
+   "v2_native_fire_positives": 3959
+  }
  }
 }

@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Per-session local GPU probe: run by the SessionStart hook and read by the recommendation and GPU guard hooks.
+"""Per-session local GPU probe (S-T2): run once by the SessionStart hook, read by L2 and L5.
 
 The SessionStart hook runs
 `nvidia-smi --query-gpu=name,memory.total,driver_version,compute_cap --format=csv,noheader`
 once, with a 2 s timeout, and stores the result in that session's own folder,
 ``<data root>/sessions/<safe session id>/gpu-probe.json``.
 Nothing is shared between sessions: every session probes again, so there is no expiry and no host or
-boot key.
+boot key (this replaces the 0.3.3 cross-session cache and its boot-id key, ISSUES.md B7).
 The guard (PreToolUse, 3 s budget) and the route summary line only read the stored result and never
 run nvidia-smi.
 
@@ -20,7 +20,7 @@ reads as unknown too.  Unknown is never stored as absent, and the next session p
 guard treats unknown like "GPU not confirmed" (advise once, do not deny).
 
 nvidia-smi is resolved from ``PATH`` and, failing that, from FALLBACK_DIRS, made absolute with
-realpath and recorded as ``smi_path`` because hook processes can carry a reduced PATH.
+realpath and recorded as ``smi_path`` (ISSUES.md G17: hook processes can carry a reduced PATH).
 
 Result dict:
     {"schema": 2, "status": "present" | "absent" | "unknown", "present": bool,
@@ -42,7 +42,7 @@ Public API:
     read_session(session_id, root=None) -> dict | None   the stored result; never runs nvidia-smi.
     status(result) -> str                "present", "absent" or "unknown" (None reads as unknown).
     gpu_object(result) -> dict | None    the stage-log `gpu` object, or None when no GPU.
-    summary_line(result) -> str          one line for a skill recommendation.
+    summary_line(result) -> str          one line for L2.
 """
 import os
 import re
@@ -221,7 +221,7 @@ def status(result):
 
 
 def summary_line(result):
-    """One line for a skill recommendation: the GPU summary, the no-GPU line, or the not-confirmed line (also for None)."""
+    """One line for L2: the GPU summary, the no-GPU line, or the not-confirmed line (also for None)."""
     state = status(result)
     if state == PRESENT and isinstance(result.get("summary"), str):
         return result["summary"]

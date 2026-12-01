@@ -76,7 +76,7 @@ def dispatch(adapter, entry, payload, handle, *, host_source="flag", host_raw=No
     """Run one hook call through ``adapter``: payload -> Event -> handle -> effects -> host JSON.
 
     ``host_raw`` is a ``--host`` value with no adapter: the call is rendered by the sniffed ``adapter`` and its
-    stage-log records say ``agent: other`` with ``agent_raw: host_raw``.
+    stage-log records say ``agent: other`` with ``agent_raw: host_raw`` (ISSUES.md I4).
     """
     if adapter.foreign_host() is not None:
         return hookio.empty()

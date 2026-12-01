@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Pin lock loader, tree digest and verifier for verified skill installs.
+"""Pin lock loader, tree digest and verifier for L4 verified install (ADR 0004).
 
 The lock at ``data/pins.lock.json`` is the only allow list.
 Each entry records ``installed_digest``: the digest of the skill tree after the
 answer-key folder (``evals/``) is excluded.
 The plugin never holds a tree that contains that folder, so there is no
 ``reviewed_digest`` of a full tree here.
-The pick record names its per-skill
+The pick record (``contracts/pick-record.schema.json``) names its per-skill
 field ``reviewed_digest``; that field carries the pin's ``installed_digest``
 value unchanged.
 
@@ -75,7 +75,7 @@ class PinError(ValueError):
 
 # Ancestors are opened with O_PATH where it exists (Linux): it needs only search (x) permission, so a
 # project under a traverse-only parent (mode 711, common for shared-host homes) still digests. O_RDONLY
-# would need read permission on every ancestor and made every pin look "missing".
+# would need read permission on every ancestor and made every pin look "missing" (BUG_PATTERNS.md).
 _ANCESTOR_FLAGS = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOFOLLOW
 
 

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Stage log writer for Skill Finder hooks.
+"""Stage log writer for Skill Finder hooks (build plan package E-T5).
 
-The stage log is off by default: ``log`` writes nothing, creates no
+The stage log is off by default (plugin 0.3.7, Product Legal review): ``log`` writes nothing, creates no
 folder and no digest key unless the user turns it on with the environment variable ``COMPASS_STAGE_LOG=1``
 or the plugin option ``stage_log`` (Claude Code userConfig, ``CLAUDE_PLUGIN_OPTION_STAGE_LOG``; Cursor and the
 other hosts that read ``<data>/config.json``: ``"stage_log": true``). ``enabled()`` is the one check.
@@ -10,19 +10,22 @@ The log stays on the user's machine; the plugin never sends it anywhere.
 
 When it is on, every hook call appends one JSON line to ``<data>/stage-log.jsonl``, where
 ``<data>`` is ``$CLAUDE_PLUGIN_DATA`` or, when that is unset, the fallback
-directory the caller passes. This module validates required fields and allowed values using the standard library.
+directory the caller passes. Records follow
+``docs/implementation/contracts/stage-log.schema.json``; this module validates
+them in code against the same enums and required fields (standard library
+only, so no ``jsonschema`` at run time).
 
 Prompt text is never written. A caller that has the prompt passes it as
 ``prompt=`` and, only while the log is on, the record gets ``prompt_digest``, the
 hex HMAC-SHA256 of the UTF-8 prompt keyed with ``<data>/digest.key`` (32 random
 bytes, created 0600 on first use, never logged or returned). ``log`` is the only
 caller of ``prompt_digest`` in the plugin, so with the log off no key is created; the only prompt-derived data
-then on disk is the session's suggested skill names (``session.record_suggested``).
+then on disk is the session's suggested skill names (``session.record_suggested``; tests/compass/test_legal_0_3_7.py).
 
 No public function raises. Writers return ``False`` and readers return ``None``
 or an error list on any failure, so a hook can never fail because of logging.
 
-Privacy of the log:
+Privacy of the log (roadmap A5):
     * ``stage-log.jsonl`` is created 0600 (``os.open`` with ``O_CREAT`` and the mode, never chmod after),
       and an existing log with any group or other bit is set back to 0600 before the next write.
     * A data folder that is group- or world-writable, or a log owned by another user, is refused:
@@ -112,7 +115,7 @@ ENABLE_ENV = "COMPASS_STAGE_LOG"   # user opt-in for the local stage log; off wh
 ENABLE_OPTION = "stage_log"        # the same opt-in as a plugin option (userConfig or <data>/config.json)
 _TRUE = frozenset({"1", "true", "yes", "on"})
 
-# Allowed stage log values.
+# Mirrors stage-log.schema.json; tests/compass/test_stage_log.py fails if they drift.
 SCHEMA_VERSION = 1
 STAGES = frozenset({
     "triggered", "selected", "read", "installed", "library_ran", "checked",
@@ -306,7 +309,7 @@ def build(stage: str, outcome: str, session_id: str, *, agent: str = "claude-cod
         context, delivery = bound
         for key, value in context.items():
             if key in _CONTEXT_OVERRIDES:
-                record[key] = value      # an unregistered --host: the hook call's agent is "other"
+                record[key] = value      # an unregistered --host: the hook call's agent is "other" (I4)
             else:
                 record.setdefault(key, value)
         effect = STAGE_EFFECTS.get(stage)
@@ -542,7 +545,7 @@ def enabled(*, data_dir: Path | str | None = None, agent: str | None = None, env
 def remove_unused_key(data_dir: Path | str | None = None, *, agent: str | None = None) -> bool:
     """Delete ``<data>/digest.key`` while the stage log is off and unused; True when a key was removed. Never raises.
 
-    The hook creates the key only when logging is enabled, so a key left by an
+    Plugin 0.3.6 created the key on every routed prompt; 0.3.7 creates it only for the log, so a key left by an
     upgrade is removed at session start.  The key stays while ``<data>/stage-log.jsonl`` exists, because another
     shell on the same data folder may have the log on, and deleting the key would make its digests stop matching
     mid-run; deleting the log releases the key at the next session start.  Only the plugin's own key file is

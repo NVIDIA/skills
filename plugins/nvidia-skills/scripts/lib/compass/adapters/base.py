@@ -7,7 +7,7 @@ An adapter holds everything that differs per host, so the entries and the core s
     shape_out(event, effects) -> dict                canonical effects to the host's output JSON
     paths() -> Paths                                 data dir, workspace skill dir, skill roots
     options() -> Options                             where userConfig options are read from
-    capabilities -> Capabilities                     the events and effects the host supports
+    capabilities -> Capabilities                     what the host can carry, declared and checked by tests/adapters
     delivery(event_name, effect_kind) -> str         delivered, degraded or dropped for that effect
 The module that defines an adapter exports it as ``ADAPTER``; ``compass.adapters`` finds it by file name.
 
@@ -284,7 +284,7 @@ class Adapter:
         """The id of another host that is running this adapter's hooks file, or None.
 
         A non-None value makes ``dispatch`` return the host's empty output without running the entry, because the
-        other host's own adapter already handles the call.
+        other host's own adapter already handles the call (ISSUES.md G6).
         """
         return None
 

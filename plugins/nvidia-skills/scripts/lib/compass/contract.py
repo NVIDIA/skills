@@ -5,19 +5,20 @@
 An adapter (``compass.adapters``) turns one host hook payload into an ``Event`` and renders the core's
 list of ``Effect`` values back into that host's output JSON, so the core never reads host payloads or
 writes host JSON.
-The schema's major version is an integer (``SCHEMA_MAJOR``).
-Fields may be added within a major version. Renames and type changes require a new major version.
+The JSON forms are ``docs/implementation/contracts/compass-event.schema.json`` and
+``compass-effects.schema.json``; the major version is an integer (``SCHEMA_MAJOR``) and fields are only
+ever added, never renamed or retyped, within a major.
 
 Events: ``session.started``, ``prompt.submitted``, ``tool.before``, ``tool.after``.
 Tool kinds: ``shell``, ``write``, ``edit``, ``read``, ``patch`` (apply_patch-style edits of one or more files),
 ``process`` (start or drive a long-running process), and ``other`` for any tool the adapter cannot map.
 The core reads only the canonical tool fields ``command`` and ``workdir`` (shell, process), ``path`` and
 ``content`` (write: the whole file; edit: the replacement text; read: the path only) and ``patch`` (patch),
-never the host tool name or input; ``name`` and ``input`` are kept for logs and fixtures.
+never the host tool name or input (issue D3); ``name`` and ``input`` are kept for logs and fixtures.
 Effects: ``inject_context``, ``deny_tool``, ``advise_tool``, ``noop`` (the four core effects), plus
 ``reload_skills`` (ask the host to rescan skill folders), which Claude Code consumes today and which adapters
 without the feature drop.
-The host's own permission mode decides whether to approve a tool call.
+There is no effect that approves a tool call: since plugin 0.3.7 the host's own permission mode decides every call.
 
 Public API:
     SCHEMA_ID, SCHEMA_MAJOR, EVENTS, TOOL_KINDS, EFFECT_KINDS, ENTRY_EVENTS

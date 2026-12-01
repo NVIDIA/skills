@@ -1,11 +1,12 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""PreToolUse entry for the GPU guard, run through scripts/launch.py guard.
+"""PreToolUse entry for the GPU guard (L5-T5), run through scripts/launch.py guard.
 
-The host's own permission mode decides whether to approve a tool call.
+The guard never approves a tool call: since plugin 0.3.7 no hook returns ``permissionDecision: "allow"`` (the
+staged-skill read allow was removed with the skill cache), so the host's own permission mode decides every call.
 The guard is off by default (``gpu_guard_mode`` ``off``); ``advise`` and ``refuse`` are user opt-ins.
 
-Reads the canonical tool (kind and fields, never the host tool name), cwd and session_id from
+Reads the canonical tool (kind and fields, never the host tool name; issue D3), cwd and session_id from
 the event, picks the mode from the
 gpu_guard_mode userConfig option, calls guard.decide and returns at most one effect, which the host
 adapter renders (``compass.adapters``; Claude Code shapes in parentheses):
@@ -16,10 +17,10 @@ adapter renders (``compass.adapters``; Claude Code shapes in parentheses):
 Never "ask", never updatedInput, never exit 2 (the launcher prints {} on any exception).
 
 Mode: hookio.option with ``choices`` maps an unrecognized value to the default, which here would
-turn a typo into ``refuse``; an unrecognized GPU guard mode must resolve to ``advise``.
+turn a typo into ``refuse``; hook-io.md says an unrecognized gpu_guard_mode means ``advise``.
 This module therefore reads the raw option string and maps it itself (``mode_from_env``).
 
-When the stage log is on (``stage_log.enabled``), every call writes one stage-log record: guard_refused, guard_advised or
+When the stage log is on (``stage_log.enabled``), every call writes one stage-log record (hook-io.md rule 5): guard_refused, guard_advised or
 abstained with a reason (disabled, gate_skip, no_gpu, below_size_threshold, already_advised),
 plus level L5 and latency_ms.  A malformed event still writes an abstained record.
 """
@@ -30,7 +31,7 @@ from . import adapters, contract, entry_post_tool, guard, hookio, stage_log
 from .adapters.base import POST_RESULT
 
 OPTION = "gpu_guard_mode"
-DEFAULT_MODE = "off"
+DEFAULT_MODE = "off"  # public default (compass v1); the harness sets the mode explicitly
 UNKNOWN_MODE = "advise"
 
 

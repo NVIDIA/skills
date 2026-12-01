@@ -22,8 +22,8 @@ Public API:
     post_tool_context(text) -> dict
     empty() -> dict                        {} (no output, the fail-open answer).
 
-Output shapes follow https://code.claude.com/docs/en/hooks.
-Compass never emits "ask", "allow", "block" or updatedInput: the host controls tool approval.
+Output shapes follow https://code.claude.com/docs/en/hooks and docs/implementation/contracts/hook-io.md.
+Compass never emits "ask", "allow", "block" or updatedInput: since 0.3.7 no renderer can approve a tool call.
 """
 import contextvars
 import json

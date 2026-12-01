@@ -29,20 +29,22 @@ NVIDIA Skill Finder is a set of hooks for coding agents (Claude Code, Codex, Cur
 This software operates at the CLI Tool level, as hook commands the host agent runs on the user's machine.
 Its primary security responsibility is to keep the user's prompt text on the machine and to add nothing to the model's context beyond the bundled skill names, descriptions and links, one install command line, and, only when the user turns the guard on, its advice.
 
-The plugin is open source.
-Its hooks run locally as the user, open no network connections and hold no credentials.
+**Repository Exposure Classification:** Public.
+Basis: published as an open-source repository.
+
+**Service Exposure Classification:** Internal-Isolated.
+Basis: runs locally as the user, opens no network connection and holds no credentials.
 
 The host agent and the user's account are trusted.
 Untrusted or semi-trusted inputs are the hook payload the host passes on stdin and the upstream skill catalog text bundled at release time.
-The hook sends its note to the host on stdout.
-It writes state to the plugin's data folder.
+Data leaves the hook only as the note on stdout to the host that called it; state is written only to the plugin's data folder. The one exception is the first run after the plugin's name changed: it copies an earlier-named data folder through a temporary folder next to it and writes a `MIGRATED.json` marker into that earlier folder, which it never deletes.
 [How it works](docs/how-it-works.md) has the hook path and the files the plugin keeps, and `python3 scripts/selftest.py` checks offline that each host's prompt hook returns only model context, or `{}` when nothing matches.
 
 ### What the plugin does and does not do
 
 - **Local hook processing only.** Every hook runs Python 3 standard-library code on the user's machine with zero network requests and zero telemetry.
 - **Hook trust stays with the host.** Each host decides whether the plugin's hooks may run: Codex requires the user to review and trust each hook, and Claude Code, Cursor and Hermes treat installing or enabling the plugin as that decision ([Install and use](docs/install.md#why-hooks-need-your-trust)).
-- **Bundled Finder skill.** `skills/nvidia-skill-finder/` is a byte-identical copy of the same skill in `NVIDIA/skills`, so its install commands are not pinned to the hook's catalog commit.
+- **Bundled Finder skill.** `skills/nvidia-skill-finder/` is a byte-identical copy of the same skill in `NVIDIA/skills`, so its install commands are not pinned to the hook's catalog commit. <!-- rename: keep (bundled skill) -->
   When an agent explicitly invokes that skill, it can look up the live catalog through GitHub URLs or the `skills` CLI `--list` command, which is not pinned, so `npx` downloads and runs the latest published `skills` package; listing installs no skill, and the skill asks for user confirmation before any `npx skills add` install, while the plugin's own hooks run strictly locally.
 - **Current prompt only.** Each prompt hook reads the prompt from the host's hook payload; it never reads a transcript, chat history or chat database.
 - **Recommend only.** The note lists up to three NVIDIA skills that may be relevant, each with a one-line description and a link to `NVIDIA/skills` at commit `a79ed3dca393fd894ddfb907f4b5e70a4098ec80`, and the pinned `npx skills@1.9.0` command the user may run to install one.
@@ -52,7 +54,7 @@ It writes state to the plugin's data folder.
 - **Never installs or grants tool permission.** The plugin hooks never install, copy or download a skill and never grant tool permission.
   Only two optional commands persist Codex hook trust in `config.toml`, and only when the user runs them: `scripts/codex_hook_trust.py apply` and `scripts/doctor.py --fix`, which uses the same code.
 - **Guard off by default.** The optional GPU guard is `off` unless the user sets `gpu_guard_mode` in `<plugin data>/config.json` (via `scripts/compass_ctl.py`) or through `CLAUDE_PLUGIN_OPTION_GPU_GUARD_MODE` or `CURSOR_PLUGIN_OPTION_GPU_GUARD_MODE`; `refuse`, which can deny a narrow set of tool calls, is an opt-in.
-- **Validation material ships with the plugin.** The plugin's own evaluation suite (`evals/`) and the bundled upstream Finder skill's evaluation suite and report (`skills/nvidia-skill-finder/evals/`, `skills/nvidia-skill-finder/BENCHMARK.md`) ship so that users can validate and verify the plugin; no hook reads them.
+- **Validation material ships with the plugin.** The plugin's own evaluation suite (`evals/`) and the bundled upstream Finder skill's evaluation suite and report (`skills/nvidia-skill-finder/evals/`, `skills/nvidia-skill-finder/BENCHMARK.md`) ship so that users can validate and verify the plugin; no hook reads them. <!-- rename: keep (bundled skill) -->
   The `evals/` folders of the catalog skills are never bundled, downloaded or suggested.
 - **Excluded skills.** Catalog skills whose license is not Apache-2.0 or CC-BY-4.0 are left out when the plugin is built, so no plugin file holds or names them.
 - **Fail open.** On any error the launcher prints `{}` and exits 0, so a fault never blocks a prompt or a tool call.

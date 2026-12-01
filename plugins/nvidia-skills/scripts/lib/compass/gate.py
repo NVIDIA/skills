@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Relevance gate for per-prompt NVIDIA skill recommendations.
+"""NVIDIA-relevance gate for Compass v1: decides only whether the per-prompt directive fires.
 
 The gate fires when any of three signals holds (a union, tuned for recall):
     lexicon   the prompt names an NVIDIA product, library or SDK from ``gate-config.json``
@@ -11,9 +11,9 @@ The gate fires when any of three signals holds (a union, tuned for recall):
               ``bm25.min_score``.
 BM25 never names a skill: only its top score is read.
 ``v2_skills`` is non-empty only when v2 itself does not abstain: its kept list, at most 3, each
-entry at or above the router's floor ``max(tau, rel x top)`` and at least
+entry at or above the router's floor ``max(tau, rel x top)`` and, from 0.3.7, at least
 ``select.min_margin`` above its no-skill logit, so arm ``shortlist-top3`` names only candidates that
-pass both.
+pass both (roadmap 0.3.6 step A1; ``need_v2_skills`` no longer widens the list).
 The gate threshold never adds candidates: the note lists only ``v2_skills``, so a prompt that fires
 only through the widened margin, the lexicon or BM25 while v2 keeps no skill gets no note
 (``route.py`` abstains with ``below_threshold`` and logs ``no_listable_candidates``).
@@ -26,8 +26,9 @@ The gate reads the continuous margin ``min(top - z_none, top - tau)``: v2's nati
 The margin comes from the module's ``debug(prompt)`` and is skipped when v2 already fired (unless
 ``full``); a module without ``debug`` or ``_state`` counts only through its own decision.
 
-Thresholds and the lexicon are bundled in ``data/gate-config.json``.
-Nothing here reads stdin, prints, installs or touches the network;
+Thresholds and the lexicon are frozen in ``data/gate-config.json`` by
+``experiments/compass-v1/gate_freeze.py`` on data disjoint from the evaluation set (see the
+config's ``provenance``). Nothing here reads stdin, prints, installs or touches the network;
 every failure degrades one signal and is listed in ``degraded``.
 
 Public API:
@@ -169,7 +170,7 @@ def v2_margin(module, prompt: str):
         return None
 
 
-NON_CANDIDATES = frozenset({"nvidia-skill-finder"})
+NON_CANDIDATES = frozenset({"nvidia-skill-finder"})  # rename: keep (bundled skill)
 
 
 def _v2_signal(prompt, cfg, plugin_root, budget_s, need_margin):
@@ -201,7 +202,8 @@ def _v2_signal(prompt, cfg, plugin_root, budget_s, need_margin):
                 if s["id"] not in NON_CANDIDATES and _num(s["score"])
             }
             # The shortlist is the module's own kept list: every entry passed the router's floor
-            # max(tau, rel x top) and select.min_margin (routers/wsp/router.py, _route).
+            # max(tau, rel x top) and select.min_margin (routers/wsp/router.py, _route). Before 0.3.6 a native fire was widened to
+            # the threshold-free top 3 from rank(), which listed unrelated 2nd and 3rd entries (roadmap A1).
             box["skills"] = list(dict.fromkeys(box["skills"]))[:3]
             want_margin = need_margin or not skills
             missing_scores = any(cid not in raw_scores for cid in box["skills"])
@@ -226,7 +228,7 @@ def _v2_signal(prompt, cfg, plugin_root, budget_s, need_margin):
         except BaseException as exc:  # noqa: BLE001 - any module failure only loses this signal
             box["error"] = "v2:exception:" + type(exc).__name__
 
-    # Bytecode stays off for the rest of the hook process, as in router_module.pick.
+    # Bytecode stays off for the rest of the hook process, as in router_module.pick (SPEC C4).
     sys.dont_write_bytecode = True
     router_module._guard_stdout("compass-router-module")  # noqa: SLF001 - late prints go to stderr
     worker = threading.Thread(target=work, name="compass-router-module", daemon=True)

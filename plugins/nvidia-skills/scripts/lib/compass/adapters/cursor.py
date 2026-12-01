@@ -8,13 +8,13 @@ Wire format: Cursor hook payloads carry ``conversation_id``, ``generation_id``, 
 Session start sends no ``source``, so a non-empty payload without one counts as ``startup``.
 Data lives in ``$COMPASS_DATA_DIR``, else ``$CURSOR_PLUGIN_DATA``, else ``<cursor home>/plugins/data/...``,
 and options come from ``CURSOR_PLUGIN_OPTION_*`` and ``<data>/config.json``.
-Cursor never reads Claude Code's ``CLAUDE_PLUGIN_DATA`` or ``CLAUDE_PLUGIN_OPTION_*``: Cursor's
+Cursor never reads Claude Code's ``CLAUDE_PLUGIN_DATA`` or ``CLAUDE_PLUGIN_OPTION_*`` (ISSUES.md B6): Cursor's
 hook environment builder (Cursor CLI 2026.11.22, Desktop 3.29.15) sets ``CURSOR_PROJECT_DIR``,
 ``CURSOR_VERSION``, ``CURSOR_USER_EMAIL``, ``CURSOR_TRANSCRIPT_PATH``, ``CLAUDE_PROJECT_DIR``,
 ``CURSOR_PLUGIN_ROOT`` and ``CLAUDE_PLUGIN_ROOT`` only, so either name could only be inherited from a Claude
 Code session's shell, and reading it wrote Cursor state into Claude Code's data folder.
 
-Prompt source: the prompt is read only from the ``prompt`` field of the
+Prompt source (plugin 0.3.7, Product Legal review): the prompt is read only from the ``prompt`` field of the
 ``beforeSubmitPrompt`` payload (https://cursor.com/docs/hooks). The adapter never opens Cursor's transcript
 file, ``transcript_path``, ``$CURSOR_TRANSCRIPT_PATH`` or the chat ``store.db``; a payload without a ``prompt``
 or a ``generation_id`` gets no note.
@@ -94,16 +94,16 @@ class CursorAdapter(Adapter):
 
     # ---------------------------------------------------------- environment
     def paths(self, env=None):
-        return replace(super().paths(env=env), data_env=("CURSOR_PLUGIN_DATA",),  # never CLAUDE_PLUGIN_DATA
+        return replace(super().paths(env=env), data_env=("CURSOR_PLUGIN_DATA",),  # never CLAUDE_PLUGIN_DATA (B6)
                        default_data_dir=_cursor_home(env) / "plugins" / "data" / hookio.DATA_FOLDER,
                        skill_dir=".cursor/skills",
-                       # Skill directories Cursor reads (https://cursor.com/docs/context/skills).
+                       # G1: every folder Cursor loads skills from (https://cursor.com/docs/context/skills).
                        skill_roots_cwd=((".cursor", "skills"), (".claude", "skills"), (".agents", "skills")),
                        skill_roots_home=((".cursor", "skills"), (".agents", "skills"), (".claude", "skills"),
                                          (".codex", "skills")))
 
     def options(self):
-        return Options(env_prefixes=("CURSOR_PLUGIN_OPTION_",), reads_config_file=True)
+        return Options(env_prefixes=("CURSOR_PLUGIN_OPTION_",), reads_config_file=True)  # B6
 
 
 ADAPTER = CursorAdapter

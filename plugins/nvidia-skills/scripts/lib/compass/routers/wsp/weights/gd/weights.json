@@ -27,7 +27,7 @@
   "rel": 0.6,
   "max_skills": 3,
   "min_margin": 0.92,
-  "min_margin_note": "Listing floor on z_k - z_none, applied after max(tau, rel x top). Calibrated against the pinned catalog: smallest value on a 0.01 grid at which at most 10% of the 108 calibration negatives (18 dev, 90 routing-fresh) list a skill. Refit at every catalog pin."
+  "min_margin_note": "Listing floor on z_k - z_none, applied after max(tau, rel x top). Fitted Nov 24, 2026 by tools/compass/fit_floor.py at the catalog pin of data/corpus.json.gz: smallest value on a 0.01 grid at which at most 10% of the 108 calibration negatives (18 dev, 90 routing-fresh) list a skill. Refit at every catalog pin."
  },
- "note": "Gradient-trained v2 weights (shared): softmax over candidates plus no skill, Adam 1500 steps lr 0.03, L2 0.3 toward the reasoned weights (acc and name frozen), negative weight 1.0, free softmax temperature; the setting is the one-standard-error choice over the inner cross-validation grid. A shared layer-1 weight is a statement about every skill; the no-skill unit's inputs are the smoothed window coverage, question coverage, best window cosine and specificity."
+ "note": "Gradient-trained v2 weights (shared): softmax over candidates plus no skill, Adam 1500 steps lr 0.03, L2 0.3 toward the reasoned weights (acc and name frozen), negative weight 1.0, free softmax temperature; the setting is the one-standard-error choice over the inner cross-validation grid (v2/EDITS.md, G2 and G3). A shared layer-1 weight is a statement about every skill; the no-skill unit's inputs are the smoothed window coverage, question coverage, best window cosine and specificity."
 }

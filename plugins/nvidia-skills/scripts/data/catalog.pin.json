@@ -16,5 +16,5 @@
   "skills": 488,
   "files": 5231,
   "bytes": 54010400,
-  "provenance": "The digest covers files retained from the public catalog at the pinned commit under the exclusion rules above."
+  "provenance": "Computed by tools/compass/repin.py from the git objects of https://github.com/NVIDIA/skills at this commit (2026-11-24): kept files hashed in memory with the catalog_stage rule, answer-key paths and BENCHMARK.md files never read."
 }

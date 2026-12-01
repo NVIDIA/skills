@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "skill-compass/pins-lock/1",
   "title": "Skill Finder pin lock",
-  "description": "Allow list for verified skill installs. One entry per skill. installed_digest is the tree digest of the skill tree after the answer-key folder is excluded, so the plugin never holds or hashes a tree that contains it. The pick record field reviewed_digest carries this installed_digest value.",
+  "description": "The only allow list for L4 installs (ADR 0004). One entry per skill. installed_digest is the tree digest of the skill tree after the answer-key folder is excluded, so the plugin never holds or hashes a tree that contains it. The pick record field reviewed_digest carries this installed_digest value.",
   "type": "object",
   "required": ["schema", "generated_at", "skills"],
   "additionalProperties": false,

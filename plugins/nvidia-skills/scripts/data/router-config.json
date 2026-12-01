@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "router_version": "wsp-v2",
+  "router_version": "l2-0.1.0-provisional",
   "gate": {
     "min_tokens": 3,
     "note": "Prompts with fewer index tokens (after stopwords) than min_tokens, empty prompts and slash commands abstain with reason gate_skip."
@@ -11,12 +11,12 @@
     "relative": 0.6,
     "max_skills": 3,
     "candidates_logged": 5,
-    "note": "These thresholds belong to the legacy BM25 router."
+    "note": "Set Nov 5, 2026 from the raw BM25 scale of compass.index over the pinned corpus (430 skills), using 7 compute prompts and 12 no-skill prompts written for this purpose, none from harness/. Compute prompts scored 34 to 61 for the right skill; no-skill prompts scored 8 to 28 with one outlier at 36. Values are frozen only after L2-T3 calibrates them on the dev split; they were not tuned on any task prompt."
   },
   "budget_ms": 1000,
   "router": "bm25",
   "router_module_dir": "scripts/lib/compass/routers/wsp",
   "module_abstain": "final",
   "hint_style": "shortlist-top3",
-  "router_note": "The relevance gate and bundled router select up to three recommendations. The gate token minimum and the time budget apply to each prompt. The thresholds, router, router_module_dir and module_abstain fields belong to the legacy BM25 router."
+  "router_note": "hint_style ask-finder and shortlist-top3 (v0.1.1 aliases finder and finder-top3) both render the Skill Finder note: scripts/data/gate-config.json decides whether to fire, and scripts/lib/compass/directive.py lists up to three of wsp v2's candidates from the plugin's local index (scripts/data/corpus.json.gz), each with a one-line description, its pinned GitHub link and an [installed] mark, followed by the pinned install command for the user. The plugin never installs, copies or downloads a skill and keeps no skill cache. gate.min_tokens and budget_ms apply to the note. thresholds, router, router_module_dir and module_abstain are read only by the legacy BM25 pick that 0.3.7 moved to tools/compass/compass_legacy/ for offline calibration; the plugin ignores them. The legacy hint styles pointer and inline were removed in 0.3.7: a config that names one gets the note and logs hint_style_unsupported:<style> in degraded_reasons."
 }

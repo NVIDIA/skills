@@ -12,5 +12,45 @@
   "data_folder": "nvidia-skills",
   "env_prefix": "COMPASS",
   "command_prefix": "compass",
-  "former": []
+  "former": [
+    {
+      "display_name": "NVIDIA Skill Compass",
+      "short_name": "Skill Compass",
+      "plugin_id": "nvidia-skill-compass",
+      "marketplaces": {
+        "claude-code": "nv-skill-compass",
+        "codex": "nv-skill-compass",
+        "cursor": "nv-skill-compass"
+      },
+      "data_folder": "nvidia-skill-compass",
+      "env_prefix": "COMPASS",
+      "command_prefix": "compass"
+    },
+    {
+      "display_name": "NVIDIA Skill Finder",
+      "short_name": "Skill Finder",
+      "plugin_id": "nvidia-skill-finder",
+      "marketplaces": {
+        "claude-code": "nv-skill-compass",
+        "codex": "nv-skill-compass",
+        "cursor": "nv-skill-compass"
+      },
+      "data_folder": "nvidia-skill-finder",
+      "env_prefix": "COMPASS",
+      "command_prefix": "compass"
+    },
+    {
+      "display_name": "NVIDIA Skill Finder",
+      "short_name": "Skill Finder",
+      "plugin_id": "nvidia-skills",
+      "marketplaces": {
+        "claude-code": "nv-skill-compass",
+        "codex": "nv-skill-compass",
+        "cursor": "nv-skill-compass"
+      },
+      "data_folder": "nvidia-skills",
+      "env_prefix": "COMPASS",
+      "command_prefix": "compass"
+    }
+  ]
 }

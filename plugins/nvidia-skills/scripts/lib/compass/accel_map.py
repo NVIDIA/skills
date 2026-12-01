@@ -1,13 +1,14 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Loader for ``data/accelerator-map.json``, the GPU guard's substitution map.
+"""Loader for ``data/accelerator-map.json``, the L5 substitution map (ADR 0005, L5 PLAN 4.4).
 
 Each row maps one CPU library to the NVIDIA library that replaces it, the skill ids whose
 pick enables the guard for that row, the switch to suggest, a size rule and a size threshold.
-For a null threshold, ``size_threshold_for`` returns
+Thresholds are ``null`` until the L5-T4 sweep sets them; ``size_threshold_for`` then returns
 None and callers must treat the problem size as unknown.
-``cpu_library`` keys are the values the prompt hook writes to ``ruled_out_libraries`` in the pick record
-(``highs``, ``cbc``, ``pulp``, ...); ``signals`` are the import and package tokens the detector matches to a row.
+``cpu_library`` keys are the values L2 writes to ``ruled_out_libraries`` in the pick record
+(``highs``, ``cbc``, ``pulp``, ...); ``signals`` are the import and package tokens the L5-T3
+detector matches to a row.
 
 Public API:
   MAP_PATH, SIZE_RULES

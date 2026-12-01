@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Codex adapter (CLI, IDE extension and desktop app, which share one runtime; https://learn.chatgpt.com/docs/hooks).
 
-Codex uses the Claude Code hook protocol with two output differences:
+Codex speaks the Claude Code hook protocol with two differences that matter to Compass (issue B3,
+experiments/harness-adapters/codex-cloud-ide/evidence/hook-runs.md, Codex 0.171.0, 0.171.0-alpha.13
+and 0.167.0-alpha.4.1):
     - SessionStart output with ``reloadSkills`` is rejected as invalid, so ``reload_skills`` is dropped;
-    - PreToolUse ``permissionDecision: "allow"`` is rejected without ``updatedInput``.
-      The host's permission flow decides whether to approve a tool call.
+    - PreToolUse ``permissionDecision: "allow"`` is rejected without ``updatedInput``; since plugin 0.3.7 no
+      adapter can render an approval, so the host's own permission flow decides every call.
 Codex loads workspace skills from ``<cwd>/.agents/skills`` and edits files with ``apply_patch``, whose
 ``tool_input.command`` carries the patch text (canonical kind ``patch``).
 """

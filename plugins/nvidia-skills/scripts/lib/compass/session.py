@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Per-session hook state and pick record IO.
+"""Per-session hook state and pick record IO (build-plan decision 5).
 
 Layout under the data root (hookio.data_dir() unless `root` is given):
     sessions/<safe session id>/suggested.json {"schema", "notes": [[skill id, ...], ...]}: the skills each note of
@@ -14,10 +14,10 @@ Layout under the data root (hookio.data_dir() unless `root` is given):
                                               log turned on (route.py decides), never read by the guard.
 Every read-modify-write runs under an fcntl lock on sessions/<id>/.session.lock.
 With default settings the only prompt-derived data here is ``suggested.json``: skill names, with no prompt text, no
-digest of it, no reason, gate signal or turn index.  A ``prompt_claims`` map from a legacy session is
+digest of it, no reason, gate signal or turn index.  A ``prompt_claims`` map left by plugin 0.3.6 or earlier is
 dropped by ``sweep`` at session start and on the next write, because ``_load_state`` keeps only the keys above.
 While the stage log is off, ``sweep`` also deletes ``pick.json`` and ``picks.jsonl`` from every folder it keeps, the
-starting session's included, so old pick records do not outlive the log.
+starting session's included, so records written by 0.3.6 or while the log was on do not outlive it.
 
 Session folders are removed by ``sweep`` at session start once nothing in them changed for ``SESSION_MAX_AGE_S``
 (24 hours): no host's hooks file registers a session-end event in this release, so age is the end-of-session signal.
@@ -82,7 +82,7 @@ MAX_SUGGESTED_NAMES = 50          # suggested.json never holds more skill names 
 MAX_SKILL_NAME = 128
 SESSION_MAX_AGE_S = 24 * 3600     # sweep removes a session folder nothing changed in for this long
 SUGGESTED_NAME = "suggested.json"
-_DROPPED_STATE_KEYS = ("prompt_claims",)   # legacy prompt digests
+_DROPPED_STATE_KEYS = ("prompt_claims",)   # 0.3.6 kept keyed prompt digests here
 _PICK_NAMES = ("pick.json", "picks.jsonl")  # full pick records: kept only while the stage log is on
 
 
@@ -151,7 +151,7 @@ def _newest_mtime(folder):
 
 
 def _drop_prompt_claims(state_path):
-    """Rewrite a legacy state.json without its ``prompt_claims``; True when something was dropped."""
+    """Rewrite a 0.3.6 state.json without its ``prompt_claims``; True when something was dropped."""
     state = _read_object(state_path)
     if state is None or not any(k in state for k in _DROPPED_STATE_KEYS):
         return False
@@ -245,7 +245,7 @@ class Session:
     # state.json -----------------------------------------------------------
     def _load_state(self):
         state = _read_object(self.state_path) or {}
-        turns = state.get("turns", state.get("cursor_turns"))   # legacy ring buffer key
+        turns = state.get("turns", state.get("cursor_turns"))   # 0.3.2 named the ring cursor_turns
         turns = [k for k in turns if isinstance(k, str)][-MAX_TURNS:] if isinstance(turns, list) else []
         advice = state.get("pending_advice")
         advice = {k: v for k, v in advice.items()
@@ -371,7 +371,7 @@ class Session:
         """Count one refusal of ``library`` and return True while fewer than ``cap`` were counted, else False.
 
         Check and count happen under the session lock, so two concurrent hook calls cannot both
-        refuse past the cap.
+        refuse past the cap (ADR 0005, amendment of Nov 22, 2026).
         """
         def change(state):
             count = state["refusals"].get(library, 0)

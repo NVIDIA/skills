@@ -10,14 +10,14 @@ by file name in the adapters registry, never by importing a name built from argv
 adapter renders them as the host's JSON.
 ``--schema`` names the contract major the hooks file was written for; a major this core does not
 speak prints {}.
-Without ``--host`` the host is sniffed from the payload and
+Without ``--host`` (hooks files from before the core seam) the host is sniffed from the payload and
 environment and stage-log records say ``host_source: "sniffed"``; with a ``--host`` that has no adapter
 file, the sniffed adapter renders the output and records also say ``agent: "other"`` with the raw id in
-``agent_raw``.
+``agent_raw`` (experiments/harness-adapters/ISSUES.md I4).
 The result is printed as one JSON line.
 On any failure (bad or missing argv, malformed stdin, missing module, exception,
 SystemExit, non-dict or non-serializable result) it prints {} and exits 0.
-It never exits 2, because exit 2 blocks the prompt or the tool call.
+It never exits 2, because exit 2 blocks the prompt or the tool call (build-plan decision 4).
 Anything an entry module writes to stdout is diverted to stderr, so stdout carries only
 the JSON answer.
 """
@@ -35,7 +35,7 @@ from pathlib import Path
 ENTRY_NAME = re.compile(r"[a-z][a-z0-9_]{0,63}")
 HOST_NAME = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 SCHEMA_MAJORS = ("1",)
-# Entries the launcher runs: scripts/lib/compass/entry_<name>.py (contract.ENTRY_EVENTS).
+# Entries the launcher runs: scripts/lib/compass/entry_<name>.py (contract.ENTRY_EVENTS, kept in step by tests/adapters).
 ENTRY_EVENTS = ("session_start", "prompt", "guard", "post_tool")
 LIB = Path(__file__).resolve().parent / "lib"
 

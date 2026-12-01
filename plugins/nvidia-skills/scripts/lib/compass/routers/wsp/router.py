@@ -2,18 +2,28 @@
 # SPDX-License-Identifier: Apache-2.0
 """wsp-router v2 run time: keyword plus semantic skill routing, standard library only.
 
-Router interface:
+Contract (SPEC section 3), unchanged from round 1:
     route(prompt) -> {"skills": [{"id", "score", "reason"}], "abstain": bool}
     rank(prompt, k) -> [skill ids], threshold free.
 Both never raise; any internal error is an abstain or an empty list.
 
-Files read, all relative to this file: index.dat, ../embed/embed.py with its
+Files read, all relative to this file: index.dat (v2/build.py), ../embed/embed.py with its
 table.dat, vocab.dat, skills.dat, skills.json, and weights/<arm>/weights.json.
 
-The router scores each window and takes the maximum (passage-level "MaxP" retrieval, Dai and Callan
+What changed against round 1 (experiments/wsp-router/router.py) and why
+-----------------------------------------------------------------------
+Round 1 scored the whole prompt as one bag of terms and one mean-pooled vector.
+Two inputs of the "no skill" unit were shares of the prompt (idf share of prompt terms found in
+the best skill, cov, and in its questions, qcov), so they shrank as a prompt grew around a fixed
+amount of skill evidence and were 1.0 for a two-word prompt ("thanks, that works" has cov 1.0).
+The ranking inputs had the same defect: hundreds of weak matches from task boilerplate add up to
+more than a few strong matches from the sentence that names the task.
+
+v2 scores evidence per window and pools with max (passage-level "MaxP" retrieval, Dai and Callan
 2019, applied to the prompt instead of the document):
     * The prompt is a sequence of stems. Keyword evidence for a skill is the best BM25 sum over
-      any window of WINDOW stems (prompts shorter than WINDOW are one window). A window has a bounded idf mass, so neither the score nor the
+      any window of WINDOW stems (prompts shorter than WINDOW are one window, so short prompts
+      score exactly as in round 1). A window has a bounded idf mass, so neither the score nor the
       coverage inside it can be diluted by text outside it.
     * Semantic evidence is the best cosine over token windows of SEM_WINDOW wordpieces (stride
       SEM_WINDOW / 2), computed from one pass of prefix sums over the token rows, so a long task
@@ -23,7 +33,7 @@ The router scores each window and takes the maximum (passage-level "MaxP" retrie
       about two rare terms, so a one- or two-word prompt cannot reach a high coverage, while a
       full window (30 terms, idf mass about 100) is nearly unaffected.
 
-Layer 0 inputs per candidate skill k:
+Layer 0 inputs per candidate skill k (SPEC section 5):
     kw    windowed BM25 over name, desc, body with field weights, prompt tokens as typed,
           divided by the best skill's value (0..1).
     kws   the same with light stemming of both sides (0..1).
@@ -43,7 +53,8 @@ Layer 2: rules between named skills, z'_k = z_k + sum_j w_{kj} max(0, z_j), and 
 unit z_none = bias + sum a_f abs_f.
 Select: candidates sorted by z'; abstain when z_none > z'_top or z'_top < tau; keep those with
 z' >= max(tau, rel * z'_top) and, when select.min_margin is set, z'_k - z_none >= min_margin,
-at most max_skills. The router abstains when no candidate passes.
+at most max_skills. min_margin is data, refit at every catalog pin by tools/compass/fit_floor.py;
+when no candidate passes, the router abstains.
 """
 from __future__ import annotations
 
@@ -70,8 +81,8 @@ WINDOW = 64          # stems per keyword window (about one paragraph of 90 words
 SEM_WINDOW = 128     # wordpieces per semantic window (about 90 words, the keyword window in wordpieces)
 SEM_STRIDE = 64
 SMOOTH = 12.0        # idf mass of about two rare terms (idf of a term in one skill is 5.66)
-MAX_TOKENS = 4096    # hard cap on prompt wordpieces
-MAX_CHARS = 20000    # only this prefix of the prompt is scored (about 3,000 words)
+MAX_TOKENS = 4096    # hard cap on prompt wordpieces, for the 100 KB input of C3
+MAX_CHARS = 20000    # only this prefix of the prompt is scored (about 3,000 words; bounds the work under C3)
 STRIDE = 32          # start of every keyword window, half a window, so windows overlap
 OOV_WEIGHT = 1.0     # idf given to a prompt term absent from the index, as a share of idf(df=0)
 FEATURES = ("kw", "kws", "q", "cos", "cosm", "acc", "name")
@@ -598,7 +609,7 @@ def _route(prompt: str) -> dict:
     kept = [d for d in order if z[d] >= floor]
     if W["min_margin"] is not None:
         # Listing floor: a skill must beat the router's own no-skill logit by min_margin
-        # (select.min_margin).
+        # (select.min_margin, fitted per catalog pin by tools/compass/fit_floor.py).
         kept = [d for d in kept if z[d] - z_none >= W["min_margin"]]
     kept = kept[:W["max"]]
     return {"skills": [{"id": ids[d], "score": round(z[d], 4), "reason": _reason(d, f)} for d in kept],

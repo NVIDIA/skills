@@ -3,9 +3,9 @@
 """The plugin's names, read from ``data/names.json``, and what keeps a renamed plugin working for its users.
 
 ``data/names.json`` is the only place the plugin id, data folder name and environment-variable prefix are
-written for the runtime.
-The optional ``former`` list configures migration from earlier plugin identities.
-When the list is empty, ``getenv`` simply reads the environment and ``migrate_data_dir`` returns its argument.
+written for the runtime; ``tools/rename/rename.py`` changes it and appends the previous values to ``former``.
+With ``former`` empty, every function here behaves exactly like the code before names existed: ``getenv`` is
+``os.environ.get`` and ``migrate_data_dir`` returns its argument without touching the disk.
 
 Public API:
     NAMES_FILE, NAMES                      the file and its parsed content (read once per process).
@@ -18,7 +18,7 @@ Public API:
                                            mark the old one, and return the folder to use.
 
 Aliases never cross hosts: only the ENV_PREFIX token is mapped, so a host's own variable such as
-``CLAUDE_PLUGIN_DATA`` has no alias and an adapter still reads only its own host's names.
+``CLAUDE_PLUGIN_DATA`` has no alias and an adapter still reads only its own host's names (BUG_PATTERNS B6).
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ from pathlib import Path
 PLUGIN_ROOT = Path(__file__).resolve().parents[3]
 NAMES_FILE = PLUGIN_ROOT / "scripts" / "data" / "names.json"
 MIGRATED_MARKER = "MIGRATED.json"
-_SKIP_ON_COPY = ("skill-cache",)       # obsolete catalog cache
+_SKIP_ON_COPY = ("skill-cache",)       # a catalog copy staged by plugin 0.3.6 or earlier; 0.3.7 never reads it, and it is large
 
 
 def _load(path: Path) -> dict:
@@ -131,7 +131,7 @@ def _has_content(path: Path) -> bool:
 
 
 def _ignore_for(root: Path):
-    """copytree filter: a legacy skill cache, staging folders and an older migration marker."""
+    """copytree filter: a skill cache left by plugin 0.3.6 or earlier, staging folders and an older migration marker."""
     def ignore(directory, entries):
         top = Path(directory) == root
         return [e for e in entries if (top and e in _SKIP_ON_COPY) or ".staging-" in e or e == MIGRATED_MARKER]

@@ -19,8 +19,10 @@ For install, hook trust and first use on each host, see [Install and use](instal
 |  Hermes          | <---------------- |  adapters/<host>.py  | <--------- |  4. write up to 3 skills    |
 +------------------+  note as context  +----------------------+  nothing   +-----------------------------+
                       for the model,                                         reads:  scripts/data/ (bundled, pinned)
-                      or {}                                                  writes: plugin data folder
+                      or {}                                                  writes: plugin data folder (*)
 ```
+
+(*) The first run after a plugin rename also copies the earlier-named data folder and leaves a `MIGRATED.json` marker in it.
 
 - **The host calls a hook.**
   Each host's hooks file runs `python3 -B scripts/launch.py --host <id> --schema 1 <entry>` with the hook's JSON payload on stdin.
@@ -159,7 +161,7 @@ When set in the Python hook's environment, `COMPASS_DATA_DIR` takes precedence o
   The folders below it, `sessions/` and each `sessions/<session id>/`, follow the same rule one level at a time, and a linked `sessions/` is refused.
   The log is refused, with one line on stderr, when the data folder is a link, is not a folder, belongs to another user and the group or others can write it, or cannot be tightened.
   While the log is off, session start deletes a `digest.key` left by an earlier version, unless a `stage-log.jsonl` is still in the data folder, because another shell may have the log on; delete the log to release the key.
-- The hooks write only to the plugin's data folder.
+- The hooks write nothing into your project, nothing into any skills folder and nothing outside the plugin's data folder, except the one-time copy from an earlier-named data folder described above, which leaves a `MIGRATED.json` marker there.
   Only commands you run yourself write outside it: `doctor.py --fix` and `codex_hook_trust.py apply` add hook trust to Codex's `config.toml`, and `codex_hook_trust.py remove` takes it out again.
 
 ## What ships in the plugin
