@@ -1,0 +1,7 @@
+name: Sionna RT
+product_primary: Sionna
+repo: NVlabs/sionna-rt
+description: Agentic skills for Sionna RT setup and usage guidance.
+skills:
+  - path: skills/sionna-rt-install/
+    catalog_dir: sionna-rt-install
