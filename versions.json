@@ -704,9 +704,9 @@
     {
       "name": "doca-argp",
       "path": "skills/doca-argp",
-      "content_digest": "sha256:575001582bdb6a9828640f89a3cde337a96df2f3f8c0265b7753cd74ac1807f0",
-      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
-      "last_modified": "2026-11-30"
+      "content_digest": "sha256:4dd5d35883ccfe481619c2019955288660e52c8e4f89e286ea30fc604d4e2162",
+      "last_commit": "01751bf8ec22988f97571e10322f2120c06f72a7",
+      "last_modified": "2026-12-01"
     },
     {
       "name": "doca-argus",
@@ -830,9 +830,9 @@
     {
       "name": "doca-dts",
       "path": "skills/doca-dts",
-      "content_digest": "sha256:405a38858887a8b05fd03e5c49ab1f49e0d1d9588576b0d717e29b6b592a3507",
-      "last_commit": "813c82a55e769c76ee6e550218edf75e1c63a981",
-      "last_modified": "2026-11-30"
+      "content_digest": "sha256:4985cc824325e064e08440bfbf4a70d4d1f5053fc520f7b7ee4a7150558035c5",
+      "last_commit": "01751bf8ec22988f97571e10322f2120c06f72a7",
+      "last_modified": "2026-12-01"
     },
     {
       "name": "doca-erasure-coding",
@@ -2125,9 +2125,9 @@
     {
       "name": "nemo-relay-install",
       "path": "skills/nemo-relay-install",
-      "content_digest": "sha256:566327079cfdeb76702c1994c15fd59d614c23ef2bdbe5adb2cc657ad90e6200",
-      "last_commit": "ad6987ab201ab2e26e6a974d1830532741a52c91",
-      "last_modified": "2026-10-22"
+      "content_digest": "sha256:bcea99647626d58d049a8e2db4f6a1455329297ba6f2e1b165752b51dbffe71b",
+      "last_commit": "01751bf8ec22988f97571e10322f2120c06f72a7",
+      "last_modified": "2026-12-01"
     },
     {
       "name": "nemo-relay-instrument-calls",
