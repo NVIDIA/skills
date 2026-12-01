@@ -96,7 +96,7 @@ Run with the full host identity: `--user "$(id -u):$(id -g)"`, matching
 mount, plus the cache redirects. Run the fail-fast write preflight before
 Phase 0. See `references/docker.md` for the full `docker run` command, the
 load-bearing-flag table, the preflight snippet, and the uid-10000
-`chown`/`chmod` fallback.
+`chown` fallback.
 
 ## Reference files — read before executing phases
 
