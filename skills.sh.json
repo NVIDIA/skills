@@ -32,6 +32,7 @@
         "rag-eval",
         "rag-perf",
         "skill-card-generator",
+        "skillevaluator",
         "tao-token-efficient-execution"
       ]
     },

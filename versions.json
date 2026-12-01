@@ -2823,6 +2823,13 @@
       "last_modified": "2026-07-01"
     },
     {
+      "name": "skillevaluator",
+      "path": "skills/skillevaluator",
+      "content_digest": "sha256:eb435852a6c694a4b40d6249283ffe234d403a39ada3fedac4a8cf5c2c47177b",
+      "last_commit": "ee3d47f4af617f2e2434678481f9334113b8e0cb",
+      "last_modified": "2026-12-01"
+    },
+    {
       "name": "tao-analyze-changenet-rca",
       "path": "skills/tao-analyze-changenet-rca",
       "content_digest": "sha256:02842a943366a51f2039558c069d5103cd157c0bd8a1128f3b0ee80a60ee560d",
