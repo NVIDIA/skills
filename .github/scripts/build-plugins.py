@@ -416,6 +416,7 @@ def render_codex_plugin_json(spec: dict[str, Any]) -> dict[str, Any]:
         interface["capabilities"] = list(spec["capabilities"])
     for src_key, dst_key in (
         ("website_url", "websiteURL"),
+        ("support_url", "supportURL"),
         ("privacy_policy_url", "privacyPolicyURL"),
         ("terms_of_service_url", "termsOfServiceURL"),
     ):

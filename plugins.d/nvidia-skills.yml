@@ -12,6 +12,7 @@ logo: ./assets/nvidia.png
 composer_icon: ./assets/nvidia.png
 # screenshots: []   # optional; supply ./assets/*.png paths when we have any
 website_url: https://build.nvidia.com/skills/
+support_url: https://github.com/NVIDIA/skills/issues
 privacy_policy_url: https://www.nvidia.com/en-us/about-nvidia/privacy-center/
 terms_of_service_url: https://developer.nvidia.com/legal/terms
 
