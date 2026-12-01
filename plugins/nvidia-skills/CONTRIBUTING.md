@@ -4,7 +4,7 @@ This project is currently not accepting contributions.
 
 NVIDIA Skill Finder (`nvidia-skills`) is released by NVIDIA, and changes are made by its NVIDIA maintainers only.
 Issues and pull requests from outside NVIDIA are not reviewed or merged at this time.
-NVIDIA maintainers follow the NVIDIA IP review process for ongoing modifications to the project code and for any contribution by a third party.
+NVIDIA maintainers follow the NVIDIA IP review process (https://nv/ip_review_process) for ongoing modifications to the project code and for any contribution by a third party.
 
 ## If contributions open later
 
