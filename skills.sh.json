@@ -470,6 +470,7 @@
         "cudnn-install",
         "cuequivariance-jax",
         "cuequivariance-torch",
+        "cute-dsl-deprecation-migration",
         "genomics-workflow-acceleration",
         "holoscan-module-lifecycle",
         "hsb-ip-create-top",
@@ -510,6 +511,7 @@
       "title": "Quantum Computing",
       "description": "Build, run, and validate quantum and hybrid quantum-classical applications, including CUDA-Q development workflows.",
       "skills": [
+        "cudaq-algorithms",
         "cudaq-guide",
         "cudaq-importing",
         "ising-calibration-setup"

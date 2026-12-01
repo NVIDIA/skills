@@ -877,6 +877,18 @@
       }
     },
     {
+      "path": "skills/cudaq-algorithms",
+      "name": "cudaq-algorithms",
+      "description": "Use CUDA-Q Algorithms contracts: state_prep injection, QSP/QSVT, chemistry, dynamics and primitives. Excludes setup and standalone kernels.",
+      "metadata": {
+        "product.primary": "CUDA-Q Algorithms",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "quantum-computing",
+        "audience": "quantum_researcher,research_academic,application_developer,hpc_developer,simulation_engineer",
+        "discovery.activity_tags": "generate,integrate,debug,validate,test"
+      }
+    },
+    {
       "path": "skills/cudaq-guide",
       "name": "cudaq-guide",
       "description": "Use for CUDA-Q setup, simulation targets, QPU access, and @cudaq.kernel authoring guidance.",
@@ -958,6 +970,18 @@
         "catalog.subdomain": "decision-optimization",
         "audience": "application_developer,data_scientist,solutions_architect,developer",
         "discovery.activity_tags": "optimize,compare,evaluate,configure"
+      }
+    },
+    {
+      "path": "skills/cute-dsl-deprecation-migration",
+      "name": "cute-dsl-deprecation-migration",
+      "description": "Use the CUTLASS CuTe DSL deprecation list when upgrading, migrating, or changing CuTe DSL code across versions. Applies to functions and APIs implemented under cutlass/python/CuTeDSL/cutlass/ and Python code using imports provided by the nvidia-cutlass-dsl PyPI distribution.",
+      "metadata": {
+        "product.primary": "CUTLASS",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "gpu-development",
+        "audience": "developer,hpc_developer,application_developer",
+        "discovery.activity_tags": "migrate,transform,validate,debug"
       }
     },
     {
