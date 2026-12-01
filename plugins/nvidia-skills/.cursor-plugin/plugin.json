@@ -1,6 +1,6 @@
 {
     "name": "nvidia-skills",
-    "version": "2.0.0",
+    "version": "1.5.0",
     "description": "Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows.",
     "author": {
         "name": "NVIDIA"
@@ -25,7 +25,5 @@
         "physical-ai",
         "cad"
     ],
-    "logo": "assets/nvidia.png",
-    "hooks": "hooks/cursor-hooks.json",
-    "commands": "cursor/commands"
+    "logo": "assets/nvidia.png"
 }

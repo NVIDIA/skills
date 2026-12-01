@@ -1,11 +1,11 @@
 name: nvidia-skills
 
-version: "2.0.0"
-description: "Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows."
+version: "1.5.0"
+description: Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows.
 
 display_name: NVIDIA Skills
 short_description: Find the right NVIDIA skill
-long_description: "Find and install the right NVIDIA skill for work across GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and more. The plugin checks NVIDIA's live skills catalog, recommends the best match, and provides an install command and a useful first prompt. It also suggests matching skills as you work, chosen locally with no network call."
+long_description: Find and install the right NVIDIA skill for work across GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and more. The plugin checks NVIDIA's live skills catalog, recommends the best match, and provides an install command and a useful first prompt.
 
 category: Developer Tools
 logo: ./assets/nvidia.png
@@ -51,17 +51,6 @@ default_prompts:
 # forces a plugin re-release (and vice versa).
 include_skills:
   - skills/nvidia-skill-finder/
-
-
-# Per-host manifest paths (see plugins.d/README.md). Claude Code reads hooks/hooks.json by default,
-# so only Codex and Cursor need an explicit path; the generic plugin.json schema has no such field.
-# Codex 0.172 loads no plugin hooks when a root Agent Plugins plugin.json exists, so skip that file.
-agent_plugin: false
-hooks:
-  codex: ./hooks/codex-hooks.json
-  cursor: hooks/cursor-hooks.json
-commands:
-  cursor: cursor/commands
 
 
 # Inherits from plugins.d/_defaults.yml:
