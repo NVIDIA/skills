@@ -1,6 +1,6 @@
 {
   "name": "nvidia-nvflare",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NVIDIA FLARE skills for federated learning conversion, job diagnosis, federated statistics, and Auto-FL optimization and reporting.",
   "author": {
     "name": "NVIDIA FLARE Team",
