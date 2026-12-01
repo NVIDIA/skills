@@ -3229,6 +3229,42 @@
       }
     },
     {
+      "path": "skills/nccl-build",
+      "name": "nccl-build",
+      "description": "Use to build NCCL, its repository examples, and optionally nccl-tests on a CUDA Linux host - guide environment detection, GPU architecture selection, Make builds, and safe execution.",
+      "metadata": {
+        "product.primary": "NCCL",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "hpc_developer,developer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "configure,package,select,test,validate"
+      }
+    },
+    {
+      "path": "skills/nccl-docs",
+      "name": "nccl-docs",
+      "description": "Use for version-matched NCCL documentation and examples about APIs, configuration, diagnostics, optimization, and authoritative citations.",
+      "metadata": {
+        "product.primary": "NCCL",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "hpc_developer,developer,ml_engineer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "troubleshoot,configure,optimize,debug,integrate"
+      }
+    },
+    {
+      "path": "skills/nccl-tutorial",
+      "name": "nccl-tutorial",
+      "description": "Teaches NCCL through guided learning and repository examples. Use for starting, resuming, or completing tutorial lessons.",
+      "metadata": {
+        "product.primary": "NCCL",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "developer,hpc_developer,application_developer,student_university",
+        "discovery.activity_tags": "get_started,train,test,validate"
+      }
+    },
+    {
       "path": "skills/nemo-automodel-distributed-training",
       "name": "nemo-automodel-distributed-training",
       "description": "Guide for selecting and configuring distributed training strategies in NeMo AutoModel, including FSDP2, Megatron FSDP, DDP, and parallelism settings.",

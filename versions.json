@@ -1885,6 +1885,27 @@
       "last_modified": "2026-11-23"
     },
     {
+      "name": "nccl-build",
+      "path": "skills/nccl-build",
+      "content_digest": "sha256:e19ce50217763b95516363d8fca6c210548653b08532a69f85fbab8f7e33b7dc",
+      "last_commit": "ebc6555fc464bf0936fb83fa58f1c70be883738c",
+      "last_modified": "2026-12-01"
+    },
+    {
+      "name": "nccl-docs",
+      "path": "skills/nccl-docs",
+      "content_digest": "sha256:33d018d6d20e637a4643d7684b975bfd651008d297f859ceed41597fceb58aae",
+      "last_commit": "ebc6555fc464bf0936fb83fa58f1c70be883738c",
+      "last_modified": "2026-12-01"
+    },
+    {
+      "name": "nccl-tutorial",
+      "path": "skills/nccl-tutorial",
+      "content_digest": "sha256:636159842ecf047a43316c22e2480fc34b9a468c64c087183f0972eaf9f82b56",
+      "last_commit": "ebc6555fc464bf0936fb83fa58f1c70be883738c",
+      "last_modified": "2026-12-01"
+    },
+    {
       "name": "nemo-automodel-distributed-training",
       "path": "skills/nemo-automodel-distributed-training",
       "content_digest": "sha256:af07e4932c5a3939f44d9be54f66867e56c77016f5cc407c879401e832d6260c",
