@@ -11,24 +11,21 @@ the effects as the value the callback returns. Observed on Hermes v0.23.3 (commi
     on_session_start       session_start  session_id, model, platform                         ignored by Hermes
     pre_llm_call           prompt         session_id, turn_id, user_message (str or parts)    {"context": text}
     pre_tool_call          guard          tool_name, args, tool_call_id, turn_id, session_id  deny: {"action": "block", ...}
-    post_tool_call         (not used)     since plugin 0.3.7 no entry runs after a tool call
+    post_tool_call         (not used)     no entry runs after a tool call
 
 The plugin adds ``cwd`` (``agent.runtime_cwd.resolve_agent_cwd``, the published plugin API), ``hermes_version`` and
 ``hook``. Hermes sends no ``cwd`` itself, and ``on_session_start`` fires only on the first turn of a new session,
 never on resume.
 
 Undocumented or surprising behaviour, observed on v0.23.3:
-    - ``pre_tool_call`` cannot carry advice beside an allowed call (issue G16). Since plugin 0.3.7 (Product Legal
-      review) the plugin no longer registers ``transform_tool_result`` and never appends text to a tool result:
-      the note reaches the model only through ``pre_llm_call`` context, and the guard's optional ``advise`` text
-      is dropped on Hermes (``can_advise_tool: false``); ``refuse`` still blocks through ``pre_tool_call``;
+    - ``pre_tool_call`` cannot carry advice beside an allowed call.
+      The note reaches the model through ``pre_llm_call`` context, and the guard's ``refuse`` mode can block tool calls.
     - a ``pre_tool_call`` callback that raises or outlives ``plugins.hook_callback_timeout`` (default 30 s) fails
       closed and blocks the tool, so the plugin catches every exception and runs the core under a shorter
-      timeout (G19);
-    - ``approve`` escalates a call to the human approval gate; the plugin never returns it, and since plugin 0.3.7
-      no adapter can render an approval; Hermes does not gate file reads;
+      timeout;
+    - ``approve`` escalates a call to the human approval gate; the plugin leaves approval to the host. Hermes does not gate file reads.
     - Hermes loads skills from ``$HERMES_HOME/skills`` (default ``~/.hermes/skills``), so that folder is a skill
-      root (G15), read only for the ``[installed]`` mark; project skills under ``.hermes/skills`` and ``.agents/skills`` load only from trusted roots.
+      root, read only for the ``[installed]`` mark; project skills under ``.hermes/skills`` and ``.agents/skills`` load only from trusted roots.
 
 Deny renders as ``{"permission": "deny", "message": reason}``; the plugin turns it into Hermes's
 ``{"action": "block", "message": reason}``, the only output the plugin rewrites, because the cross-host
@@ -88,7 +85,7 @@ class HermesAdapter(Adapter):
     hooks_file = None   # in-process Hermes plugin that calls launch.py by subprocess
     capabilities = replace(
         Adapter.capabilities,
-        can_advise_tool=False,   # no tool-result channel since 0.3.7; advice is dropped, never appended
+        can_advise_tool=False,   # no tool-result channel; advice is dropped, never appended
         can_reload_skills=False,
         timeout_s={"session_start": 5, "prompt": 5, "guard": 3},
         tested_versions=("0.23.3",),
@@ -162,7 +159,7 @@ class HermesAdapter(Adapter):
         return {}
 
     def render_post_tool_context(self, text):
-        return {}   # no tool-result channel since 0.3.7: nothing is ever appended to a tool result
+        return {}   # no tool-result channel: nothing is ever appended to a tool result
 
     # ---------------------------------------------------------- environment
     def paths(self, env=None):

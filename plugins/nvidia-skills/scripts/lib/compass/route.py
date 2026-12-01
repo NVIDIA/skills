@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Per-prompt Skill Finder note shared by every host adapter (build plan L2-T2, L2-T4; plugin 0.3.7).
+"""Per-prompt Skill Finder note shared by every host adapter.
 
 ``route(prompt, cwd, session_id, ...)`` decides whether the current prompt gets the Skill Finder note and returns
 the note text plus the pick record it wrote, or ``None`` for both when it abstained.
@@ -16,15 +16,13 @@ Steps (``_route_v1``; each abstention names its ``reason`` from the stage-log en
   6. note                  ``compass.directive``: up to three of wsp v2's candidates with a one-line description,
                            the pinned GitHub link and an ``[installed]`` mark, and the pinned install command for
                            the user. The listed skill ids are added to the session's ``suggested.json``
-                           (``session.record_suggested``), which is all the opt-in L5 guard reads.
+                           (``session.record_suggested``), which is all the opt-in GPU guard reads.
 
 The plugin never installs, copies or downloads a skill. It keeps only the names of the skills it suggested in the
 current session, for the optional GPU guard; it never stores the prompt or a digest of it, and each delivery of a
-prompt gets its own note. ``hint_style`` ``ask-finder`` and ``shortlist-top3`` (and the v0.1.1 aliases ``finder`` and
+prompt gets its own note. ``hint_style`` ``ask-finder`` and ``shortlist-top3`` (and the aliases ``finder`` and
 ``finder-top3``) both render the note. The legacy styles ``pointer`` and ``inline``, which installed the picked
-skill into the workspace, were removed in 0.3.7: a config that still names one gets the note instead and logs
-``hint_style_unsupported:<style>`` in ``degraded_reasons``. Their BM25 pick and install moved to
-``tools/compass/compass_legacy/`` for offline calibration only.
+skill into the workspace, now render the note and log ``hint_style_unsupported:<style>`` in ``degraded_reasons``.
 
 Only when the user turns the stage log on does a call count turns, write one full pick record
 (``session.write_pick``; abstentions carry ``skills: []`` and ``load: "none"``) and append one stage-log record
@@ -56,7 +54,7 @@ from pathlib import Path
 from . import accel_map, directive, gate as relevance_gate, hookio, index, session, stage_log
 
 __all__ = ["RouteResult", "route", "gate", "load_config", "CONFIG_PATH", "CORPUS_PATH", "INDEX_PATH", "LEVEL"]
-LEGACY_STYLES = ("pointer", "inline")   # removed in 0.3.7; a config naming one gets the note instead
+LEGACY_STYLES = ("pointer", "inline")   # a config naming one gets the note instead
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[3]
 CONFIG_PATH = PLUGIN_ROOT / "scripts" / "data" / "router-config.json"
@@ -259,7 +257,7 @@ def route(prompt, cwd, session_id, *, agent="claude-code", data_dir=None, now=No
         return call.abstain("exception")
 
 
-# ------------------------------------------------------------------ compass v1: gate + directive
+# ------------------------------------------------------------------ relevance gate and recommendation
 
 BACKGROUND_PREFIXES = ("<task-notification", "<task_notification")
 
@@ -334,7 +332,7 @@ def _route_v1(call: _Call, index_path, gate_config) -> RouteResult:
 
 
 def _note_fields(routed, note) -> dict:
-    """Stage-log fields that make recall loss in the note visible (roadmap 0.3.6 step A7).
+    """Stage-log fields that make recall loss in the note visible.
 
     ``router_ranks`` maps each routed candidate to its 1-based rank; ``listed_ranks`` maps each skill the note
     lists to its 1-based position in the note; ``installed_ids`` are listed skills found in a host skill folder."""
@@ -359,7 +357,7 @@ def _catalog_digest() -> str:
 
 
 def _v1_pick(call: _Call, listed, signals) -> dict:
-    """Pick record for a note, so L5 sees the same choice the agent was shown (ISSUES.md B1).
+    """Pick record for a note, so the GPU guard uses the choice shown to the agent.
 
     ``skills`` are the skills the note listed, best first, each with its pinned GitHub link as ``path``.
     ``expected_library`` and ``ruled_out_libraries`` come from ``data/accelerator-map.json`` for the top listed

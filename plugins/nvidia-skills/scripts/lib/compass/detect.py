@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Static detector of ruled-out CPU libraries in a PreToolUse call (L5-T3, ADR 0005 condition 3).
+"""Static detector of ruled-out CPU libraries in a PreToolUse call.
 
 The guard asks one question: does this tool call install, import or run one of the libraries the
 skill pick ruled out?  The answer comes from the text of the call alone: no network, no subprocess,
@@ -8,7 +8,7 @@ no import of the detected library.
 
 Public API:
   detect(tool, cwd, libraries, m=None) -> list[dict]
-      tool        the canonical ``contract.Tool`` a host adapter built (issue D3); only ``kind`` and the
+      tool        the canonical ``contract.Tool`` a host adapter built; only ``kind`` and the
                   canonical fields are read: shell and process ``command`` and ``workdir``; write and
                   edit ``path`` and ``content``; patch ``patch`` (each file's added lines). Any other
                   kind gives [].
@@ -19,7 +19,7 @@ Public API:
                   ``highspy`` or ``sklearn`` to their row.
       Returns findings ``{"library": key, "kind": "install" | "import" | "run", "evidence": str}``,
       one per (library, kind), evidence at most EVIDENCE_MAX characters, never the whole file.
-      Never raises: any internal error yields [] (fail open, hook-io.md rule 1).
+      Never raises: any internal error yields [] (fail open).
 
 Kinds:
   install  a package manager command or a dependency file names the library
@@ -40,7 +40,7 @@ programs the detector does not know (``grep highspy``, ``echo import highspy``).
 Bounds: every pass is linear in the input.  Bash commands and file contents are cut at FILE_CAP
 bytes, shell wrappers (``sudo``, ``bash -c``, ``uv run``) recurse at most MAX_DEPTH deep, and the
 regex fallback runs per line.  Measured worst case on this Mac: a 256 KB Python file of import
-statements through ``ast.parse`` plus ``ast.walk`` is well under 100 ms (see test_detect.py).
+statements through ``ast.parse`` plus ``ast.walk`` is well under 100 ms.
 
 Standard library only.
 """

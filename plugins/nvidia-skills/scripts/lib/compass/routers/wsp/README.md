@@ -1,14 +1,12 @@
-# Router module slot: wsp
+# Skill ranking router
 
-This folder is the `router_module_dir` that `scripts/data/gate-config.json` names under `v2_module`.
-It holds the round 2 wsp-router (`experiments/wsp-router/v2/`, weights `gd`), copied with `index.dat` and `weights/gd/`; its shared word table lives in the sibling folder `../embed/` (`embed.py`, `table.dat`, `vocab.dat`, `skills.dat`, `skills.json`).
-Since 0.3.7 the relevance gate (`scripts/lib/compass/gate.py`, `_v2_signal`) runs this router on every prompt it scores while `v2.enabled` is true in `scripts/data/gate-config.json`, and the note lists only the skills it keeps.
-The `"router"` and `router_module_dir` keys in `scripts/data/router-config.json` do not change that; only the legacy BM25 pick in `tools/compass/compass_legacy/` reads them.
-To update it, rebuild in `experiments/wsp-router/` and copy the same files again, keeping the corpus pin equal to `scripts/data/corpus.json.gz`.
+The relevance gate loads the bundled router when `v2.enabled` is true in [gate-config.json](../../../../data/gate-config.json).
+The router uses `index.dat`, `weights/gd/weights.json` and the shared word table in [../embed/](../embed/).
+The recommendation lists skills returned by this router.
 
 ## What goes here
 
-- `router.py`, which defines `route(prompt: str) -> {"skills": [{"id": str, "score": float, "reason": str}], "abstain": bool}` as specified in `experiments/wsp-router/SPEC.md` section 3.
+- `router.py`, which defines `route(prompt: str) -> {"skills": [{"id": str, "score": float, "reason": str}], "abstain": bool}`.
 - The artifacts `router.py` loads, at paths relative to its own file.
 
 ## Contract the hook enforces

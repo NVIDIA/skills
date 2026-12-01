@@ -26,4 +26,3 @@ Up to 1.5.0, the plugin shipped only the `nvidia-skill-finder` skill.
 ## Earlier releases
 
 Version 1.5.0 and earlier shipped only the `nvidia-skill-finder` skill, with no hooks.
-Before this release, the hooks were developed as internal previews numbered 0.1 to 0.4, which some code comments still name.
