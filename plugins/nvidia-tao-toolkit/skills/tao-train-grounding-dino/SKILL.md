@@ -4,7 +4,7 @@ description: Grounding DINO for open-set object detection. Combines DINO-style d
   language-guided detection — detects objects described by text prompts without a fixed class vocabulary. Use when training,
   evaluating, exporting, quantizing, or running inference for a TAO Grounding DINO model. Trigger phrases include "train
   Grounding DINO", "open-vocabulary detection", "text-prompted detector", "language-guided object detection".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

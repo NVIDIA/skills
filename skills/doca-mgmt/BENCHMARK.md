@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-mgmt`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-26
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 91.2% — baseline ran, but no comparable score was available; uplift unavailable | 86.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 89.9% — baseline ran, but no comparable score was available; uplift unavailable | 89.0% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 87.5% → 100.0% (+12.5 points) |
-| Correctness | 45.0% → 100.0% (+55.0 points) | 95.0% → 100.0% (+5.0 points) |
+| Correctness | 45.0% → 100.0% (+55.0 points) | 90.0% → 100.0% (+10.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 25.0% → 68.8% (+43.8 points) | 77.1% → 70.8% (-6.3 points) |
-| Efficiency | 87.2% — baseline ran, but no comparable score was available; uplift unavailable | 68.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 18.8% → 68.8% (+50.0 points) | 58.3% → 79.2% (+20.9 points) |
+| Efficiency | 80.9% — baseline ran, but no comparable score was available; uplift unavailable | 71.0% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 90.6% (-7.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.0% → 91.3% (-6.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 77.1% → 81.8% (+4.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 82.0% → 82.4% (+0.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +80,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 660,234 | 325,732 | +334,502 | +102.69% | skill 4/4; base 4/4 |
-| claude-code | doca-mgmt.explicit-positive.v1 | 219,486 | 71,674 | +147,812 | +206.23% | skill 1/1; base 1/1 |
-| claude-code | doca-mgmt.implicit-positive.v1 | 178,029 | 109,389 | +68,640 | +62.75% | skill 1/1; base 1/1 |
-| claude-code | doca-mgmt.implicit-positive.v2 | 226,141 | 72,652 | +153,489 | +211.27% | skill 1/1; base 1/1 |
-| claude-code | doca-mgmt.negative.v1 | 36,578 | 72,017 | -35,439 | -49.21% | skill 1/1; base 1/1 |
-| codex | All cases | 548,767 | 558,020 | -9,253 | -1.66% | skill 4/4; base 4/4 |
-| codex | doca-mgmt.explicit-positive.v1 | 154,011 | 342,731 | -188,720 | -55.06% | skill 1/1; base 1/1 |
-| codex | doca-mgmt.implicit-positive.v1 | 158,798 | 53,657 | +105,141 | +195.95% | skill 1/1; base 1/1 |
-| codex | doca-mgmt.implicit-positive.v2 | 145,365 | 60,210 | +85,155 | +141.43% | skill 1/1; base 1/1 |
-| codex | doca-mgmt.negative.v1 | 90,593 | 101,422 | -10,829 | -10.68% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,209,001 | 883,752 | +325,249 | +36.80% | skill 8/8; base 8/8 |
+| claude-code | All cases | 741,215 | 361,942 | +379,273 | +104.79% | skill 4/4; base 4/4 |
+| claude-code | doca-mgmt.explicit-positive.v1 | 219,148 | 108,085 | +111,063 | +102.76% | skill 1/1; base 1/1 |
+| claude-code | doca-mgmt.implicit-positive.v1 | 259,469 | 109,620 | +149,849 | +136.70% | skill 1/1; base 1/1 |
+| claude-code | doca-mgmt.implicit-positive.v2 | 225,802 | 72,192 | +153,610 | +212.78% | skill 1/1; base 1/1 |
+| claude-code | doca-mgmt.negative.v1 | 36,796 | 72,045 | -35,249 | -48.93% | skill 1/1; base 1/1 |
+| codex | All cases | 523,527 | 323,358 | +200,169 | +61.90% | skill 4/4; base 4/4 |
+| codex | doca-mgmt.explicit-positive.v1 | 154,269 | 180,669 | -26,400 | -14.61% | skill 1/1; base 1/1 |
+| codex | doca-mgmt.implicit-positive.v1 | 133,544 | 47,830 | +85,714 | +179.21% | skill 1/1; base 1/1 |
+| codex | doca-mgmt.implicit-positive.v2 | 143,861 | 64,158 | +79,703 | +124.23% | skill 1/1; base 1/1 |
+| codex | doca-mgmt.negative.v1 | 91,853 | 30,701 | +61,152 | +199.19% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,264,742 | 685,300 | +579,442 | +84.55% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -114,7 +114,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - **MEDIUM** QUALITY/quality_discoverability: Description contains vague words (`skills/libs/doca-mgmt/SKILL.md`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/libs/doca-mgmt/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/libs/doca-mgmt`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: run as root (`BENCHMARK.md:115`)
+- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: run as root (`BENCHMARK.md:117`)
 - 11 additional finding(s) are available in the full evaluation artifacts.
 
 </details>

@@ -397,7 +397,7 @@ Check common issues:
 - **Model or data download timeout** — inspect backend logs and model-skill error patterns.
 - **OOM** — reduce the model-specific batch, resolution, sequence length, or memory-heavy knobs recommended by the model skill.
 - **Cached data corruption** — inspect the model skill's dataset/cache error patterns and clear only the affected cache path if documented.
-- **LLM endpoint unreachable** (llm/hybrid/autoresearch only) — the brain falls back to random sampling. Check `AUTOML_LLM_ENDPOINT` and `AUTOML_LLM_API_KEY`. Verify with: `curl -s $AUTOML_LLM_ENDPOINT/models -H "Authorization: Bearer $AUTOML_LLM_API_KEY"`.
+- **LLM endpoint unreachable** (llm/hybrid/autoresearch only) — the brain falls back to random sampling. Check `AUTOML_LLM_ENDPOINT` and `AUTOML_LLM_API_KEY`. Verify with: `auth_header="Authorization: Bearer $AUTOML_LLM_API_KEY"; curl -s $AUTOML_LLM_ENDPOINT/models -H "$auth_header"`.
 
 If the runner reports no new recommendations and there are no pending/running
 child jobs, treat the AutoML run as exhausted instead of continuing to poll

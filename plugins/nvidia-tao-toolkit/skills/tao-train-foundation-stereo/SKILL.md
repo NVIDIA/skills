@@ -3,7 +3,7 @@ name: tao-train-foundation-stereo
 description: Stereo depth estimation using FoundationStereo. Predicts disparity maps from stereo image pairs for 3D
   reconstruction. Use when training, evaluating, exporting, or running inference for a TAO FoundationStereo model. Trigger
   phrases include "train stereo depth", "FoundationStereo", "stereo disparity estimation", "3D reconstruction from stereo".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"
@@ -117,7 +117,7 @@ Data source overrides are **mandatory for every action**. Each `data_sources` en
 ### Step 4 — Run
 
 Create writable home/cache directories inside the mounted output path before using
-`--user`. Some TAO containers do not have an `/etc/passwd` entry for the host UID,
+`--user`. Some TAO containers do not have a passwd entry for the host UID,
 and PyTorch / matplotlib need writable cache paths when running as that UID.
 
 ```bash

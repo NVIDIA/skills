@@ -4,7 +4,7 @@ description: Pose classification using ST-GCN (Spatial Temporal Graph Convolutio
   into action categories from pose-keypoint data. Use when training, evaluating, exporting, or running inference for a TAO
   pose-classification model. Trigger phrases include "train pose classification", "skeleton action recognition", "ST-GCN",
   "keypoint sequence classifier".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

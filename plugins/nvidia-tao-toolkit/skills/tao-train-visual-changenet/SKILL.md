@@ -4,7 +4,7 @@ description: Visual ChangeNet for binary image classification and segmentation i
   evaluating, exporting, or running inference for PCB defect detection or visual inspection, comparing image pairs for
   PASS/NO_PASS classification, or producing change-segmentation masks. Trigger phrases include "train Visual ChangeNet",
   "ChangeNet classify", "ChangeNet segment", "AOI defect detection", "PCB inspection model".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   author: NVIDIA Corporation

@@ -27,13 +27,14 @@ metadata:
     - pcc
     - spcx
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with the SPCX optional component, a
-  BlueField exposing its DPA processor with the firmware custom-PCC slot
-  enabled, the DPACC compiler installed and version-matched, and a
-  non-prod RDMA / RoCE fabric with controllable contention reachable for
-  evaluation. Probes via `pkg-config doca-pcc` and `doca_spcx_cc
-  --help`. The validation steps require a live DOCA install.
+  Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
+  host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with the SPCX optional
+  component, a BlueField exposing its DPA processor with the firmware
+  custom-PCC slot enabled, the DPACC compiler installed and
+  version-matched, and a non-prod RDMA / RoCE fabric with controllable
+  contention reachable for evaluation. Probes via `pkg-config doca-pcc`
+  and `doca_spcx_cc --help`. The validation steps require a live DOCA
+  install.
 ---
 
 # DOCA SPCX Congestion-Control Tool

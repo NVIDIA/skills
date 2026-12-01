@@ -5,7 +5,7 @@ description: >-
   ground truth to compute per-class TP/FP/FN/TN, precision, recall, accuracy, and AP at a fixed IoU.
   Use when an object detection workflow needs per-class mAP reported after inference, or when the user
   asks to "run KPI analyze", "compute detection mAP", or "score my OD predictions against ground truth".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -91,7 +91,7 @@ docker run --rm --gpus all --shm-size=8g --network=host \
 `nvidia-smi -L` unconditionally before dispatching any subtask, so a container started
 without GPU access dies with `FileNotFoundError: 'nvidia-smi'` before `kpi_analyze` runs.
 
-Do not pass `--user $(id -u):$(id -g)`; some TAO DS images call `getpass.getuser()` at startup and fail when the UID is not in `/etc/passwd`.
+Do not pass `--user $(id -u):$(id -g)`; some TAO DS images call `getpass.getuser()` at startup and fail when the UID is not in the image's passwd file.
 
 ## Generate A Spec
 

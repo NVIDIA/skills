@@ -1,5 +1,5 @@
 ## Description: <br>
-Guides an agent to invoke the read-only `doca_caps` CLI to report what DOCA sees on a host — DOCA devices and PCIe addresses, representor devices, DOCA libraries available on the current OS, per-device per-library capabilities, PCIe-scoped output, and side-effect-free capability snapshots for debug or install smoke-tests — while routing DOCA installation, library-internal capability matrices, streaming telemetry, and binary modification to other skills. <br>
+Guides an agent in invoking the read-only DOCA Capabilities Print Tool (doca_caps) to list DOCA devices, PCIe addresses, and representors, report which DOCA libraries are available on the current OS, check per-device per-library capabilities, and capture a side-effect-free capability snapshot for debugging or install smoke-tests, while routing DOCA installation, library-internal capability matrices, streaming telemetry, and binary modification to other skills. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 AND CC-BY-4.0 <br>
 ## Use Case: <br>
-External operators, developers, and AI agents use this skill to run `doca_caps` on a host with DOCA installed (or inside the public NGC DOCA container) to confirm which DOCA devices, representors, libraries, and per-device capabilities are visible, and to capture a read-only capability snapshot before debugging, programming, or deploying DOCA services. <br>
+External operators, developers, and AI agents use this skill to get a side-effect-free answer to "what does DOCA see on this host?" by running doca_caps on a host (or BlueField Arm side) with DOCA installed, confirming device visibility, library availability, and per-device capabilities before writing code or making state-changing changes. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,13 +25,13 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [CAPABILITIES.md](CAPABILITIES.md) <br>
-- [TASKS.md](TASKS.md) <br>
-- [NVIDIA DOCA SDK documentation](https://docs.nvidia.com/doca/sdk/index.html) <br>
+- [DOCA Capabilities Print Tool — Capabilities (CAPABILITIES.md)](CAPABILITIES.md) <br>
+- [DOCA Capabilities Print Tool — Tasks (TASKS.md)](TASKS.md) <br>
+- [NVIDIA DOCA SDK Documentation](https://docs.nvidia.com/doca/sdk/index.html) <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Shell commands, Analysis] <br>
+**Output Type(s):** [Shell commands, Analysis, Configuration instructions] <br>
 **Output Format:** [Markdown with inline bash code blocks] <br>
 **Output Parameters:** [1D] <br>
 **Other Properties Related to Output:** [None] <br>
@@ -67,20 +67,24 @@ Underlying evaluation signals used in this run: <br>
 ## Evaluation Results: <br>
 > ✅ **Overall verdict: PASS — Recommended for publication**
 
-**Publication Recommendation:** Recommended for publication based on the completed evaluation evidence in this report.
+### Publication Recommendation
+
+Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 89.9% — baseline ran, but no comparable score was available; uplift unavailable | 94.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 87.5% → 100.0% (+12.5 points) |
-| Correctness | 55.0% → 95.0% (+40.0 points) | 80.0% → 100.0% (+20.0 points) |
+| Overall | 96.8% — baseline ran, but no comparable score was available; uplift unavailable | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 70.0% → 100.0% (+30.0 points) | 80.0% → 100.0% (+20.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 31.3% → 75.0% (+43.7 points) | 75.0% → 100.0% (+25.0 points) |
-| Efficiency | 79.6% — baseline ran, but no comparable score was available; uplift unavailable | 79.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 25.0% → 100.0% (+75.0 points) | 56.3% → 100.0% (+43.7 points) |
+| Efficiency | 83.9% — baseline ran, but no comparable score was available; uplift unavailable | 83.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
+
+Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
@@ -91,9 +95,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.7% → 95.4% (-2.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 97.7% → 95.6% (-2.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 81.3% → 89.2% (+7.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 82.9% → 89.5% (+6.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ### Tier Status
 
@@ -104,7 +108,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
 
 ## Skill Version(s): <br>
-444e267 (source: git SHA, committed 2026-11-23); targets DOCA 3.6 (source: frontmatter metadata) <br>
+517d2c0 (source: git SHA, committed 2026-11-29); targets DOCA 3.6 (source: frontmatter doca_version) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

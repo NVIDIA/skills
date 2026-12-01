@@ -23,9 +23,10 @@ metadata:
     - telemetry
     - tools
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with the Telemetry optional component and a
-  BlueField DPU visible to DOCA on a known PCI address. Invokes
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) with the Telemetry optional component and a BlueField DPU
+  visible to DOCA on a known PCI address. Invokes
   /opt/mellanox/doca/tools/doca_telemetry_utils; per-device probe
   typically requires elevated privileges. The validation steps require a
   live DOCA install.

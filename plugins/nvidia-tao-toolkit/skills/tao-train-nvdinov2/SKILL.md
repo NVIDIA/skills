@@ -4,7 +4,7 @@ description: NVDINOv2 for self-supervised visual representation learning. Trains
   (teacher-student) without labels and produces general-purpose visual features. Use when training, exporting, or
   running inference for a TAO NVDINOv2 backbone. Trigger phrases include "train NVDINOv2", "self-supervised ViT pretraining",
   "DINOv2 backbone", "visual representation learning".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"

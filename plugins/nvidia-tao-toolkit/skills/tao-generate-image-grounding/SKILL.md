@@ -4,7 +4,7 @@ description: "Two-step image grounding pipeline: extracts referring expressions 
   to pixel-space bounding boxes via a VLM. Use when the user wants to ground captions to bboxes, generate phrase-grounded
   annotations, auto-label images for grounding, or run the image_grounding pipeline. Triggers include 'image grounding',
   'phrase grounding', 'ground captions', 'auto-label image grounding', 'image_grounding'."
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit + at least one VLM endpoint (Gemini API key or OpenAI-compatible).
 metadata:
   author: NVIDIA Corporation

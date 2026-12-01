@@ -4,7 +4,7 @@ description: >-
   Run AnomalyGenNext 1.1 inference from a native testcase or a prepared
   generation plan, then publish validated fine-grained and binary COCO labels.
   Use for synthetic object-detection defect generation, not model training.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires the AnomalyGenNext 1.1 container, CUDA GPUs, base and task checkpoints.
 metadata:
   author: NVIDIA Corporation

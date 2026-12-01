@@ -5,7 +5,7 @@ description: >-
   using CLIP, SigLIP, or a TAO checkpoint. Use when a workflow needs embeddings before nearest-neighbor
   or unique-neighbor mining, or when the user asks to "embed images", "compute image embeddings",
   or "generate SigLIP embeddings".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, one or more CUDA GPUs, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -103,7 +103,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
   embedding image_embeddings -e "$SPEC"
 ```
 
-Keep `--user` and the identity env block above. The image imports `transformers` at startup, which calls `getpass.getuser()`; without `USER`/`LOGNAME` it fails with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no `/etc/passwd` entry. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
+Keep `--user` and the identity env block above. The image imports `transformers` at startup, which calls `getpass.getuser()`; without `USER`/`LOGNAME` it fails with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no entry in the image's passwd file. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
 
 To embed several parquets with one encoder, reuse the same spec and override the two paths per run:
 

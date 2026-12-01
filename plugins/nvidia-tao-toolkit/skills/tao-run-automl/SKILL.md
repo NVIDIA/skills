@@ -8,7 +8,7 @@ description: Run container-backed AutoML / hyperparameter optimization (HPO) for
   image; venv training requires an explicit request. Platform-agnostic — runs on any SDK (Brev,
   SLURM, Kubernetes, Docker). Do not use generic "keep improving" language alone to override a matching domain-specific
   DEFT workflow; attribute-labelled CLIP / SigLIP image-retrieval loops belong to tao-run-deft-pas unless HPO is explicit.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit (not for venv-based models). Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation

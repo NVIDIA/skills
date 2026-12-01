@@ -26,11 +26,12 @@ metadata:
     - devemu
     - virtio
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on BOTH the host AND
-  the BlueField DPU (Ubuntu 22.04/24.04 or RHEL/SLES), with firmware
-  emulation (PCI Generic / virtio-net / virtio-fs) enabled and the host
-  kernel shipping the matching driver (virtio_net / virtio_fs / generic
-  PCIe). Reads pkg-config for the chosen sub-library and inspects
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on BOTH the host AND the BlueField
+  DPU (Ubuntu 22.04/24.04 or RHEL/SLES), with firmware emulation (PCI
+  Generic / virtio-net / virtio-fs) enabled and the host kernel shipping
+  the matching driver (virtio_net / virtio_fs / generic PCIe). Reads
+  pkg-config for the chosen sub-library and inspects
   /opt/mellanox/doca/{lib,include,samples/doca_devemu}. The validation
   steps require a live DOCA install.
 ---

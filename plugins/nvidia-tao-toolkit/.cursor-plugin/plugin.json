@@ -1,13 +1,13 @@
 {
   "name": "nvidia-tao-toolkit",
   "displayName": "NVIDIA TAO Toolkit",
-  "version": "0.1.19",
+  "version": "0.1.20",
   "description": "NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution.",
   "author": {
     "name": "NVIDIA"
   },
   "repository": "https://github.com/NVIDIA-TAO/tao-skill-bank",
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND CC-BY-4.0",
   "keywords": [
     "nvidia",
     "tao",
@@ -20,6 +20,7 @@
     "vlm",
     "automl"
   ],
+  "logo": "assets/nvidia.png",
   "skills": [
     "./skills/paidf-cosmos-predict",
     "./skills/tao-analyze-changenet-rca",

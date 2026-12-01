@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-argus`
 - Validation status: `passed`
-- Evaluation date: 2026-11-23
+- Evaluation date: 2026-11-26
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -50,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 95.1% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 96.8% — baseline ran, but no comparable score was available; uplift unavailable | 94.3% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 55.0% → 100.0% (+45.0 points) | 65.0% → 100.0% (+35.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 81.3% (+31.3 points) | 62.5% → 100.0% (+37.5 points) |
-| Efficiency | 94.3% — baseline ran, but no comparable score was available; uplift unavailable | 80.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 55.0% → 100.0% (+45.0 points) | 60.0% → 100.0% (+40.0 points) |
+| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 91.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 100.0% (+50.0 points) | 62.5% → 100.0% (+37.5 points) |
+| Efficiency | 83.8% — baseline ran, but no comparable score was available; uplift unavailable | 79.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +70,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.4% → 93.3% (-5.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.5% → 93.7% (-4.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.2% → 87.5% (-0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 88.7% → 86.7% (-2.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +80,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 641,490 | 323,545 | +317,945 | +98.27% | skill 4/4; base 4/4 |
-| claude-code | doca-argus.explicit-positive.v1 | 263,199 | 71,440 | +191,759 | +268.42% | skill 1/1; base 1/1 |
-| claude-code | doca-argus.implicit-positive.v1 | 168,004 | 143,578 | +24,426 | +17.01% | skill 1/1; base 1/1 |
-| claude-code | doca-argus.implicit-positive.v2 | 174,227 | 72,023 | +102,204 | +141.90% | skill 1/1; base 1/1 |
-| claude-code | doca-argus.negative.v1 | 36,060 | 36,504 | -444 | -1.22% | skill 1/1; base 1/1 |
-| codex | All cases | 343,823 | 174,835 | +168,988 | +96.66% | skill 4/4; base 4/4 |
-| codex | doca-argus.explicit-positive.v1 | 116,865 | 80,668 | +36,197 | +44.87% | skill 1/1; base 1/1 |
-| codex | doca-argus.implicit-positive.v1 | 99,914 | 45,390 | +54,524 | +120.12% | skill 1/1; base 1/1 |
-| codex | doca-argus.implicit-positive.v2 | 92,939 | 18,105 | +74,834 | +413.33% | skill 1/1; base 1/1 |
-| codex | doca-argus.negative.v1 | 34,105 | 30,672 | +3,433 | +11.19% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 985,313 | 498,380 | +486,933 | +97.70% | skill 8/8; base 8/8 |
+| claude-code | All cases | 805,907 | 286,979 | +518,928 | +180.82% | skill 4/4; base 4/4 |
+| claude-code | doca-argus.explicit-positive.v1 | 256,951 | 71,485 | +185,466 | +259.45% | skill 1/1; base 1/1 |
+| claude-code | doca-argus.implicit-positive.v1 | 301,780 | 107,008 | +194,772 | +182.02% | skill 1/1; base 1/1 |
+| claude-code | doca-argus.implicit-positive.v2 | 211,017 | 71,965 | +139,052 | +193.22% | skill 1/1; base 1/1 |
+| claude-code | doca-argus.negative.v1 | 36,159 | 36,521 | -362 | -0.99% | skill 1/1; base 1/1 |
+| codex | All cases | 395,211 | 170,194 | +225,017 | +132.21% | skill 4/4; base 4/4 |
+| codex | doca-argus.explicit-positive.v1 | 121,089 | 81,101 | +39,988 | +49.31% | skill 1/1; base 1/1 |
+| codex | doca-argus.implicit-positive.v1 | 123,402 | 40,627 | +82,775 | +203.74% | skill 1/1; base 1/1 |
+| codex | doca-argus.implicit-positive.v2 | 116,455 | 18,135 | +98,320 | +542.16% | skill 1/1; base 1/1 |
+| codex | doca-argus.negative.v1 | 34,265 | 30,331 | +3,934 | +12.97% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,201,118 | 457,173 | +743,945 | +162.73% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

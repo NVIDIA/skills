@@ -4,7 +4,7 @@ description: Masked Auto-Encoder (MAE) for self-supervised pretraining and fine-
   them to learn visual representations; supports pretrain and finetune stages. Use when training, evaluating, exporting, or
   running inference for a TAO MAE backbone. Trigger phrases include "pretrain MAE", "self-supervised vision pretraining",
   "Masked Autoencoder", "Mask Auto-Encoder", "MAE fine-tune".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"
