@@ -1,0 +1,7 @@
+name: Sionna Bench
+product_primary: Sionna
+repo: NVlabs/sionna-bench
+description: Agentic skills for SionnaBench.
+skills:
+  - path: skills/sionna-bench-paper2sionna/
+    catalog_dir: sionna-bench-paper2sionna
