@@ -117,7 +117,7 @@ Options such as `per_prompt_pick` (turn the note off), `stage_log` (local decisi
 - Supported hosts are Claude Code, Codex, Cursor and Hermes Agent on macOS and Linux.
   This release was tested on the Claude Code, Codex and Hermes command-line hosts and in local sessions of the Claude desktop app on macOS; whether the ChatGPT desktop app (Codex) and the Cursor desktop app run the plugin's hooks is not yet confirmed.
 - Claude Code, Codex, ChatGPT, Cursor, Hermes Agent and other product names mentioned here are trademarks of their owners; this plugin is not affiliated with or endorsed by them.
-- Issues and pull requests from outside NVIDIA are not reviewed or merged at this time, as [CONTRIBUTING.md](CONTRIBUTING.md) explains.
+- Issues and pull requests from outside NVIDIA are not reviewed or merged at this time, as described in [Contributing](#contributing).
 - Report a security problem privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## For skill authors
@@ -151,7 +151,7 @@ Bundled third-party and NVIDIA components keep their own licenses, listed below;
 | Component | Path and attributed files | License expression | License file |
 |---|---|---|---|
 | Compass code | [`scripts/`](scripts/), [`scripts/lib/`](scripts/lib/), [`hooks/`](hooks/), [`hermes/__init__.py`](hermes/__init__.py), [`__init__.py`](__init__.py) | Apache-2.0 | [`LICENSE`](LICENSE) |
-| Compass documentation | [`README.md`](README.md), [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`docs/`](docs/), [`evals/`](evals/), [`assets/skill-finder-flow.svg`](assets/skill-finder-flow.svg), [`NOTICE`](NOTICE), [`cursor/commands/`](cursor/commands/), [`scripts/lib/compass/adapters/README.md`](scripts/lib/compass/adapters/README.md), [`scripts/lib/compass/routers/wsp/README.md`](scripts/lib/compass/routers/wsp/README.md) | CC-BY-4.0 AND Apache-2.0 | [`LICENSE`](LICENSE) |
+| Compass documentation | [`README.md`](README.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`docs/`](docs/), [`evals/`](evals/), [`assets/skill-finder-flow.svg`](assets/skill-finder-flow.svg), [`NOTICE`](NOTICE), [`cursor/commands/`](cursor/commands/), [`scripts/lib/compass/adapters/README.md`](scripts/lib/compass/adapters/README.md), [`scripts/lib/compass/routers/wsp/README.md`](scripts/lib/compass/routers/wsp/README.md) | CC-BY-4.0 AND Apache-2.0 | [`LICENSE`](LICENSE) |
 | Compass configuration, pins and router weights | [`scripts/data/`](scripts/data/) (all files except `corpus.json.gz` and `gate-index.json.gz`), [`scripts/lib/compass/adapters/capabilities.json`](scripts/lib/compass/adapters/capabilities.json), [`scripts/lib/compass/routers/wsp/weights/`](scripts/lib/compass/routers/wsp/weights/) | CC-BY-4.0 AND Apache-2.0 (assets under CC-BY-4.0) | [`LICENSE`](LICENSE) |
 | Bundled NVIDIA Skill Finder | [`skills/nvidia-skill-finder/`](skills/nvidia-skill-finder/) (copied unchanged from `NVIDIA/skills`) | CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0`](scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0), [`scripts/third_party/nvidia-skills/LICENSE-APACHE`](scripts/third_party/nvidia-skills/LICENSE-APACHE) |
 | NVIDIA Agent Skills catalog text | [`scripts/third_party/nvidia-skills/`](scripts/third_party/nvidia-skills/); attributed files [`scripts/data/corpus.json.gz`](scripts/data/corpus.json.gz) (skill names, descriptions and tags, no `SKILL.md` body) and [`scripts/data/gate-index.json.gz`](scripts/data/gate-index.json.gz) (keyword index, words and counts only) | CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0`](scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0), [`scripts/third_party/nvidia-skills/LICENSE-APACHE`](scripts/third_party/nvidia-skills/LICENSE-APACHE) |
@@ -166,7 +166,6 @@ The skills the note links to are not distributed with the plugin and are governe
 ## Contributing
 
 This project is currently not accepting contributions.
-See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## How this folder is built in NVIDIA/skills
 
