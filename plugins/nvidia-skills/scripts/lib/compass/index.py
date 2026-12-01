@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""Field-weighted BM25 over the pinned skill catalog (build plan package L2-T1), prebuilt at build time.
+"""Field-weighted BM25 over the pinned skill catalog, prebuilt for the release.
 
-Two corpus forms, both written by ``tools/compass/build_corpus.py``:
+Two corpus formats:
 
 ``compass-corpus/1`` (source corpus, build time only, never shipped): one record per skill with ``id``, ``name``,
 ``description``, optional ``triggers`` and ``tags``, the ``SKILL.md`` ``body`` text, ``path`` and ``sha256``.
@@ -13,9 +13,9 @@ time, ``id``, ``name``, ``description``, optional ``tags``, ``path`` and ``sha25
 body. Both carry ``digest``, the sha256 of the canonical JSON of their records (``corpus_digest``).
 
 The index is built once from the source corpus (``Index.build``) and shipped as ``data/gate-index.json.gz``
-(``index_file_bytes``); it records the shipped corpus's digest, so ``tools/compass/build_corpus.py --check`` can
-prove it matches both files. At run time ``load`` reads that file; nothing rebuilds the index, reads a body or
-writes a cache.
+(``index_file_bytes``).
+It records the shipped corpus's digest.
+The hook reads this index directly.
 
 Scoring. Three fields with fixed weights (``FIELD_WEIGHTS``): ``name``,
 ``desc`` (description, triggers and tags joined) and ``body``. Each field has

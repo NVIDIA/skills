@@ -105,8 +105,8 @@ When every listed skill is already installed, the note omits the approval and in
 - **Fails open.** On any error the hook prints `{}`, so a fault never blocks a prompt or a tool call.
 - **Small cost.** On an Apple M4 Pro Mac, the median hook run was 132 ms for a matching prompt ([measurement](docs/how-it-works.md#hooks)).
 - **Bundled Finder skill.** `skills/nvidia-skill-finder/` is a byte-identical copy of the same skill in `NVIDIA/skills`.
-  When your agent invokes it, it can look up the live catalog, recommends `npx skills add` install commands that are not pinned to the plugin's catalog commit, and asks before installing anything. <!-- rename: keep (bundled skill) -->
-- **Validation material.** The plugin's own [`evals/`](evals/) and the Finder skill's [`evals/`](skills/nvidia-skill-finder/evals/) and [`BENCHMARK.md`](skills/nvidia-skill-finder/BENCHMARK.md) ship so you can verify it; no hook reads them. <!-- rename: keep (bundled skill) -->
+  When your agent invokes it, it can look up the live catalog, recommends `npx skills add` install commands that are not pinned to the plugin's catalog commit, and asks before installing anything.
+- **Validation material.** The plugin's own [`evals/`](evals/) and the Finder skill's [`evals/`](skills/nvidia-skill-finder/evals/) and [`BENCHMARK.md`](skills/nvidia-skill-finder/BENCHMARK.md) ship so you can verify it; no hook reads them.
 - **Excluded skills.** Catalog skills whose license is not Apache-2.0 or CC-BY-4.0 are left out when the plugin is built.
 
 Options such as `per_prompt_pick` (turn the note off), `stage_log` (local decision log) and the opt-in GPU guard `gpu_guard_mode` are described in [Options](docs/how-it-works.md#options).
@@ -117,7 +117,7 @@ Options such as `per_prompt_pick` (turn the note off), `stage_log` (local decisi
 - Supported hosts are Claude Code, Codex, Cursor and Hermes Agent on macOS and Linux.
   This release was tested on the Claude Code, Codex and Hermes command-line hosts and in local sessions of the Claude desktop app on macOS; whether the ChatGPT desktop app (Codex) and the Cursor desktop app run the plugin's hooks is not yet confirmed.
 - Claude Code, Codex, ChatGPT, Cursor, Hermes Agent and other product names mentioned here are trademarks of their owners; this plugin is not affiliated with or endorsed by them.
-- Issues and pull requests from outside NVIDIA are not reviewed or merged at this time, as [CONTRIBUTING.md](CONTRIBUTING.md) explains.
+- Issues and pull requests from outside NVIDIA are not reviewed or merged at this time, as described in [Contributing](#contributing).
 - Report a security problem privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 ## For skill authors
@@ -143,38 +143,35 @@ Only skills in the pinned catalog can appear, and the note's one-line descriptio
 
 The plugin ships text and code, so it uses the NVIDIA dual license, `CC-BY-4.0 AND Apache-2.0`: the top-level [`LICENSE`](LICENSE) holds the NVIDIA dual-license preamble, the full CC-BY-4.0 text and the full Apache-2.0 text, and all five manifests declare the same two licenses: the three `plugin.json` files (Claude Code, Codex and Cursor) write `Apache-2.0 AND CC-BY-4.0`, and the two YAML files (`plugin.yaml` and `hermes/plugin.yaml`) write the same expression in the other order.
 Each Compass Python file carries the SPDX header `Apache-2.0`; the JSON hooks files cannot hold a comment and are covered by the top-level `LICENSE`.
-Compass documentation files carry no header, as OSRB section 5.5 allows, and are covered by `CC-BY-4.0 AND Apache-2.0` from the top-level `LICENSE`.
+The top-level [license](LICENSE) covers the plugin documentation under `CC-BY-4.0 AND Apache-2.0`.
 Bundled third-party and NVIDIA components keep their own licenses, listed below; [`NOTICE`](NOTICE) summarizes them with the NOTICE AND DISCLAIMER, and [`scripts/third_party/NOTICE.md`](scripts/third_party/NOTICE.md) describes what each one contributes.
 
 ### Licensing by component
 
-| Component | Path and attributed files | License expression | License file | Approval reference |
-|---|---|---|---|---|
-| Compass code | [`scripts/`](scripts/), [`scripts/lib/`](scripts/lib/), [`hooks/`](hooks/), [`hermes/__init__.py`](hermes/__init__.py), [`__init__.py`](__init__.py) | Apache-2.0 | [`LICENSE`](LICENSE) | NVBug 7128523 |
-| Compass documentation | [`README.md`](README.md), [`SECURITY.md`](SECURITY.md), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`docs/`](docs/), [`evals/`](evals/), [`assets/skill-finder-flow.svg`](assets/skill-finder-flow.svg), [`NOTICE`](NOTICE), [`cursor/commands/`](cursor/commands/), [`scripts/lib/compass/adapters/README.md`](scripts/lib/compass/adapters/README.md), [`scripts/lib/compass/routers/wsp/README.md`](scripts/lib/compass/routers/wsp/README.md) | CC-BY-4.0 AND Apache-2.0 | [`LICENSE`](LICENSE) | NVBug 7128523 |
-| Compass configuration, pins and router weights | [`scripts/data/`](scripts/data/) (all files except `corpus.json.gz` and `gate-index.json.gz`), [`scripts/lib/compass/adapters/capabilities.json`](scripts/lib/compass/adapters/capabilities.json), [`scripts/lib/compass/routers/wsp/weights/`](scripts/lib/compass/routers/wsp/weights/) | CC-BY-4.0 AND Apache-2.0 (assets under CC-BY-4.0) | [`LICENSE`](LICENSE) | NVBug 7128523 |
-| Bundled NVIDIA Skill Finder | [`skills/nvidia-skill-finder/`](skills/nvidia-skill-finder/) <!-- rename: keep (bundled skill) --> (copied unchanged from `NVIDIA/skills`) | CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0`](scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0), [`scripts/third_party/nvidia-skills/LICENSE-APACHE`](scripts/third_party/nvidia-skills/LICENSE-APACHE) | NVBug 6010580 (approved) |
-| NVIDIA Agent Skills catalog text | [`scripts/third_party/nvidia-skills/`](scripts/third_party/nvidia-skills/); attributed files [`scripts/data/corpus.json.gz`](scripts/data/corpus.json.gz) (skill names, descriptions and tags, no `SKILL.md` body) and [`scripts/data/gate-index.json.gz`](scripts/data/gate-index.json.gz) (keyword index, words and counts only) | CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0`](scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0), [`scripts/third_party/nvidia-skills/LICENSE-APACHE`](scripts/third_party/nvidia-skills/LICENSE-APACHE) | NVBug 6010580 (approved) |
-| potion-base-8M (model-derived embedding table) | [`scripts/third_party/potion-base-8M/`](scripts/third_party/potion-base-8M/); attributed files [`scripts/lib/compass/routers/embed/table.dat`](scripts/lib/compass/routers/embed/table.dat), [`scripts/lib/compass/routers/embed/vocab.dat`](scripts/lib/compass/routers/embed/vocab.dat) | MIT | [`scripts/third_party/potion-base-8M/LICENSE`](scripts/third_party/potion-base-8M/LICENSE) | NVBug 7128523 |
-| bge-base-en-v1.5 (WordPiece vocabulary) | [`scripts/third_party/bge-base-en-v1.5/`](scripts/third_party/bge-base-en-v1.5/); attributed file [`scripts/lib/compass/routers/embed/vocab.dat`](scripts/lib/compass/routers/embed/vocab.dat) | MIT | [`scripts/third_party/bge-base-en-v1.5/LICENSE`](scripts/third_party/bge-base-en-v1.5/LICENSE) | NVBug 7128523 |
-| Skill embeddings and router index | [`scripts/lib/compass/routers/embed/skills.dat`](scripts/lib/compass/routers/embed/skills.dat), [`scripts/lib/compass/routers/embed/skills.json`](scripts/lib/compass/routers/embed/skills.json), [`scripts/lib/compass/routers/wsp/index.dat`](scripts/lib/compass/routers/wsp/index.dat); built from the potion-base-8M table and the NVIDIA Agent Skills text | Inputs: MIT, and CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/potion-base-8M/LICENSE`](scripts/third_party/potion-base-8M/LICENSE), [`scripts/third_party/nvidia-skills/`](scripts/third_party/nvidia-skills/) | NVBug 7128523 |
-| Marketplace packaging | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json), [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json), [`plugin.yaml`](plugin.yaml), [`hermes/plugin.yaml`](hermes/plugin.yaml) | `Apache-2.0 AND CC-BY-4.0`, declared in each manifest (the YAML files write `CC-BY-4.0 AND Apache-2.0`, the same expression in the other order) | [`LICENSE`](LICENSE) | NVBug 7058823 |
-| NVIDIA logo and banner | [`assets/nvidia.png`](assets/nvidia.png), [`assets/banner.png`](assets/banner.png) | NVIDIA trademarks; not licensed under CC-BY-4.0 or Apache-2.0 | None | None |
+| Component | Path and attributed files | License expression | License file |
+|---|---|---|---|
+| Compass code | [`scripts/`](scripts/), [`scripts/lib/`](scripts/lib/), [`hooks/`](hooks/), [`hermes/__init__.py`](hermes/__init__.py), [`__init__.py`](__init__.py) | Apache-2.0 | [`LICENSE`](LICENSE) |
+| Compass documentation | [`README.md`](README.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md), [`docs/`](docs/), [`evals/`](evals/), [`assets/skill-finder-flow.svg`](assets/skill-finder-flow.svg), [`NOTICE`](NOTICE), [`cursor/commands/`](cursor/commands/), [`scripts/lib/compass/adapters/README.md`](scripts/lib/compass/adapters/README.md), [`scripts/lib/compass/routers/wsp/README.md`](scripts/lib/compass/routers/wsp/README.md) | CC-BY-4.0 AND Apache-2.0 | [`LICENSE`](LICENSE) |
+| Compass configuration, pins and router weights | [`scripts/data/`](scripts/data/) (all files except `corpus.json.gz` and `gate-index.json.gz`), [`scripts/lib/compass/adapters/capabilities.json`](scripts/lib/compass/adapters/capabilities.json), [`scripts/lib/compass/routers/wsp/weights/`](scripts/lib/compass/routers/wsp/weights/) | CC-BY-4.0 AND Apache-2.0 (assets under CC-BY-4.0) | [`LICENSE`](LICENSE) |
+| Bundled NVIDIA Skill Finder | [`skills/nvidia-skill-finder/`](skills/nvidia-skill-finder/) (copied unchanged from `NVIDIA/skills`) | CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0`](scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0), [`scripts/third_party/nvidia-skills/LICENSE-APACHE`](scripts/third_party/nvidia-skills/LICENSE-APACHE) |
+| NVIDIA Agent Skills catalog text | [`scripts/third_party/nvidia-skills/`](scripts/third_party/nvidia-skills/); attributed files [`scripts/data/corpus.json.gz`](scripts/data/corpus.json.gz) (skill names, descriptions and tags, no `SKILL.md` body) and [`scripts/data/gate-index.json.gz`](scripts/data/gate-index.json.gz) (keyword index, words and counts only) | CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0`](scripts/third_party/nvidia-skills/LICENSE-CC-BY-4.0), [`scripts/third_party/nvidia-skills/LICENSE-APACHE`](scripts/third_party/nvidia-skills/LICENSE-APACHE) |
+| potion-base-8M (model-derived embedding table) | [`scripts/third_party/potion-base-8M/`](scripts/third_party/potion-base-8M/); attributed files [`scripts/lib/compass/routers/embed/table.dat`](scripts/lib/compass/routers/embed/table.dat), [`scripts/lib/compass/routers/embed/vocab.dat`](scripts/lib/compass/routers/embed/vocab.dat) | MIT | [`scripts/third_party/potion-base-8M/LICENSE`](scripts/third_party/potion-base-8M/LICENSE) |
+| bge-base-en-v1.5 (WordPiece vocabulary) | [`scripts/third_party/bge-base-en-v1.5/`](scripts/third_party/bge-base-en-v1.5/); attributed file [`scripts/lib/compass/routers/embed/vocab.dat`](scripts/lib/compass/routers/embed/vocab.dat) | MIT | [`scripts/third_party/bge-base-en-v1.5/LICENSE`](scripts/third_party/bge-base-en-v1.5/LICENSE) |
+| Skill embeddings and router index | [`scripts/lib/compass/routers/embed/skills.dat`](scripts/lib/compass/routers/embed/skills.dat), [`scripts/lib/compass/routers/embed/skills.json`](scripts/lib/compass/routers/embed/skills.json), [`scripts/lib/compass/routers/wsp/index.dat`](scripts/lib/compass/routers/wsp/index.dat); built from the potion-base-8M table and the NVIDIA Agent Skills text | Inputs: MIT, and CC-BY-4.0 AND Apache-2.0 | [`scripts/third_party/potion-base-8M/LICENSE`](scripts/third_party/potion-base-8M/LICENSE), [`scripts/third_party/nvidia-skills/`](scripts/third_party/nvidia-skills/) |
+| Marketplace packaging | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json), [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json), [`plugin.yaml`](plugin.yaml), [`hermes/plugin.yaml`](hermes/plugin.yaml) | `Apache-2.0 AND CC-BY-4.0`, declared in each manifest (the YAML files write `CC-BY-4.0 AND Apache-2.0`, the same expression in the other order) | [`LICENSE`](LICENSE) |
+| NVIDIA logo and banner | [`assets/nvidia.png`](assets/nvidia.png), [`assets/banner.png`](assets/banner.png) | NVIDIA trademarks; not licensed under CC-BY-4.0 or Apache-2.0 | None |
 
 The skills the note links to are not distributed with the plugin and are governed by their own terms (see the notice above).
 
 ## Contributing
 
 This project is currently not accepting contributions.
-See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-<!-- generated by tools/prepare_public_pr.py: folder layout -->
 ## How this folder is built in NVIDIA/skills
 
 `.github/scripts/build-plugins.sh` regenerates `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
 `.cursor-plugin/plugin.json` and `skills/nvidia-skill-finder/` from `plugins.d/nvidia-skills.yml` and the canonical `skills/nvidia-skill-finder/`.
 This plugin has no root `plugin.json` (`agent_plugin: false`), because Codex loads no plugin hooks when one is present.
-Every other file here (hooks, scripts, docs, `hermes/`, `cursor/`, this README) is maintained in the plugin's release
-repository and copied in with each release.
+The release also includes the hooks, scripts, documentation and host-specific files in this directory.
 `evals/config.json`, the evaluation run configuration, is kept in this repository.
-`plugin-card.md`, `plugin.oms.sig` and `BENCHMARK.md` are attached by NVSkills CI.
+The release includes a [plugin card](plugin-card.md), a [signature](plugin.oms.sig) and a [benchmark report](BENCHMARK.md).

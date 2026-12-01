@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The Skill Finder note: a ranked list of NVIDIA skills that may be relevant to the current prompt.
 
-Plugin 0.3.7 (Product Legal review, Nov 24 2026) replaced the two v1 hint texts with a ranked recommendation
-note:
+Example note:
 
     NVIDIA Skill Finder: these NVIDIA skills may be relevant to this prompt (ranked by match):
     1. <name>: <one-line description>. <pinned GitHub link>
@@ -34,15 +33,14 @@ confirm, and installs into ``$HERMES_HOME/skills``. That command takes the catal
 ``[installed]`` marks a skill whose ``<root>/<name>/SKILL.md`` or ``<root>/<id>/SKILL.md`` exists in one of the
 host's skill folders (``installed_roots``); the check is a read-only ``stat``.
 Only skills in the bundled corpus can be listed; a skill whose license is not Apache-2.0 or CC-BY-4.0 is left out
-of the corpus, and of every other plugin file, when the plugin is built (``tools/compass/excluded-skills.json`` in
-the source repository), so an id the corpus lacks is skipped and the next candidate moves up.
+of the corpus, so an id the corpus lacks is skipped and the next candidate moves up.
 
-The ``hint_style`` values ``ask-finder`` and ``shortlist-top3`` (and their v0.1.1 aliases) are still accepted so
-existing configurations keep working; since 0.3.7 both render this note.
+The ``hint_style`` values ``ask-finder`` and ``shortlist-top3`` (and their aliases) are still accepted so
+existing configurations keep working. Both render this note.
 
 Public API:
     STYLES, ALIASES, ASK_FINDER, SHORTLIST_TOP3, MAX_CANDIDATES, HEADER, SKILLS_CLI_AGENT
-    canonical_style(value) -> value      a v0.1.1 alias mapped to its v0.2.0 name; anything else unchanged
+    canonical_style(value) -> value      an alias mapped to its canonical name; anything else unchanged
     effective_style(cfg) -> str          router-config hint_style, overridden by the userConfig option hint_style
     catalog_pin() -> dict                data/catalog.pin.json (commit, skills_path, skills_cli_version)
     skill_link(skill_id, pin) -> str     the pinned GitHub tree link of one skill (its folder id)
@@ -88,7 +86,7 @@ __all__ = ["STYLES", "ALIASES", "ASK_FINDER", "SHORTLIST_TOP3", "MAX_CANDIDATES"
 ASK_FINDER = "ask-finder"
 SHORTLIST_TOP3 = "shortlist-top3"
 STYLES = (ASK_FINDER, SHORTLIST_TOP3)
-ALIASES = {"finder": ASK_FINDER, "finder-top3": SHORTLIST_TOP3}  # v0.1.1 names, accepted since v0.2.0
+ALIASES = {"finder": ASK_FINDER, "finder-top3": SHORTLIST_TOP3}  # legacy option names
 CURSOR_STYLE_OPTION_ENV = "CURSOR_PLUGIN_OPTION_HINT_STYLE"
 STYLE_OPTION_ENV = "CLAUDE_PLUGIN_OPTION_HINT_STYLE"  # userConfig hint_style; Codex hooks inherit it from the environment
 MAX_CANDIDATES = 3
@@ -103,7 +101,7 @@ CATALOG_REPO = "NVIDIA/skills"
 
 HEADER = "NVIDIA Skill Finder: these NVIDIA skills may be relevant to this prompt (ranked by match):"
 INSTALLED_MARK = "[installed]"
-# A statement of the approval rule, not a call to action (Legal 0.3.7: the note gives no instruction).
+# A statement of the approval rule, not a call to action.
 CONSENT = "These are recommendations only; installing one needs the user's explicit approval."
 _CODEX_APPROVAL_QUESTION = (
     'Approval question immediately after the command in the reply, even when the user only asks to see it: '
@@ -142,14 +140,14 @@ _EXTRA_HOME_ROOTS = {
 
 
 def canonical_style(value):
-    """The v0.2.0 name for a v0.1.1 alias (``finder``, ``finder-top3``); any other value is returned unchanged."""
+    """The canonical name for an alias (``finder``, ``finder-top3``); any other value is returned unchanged."""
     return ALIASES.get(value, value) if isinstance(value, str) else value
 
 
 def effective_style(cfg, *, data_dir=None, agent=None, env=None):
     """``hint_style`` from router-config.json, replaced by an env option (the host adapter's option prefixes, then ``config.json`` where the host reads one) when that names a v1 style.
 
-    All sources accept the v0.1.1 aliases and return the canonical name.
+    All sources accept the aliases and return the canonical name.
     Only the v1 styles can be chosen by an option; ``"config"`` defers explicitly to ``router-config.json``.
     ``env`` is the mapping holding the option variables (default ``os.environ``)."""
     prefixes, reads_file = hookio.option_sources(agent)

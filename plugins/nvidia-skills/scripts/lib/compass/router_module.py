@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Loader and validator for the per-prompt router module in ``gate-config.json`` ``v2_module.router_module_dir``.
 
-The module is a directory holding ``router.py`` whose ``route(prompt)`` follows the contract in
-``experiments/wsp-router/SPEC.md`` section 3:
+The module is a directory holding ``router.py`` whose ``route(prompt)`` returns:
 
     route(prompt: str) -> {"skills": [{"id": str, "score": float, "reason": str}], "abstain": bool}
 
@@ -11,9 +10,7 @@ with at most 3 skills in descending score and ``abstain`` true exactly when ``sk
 The module loads its own artifacts relative to its own file and must not print to stdout,
 because stdout carries the hook's JSON output.
 
-Since 0.3.7 the relevance gate (``gate._v2_signal``) loads the module for every prompt it scores while
-``v2.enabled`` is true; ``router-config.json`` ``"router"`` is read only by the legacy BM25 pick in
-``tools/compass/compass_legacy/``.
+The relevance gate loads the module for each prompt it scores when ``v2.enabled`` is true.
 ``pick()`` imports and calls the module in a daemon thread bounded by ``budget_ms`` and validates
 the result. Every failure raises ``Fallback`` with a short ``kind``; the gate records ``v2:<kind>`` in
 ``degraded_reasons`` and loses only the v2 signal, so without v2 skills there is no note.
@@ -70,7 +67,7 @@ def _load(path: Path):
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     # The plugin folder may be read-only or shared; importing the router and anything it imports
-    # must not write __pycache__ beside it (SPEC C4), so bytecode writing is off for this import.
+    # must not write __pycache__ beside it, so bytecode writing is off for this import.
     previous = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     try:
@@ -186,7 +183,7 @@ def pick(prompt: str, cfg: dict, plugin_root: Path, known_ids, now) -> list:
     start = now()
     _guard_stdout("compass-router-module")
     # A router may import its helpers lazily on the first route call, after _load has restored the
-    # flag; bytecode stays off for the whole hook process so nothing lands beside the plugin (C4).
+    # flag; bytecode stays off for the whole hook process so nothing lands beside the plugin.
     sys.dont_write_bytecode = True
     worker = threading.Thread(target=work, name="compass-router-module", daemon=True)
     worker.start()

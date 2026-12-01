@@ -261,5 +261,3 @@ def score_all(qvec: list[float]) -> list[tuple[float, str]]:
     out = [(s * sum(map(mul, qvec, r)), i) for i, r, s in zip(ids, rows, sc)]
     out.sort(key=lambda t: (-t[0], t[1]))
     return out
-# The offline index writer (write_skills) lives only in experiments/wsp-router/embed/embed.py: the shipped plugin
-# reads skills.dat and never writes its own files at runtime.

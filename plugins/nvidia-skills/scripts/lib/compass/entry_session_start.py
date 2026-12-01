@@ -1,26 +1,21 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""SessionStart plumbing hook (build plan S-T3; the L1 primer text was dropped Nov 5).
+"""SessionStart plumbing hook.
 
-Sources `resume` and `compact` return {} and do nothing else (compass v1: the hook never runs
-again for a resumed or compacted session; the Claude Code and Codex hooks files match `resume` and `compact` only so the probe below can run), except that
-a session with no stored GPU probe result is probed once, so a session a host reports as a resume under a new
-session id still gives its guard a result.
+After housekeeping, a resumed or compacted session runs a GPU probe if its session ID has no stored result.
+The hook returns an empty response for these events.
 
-Nothing is downloaded and nothing is created under the user's cwd (compass v1 removed the <cwd>/.claude/skills step and,
-with the early return, the compact reset of L2's injected set).
+The hook uses the plugin's data folder for state and runs without downloads.
 
 Every source first runs ``session.sweep`` on the plugin's own data folder: session folders nothing changed in for
 24 hours are removed (never the starting session's), so the skill names a session suggested do not outlive it, and a
-0.3.6 ``prompt_claims`` map is dropped from every remaining ``state.json``.  While the stage log is off, the sweep
+legacy ``prompt_claims`` map is dropped from every remaining ``state.json``.  While the stage log is off, the sweep
 also deletes ``pick.json`` and ``picks.jsonl`` from every remaining folder, the starting session's included, and a
-``digest.key`` left by 0.3.6 is deleted unless a ``stage-log.jsonl`` is still in the data folder
+leftover ``digest.key`` is deleted unless a ``stage-log.jsonl`` is still in the data folder
 (``stage_log.remove_unused_key``).  No host's hooks file registers a session-end event in this release, so this
 age-based sweep is how a finished session's folder goes away.
 
 Steps for the other sources, each guarded on its own so one failure never skips the others:
-    (Plugin 0.3.7 removed the revocation sweep with the install path: the plugin never installs, copies, downloads
-    or removes a skill, so it never writes into a skills folder.)
     1. GPU probe for this session (gpu_probe.probe_session: nvidia-smi once with a 2 s timeout, stored in
        <data>/sessions/<id>/gpu-probe.json; not stored when the host sent no session id).  A timeout or
        a failed query adds ``gpu_probe_timeout`` or ``gpu_probe_failed`` and is stored as unknown.
@@ -30,7 +25,7 @@ Steps for the other sources, each guarded on its own so one failure never skips 
 
 Output: one ``reload_skills`` effect, which the Claude Code adapter renders as
     {"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}
-with no additionalContext; the Codex adapter renders it as {} (issue B3) and Cursor as {}.
+with no additionalContext; the Codex adapter renders it as {} and Cursor as {}.
 
 Public API:
     main(stdin_obj) -> dict              never raises.
