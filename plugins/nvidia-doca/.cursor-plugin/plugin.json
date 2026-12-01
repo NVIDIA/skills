@@ -15,9 +15,9 @@
     "acceleration"
   ],
   "license": "Apache-2.0 AND CC-BY-4.0",
-  "logo": "assets/doca.svg",
+  "logo": "assets/nvidia.png",
   "name": "nvidia-doca",
   "repository": "https://github.com/NVIDIA-DOCA/doca-skills",
   "skills": "./skills/",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

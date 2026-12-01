@@ -26,12 +26,13 @@ metadata:
     - caps
     - tools
 compatibility: >
-  Requires DOCA SDK ≥ 2.6.0 installed at /opt/mellanox/doca on Linux
-  (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU or ConnectX
-  NIC; runs identically on the host or on the BlueField Arm side.
-  Invokes /opt/mellanox/doca/tools/doca_caps and reads `pkg-config
-  doca-common` to confirm the install. The validation steps require a
-  live DOCA install.
+  Requires DOCA SDK ≥ 2.6.0 (a local install at /opt/mellanox/doca, the
+  NGC DOCA container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04
+  or RHEL/SLES) with a BlueField DPU or ConnectX NIC; runs identically on
+  the host or on the BlueField Arm side. Invokes
+  /opt/mellanox/doca/tools/doca_caps and reads `pkg-config doca-common`
+  to confirm the install. The validation steps require a live DOCA
+  install.
 ---
 
 # DOCA Capabilities Print Tool (`doca_caps`)

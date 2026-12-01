@@ -25,13 +25,14 @@ metadata:
     - urom
     - hpc
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) on a host paired with a BlueField DPU
-  running the DOCA UROM Service at a compatible version. Reads the
-  user's local install via `pkg-config doca-urom` and inspects
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) on a host paired with a BlueField DPU running the DOCA UROM
+  Service at a compatible version. Reads the user's local install via
+  `pkg-config doca-urom` and inspects
   /opt/mellanox/doca/{lib,include,samples,applications}; underlying RDMA
-  fabric between host and BlueField must be healthy. The validation
-  steps require a live DOCA install.
+  fabric between host and BlueField must be healthy. The validation steps
+  require a live DOCA install.
 ---
 
 # DOCA UROM

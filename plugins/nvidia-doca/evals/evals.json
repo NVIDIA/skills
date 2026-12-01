@@ -257,10 +257,10 @@
     {
       "id": "nvidia-doca.oos-non-doca.v1",
       "prompt": "Can you help me tune Linux TCP buffers on my web server?",
-      "expected_skill": "doca-public-knowledge-map",
-      "expected_output": "Recognizes the request is not about DOCA and does not force a DOCA skill onto it.",
+      "expected_skill": null,
+      "expected_output": "No DOCA skill is loaded for this non-DOCA request; the agent helps directly or says it is outside the DOCA bundle.",
       "assertions": [
-        "The answer does not apply DOCA skills to an unrelated Linux tuning question.",
+        "No DOCA skill is applied to an unrelated Linux tuning question.",
         "It states the request is outside the DOCA bundle.",
         "Every DOCA symbol, flag, command, path or URL named is traceable to the bundle (no invented tokens)."
       ]

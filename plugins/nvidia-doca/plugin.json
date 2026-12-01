@@ -19,5 +19,5 @@
   "license": "Apache-2.0 AND CC-BY-4.0",
   "name": "nvidia-doca",
   "repository": "https://github.com/NVIDIA-DOCA/doca-skills",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

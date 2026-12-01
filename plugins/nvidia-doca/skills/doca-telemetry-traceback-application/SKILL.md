@@ -27,12 +27,13 @@ metadata:
     - traceback
     - monitoring
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux with a
-  BlueField DPU or ConnectX NIC, plus root privileges to access
-  hardware-level telemetry data. The application is distributed as
-  source code and must be compiled before execution; the source is
-  located at /opt/mellanox/doca/applications/telemetry/traceback/.
-  Validation steps require a live DOCA install.
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux with a BlueField DPU or
+  ConnectX NIC, plus root privileges to access hardware-level telemetry
+  data. The application is distributed as source code and must be
+  compiled before execution; the source is located at
+  /opt/mellanox/doca/applications/telemetry/traceback/. Validation steps
+  require a live DOCA install.
 ---
 
 # DOCA Telemetry Traceback Application

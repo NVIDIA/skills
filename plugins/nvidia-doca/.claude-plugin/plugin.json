@@ -6,6 +6,7 @@
   "description": "NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices.",
   "displayName": "NVIDIA DOCA",
   "homepage": "https://github.com/NVIDIA-DOCA/doca-skills",
+  "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "nvidia",
     "doca",
@@ -21,5 +22,5 @@
   "skills": [
     "./skills/"
   ],
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

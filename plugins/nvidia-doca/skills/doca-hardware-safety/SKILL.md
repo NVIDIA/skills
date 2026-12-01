@@ -1,22 +1,7 @@
 ---
 license: Apache-2.0
 name: doca-hardware-safety
-description: >
-  Use this skill whenever the agent is about to recommend or apply a
-  change that touches DPU / NIC hardware state on a live system —
-  mlxconfig firmware-parameter write, NIC firmware burn, BFB reflash,
-  NIC ↔ DPU mode flip, SR-IOV or device-emulation slot enable, kernel
-  boot-parameter change (IOMMU, hugepages, VFIO), PCIe rebind / rescan /
-  link-state flip, BlueField cold reboot, or remediation of a BlueField
-  thermal shutdown. Wrap the change in
-  pre-flight inventory, OOB reachability, a maintenance window, replica
-  rehearsal, and rollback. Trigger on implicit phrasing: "flip BlueField
-  mode over SSH", "enable SR-IOV and reboot", "burned firmware but
-  mlxconfig shows old value", "BlueField thermal shutdown". Not for
-  read-only inventory or version queries (doca-version, doca-caps). Refuse
-  orientation (doca-public-knowledge-map), install or env debug
-  (doca-setup), and program-side debug (doca-debug,
-  doca-programming-guide).
+description: "Use this skill whenever the agent is about to recommend or apply a change that touches DPU / NIC hardware state on a live system — mlxconfig firmware-parameter write, NIC firmware burn, BFB reflash, NIC ↔ DPU mode flip, SR-IOV or device-emulation slot enable, kernel boot-parameter change (IOMMU, hugepages, VFIO), PCIe rebind / rescan / link-state flip, BlueField cold reboot, or remediation of a BlueField thermal shutdown. Wrap the change in pre-flight inventory, OOB reachability, a maintenance window, replica rehearsal, and rollback. Trigger on implicit phrasing: \"flip BlueField mode over SSH\", \"enable SR-IOV and reboot\", \"change an mlxconfig setting\", \"flash new NIC firmware\", \"burned firmware but mlxconfig shows old value\", \"BlueField thermal shutdown\". Not for read-only inventory or version queries (doca-version, doca-caps). Refuse orientation (doca-public-knowledge-map), install or env debug (doca-setup), and program-side debug (doca-debug, doca-programming-guide).\n"
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
