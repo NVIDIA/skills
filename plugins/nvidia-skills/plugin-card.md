@@ -1,236 +1,186 @@
 # NVIDIA Skill Finder Plugin
 
 ## Description:
+NVIDIA Skills recommends relevant NVIDIA skills through local prompt matching and live catalog discovery, with optional GPU-library guidance and human-confirmed skill installation.
 
-NVIDIA Skill Finder recommends relevant NVIDIA skills for a developer’s current task and provides an on-demand workflow to discover and install them with user approval.
+Commercial, research or demonstration readiness: not established from the supplied package.
 
-This plugin is ready for commercial and non-commercial use.
-
-This plugin is ready for external use.
+This plugin is ready for external use
 
 ## Owner:
-
 NVIDIA
 
 ### License/Terms of Use:
-
-**Package license:** CC-BY-4.0 AND Apache-2.0.
+[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) AND [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en)
 
 ## Use Case:
-
-Developers use this plugin to find NVIDIA skills for GPU computing, AI frameworks, infrastructure and deployment tasks. Local hooks recommend relevant skills from a pinned catalog; the bundled Finder skill supports live catalog searches and user-approved installation.
+Helps coding-agent users discover and install relevant NVIDIA skills for GPU acceleration, AI, data workflows, robotics and simulation, with local contextual recommendations and optional CPU-to-GPU library guidance.
 
 ### Compatible Agents:
-
-| Agent | Upstream documented test version(s) | Compatibility basis |
-| --- | --- | --- |
-| Claude Code | 2.1.325 | Host adapter and upstream documentation |
-| Codex | 0.171.0, 0.171.0-alpha.13, 0.167.0-alpha.4.1 | Host adapter and upstream documentation |
-| Cursor | 3.29.15 | Host adapter and upstream documentation |
-| Devin | 3000.14.30821 | Host adapter and upstream documentation |
-| Hermes | 0.23.3 | Host adapter and upstream documentation |
-| OpenClaw | 2026.11.6 | Host adapter and upstream documentation |
-| Pi | 1.6.0 | Host adapter and upstream documentation |
-
-These versions describe upstream testing, not minimum supported versions or independent compatibility checks. The evaluation harness is identified under Testing Completed.
+Declared integrations: Claude Code, Codex, Cursor, and Hermes Agent. See the installation guide for host and platform limitations.
 
 ### Release Management:
-
-| Channel | Location | Release date / status |
-| --- | --- | --- |
-| Directory package | Not available | Version 2.0.0; public release date and distribution URL are not supplied |
+**Release URL:** [Plugin](./)
 
 ### Deployment Geography for Use:
-
-Global, as declared by the bundled skill. A separate plugin-level geography declaration is not supplied.
+Global
 
 ## Plugin Package:
-
-**Package format:** Directory containing host manifests and adapters for Claude Code, Codex, Cursor, Devin, Hermes, OpenClaw and Pi.
-
-**Manifest locations:** `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `.devin-plugin/plugin.json`, `hermes/plugin.yaml`, `openclaw/openclaw.plugin.json`, `pi/package.json`.
-
-**Package unit:** Directory.
-
-**Client extension namespaces:** None declared.
-
-**Directory layout** (companion files are abbreviated):
-
-```text
+**Package Format:** Claude Code plugin, Codex plugin, Cursor plugin, Hermes Agent plugin
+**Manifest Location(s):** .claude-plugin/plugin.json; .codex-plugin/plugin.json; .cursor-plugin/plugin.json; plugin.yaml; hermes/plugin.yaml
+**Package Unit:** Directory
+**Client Extension Namespace(s):** Not established from the supplied package.
+**Directory Layout:**
+```
 nvidia-skills/
 ├── .claude-plugin/
 ├── .codex-plugin/
 ├── .cursor-plugin/
-├── .devin-plugin/
-├── skills/<skill>/
+├── assets/
+├── cursor/
+├── docs/
+├── evals/
+├── hermes/
 ├── hooks/
 ├── scripts/
-│   ├── data/
-│   ├── lib/
-│   └── third_party/
-├── cursor/
-├── hermes/
-├── openclaw/
-├── pi/
-├── evals/
-├── LICENSE
-├── NOTICE
-└── README.md
+├── skills/  # 1 skill; listed below
+└── …  # Other package files
 ```
 
 ## Plugin Components:
 
-**Agents:** None declared. **MCP servers:** None declared. One skill is bundled; catalog entries describe additional skills without bundling their full instructions.
+**Agents:** None declared. **MCP servers:** None declared.
 
 ### Skills:
-
-| Skill name | Verified |
-| --- | --- |
-| nvidia-skill-finder | N/A |
-
-**Skill Location:** Not available.
+| Skill | Verified |
+|---|---|
+| nvidia-skill-finder | [Verified](./skills/nvidia-skill-finder/skill-card.md) |
 
 ### Hooks:
-
-| Event / adapter | Behavior |
-| --- | --- |
-| Session start | Initializes private local state, removes stale sessions and optionally probes GPU availability |
-| Prompt submission | Reads the current prompt and recommends relevant skills using bundled catalog data and local routing assets |
-| Pre-tool guard | Optionally advises against or blocks narrowly matched CPU substitute commands when the GPU guard is enabled |
-| Cursor / Devin post-tool delivery | Delivers a queued recommendation through the host’s tool-result mechanism |
-| Hermes, OpenClaw and Pi adapters | Translate the routing and guard behavior into the host’s integration points |
-
-Hooks do not make network requests, install skills or modify project directories. They may update plugin-owned local state. The GPU guard is disabled by default. Hook failures are designed to leave the host task running.
+| Hook | Trigger Event | What It Executes | Blocks or Modifies Agent Action |
+|---|---|---|---|
+| beforeSubmitPrompt handler 1.1 (hooks/cursor-hooks.json) | beforeSubmitPrompt | python3 -B "${CURSOR_PLUGIN_ROOT}/scripts/launch.py" --host cursor --schema 1 prompt | Defaults to enabled prompt matching and queues relevant recommendations for one-time delivery after the first tool result, rather than injecting prompt-time context. Missing prompt, session or turn identifiers prevents a note; it never blocks submission. |
+| postToolUse handler 1.1 (hooks/cursor-hooks.json) | postToolUse | python3 -B "${CURSOR_PLUGIN_ROOT}/scripts/launch.py" --host cursor --schema 1 post_tool | After tool use, consumes matching queued guard advice and the turn's recommendation note once, injecting pending text into tool-result context. Without a session identifier or pending text it has no effect; it reads no prompt or chat history. |
+| postToolUseFailure handler 1.1 (hooks/cursor-hooks.json) | postToolUseFailure | python3 -B "${CURSOR_PLUGIN_ROOT}/scripts/launch.py" --host cursor --schema 1 post_tool | After tool failure, uses the same handler to deliver matching queued guard advice and the turn's recommendation once. Requires a session identifier and pending text; tool failure does not prevent delivery, and no prompt or chat history is read. |
+| PreToolUse handler 1.1 (hooks/codex-hooks.json) | PreToolUse | python3 -B "${PLUGIN_ROOT}/scripts/launch.py" --host codex --schema 1 guard | Before Bash, Write or Edit, runs an off-by-default GPU guard. Advice is once per library; refusal requires a prior GPU recommendation, detected GPU and no known-small exemption, capped at two per library per session. Unknown modes advise; errors fail open and host permissions remain controlling. |
+| preToolUse handler 1.1 (hooks/cursor-hooks.json) | preToolUse | python3 -B "${CURSOR_PLUGIN_ROOT}/scripts/launch.py" --host cursor --schema 1 guard | Before Shell, Bash or edit calls, runs the off-by-default GPU guard. Refusal requires a prior GPU recommendation, detected GPU and no known-small exemption, capped at two per library per session; advice queues for the matching tool result. Unknown modes advise and errors fail open. |
+| PreToolUse handler 1.1 (hooks/hooks.json) | PreToolUse | python3 -B "${CLAUDE_PLUGIN_ROOT}/scripts/launch.py" --host claude-code --schema 1 guard | Before Bash, Write or Edit, runs the off-by-default GPU guard. Advice adds once-per-library context; refusal requires a prior GPU recommendation, detected GPU and no known-small exemption, capped at two per library per session. Unknown modes advise; errors fail open and it never grants permission. |
+| SessionStart handler 1.1 (hooks/codex-hooks.json) | SessionStart | python3 -B "${PLUGIN_ROOT}/scripts/launch.py" --host codex --schema 1 session_start | Sweeps session folders inactive for 24 hours except the starting session, and probes local GPU information once with a two-second timeout even with the guard off. Logging is optional; resume and compact only add a missing probe after housekeeping. Codex renders the reload request as empty output. |
+| sessionStart handler 1.1 (hooks/cursor-hooks.json) | sessionStart | python3 -B "${CURSOR_PLUGIN_ROOT}/scripts/launch.py" --host cursor --schema 1 session_start | Sweeps inactive session data except the starting session and runs a local two-second GPU probe even with the guard off. Logging is optional; resume and compact perform housekeeping and only a missing probe. Cursor returns empty startup context and requests no skill rescan or download. |
+| SessionStart handler 1.1 (hooks/hooks.json) | SessionStart | python3 -B "${CLAUDE_PLUGIN_ROOT}/scripts/launch.py" --host claude-code --schema 1 session_start | Sweeps session folders inactive for 24 hours except the starting session, runs a two-second local GPU probe even with the guard off, and optionally logs metadata. Normal starts request skill reload without context; resume and compact stop after housekeeping and any missing probe. No workspace installation occurs. |
+| UserPromptSubmit handler 1.1 (hooks/codex-hooks.json) | UserPromptSubmit | python3 -B "${PLUGIN_ROOT}/scripts/launch.py" --host codex --schema 1 prompt | Enabled by default, locally routes only the current prompt and adds relevant recommendations as model context without blocking submission. No match leaves the turn unchanged; per_prompt_pick=false suppresses notes. Missing skills trigger install guidance and a human-confirmation question, not execution. |
+| UserPromptSubmit handler 1.1 (hooks/hooks.json) | UserPromptSubmit | python3 -B "${CLAUDE_PLUGIN_ROOT}/scripts/launch.py" --host claude-code --schema 1 prompt | Enabled by default, locally routes the current prompt and adds relevant recommendations as model context, leaving unmatched turns unchanged. Removes complete host reminder blocks before matching; per_prompt_pick=false suppresses notes. It never blocks submission or runs installation commands; missing skills trigger human-confirmation guidance. |
+| Hermes session start | on_session_start | hermes/__init__.py → scripts/launch.py (session_start) | Performs session cleanup and GPU probing; errors fail open. |
+| Hermes prompt processing | pre_llm_call | hermes/__init__.py → scripts/launch.py (prompt) | Adds skill recommendations to model context; does not install skills. |
+| Hermes tool guard | pre_tool_call | hermes/__init__.py → scripts/launch.py (guard) | Optional GPU guard, disabled by default. Refuse mode can block tool calls; advisory text is not delivered on Hermes. Errors fail open. |
 
 ### Commands, Rules, and Other Client-Specific Components:
-
-Cursor provides `/compass-last` and `/compass-config`. The optional Codex hook-trust helper updates host configuration only when the user explicitly invokes it. Host manifests and adapters connect the same local recommendation behavior to each client.
+Cursor provides `/compass-last` and `/compass-config`. Optional helpers inspect the installation and manage Codex hook trust when explicitly invoked.
 
 ### Bundled Dependencies:
-
-The package contains Python routing code, a pinned NVIDIA skills catalog, lexical and model-derived routing assets, and license notices. The catalog pin references NVIDIA/skills commit `a79ed3dca393fd894ddfb907f4b5e70a4098ec80`; recommendations can lag later upstream additions. The optional installation workflow specifies `skills` CLI 1.9.0.
+Hooks use Python's standard library, bundled code, catalog indexes, vocabulary, embeddings and weights. The GPU probe optionally uses nvidia-smi. Separate discovery workflows use npx or Hermes plus curl and jq or Python shell filters; Hermes source filtering needs version 0.22 or a documented fallback.
 
 ## Requirements / Dependencies:
+Requires API Key or External Credential: No plugin-specific credential is required for hook processing.
+Credential Type(s): None for hooks; host or external-service authentication depends on the selected workflow.
+Credential Supplied By: User or host administrator, when required.
 
-**Requires API key or external credential:** Local hooks require no external credential. The agent host needs its own model access; live catalog or installation workflows may require user-supplied network or repository credentials.
+Do not include secrets in prompts/logs/output or in the package (`plugin.json`, `mcp.json`, headers, env); use least-privilege credentials; rotate keys as appropriate.
 
-**Credential supplied by:** The user or host administrator for the chosen service. The plugin does not supply credentials.
-
-**Runtime environment:** The package README declares Python 3.9 or later with the standard library for Claude Code, Codex and Cursor hooks on macOS or Linux. Native Windows hooks are a no-op; a suitable Linux environment is required for those integrations. OpenClaw declares Node.js `>=24.16.0 <25 || >=26.1.0`. The Pi adapter targets Pi 1.6.0. Live `skills` CLI workflows need Node.js/npm and Git.
-
-**Network access required:** None for automatic recommendation hooks. Explicit Finder workflows can query NVIDIA skills, GitHub and NVIDIA Build, and download user-selected skills or CLI packages. Production egress policy depends on the selected workflow.
-
-**Subprocess execution:** Local hook launchers execute Python; optional GPU probing invokes `nvidia-smi`. User-approved discovery or installation may execute Git, npm/npx and the `skills` CLI with the host’s permissions.
-
-**Filesystem read:** Bundled catalog and routing assets, the current prompt passed by the host, and plugin-owned configuration/state. Hooks do not inspect conversation transcripts.
-
-**Filesystem write:** Plugin-owned data directories and short-lived session state. The optional trust helper changes host configuration on explicit invocation. Separately approved skill installation writes to the selected host skill directory.
+**Runtime Environment:** Hooks require local Python 3.9 or later on macOS or Linux and POSIX file locks; no GPU is required. Hermes uses its own interpreter, with the documented Hermes 0.19.0 runtime requiring Python 3.11–3.13. Workflows using `npx` require Node.js/npm; repository-clone workflows also require Git.
+**Network Access Required:** Packaged hooks make no network requests or telemetry transmissions. Agent-invoked discovery accesses live catalogs, can search the broader skill ecosystem, and downloads CLI packages or skills through external tooling. A configurable replacement router executes Python, so the packaged router's local-only behavior does not establish a restriction on replacements.
+**Subprocess Execution:** Each hook starts Python; session start launches nvidia-smi without a shell, capturing output with a two-second timeout when available. Optional diagnostics launch Codex app-server. Agent-invoked discovery runs CLI and shell pipelines, and human-confirmed installation can execute downloaded package tooling.
+**File System Access:** Hooks normally write only plugin data, with an earlier-folder migration exception. Optional guard reads inspect contained working-directory files; installation can write project, global-agent or Hermes-profile skill storage, while user-run trust helpers modify Codex configuration and uninstall workflows can remove code and data.
 
 ## Capability and Permission Summary:
+**Operations Allowed:**
 
-**Declared operations:** Recommend skills, search catalogs when explicitly invoked, and guide user-approved installation. Optional GPU guards inspect selected tool calls and can deny a narrowly matched CPU substitute command in supported hosts.
+| Operation | Scope |
+|---|---|
+| Create | Creates plugin configuration, session state, GPU records, locks, queued context and optional logs. Migration copies earlier data and leaves a marker. Human-confirmed installation creates project, global-agent or Hermes-profile skills; user-run helpers add Codex hook-trust entries. |
+| Read | Reads current prompts, hook metadata, catalog artifacts, configuration, session state and installed-skill existence, not chat history. Optional detection reads contained Python or requirements files and referenced file sizes. Diagnostics read host settings and trust; discovery retrieves live catalog metadata and skill cards. |
+| Update | Updates plugin options, session recommendations, advice queues, counters, optional logs and plugin-owned directory permissions. Conditional migration copies earlier data and writes a marker. User-run trust helpers replace Codex hook-trust tables; instructions require human confirmation before modifying skills or agent capabilities. |
+| Delete | Session start recursively removes inactive session folders older than 24 hours, excluding the starting session, and removes obsolete state and disabled-log pick records. Log rotation drops older copies. Explicit reset, trust-removal and uninstall workflows delete configuration, hook-trust entries, plugin code or data. |
+| Execute | Runs Python hooks, a local GPU probe and a configurable Python router module. Optional diagnostics start Codex app-server; user-run helpers modify trust. Discovery executes external CLI and shell workflows, including unpinned npx listing; skill installation requires human confirmation. |
+| Search | Locally ranks the pinned NVIDIA skill catalog using keyword and semantic scoring, returning up to three suggestions. Discovery can query the live catalog, inspect skill identifiers and search the broader skill ecosystem when no strong NVIDIA match exists. |
+| Web Search | Supports targeted live skill-catalog lookup through GitHub or skill tooling; general-purpose web search is not established. |
 
-**Operation scope:** The current developer task, the pinned catalog and plugin-owned state; live Finder workflows additionally use the chosen remote catalog and installation directory.
-
-**Changes host agent autonomy:** Yes. Event hooks inject recommendations into agent context, and an enabled GPU guard can affect tool execution. These integrations grant no additional operating-system privileges.
-
-**Autonomy effect:** Recommendations can influence skill selection and subsequent tool use. A skill installation remains subject to user approval and the host’s permission policy.
-
-**Configured / component-declared operation lower bound:** Read and execute locally, plus write access to plugin-owned state. The explicit installation workflow additionally needs network access and writes to the selected skill directory.
+**Changes Host Agent Autonomy:** Automatic hooks match current prompts, perform session-start cleanup and GPU probing, and optionally inspect tool calls. Recommendations default to enabled and the GPU guard defaults to off; Cursor delivers queued context after tool results. Discovery also permits implicit invocation, but installation requires human confirmation.
 
 ## Known Technical Limitations:
-
-- Local routing can abstain or recommend an unsuitable skill; catalog metadata and pinned contents can become outdated.
-- Hooks recommend catalog entries; they do not install or load the recommended skill automatically.
-- Host adapters differ in event timing and context delivery. Evaluation of the bundled skill does not establish native hook behavior across all seven hosts.
-- The GPU guard is optional and recognizes a limited set of commands; it is not an operating-system security boundary.
-- Session cleanup occurs on a later session-start event after 24 hours of inactivity; host event availability can delay removal.
+Automatic suggestions exclude additions after the catalog pin; live discovery can access newer material. Cursor requires a tool result and its agent CLI does not run the prompt hook. Codex Cloud lacks local hooks and its IDE extension lacks plugins; native Windows lacks required POSIX locking. The guard is bypassable and Hermes does not deliver the optional GPU guard's advisory text; routing truncates long prompts.
 
 ## Known Risks and Mitigations:
+Risk: Skills and tool descriptions bundled in a plugin can introduce incorrect, misleading, or malicious guidance into the agent's context.
+Mitigation: Review and scan the plugin and every component before deployment.
 
-| Risk | Mitigation |
-| --- | --- |
-| Incorrect routing or skill instructions can influence agent decisions. | Review the recommendation and selected skill; retain host approval and sandbox controls. |
-| Live catalogs and downloaded skills contain external material. | Check source, version, license and requested permissions before installation. |
-| Prompt-derived local state or optional diagnostics can expose task context. | Use private plugin data directories, keep diagnostic logging disabled when unnecessary and apply local retention controls. |
-| Optional guards or host integration failures can interrupt or fail to constrain a workflow. | Use host-native permissions and test the relevant adapter; do not rely on a recommendation hook as the sole security control. |
+Risk: MCP servers and hooks can execute code and reach external systems with the user's or agent's authority.
+Mitigation: Hooks never execute the install line or grant tool permission; installation instructions require human confirmation, although npx examples suppress terminal confirmation. The opt-in guard fails open, permits workarounds, and caps refusals at two per library per session rather than providing a security boundary.
+
+Risk: Upstream catalog descriptions enter model context and can contain hidden instructions. Explicit discovery can download and execute an unpinned skills CLI, and live installations can differ from the pinned hook catalog; retrieved skills have separate terms.
+Mitigation: Hooks use a bundled pinned catalog, retrieve no skills, and limit suggestions to three shortened descriptions. Installation instructions require human confirmation and retain host tool permissions; these instructions do not establish enforcement against embedded catalog instructions.
 
 ## Disable and Revoke:
+Documented controls disable Claude Code or Hermes plugins, pause Cursor through plugin settings, or disable Codex's three hooks. Recommendation and guard options disable only their respective features, not session probing or cleanup; remove saved Codex hook trust separately before uninstalling.
 
-**Disable / uninstall:** Use the consuming host’s plugin controls. Where manually enabled, remove Codex hook trust with the supplied helper and remove manual adapter links. Disabling the plugin does not uninstall skills installed separately or undo their effects. Remove plugin-owned data separately when appropriate.
+The hooks hold no plugin-specific credentials. Revoke any host or external-service credentials through their issuer.
 
-**Revoke credentials:** Revoke any repository, model or service credentials through their issuer. Local recommendation hooks have no plugin-specific credential to revoke.
-
-**Measured time to effect:** Not measured (target: 300 seconds or less).
+Measured Time to Effect: Not measured (target ≤ 300 s)
 
 ## Data Flow and Security:
+**Logging and Traceability:** Local decision logging defaults to off and can be enabled by option or environment variable. Records contain decisions, candidates, scores and keyed prompt digests, never prompt text; logs and the digest key use mode 0600. Logs rotate at 16 MiB with two retained copies.
+**Data Persisted by Plugin (PLUGIN_DATA or equivalent):** Stores configuration, GPU probe results, suggested names, guard counters and pending context locally; delivered context is removed. Suggested names are capped at 50 per session. Optional logging adds pick records and keyed prompt digests, not prompt text; session deletion occurs at a later session start after 24 hours of inactivity.
+**Data Sent to External Services:** Hooks process current prompts, configuration and GPU information locally without network requests or telemetry; optional decision logs remain local and omit prompt text. Agent-invoked discovery sends catalog, search and installation requests through external tooling and retrieves metadata, CLI packages and skills; exact request payloads and all downstream destinations are not established.
 
-**Logging and traceability:** Core stage logging is off by default and records keyed digests rather than prompt text. Optional host-adapter payload diagnostics can include prompt text; keep those disabled unless needed and secure their output. Host agent output and external workflow logs follow the host’s own settings.
+**Database Name:** None; plugin state is stored in local files.
+**Database Type**
+**☐ Commercial**
+**☐ Confidential**
+**☐ Internal**
+**☐ Open-Source**
+**☐ Proprietary**
+**☐ Public**
+**☐ Regulated**
+**☑ None**
 
-**Persisted data:** Private local configuration, session metadata, suggested skill names and optional GPU probe results. Cursor also queues current-turn recommendation text until tool-result delivery. Session state is eligible for cleanup after 24 hours of inactivity at the next applicable session-start event.
+**Security Controls**
+Documents private directory and log permissions, safe session identifiers, contained file reads, and host-controlled tool permissions. Codex requires human confirmation of hook trust; Hermes filters child environments. Directory protection has a source-level caveat: a refused data directory can still reach some state consumers.
 
-**Data sent to external services:** Automatic hooks send none. Explicit Finder searches and installations contact the chosen catalogs and package sources. Agent/model prompt handling follows the selected host configuration.
+**Exposure to Threats**
+**☑ External API/Connector/Service**
+**☐ Internal API/Connector/Service**
+**☐ Agent-to-Agent Inbound**
+**☑ Unattended / Scheduled Execution**
 
-**Database name:** No plugin-managed database is declared.
+Automatic execution consists of host event hooks; no separate scheduler is declared.
 
-**Database type:** Local files rather than a database service.
-
-**Authorization / human approval:** The Finder workflow requests approval before installing a skill. Manual host trust and configuration changes require explicit invocation. Effective command, network and filesystem authority remains governed by the host.
-
-**Security controls:** Private data directories use mode 0700 and the local HMAC key uses mode 0600. Local state handling includes checks against unsafe directories and links. Hooks do not grant privileges; host permissions and egress policy remain necessary.
-
-**Exposure categories:**
-
-- [x] External API/connector/service — explicit catalog queries and user-approved downloads.
-- [ ] Internal API/connector/service — none required by the plugin.
-- [ ] Agent-to-agent inbound — none declared.
-- [x] Unattended / scheduled execution — automatic host event hooks; no separate background service declared.
+**Exceptions:** Not established from the supplied package.
 
 ## Testing Completed:
+**☑ Plugin Static Analysis / Scan**
+**☐ MCP Server Security Review**
+**☐ Dependency / SBOM Review**
+**☐ Network Security**
+**☐ Product Security**
 
-Summary of completed captures and recorded measurements.
+Evaluation: Self-assessed; partially completed; Codex 0.160.1; 32 tasks; 32 with-plugin attempts; 32 baseline attempts. Completed captures: 30 with plugin and 23 without plugin.
 
-**Validation finding review:** The selected review records 0 blocking findings and a maximum severity of Medium.
+Measured quality: PASS — 95.95/100 on recorded, applicable measurements. Average paired score lift: +9.75 points.
 
-**Evaluation:** Executed on November 27, 2026, using NeMo Gym 0.7.0 in Linux ARM64 Docker containers with concurrency 30. The evaluated scope was the plugin’s bundled skills, covering NVIDIA workflow routing, catalog discovery, installation guidance and abstention on unrelated requests.
+Two with-plugin attempts had runtime errors; one additional attempt completed execution with incomplete grading. Evaluation covered the bundled skill; hooks and native plugin loading were not evaluated.
 
-| Agent harness | Configured model | Completed captures with plugin | Completed captures without plugin |
-| --- | --- | --- | --- |
-| Codex 0.160.1 | openai/openai/gpt-6.1-sol | 30 | 23 |
-
-**Recorded with-plugin measurements:**
-
-| Dimension | Score | Measured observations |
-| --- | --- | --- |
-| Runtime security | 100.00/100 | 22 |
-| Correctness | 94.44/100 | 30 |
-| Discoverability | 100.00/100 | 30 |
-| Effectiveness | 90.91/100 | 22 |
-| Efficiency | 94.41/100 | 29 |
-
-**Measured quality verdict:** PASS — **95.95/100**, calculated from the recorded, applicable measurements above.
-
-**Measured baseline comparison:**
-
-| Comparable dimension | Without plugin | With plugin | Change | Matched task pairs |
-| --- | --- | --- | --- | --- |
-| Runtime security | 100.00/100 | 100.00/100 | +0.00 points | 13 |
-| Correctness | 66.67/100 | 92.42/100 | +25.76 points | 22 |
-| Efficiency | 90.96/100 | 94.44/100 | +3.48 points | 22 |
-| Average lift | | | **+9.75 points — PASS** | |
-
-Each comparison uses the same matched task pairs for both variants. Paired means can differ from the with-plugin means above, which use all recorded applicable measurements.
+[Benchmark results](./BENCHMARK.md)
 
 ## Plugin Version(s):
-
-**Version (manifest):** `2.0.0`.
+**Version:** 2.0.0
+**Signing Identifier:** Not recorded for this generated card.
+**Content Digest:** N/A
+**Signature / Provenance:** Whole-plugin signature file: [plugin.oms.sig](./plugin.oms.sig).
 
 ## Reference(s):
-
-Not available.
+- [Plugin](./)
 
 ## Ethical Considerations:
+NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications.  Developers should work with their internal team to ensure this plugin meets requirements for the relevant industry and use case and addresses unforeseen product misuse.
 
-NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. Developers should work with their internal team to ensure this plugin meets requirements for the relevant industry and use case and addresses unforeseen product misuse.
-
-Please report security vulnerabilities through the [NVIDIA Vulnerability Disclosure Program](https://app.intigriti.com/programs/nvidia/nvidiavdp/detail).
+Please report quality, risk, security vulnerabilities or AI Concerns through the applicable NVIDIA support channel; the supplied package specifically directs security vulnerabilities privately to NVIDIA's Vulnerability Disclosure Program or PSIRT, not public issues, and asks that credentials and confidential prompts be omitted.
