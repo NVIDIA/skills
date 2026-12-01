@@ -4837,6 +4837,18 @@
       }
     },
     {
+      "path": "skills/skillevaluator",
+      "name": "skillevaluator",
+      "description": "Run and interpret SkillEvaluator for agent skills. Use for any skill benchmark or eval - validating or scoring a SKILL.md, writing evals.json test cases or evals config, explaining benchmark reports, verdicts and exit codes, or gating skills in CI.",
+      "metadata": {
+        "product.primary": "SkillEvaluator",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "agentic-ai",
+        "audience": "developer,ai_engineer,ml_engineer,devops_engineer,platform_engineer",
+        "discovery.activity_tags": "evaluate,benchmark,validate,test,configure"
+      }
+    },
+    {
       "path": "skills/tao-analyze-changenet-rca",
       "name": "tao-analyze-changenet-rca",
       "description": "Performs deep Root Cause Analysis (RCA) on NVIDIA TAO Visual ChangeNet classification experiments with image-evidence-driven investigation. Use when analyzing ChangeNet model failures, investigating poor recall / FAR / PASS-NO_PASS metrics, auditing visual inspection pipeline quality, or running an RCA report for an AOI defect-detection model. Trigger phrases include \"RCA on my ChangeNet model\", \"why is my AOI model failing\", \"audit ChangeNet predictions\", \"investigate FAR regressions\", \"root cause analysis on visual-changenet\".",
