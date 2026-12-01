@@ -22,13 +22,13 @@ metadata:
     - bench
     - perf
 compatibility: >
-  Requires DOCA SDK ≥ 2.7.0 installed at /opt/mellanox/doca on Linux
-  (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU or ConnectX NIC
-  attached and the `doca_bench` binary present at
-  /opt/mellanox/doca/tools/doca_bench. Companion app must run on the far
-  side for remote-memory / RDMA / Eth scenarios; host and BlueField-Arm
-  execution both supported. The validation steps require a live DOCA
-  install.
+  Requires DOCA SDK ≥ 2.7.0 (a local install at /opt/mellanox/doca, the
+  NGC DOCA container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04
+  or RHEL/SLES) with a BlueField DPU or ConnectX NIC attached and the
+  `doca_bench` binary present at /opt/mellanox/doca/tools/doca_bench.
+  Companion app must run on the far side for remote-memory / RDMA / Eth
+  scenarios; host and BlueField-Arm execution both supported. The
+  validation steps require a live DOCA install.
 ---
 
 # DOCA Bench (`doca_bench`)

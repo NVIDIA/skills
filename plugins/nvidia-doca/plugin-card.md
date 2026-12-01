@@ -209,7 +209,7 @@ Evaluation: Self-assessed; completed; 24 tasks; 48 with-plugin attempts; 48 base
 [Benchmark results](./BENCHMARK.md)
 
 ## Plugin Version(s):
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Signing Identifier:** Not recorded for this generated card.
 **Content Digest:** N/A
 **Signature / Provenance:** Whole-plugin signature file: [plugin.oms.sig](./plugin.oms.sig).

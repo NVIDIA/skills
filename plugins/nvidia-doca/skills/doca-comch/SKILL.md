@@ -26,14 +26,14 @@ metadata:
     - comch
     - comm-channel
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux
-  (Ubuntu 22.04/24.04 or RHEL/SLES) on a host + BlueField pair
-  (the Comch channel runs over the RoCE/IB protocol, not the
-  TCP/IP stack). On the user's DOCA host, reads the user's
-  local install via `pkg-config doca-comch` (legacy
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) on a host + BlueField pair (the Comch channel runs over the
+  RoCE/IB protocol, not the TCP/IP stack). On the user's DOCA host, reads
+  the user's local install via `pkg-config doca-comch` (legacy
   `doca-comm-channel` on installs <2.5) and inspects
-  /opt/mellanox/doca/{lib,include,samples,applications}.
-  The validation steps require a live DOCA install.
+  /opt/mellanox/doca/{lib,include,samples,applications}. The validation
+  steps require a live DOCA install.
 ---
 
 # DOCA Comch

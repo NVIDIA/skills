@@ -11,8 +11,8 @@
       "Interactive",
       "Write"
     ],
-    "category": "Coding",
-    "composerIcon": "./assets/doca.svg",
+    "category": "Developer Tools",
+    "composerIcon": "./assets/nvidia.png",
     "defaultPrompt": [
       "Help me verify my DOCA installation and choose the right starting workflow.",
       "Guide me from a shipped DOCA sample to a safe, verifiable application change.",
@@ -20,9 +20,13 @@
     ],
     "developerName": "NVIDIA",
     "displayName": "NVIDIA DOCA",
-    "logo": "./assets/doca.svg",
+    "logo": "./assets/nvidia.png",
     "longDescription": "A complete, signed collection of NVIDIA DOCA skills covering setup, programming, libraries, services, tools, deployment, hardware safety, versioning, and debugging.",
-    "shortDescription": "Build and operate DOCA applications with verified workflows."
+    "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-center/",
+    "shortDescription": "BlueField and DOCA workflows",
+    "supportURL": "https://github.com/NVIDIA-DOCA/doca-skills/issues",
+    "termsOfServiceURL": "https://developer.nvidia.com/legal/terms",
+    "websiteURL": "https://build.nvidia.com/skills/"
   },
   "keywords": [
     "nvidia",
@@ -37,5 +41,5 @@
   "name": "nvidia-doca",
   "repository": "https://github.com/NVIDIA-DOCA/doca-skills",
   "skills": "./skills/",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

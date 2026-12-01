@@ -5,7 +5,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bb9acb16b299884a248095b9070b54b4afbdd5d85f56f8c2314c448b3dbce741"
+          "content": "ca7bd36592b947f2a32a83c20bc3519052d61a77d99377284020108cd1865e6f"
         }
       ],
       "name": "doca-bare-metal-deployment",
@@ -16,13 +16,13 @@
         }
       ],
       "type": "data",
-      "version": "bb9acb16b299"
+      "version": "ca7bd36592b9"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2cb9636cd66727305f858c717e188c77413c48d3e2f03d53e6af097d7edd5610"
+          "content": "0748b57e0ccc3881a30c8340e7ee6e63ad318289dfe01ca4e6943854463d1108"
         }
       ],
       "name": "doca-bf3-deployment",
@@ -33,7 +33,7 @@
         }
       ],
       "type": "data",
-      "version": "2cb9636cd667"
+      "version": "0748b57e0ccc"
     },
     {
       "hashes": [
@@ -73,7 +73,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b2e9a33e140aeb5812360342c62d43e74f4f829ed4693dc0b43fb166d9da14fc"
+          "content": "d463c7cd6da35551170a616f39c7815ed500cb03510bb0f00780cf43a535e388"
         }
       ],
       "name": "doca-debug",
@@ -84,13 +84,13 @@
         }
       ],
       "type": "data",
-      "version": "b2e9a33e140a"
+      "version": "d463c7cd6da3"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2f83c648b8b990d28e3c12ae7f6f2edd3092b172b57c949c33d3c131f5150890"
+          "content": "548700c9e66751da5dec838e8a8a43808e1088e65c3d34f342bce25d756d729b"
         }
       ],
       "name": "doca-hardware-safety",
@@ -101,13 +101,13 @@
         }
       ],
       "type": "data",
-      "version": "2f83c648b8b9"
+      "version": "548700c9e667"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "186c936b9ea1bd7235f56ed31f13cf8a1e68dff7f6947e22f943622af1dead10"
+          "content": "c889baa20aee032fe64a918cfef454957c25be156dd661e4299d483ae95e99c9"
         }
       ],
       "name": "doca-programming-guide",
@@ -118,13 +118,13 @@
         }
       ],
       "type": "data",
-      "version": "186c936b9ea1"
+      "version": "c889baa20aee"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "017e799fd1c2745a1d4a955c67489e8906886fdaa5fed1728bafd83aae3388a7"
+          "content": "574cd25b5870583ae7054398db96d56ea7e5b9c670767da3dbb6410c6d6733a6"
         }
       ],
       "name": "doca-public-knowledge-map",
@@ -135,13 +135,13 @@
         }
       ],
       "type": "data",
-      "version": "017e799fd1c2"
+      "version": "574cd25b5870"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "36b850e5465a5bf4547c9738af775236d16d21502ff3c59f3c40fe05aff9a74d"
+          "content": "e890f226add9a79c0db8ab027badc50cdc6c6a7df07764f634bb1ad778630ddd"
         }
       ],
       "name": "doca-setup",
@@ -152,7 +152,7 @@
         }
       ],
       "type": "data",
-      "version": "36b850e5465a"
+      "version": "e890f226add9"
     },
     {
       "hashes": [
@@ -192,7 +192,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "d38431c6480f52596aa1a6783090658e2a88ff00d915dab4b66556c526340b0f"
+          "content": "7830aa38d2f527e8bd58492addc8e2d2735ac8faed68dde8b8cd18f4fcace6f0"
         }
       ],
       "name": "doca-version",
@@ -203,13 +203,13 @@
         }
       ],
       "type": "data",
-      "version": "d38431c6480f"
+      "version": "7830aa38d2f5"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a6931ad8df29f49f8f89585622ba5cbf2c1c52e8f7131e9f18ed879dd139ad6d"
+          "content": "cd8fe9277cb6d67023826c54cd7ca7b4c0d6ee3ad1b6b75a1480b3fcad1c24e8"
         }
       ],
       "name": "doca-aes-gcm",
@@ -220,13 +220,13 @@
         }
       ],
       "type": "data",
-      "version": "a6931ad8df29"
+      "version": "cd8fe9277cb6"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "51f3d4448b37b5fa357c7470dfad18daa0385b750d1c26496899549769bdec8c"
+          "content": "f23bdeee04f6330f172abf6559815a98966ab0a98e013e9b9bda76ead7b0fd61"
         }
       ],
       "name": "doca-argp",
@@ -237,13 +237,13 @@
         }
       ],
       "type": "data",
-      "version": "51f3d4448b37"
+      "version": "f23bdeee04f6"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "47737c58a8e86b47b4f988dd37115915fb6b761c1564d83c65926aca8e658216"
+          "content": "84e0b9b65e9813c919f2325fa841bac4276ae6391658095b24bfe1d85c450ed3"
         }
       ],
       "name": "doca-comch",
@@ -254,13 +254,13 @@
         }
       ],
       "type": "data",
-      "version": "47737c58a8e8"
+      "version": "84e0b9b65e98"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7835f951c6b25a121fc7524217ebd23b4b36e3f204b55358eedbe565458bbc18"
+          "content": "0ba304c283c47912d816f9b36628ff074999658fc8203776f341f816b6363704"
         }
       ],
       "name": "doca-common",
@@ -271,13 +271,13 @@
         }
       ],
       "type": "data",
-      "version": "7835f951c6b2"
+      "version": "0ba304c283c4"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "0c48974932a2e692121bada4ec8fe7a3510ae72e475f68fddef660cbbe220bd8"
+          "content": "1c62921e771cc3862581eceb9fcabc5e2647e976af67a16d2b1462eb844cf4ab"
         }
       ],
       "name": "doca-compress",
@@ -288,13 +288,13 @@
         }
       ],
       "type": "data",
-      "version": "0c48974932a2"
+      "version": "1c62921e771c"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8eb61fa885dfdcf50f5473f53648d818aefc39a8cac4ca376649fdf6a1f3a6fb"
+          "content": "ee720cfe21d65b6004aa5e8c88921b7c07e17995072a4144efe522c32f1aa796"
         }
       ],
       "name": "doca-devemu",
@@ -305,13 +305,13 @@
         }
       ],
       "type": "data",
-      "version": "8eb61fa885df"
+      "version": "ee720cfe21d6"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b7f98d4f98ebe9ec97af2721158ff53dcc067dc4d66d0e2f81f412896d9088f6"
+          "content": "828c0ff2929ea62837798100e5277544065fbc536faf0e620a3f3391f4b29535"
         }
       ],
       "name": "doca-dma",
@@ -322,13 +322,13 @@
         }
       ],
       "type": "data",
-      "version": "b7f98d4f98eb"
+      "version": "828c0ff2929e"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "dbede3d754fe0dcfda63f9c026636e67fe074e63b0c134f67f27dc41b159dc10"
+          "content": "d6280dad4a736bfccda0b4847854b047b62a139e980936ee8777fcf0892a46ff"
         }
       ],
       "name": "doca-dpa",
@@ -339,13 +339,13 @@
         }
       ],
       "type": "data",
-      "version": "dbede3d754fe"
+      "version": "d6280dad4a73"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "50502aa87cfaf4058f021aec5e58a8fce4cf9b766f396801b76be9a6589c9ae8"
+          "content": "622c2ebc3ec453f040e446c41edf2d92d7682426a2952ac937ddf36f73814246"
         }
       ],
       "name": "doca-dpdk-bridge",
@@ -356,13 +356,13 @@
         }
       ],
       "type": "data",
-      "version": "50502aa87cfa"
+      "version": "622c2ebc3ec4"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1136db7865efb9337210cce07076b6e5b43024b2231be75f46016e3d26278380"
+          "content": "08b7cefd74db1c1060daec3d5816ac246aeb21833f019ce27c0cdd32eb05ce77"
         }
       ],
       "name": "doca-erasure-coding",
@@ -373,13 +373,13 @@
         }
       ],
       "type": "data",
-      "version": "1136db7865ef"
+      "version": "08b7cefd74db"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f73a13cbf7d5988cfa0da657910afc0659c3d2304b94711640671fa088166358"
+          "content": "d6a99e269caa0bec4c0d53b1fd19e2ea1b932d819b34f70e1f6cda81f582a1f6"
         }
       ],
       "name": "doca-eth",
@@ -390,13 +390,13 @@
         }
       ],
       "type": "data",
-      "version": "f73a13cbf7d5"
+      "version": "d6a99e269caa"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "175e7ef30b79a614299cc8bc3d5d87514efcab394dbbabdbbfc0ce33abc5d132"
+          "content": "51cb3d861ac3b023cac05e526685e6b0b71179c5617e74f5d90ae6c2cef234ac"
         }
       ],
       "name": "doca-flow",
@@ -407,13 +407,13 @@
         }
       ],
       "type": "data",
-      "version": "175e7ef30b79"
+      "version": "51cb3d861ac3"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "176631d1c9988b0c03e4cc9071dad1b85a0dfbb4574925d3aa37620d841b5960"
+          "content": "645b46465c9a4d909e651b1220238a3c010f0b9dac47d0a8b90a4a97d1b710df"
         }
       ],
       "name": "doca-gpunetio",
@@ -424,7 +424,7 @@
         }
       ],
       "type": "data",
-      "version": "176631d1c998"
+      "version": "645b46465c9a"
     },
     {
       "hashes": [
@@ -481,7 +481,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b8be0de62785cf33fac8b015aec41f75b718bef2dac0abd3fe667ea6f22291cc"
+          "content": "1f29efa289681ac132edb49463894d510258aa113c58ab318e4cc83cfdf094d3"
         }
       ],
       "name": "doca-rmax",
@@ -492,13 +492,13 @@
         }
       ],
       "type": "data",
-      "version": "b8be0de62785"
+      "version": "1f29efa28968"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "1324cd0063aa676253006bca8f7c05cab83d0ca9ef3eeabedf3d6e2b253337c2"
+          "content": "d19d88cf18a27c5a26ba22df786b6448a0a2845a6715d363c9a0b6ee582203d3"
         }
       ],
       "name": "doca-sha",
@@ -509,13 +509,13 @@
         }
       ],
       "type": "data",
-      "version": "1324cd0063aa"
+      "version": "d19d88cf18a2"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "37f4e9d625466fca4e3b4631baf66b3162c5594d70cf8f63955fc4a75a66b786"
+          "content": "2609406533c3fe9e47a2dd62ae8a75ee5ffca4d9c86334c89d397dd235a2ada2"
         }
       ],
       "name": "doca-sta",
@@ -526,13 +526,13 @@
         }
       ],
       "type": "data",
-      "version": "37f4e9d62546"
+      "version": "2609406533c3"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c6af335a4a61c058b75544c05eb4e505a42ed1d97f31e99fa04072a35ad42d23"
+          "content": "97dcfa98edf375139d6e10114c849d0353a0930b83d01113dc1a98cd2881d6a2"
         }
       ],
       "name": "doca-telemetry",
@@ -543,13 +543,13 @@
         }
       ],
       "type": "data",
-      "version": "c6af335a4a61"
+      "version": "97dcfa98edf3"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a8c58ba573fe533fd868f687648f616d69d4c08dbe478e5b12ceec5779304fa0"
+          "content": "e1629de4791f68104e3aa84054cd25a4ff77499ceea19862fd871ea0a0a8121b"
         }
       ],
       "name": "doca-telemetry-exporter",
@@ -560,13 +560,13 @@
         }
       ],
       "type": "data",
-      "version": "a8c58ba573fe"
+      "version": "e1629de4791f"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "92e180904a5415bb19715cf99665717000bde75fb29996284997768356868296"
+          "content": "1fe806c7903cb18f9d59ee3119fb9c72c7910142c01ce35d065aa73871d71bfd"
         }
       ],
       "name": "doca-urom",
@@ -577,13 +577,13 @@
         }
       ],
       "type": "data",
-      "version": "92e180904a54"
+      "version": "1fe806c7903c"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b0123b01959268694de20f0dc52f8b104b12530430d14c2e2600436f406f42af"
+          "content": "4bb536cb46b3b4174f7aae7c5becf88baee369150874185d11697446c3215f37"
         }
       ],
       "name": "doca-verbs",
@@ -594,7 +594,7 @@
         }
       ],
       "type": "data",
-      "version": "b0123b019592"
+      "version": "4bb536cb46b3"
     },
     {
       "hashes": [
@@ -634,7 +634,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "e4fb0fba4493654c49d5d4e05ec84e1066df5fe473fc164660f990f633e1a7a8"
+          "content": "9dcf4c2eb707e6c8ef934c210e780f0824798c38ceac60d586fa1deb0cc1a196"
         }
       ],
       "name": "doca-dts",
@@ -645,7 +645,7 @@
         }
       ],
       "type": "data",
-      "version": "e4fb0fba4493"
+      "version": "9dcf4c2eb707"
     },
     {
       "hashes": [
@@ -685,7 +685,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "530838d4d3f5858eb821b3e909f3d5463d90eedb5bd867a334bd740eb73895e3"
+          "content": "572c3d6e54de677a0666e1697371264574c4ad2a73f07a580246dea5b3548699"
         }
       ],
       "name": "doca-bench",
@@ -696,13 +696,13 @@
         }
       ],
       "type": "data",
-      "version": "530838d4d3f5"
+      "version": "572c3d6e54de"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8f648b92f6d11f4742cf95ede03fac708c362dda502f4cc69f11d6ec8106d7a8"
+          "content": "a99012c5c504a5430dca69bf9d7af1571fa5014d64d09be153e8ca2eef50599a"
         }
       ],
       "name": "doca-caps",
@@ -713,13 +713,13 @@
         }
       ],
       "type": "data",
-      "version": "8f648b92f6d1"
+      "version": "a99012c5c504"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "bffbbe1d2b63f50de49d062e9e392bab12883df5a591e864b247856ad3c64630"
+          "content": "1dccdb13c11c7bd74018dcbaa62ca80a6cd570c0cd502862c8e5f49a71a35525"
         }
       ],
       "name": "doca-comm-channel-admin",
@@ -730,13 +730,13 @@
         }
       ],
       "type": "data",
-      "version": "bffbbe1d2b63"
+      "version": "1dccdb13c11c"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5ab41c2623f04ba880fbcbccfe025b877da787f0bd1492546763bcfff2810590"
+          "content": "63159fade522ed9de3f7084c0d3e2bb36d8da7f9ab49787c111aaa799355bc18"
         }
       ],
       "name": "doca-flow-tune",
@@ -747,7 +747,7 @@
         }
       ],
       "type": "data",
-      "version": "5ab41c2623f0"
+      "version": "63159fade522"
     },
     {
       "hashes": [
@@ -838,7 +838,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "03986a0509620053fded096e4697227286fdd6df8b20b7ee88f812b5a29a72b6"
+          "content": "2cb945083097a287ac7ddcc1e83f9b0d5ad2aad508b98a6ceea8710c6c08386a"
         }
       ],
       "name": "doca-socket-relay",
@@ -849,13 +849,13 @@
         }
       ],
       "type": "data",
-      "version": "03986a050962"
+      "version": "2cb945083097"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "38c01e6cbedd4ba075487708e362177c77db4fae0349b17f4cd2ca91078135ab"
+          "content": "f7ae0baf1effa5f4d8cdf8be68035bb18d64e2c331f21609add0ccad6d16fcc6"
         }
       ],
       "name": "doca-spcx-cc",
@@ -866,13 +866,13 @@
         }
       ],
       "type": "data",
-      "version": "38c01e6cbedd"
+      "version": "f7ae0baf1eff"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "658738eb94c061dd91ebf9dcc4b998974f3c4e682e9044551505046980988618"
+          "content": "1b1be6b94f2827a663e61b793e0030b6b872fe609ba644b658c3b554184ff810"
         }
       ],
       "name": "doca-telemetry-traceback-application",
@@ -883,13 +883,13 @@
         }
       ],
       "type": "data",
-      "version": "658738eb94c0"
+      "version": "1b1be6b94f28"
     },
     {
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "38dbff6cc57034d3cefe255904cda8593401303a77bee1d3ff1de17d001d05a1"
+          "content": "575824b6d5eeb92338d83012da47abc7cf167e367f2e09d659df0be8854b950d"
         }
       ],
       "name": "doca-telemetry-utils",
@@ -900,7 +900,7 @@
         }
       ],
       "type": "data",
-      "version": "38dbff6cc570"
+      "version": "575824b6d5ee"
     }
   ],
   "metadata": {
@@ -912,7 +912,7 @@
       ],
       "name": "nvidia-doca",
       "type": "application",
-      "version": "1.0.0"
+      "version": "1.0.1"
     }
   },
   "specVersion": "1.6",
