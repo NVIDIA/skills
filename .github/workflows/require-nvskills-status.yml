@@ -134,12 +134,88 @@ jobs:
             rm -rf "${scratch_dir}"
           }
 
+          # Inspect Git objects only; never check out or execute source PR code.
+          # The base tree retains deleted/renamed roots. Fail closed on API errors
+          # or truncated trees, rather than silently exempting unclassified skills.
+          discover_plugin_skill_dirs() {
+            local files_file="$1" output_file="$2"
+            local scratch ref code entry plugin_dir tree_sha
+            scratch="$(mktemp -d)"
+            printf '[]' > "${output_file}"
+            jq '[.[] | (.filename, (.previous_filename // empty)) |
+              capture("^(?<d>plugins/[^/]+)(/|$)").d] | unique' \
+              "${files_file}" > "${scratch}/candidates.json"
+            if [ "$(jq 'length' "${scratch}/candidates.json")" -eq 0 ]; then
+              rm -rf "${scratch}"
+              return 0
+            fi
+            for ref in "${head_sha}" "${base_sha}"; do
+              [ -n "${ref}" ] || continue
+              if ! code="$(curl -sSL --retry 3 --retry-delay 2 \
+                -o "${scratch}/listing.json" -w '%{http_code}' \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${owner}/${repo}/contents/plugins?ref=${ref}")"; then
+                echo "Could not inspect plugin skill roots at ${ref}." >&2
+                rm -rf "${scratch}"
+                return 1
+              fi
+              case "${code}" in
+                404) continue ;;
+                200) ;;
+                *)
+                  echo "Could not inspect plugin skill roots at ${ref} (HTTP ${code})." >&2
+                  rm -rf "${scratch}"
+                  return 1
+                  ;;
+              esac
+              if ! jq -e 'type == "array"' "${scratch}/listing.json" >/dev/null; then
+                echo "Plugin directory listing is not an array at ${ref}." >&2
+                rm -rf "${scratch}"
+                return 1
+              fi
+              jq -c --slurpfile candidates "${scratch}/candidates.json" \
+                '.[] | select(.type == "dir") |
+                  select(.path as $path | any($candidates[0][]; . == $path))' \
+                "${scratch}/listing.json" > "${scratch}/selected.jsonl"
+              while IFS= read -r entry; do
+                plugin_dir="$(printf '%s' "${entry}" | jq -r '.path')"
+                tree_sha="$(printf '%s' "${entry}" | jq -r '.sha')"
+                if ! curl -fsSL --retry 3 --retry-delay 2 \
+                  -H "Authorization: Bearer ${GH_TOKEN}" \
+                  -H "Accept: application/vnd.github+json" \
+                  "https://api.github.com/repos/${owner}/${repo}/git/trees/${tree_sha}?recursive=1" \
+                  > "${scratch}/tree.json" ||
+                  ! jq -e '.truncated == false and (.tree | type == "array")' \
+                    "${scratch}/tree.json" >/dev/null; then
+                  echo "Could not completely inspect ${plugin_dir} at ${ref}." >&2
+                  rm -rf "${scratch}"
+                  return 1
+                fi
+                jq --arg dir "${plugin_dir}" '[.tree[] |
+                  select(.type == "blob" and (.mode == "100644" or .mode == "100755")) |
+                  .path | select(. == "SKILL.md" or endswith("/SKILL.md")) |
+                  sub("(^|/)SKILL\\.md$"; "") |
+                  $dir + (if . == "" then "" else "/" + . end)]' \
+                  "${scratch}/tree.json" > "${scratch}/roots.json"
+                jq -s 'add | unique' "${output_file}" "${scratch}/roots.json" \
+                  > "${scratch}/combined.json"
+                mv "${scratch}/combined.json" "${output_file}"
+              done < "${scratch}/selected.jsonl"
+            done
+            rm -rf "${scratch}"
+          }
+
           first_watched_path() {
-            printf '%s' "$1" | jq -r '
+            printf '%s' "$1" | jq -r \
+              --slurpfile plugin_skills "${plugin_skill_dirs_file}" '
               def watched:
-                (. // "") |
-                startswith("skills/") or
-                startswith("team-skills/");
+                (. // "") as $f |
+                ($f | startswith("skills/")) or
+                ($f | startswith("team-skills/")) or
+                any($plugin_skills[0][]; . as $root |
+                  $f == $root or ($f | startswith($root + "/")) or
+                  ($root | startswith($f + "/")));
               [
                 .files[]? |
                 select((.filename | watched) or (.previous_filename? | watched)) |
@@ -155,16 +231,24 @@ jobs:
             commit_title="$(printf '%s' "${commit_json}" | jq -r '(.commit.message // "") | split("\n")[0]')"
             [ "${commit_title}" = "${SIGNATURE_COMMIT_TITLE}" ] || return 1
 
-            printf '%s' "${commit_json}" | jq -e '
+            printf '%s' "${commit_json}" | jq -e \
+              --slurpfile plugin_skills "${plugin_skill_dirs_file}" '
+              def artifact_name:
+                test("^(BENCHMARK\\.md|skill-card\\.md|skill\\.oms\\.sig|" +
+                  "skill-card-review-needed\\.md|[^/]+-review-needed\\.md)$");
               def generated_artifact:
-                test(
-                  "^(skills/[^/]+|team-skills/[^/]+/[^/]+|" +
-                  "plugins/[^/]+|plugins/[^/]+/skills/[^/]+)/" +
-                  "(BENCHMARK\\.md|skill-card\\.md|skill\\.oms\\.sig|" +
-                  "skill-card-review-needed\\.md|[^/]+-review-needed\\.md)$"
-                ) or
-                test(
-                  "^plugins/[^/]+/(plugin-card\\.md|plugin\\.oms\\.sig)$"
+                . as $path |
+                (split("/") | all(. != "" and . != "." and . != "..")) and (
+                  test(
+                    "^(skills/[^/]+|team-skills/[^/]+/[^/]+|" +
+                    "plugins/[^/]+|plugins/[^/]+/skills/[^/]+)/" +
+                    "(BENCHMARK\\.md|skill-card\\.md|skill\\.oms\\.sig|" +
+                    "skill-card-review-needed\\.md|[^/]+-review-needed\\.md)$"
+                  ) or
+                  test("^plugins/[^/]+/(plugin-card\\.md|plugin\\.oms\\.sig)$") or
+                  any($plugin_skills[0][]; . as $root |
+                    ($path | startswith($root + "/")) and
+                    ($path[($root | length) + 1:] | artifact_name))
                 );
               any(.files[]?;
                 .filename | (endswith("/skill.oms.sig") or endswith("/plugin.oms.sig"))
@@ -230,25 +314,29 @@ jobs:
             esac
           fi
 
-          has_watched_change=false
+          base_sha="$(printf '%s' "${pr_json}" | jq -r '.base.sha // ""')"
+          pr_files_file="$(mktemp)"
+          plugin_skill_dirs_file="$(mktemp)"
+          trap 'rm -f "${pr_files_file}" "${pr_files_file}.page" "${plugin_skill_dirs_file}" "${commit_shas_file:-}"' EXIT
+          printf '[]' > "${pr_files_file}"
           page=1
           while true; do
             files_json="$(github_get "https://api.github.com/repos/${owner}/${repo}/pulls/${pr_number}/files?per_page=100&page=${page}")"
-            if printf '%s' "${files_json}" | jq -e '
-              def watched:
-                (. // "") |
-                startswith("skills/") or
-                startswith("team-skills/");
-              any(.[]; (.filename | watched) or (.previous_filename? | watched))
-            ' >/dev/null; then
-              has_watched_change=true
-              break
-            fi
-            if [ "$(printf '%s' "${files_json}" | jq 'length')" -lt 100 ]; then
+            printf '%s' "${files_json}" \
+              | jq -c '[.[] | {filename, previous_filename}]' > "${pr_files_file}.page"
+            jq -cs '.[0] + .[1]' "${pr_files_file}" "${pr_files_file}.page" > "${pr_files_file}.new"
+            mv "${pr_files_file}.new" "${pr_files_file}"
+            if [ "$(jq 'length' < "${pr_files_file}.page")" -lt 100 ]; then
               break
             fi
             page=$((page + 1))
           done
+
+          discover_plugin_skill_dirs "${pr_files_file}" "${plugin_skill_dirs_file}"
+          has_watched_change=false
+          if [ -n "$(first_watched_path "$(jq -c '{files: .}' "${pr_files_file}")")" ]; then
+            has_watched_change=true
+          fi
 
           if [ "${has_watched_change}" != "true" ]; then
             append_summary \
@@ -261,7 +349,6 @@ jobs:
           head_commit_json="$(get_commit_json "${head_sha}")"
 
           commit_shas_file="$(mktemp)"
-          trap 'rm -f "${commit_shas_file}"' EXIT
 
           page=1
           while true; do
@@ -407,7 +494,7 @@ jobs:
             "Latest watched-path change: \`${latest_watched_path}\`." \
             "" \
             "Comment \`/nvskills-ci\` on this PR after every commit that changes" \
-            "\`skills/\` or \`team-skills/\`."
+            "\`skills/\`, \`team-skills/\`, or a nested plugin skill root."
           if [ "${is_fork_pull_request}" = "true" ]; then
             append_summary \
               "" \
