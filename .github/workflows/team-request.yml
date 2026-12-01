@@ -185,8 +185,8 @@ jobs:
                   return 1
                   ;;
               esac
-              if ! jq -e 'type == "array"' "${scratch}/listing.json" >/dev/null; then
-                echo "Plugin directory listing is not an array at ${ref}." >&2
+              if ! jq -e 'type == "array" and length < 1000' "${scratch}/listing.json" >/dev/null; then
+                echo "Plugin directory listing is invalid or reaches the 1000-entry API limit at ${ref}." >&2
                 rm -rf "${scratch}"
                 return 1
               fi
@@ -210,8 +210,8 @@ jobs:
                 fi
                 jq --arg dir "${plugin_dir}" '[.tree[] |
                   select(.type == "blob" and (.mode == "100644" or .mode == "100755")) |
-                  .path | select(. == "SKILL.md" or endswith("/SKILL.md")) |
-                  sub("(^|/)SKILL\\.md$"; "") |
+                  .path | select(test("(^|/)(SKILL|skill)\\.md$")) |
+                  sub("(^|/)(SKILL|skill)\\.md$"; "") |
                   $dir + (if . == "" then "" else "/" + . end)]' \
                   "${scratch}/tree.json" > "${scratch}/roots.json"
                 jq -s 'add | unique' "${output_file}" "${scratch}/roots.json" \

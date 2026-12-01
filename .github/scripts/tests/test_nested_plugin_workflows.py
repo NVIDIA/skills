@@ -218,6 +218,29 @@ class PluginDiscoveryTests(WorkflowFixture):
         for kind in ("request", "required"):
             self.assert_result(kind, item["files"], overrides=overrides, expected=False)
 
+    def test_lowercase_skill_entry_matches_central_discovery(self):
+        item = commit("a" * 40, ROOT + "/guide.md")
+        overrides = {}
+        for ref in (item["sha"], BASE):
+            tree_sha = hashlib.sha1(f"{ref}:plugins/nemo-customizer".encode()).hexdigest()
+            overrides[f"/repos/NVIDIA/example/git/trees/{tree_sha}?recursive=1"] = {
+                "truncated": False,
+                "tree": [{"path": ROOT.split("/", 2)[2] + "/skill.md", "type": "blob", "mode": "100644"}],
+            }
+        for kind in ("request", "required"):
+            self.assert_result(kind, item["files"], overrides=overrides, expected=True)
+
+    def test_contents_directory_limit_cannot_silently_hide_a_skill(self):
+        item = commit("a" * 40, ROOT + "/SKILL.md")
+        listing = [{"path": f"plugins/other-{i}", "type": "dir", "sha": "c" * 40}
+                   for i in range(1000)]
+        overrides = {f"/repos/NVIDIA/example/contents/plugins?ref={item['sha']}": listing}
+        for kind in ("request", "required"):
+            result, output, _ = self.run_workflow(kind, [item], overrides=overrides)
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("1000-entry", result.stderr)
+            self.assertNotIn("should_dispatch=true", output)
+
     def test_missing_head_plugins_still_uses_base_tree(self):
         item = commit("a" * 40, ROOT + "/SKILL.md")
         override = {f"/repos/NVIDIA/example/contents/plugins?ref={item['sha']}": {"_status": 404}}
