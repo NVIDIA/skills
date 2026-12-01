@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-sta`
 - Validation status: `passed`
-- Evaluation date: 2026-11-26
+- Evaluation date: 2026-11-29
 - Evaluator version: `1.6.10`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
@@ -19,6 +19,9 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261129_191633_7182_e60a7179ef82`
+- Source digest: `sha256:4057c742b960ee5b11af31083463a3ce68fbc554752145a9777a525bb199c5fb` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-sta | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-sta | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-sta | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-sta | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-sta | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-sta | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-sta | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-sta | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-sta | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-sta | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-sta`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -50,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 90.7% — baseline ran, but no comparable score was available; uplift unavailable | 90.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 89.4% — baseline ran, but no comparable score was available; uplift unavailable | 93.2% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 45.0% → 95.0% (+50.0 points) | 60.0% → 100.0% (+40.0 points) |
+| Correctness | 45.0% → 95.0% (+50.0 points) | 70.0% → 100.0% (+30.0 points) |
 | Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 6.3% → 84.4% (+78.1 points) | 21.9% → 81.3% (+59.4 points) |
-| Efficiency | 73.9% — baseline ran, but no comparable score was available; uplift unavailable | 77.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 12.5% → 71.9% (+59.4 points) | 15.6% → 93.8% (+78.2 points) |
+| Efficiency | 80.3% — baseline ran, but no comparable score was available; uplift unavailable | 77.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -70,9 +73,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 92.2% (-5.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 98.3% → 93.9% (-4.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 83.4% → 87.6% (+4.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 84.3% → 86.6% (+2.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +83,17 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 608,276 | 325,308 | +282,968 | +86.98% | skill 4/4; base 4/4 |
-| claude-code | doca-sta.explicit-positive.v1 | 173,361 | 108,179 | +65,182 | +60.25% | skill 1/1; base 1/1 |
-| claude-code | doca-sta.implicit-positive.v1 | 222,909 | 73,258 | +149,651 | +204.28% | skill 1/1; base 1/1 |
-| claude-code | doca-sta.implicit-positive.v2 | 175,570 | 72,429 | +103,141 | +142.40% | skill 1/1; base 1/1 |
-| claude-code | doca-sta.negative.v1 | 36,436 | 71,442 | -35,006 | -49.00% | skill 1/1; base 1/1 |
-| codex | All cases | 309,999 | 228,419 | +81,580 | +35.72% | skill 4/4; base 4/4 |
-| codex | doca-sta.explicit-positive.v1 | 117,556 | 66,409 | +51,147 | +77.02% | skill 1/1; base 1/1 |
-| codex | doca-sta.implicit-positive.v1 | 77,365 | 26,464 | +50,901 | +192.34% | skill 1/1; base 1/1 |
-| codex | doca-sta.implicit-positive.v2 | 80,688 | 39,063 | +41,625 | +106.56% | skill 1/1; base 1/1 |
-| codex | doca-sta.negative.v1 | 34,390 | 96,483 | -62,093 | -64.36% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 918,275 | 553,727 | +364,548 | +65.84% | skill 8/8; base 8/8 |
+| claude-code | All cases | 459,674 | 288,575 | +171,099 | +59.29% | skill 4/4; base 4/4 |
+| claude-code | doca-sta.explicit-positive.v1 | 171,886 | 36,182 | +135,704 | +375.06% | skill 1/1; base 1/1 |
+| claude-code | doca-sta.implicit-positive.v1 | 78,262 | 108,921 | -30,659 | -28.15% | skill 1/1; base 1/1 |
+| claude-code | doca-sta.implicit-positive.v2 | 173,836 | 72,007 | +101,829 | +141.42% | skill 1/1; base 1/1 |
+| claude-code | doca-sta.negative.v1 | 35,690 | 71,465 | -35,775 | -50.06% | skill 1/1; base 1/1 |
+| codex | All cases | 362,810 | 203,706 | +159,104 | +78.10% | skill 4/4; base 4/4 |
+| codex | doca-sta.explicit-positive.v1 | 122,776 | 66,559 | +56,217 | +84.46% | skill 1/1; base 1/1 |
+| codex | doca-sta.implicit-positive.v1 | 78,473 | 26,399 | +52,074 | +197.26% | skill 1/1; base 1/1 |
+| codex | doca-sta.implicit-positive.v2 | 126,949 | 34,719 | +92,230 | +265.65% | skill 1/1; base 1/1 |
+| codex | doca-sta.negative.v1 | 34,612 | 76,029 | -41,417 | -54.48% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 822,484 | 492,281 | +330,203 | +67.08% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -117,7 +120,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/libs/doca-sta/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/libs/doca-sta`)
 - **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): CAPABILITIES.md [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. Full inspection depends on information available only when this code runs. Check: runtime command identity; location: reported source range; unchecked scope: command word. Relevant parser input not fully checked.; TASKS.md [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. Full inspection depends on information available only when this code runs. Check: runtime command identity; location: reported source range; unchecked scope: command word. Relevant parser input not fully checked. (`.`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo            (`BENCHMARK.md:120`)
+- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo             (`BENCHMARK.md:120`)
 - 12 additional finding(s) are available in the full evaluation artifacts.
 
 </details>

@@ -25,13 +25,14 @@ metadata:
     - rmax
     - rivermax
 compatibility: >
-  Requires DOCA SDK at /opt/mellanox/doca on Linux (Ubuntu 22.04/24.04
-  or RHEL/SLES) on the target BlueField DPU (DOCA Rivermax apps run only
+  Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
+  container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
+  RHEL/SLES) on the target BlueField DPU (DOCA Rivermax apps run only
   there), with `doca-sdk-rmax` from the DOCA repo AND a separately
-  obtained Rivermax license readable by the user. Reads
-  the local install via `pkg-config doca-rmax`; route Rivermax SDK
-  install/license questions to the public Rivermax guide. The validation
-  steps require a live DOCA install.
+  obtained Rivermax license readable by the user. Reads the local install
+  via `pkg-config doca-rmax`; route Rivermax SDK install/license
+  questions to the public Rivermax guide. The validation steps require a
+  live DOCA install.
 ---
 
 # DOCA Rivermax

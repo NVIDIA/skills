@@ -22,10 +22,11 @@ metadata:
     - verbs
     - rdma
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU or ConnectX NIC attached.
-  On the user's DOCA host, reads the local install via `pkg-config doca-verbs` (experimental ABI
-  tier — symbols may shift between releases) and inspects
+  Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
+  host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
+  or ConnectX NIC attached. On the user's DOCA host, reads the local
+  install via `pkg-config doca-verbs` (experimental ABI tier — symbols
+  may shift between releases) and inspects
   /opt/mellanox/doca/{lib,include,samples,applications}. The verbs
   headers (doca_verbs.h + doca_verbs_*.h family) are the authoritative
   symbol surface per headers-win-over-docs.

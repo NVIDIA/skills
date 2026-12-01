@@ -1,7 +1,7 @@
 {
   "builder": {
     "path": "plugin/build.py",
-    "source_date_epoch": 1795728188
+    "source_date_epoch": 1796145330
   },
   "mcp": {
     "descriptor_sha256": "eee6d13326ca06e93d8e93cc58ea29136aff73ed4041f6cb39681b64940f4c19",
@@ -16,10 +16,10 @@
       "cursor": "2.5.0"
     },
     "name": "nvidia-doca",
-    "payload_sha256": "4c7d3a93dce7ece45d40fa325d6032cee43cfbd62ee997b8db4962deda8e1e46",
+    "payload_sha256": "b0064b6c27d62722b7f043ecc3fb93ffa42011698baf6a3f45918b0221806bf3",
     "skill_signature_policy": "nvidia-signed",
-    "source_commit": "9d3894b4e08c02ba8a6f419246461a5e7f4881e5",
-    "version": "1.0.0"
+    "source_commit": "bc5df2a95aec6a63a5866a4570f0eacb490cc397",
+    "version": "1.0.1"
   },
   "schema_version": 1,
   "skills": [
@@ -27,8 +27,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "9030876026f3ebe1510f98ff56979a4b32f254e4c6f88e75439cbacdf77065f1",
-          "size": 10658
+          "sha256": "378b1570f73d3f3dbbb37a5d4f41c3aed9aabb99aa612e1d8bb76c79ea5c708b",
+          "size": 11004
         },
         {
           "path": "CAPABILITIES.md",
@@ -37,8 +37,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "965b9e39dcb28356e9b335f1349791fd85fc07e9162d0316fe2225809d44119b",
-          "size": 11701
+          "sha256": "fdd5824dcdc4a89109694e09e57143372273df4c407a19d43612c9311b5b0971",
+          "size": 11697
         },
         {
           "path": "TASKS.md",
@@ -57,25 +57,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "572735db1093d4c3b9da26d376f259792cfa5b9b455dade8d8e2bba0f0000745",
-          "size": 6981
+          "sha256": "a0dc9068038d28b5e6c8fad352e16c48b335aa4fe16bcfda1604799756c5084b",
+          "size": 7489
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "375aa2b087c21ae9084fdc0a3265ddbf6b6affe998016f57077a26c9d826be9e",
-          "size": 5269
+          "sha256": "5f5debef569f56f1ed987aaaef378412dd3f84673f34c6ee5c4a7215f5b992eb",
+          "size": 5273
         }
       ],
       "name": "doca-bare-metal-deployment",
-      "sha256": "bb9acb16b299884a248095b9070b54b4afbdd5d85f56f8c2314c448b3dbce741",
+      "sha256": "ca7bd36592b947f2a32a83c20bc3519052d61a77d99377284020108cd1865e6f",
       "source_path": "skills/doca-bare-metal-deployment"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "ed2a2f8199cf7cd85d60e9767e1f0d3041540e799c972a7f5954f4fcb09bd65a",
-          "size": 10748
+          "sha256": "6efc1fc9c1a4397dda43ce4e4327a9cd4d32dce5df040bcfdc266b9a1ab0a988",
+          "size": 11038
         },
         {
           "path": "CAPABILITIES.md",
@@ -84,8 +84,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "713e2ac0d91973f1ef86f247fc2927533832a8fe99bcac72b9816c9f474a3ce2",
-          "size": 11073
+          "sha256": "2f127e5574b6b389328cc345732d16eac5e7ad52a80effe55339cb7734c4e56b",
+          "size": 11033
         },
         {
           "path": "TASKS.md",
@@ -104,17 +104,17 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "c5bf79316cf3bba54f3177db2bb52430073b9db5c6740fa50ee24d610d59f408",
-          "size": 7372
+          "sha256": "f9388f27aa958535c7c9b9d6a6af57464054cd0202beb88d416603b50cefec78",
+          "size": 7178
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "447c02ea0eddbbb53aecbec60f7c682945aa1ca60b08802c71fa098c0805a0e8",
+          "sha256": "e13196223edd6146ec1ecfb9e6738dbc3e93dd6c58c30c85d5bf8517af3bdc2d",
           "size": 5265
         }
       ],
       "name": "doca-bf3-deployment",
-      "sha256": "2cb9636cd66727305f858c717e188c77413c48d3e2f03d53e6af097d7edd5610",
+      "sha256": "0748b57e0ccc3881a30c8340e7ee6e63ad318289dfe01ca4e6943854463d1108",
       "source_path": "skills/doca-bf3-deployment"
     },
     {
@@ -215,8 +215,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "86fe33d362ece897f785b3e5ebf9f5afd440c0df60a64ef69b698e589d0738c2",
-          "size": 10609
+          "sha256": "7c54126f03301286af9427351354c217037138a3ca0a800372586ef04fda19f6",
+          "size": 10908
         },
         {
           "path": "CAPABILITIES.md",
@@ -225,8 +225,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "23aa7799310916d1a9b517086ab419369e85f64a8233f99ab336b5d8b13a923f",
-          "size": 13183
+          "sha256": "547ea60fe121c72bcc9757f4dd5cb704a78984b362951046a490cd8d9a8bd87c",
+          "size": 13142
         },
         {
           "path": "TASKS.md",
@@ -240,25 +240,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "2b9d2f1e64333fa063c2f6b1c03cd87a9c5057f51fb12c505f1eff40ee8f7c76",
-          "size": 7599
+          "sha256": "2b4d1aca50505679562ccb18a4ad8999422bce7d4d73437a73b7043f4bcb0214",
+          "size": 7525
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "3c6a705ad0d23b453d920cd252886dfa75e1f08157ab954c204e161d062cfd73",
-          "size": 5017
+          "sha256": "6b6cc03a77b2ac393418ead57cbbe52c968b2acab9f876eca26eef6fb9981a87",
+          "size": 5021
         }
       ],
       "name": "doca-debug",
-      "sha256": "b2e9a33e140aeb5812360342c62d43e74f4f829ed4693dc0b43fb166d9da14fc",
+      "sha256": "d463c7cd6da35551170a616f39c7815ed500cb03510bb0f00780cf43a535e388",
       "source_path": "skills/doca-debug"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "c80b238bc46af2f65c630f99f22e7c90d102bac825d718f3b4e34851f73237da",
-          "size": 10171
+          "sha256": "23d19451a7e9298ae58af775bebe5c344d42d6350208141fcd7e46f13d8fe6a5",
+          "size": 10463
         },
         {
           "path": "CAPABILITIES.md",
@@ -267,8 +267,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "12a596dd53f14ff4ff3b583f3d466067014bcd837106c5d9975497b27a3df28c",
-          "size": 18860
+          "sha256": "7bdad588769d5743b33f97cc07a927be69cb5a32689ebbbba82a0a4ae9e73b59",
+          "size": 18901
         },
         {
           "path": "TASKS.md",
@@ -282,25 +282,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "274dba58ae966b03c98c2e432484fb96f6877dba81012a766863a261eec38b05",
-          "size": 7593
+          "sha256": "f0a1036d0f39febcc33485da1253a4796ac716dfabfe226462445a8da43c5e49",
+          "size": 7622
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "6b9c37820d6fc2043e7f9184c9509dcf64d7e0432bb5f441ff3cf3c6a1afa1f5",
+          "sha256": "d3ba0b5f11493945c48ce2c61bc4c9ed7f626c7faa7ab889fca721139f65bc7e",
           "size": 5033
         }
       ],
       "name": "doca-hardware-safety",
-      "sha256": "2f83c648b8b990d28e3c12ae7f6f2edd3092b172b57c949c33d3c131f5150890",
+      "sha256": "548700c9e66751da5dec838e8a8a43808e1088e65c3d34f342bce25d756d729b",
       "source_path": "skills/doca-hardware-safety"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "8729595bea9364e48570f1c5fd88cc655f112550c7ef554d2aea369e0deda147",
-          "size": 10425
+          "sha256": "1d7f03e1a30fae1490015cf8f4fc1a906906f4ef853c936cf976fb020e7028df",
+          "size": 10589
         },
         {
           "path": "CAPABILITIES.md",
@@ -309,8 +309,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "6d41ec3f010f0a6a1e7acb99cfab661f11ae44365e33556066f325eaf3de1963",
-          "size": 14743
+          "sha256": "b48a58e7f6aa309fd199fae5ec545a16902fc239296f54c09e307a521357ede2",
+          "size": 14783
         },
         {
           "path": "TASKS.md",
@@ -324,30 +324,30 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "3f7eba31c72e4d9a5c66133b3be4a3687f04c4969dc9bf040d7bbfd0122d675a",
-          "size": 7671
+          "sha256": "1f98bff7cd8578850d282231d076f4032b347e47bd25b7fbe27720228c7b1f96",
+          "size": 7654
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "4730228f503ff06354368d842b0a4962624e6da9cd3f9a31cc6cc3e84327b651",
+          "sha256": "9822ce2a93b8a194546b5580d96e35a65c1978b9700b67786a5aaf67445454a9",
           "size": 5033
         }
       ],
       "name": "doca-programming-guide",
-      "sha256": "186c936b9ea1bd7235f56ed31f13cf8a1e68dff7f6947e22f943622af1dead10",
+      "sha256": "c889baa20aee032fe64a918cfef454957c25be156dd661e4299d483ae95e99c9",
       "source_path": "skills/doca-programming-guide"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "f44735115fe83cb74a56be448b75e0e2bab80821d44911a3dd581dbd090796cc",
-          "size": 11315
+          "sha256": "ec20a0e82746f9fd935f269e6321a882bea090aa6f690b85f3925ebd54fc9ac0",
+          "size": 11603
         },
         {
           "path": "SKILL.md",
-          "sha256": "09e06d2a62e07f28dca96de2823eef3c23a8b2376e8b9a112167359cacd00060",
-          "size": 16868
+          "sha256": "56502159adc00c1c86a73e81f070b9b712196badd4a29b5789d28cdcf44c99f9",
+          "size": 17018
         },
         {
           "path": "evals/evals.json",
@@ -386,25 +386,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "6ed7f1798d117faaf48de2e7e46a6db8eba721128dd30c9903b8c20b08c2631f",
-          "size": 7352
+          "sha256": "5bb56c3d78f6f996c99e82330deb51f84662f2fa2611dbd174710c1e8c74b3aa",
+          "size": 7975
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "613844ab227d8e6cc15c28640423855f2f53490b087ecee65f77322a392649f9",
+          "sha256": "1ba1f86918c4f3753aeb9c1367fd0619a510ea1df4a8f96b0b87969767171756",
           "size": 6005
         }
       ],
       "name": "doca-public-knowledge-map",
-      "sha256": "017e799fd1c2745a1d4a955c67489e8906886fdaa5fed1728bafd83aae3388a7",
+      "sha256": "574cd25b5870583ae7054398db96d56ea7e5b9c670767da3dbb6410c6d6733a6",
       "source_path": "skills/doca-public-knowledge-map"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "077927fa0846180206c223df2dd6450c0f5f90c6427975879bcc14d74042b331",
-          "size": 10638
+          "sha256": "4770132a3f67964c5830417b7534a5c222407209f429b96e0d8984c020af9ff4",
+          "size": 10910
         },
         {
           "path": "CAPABILITIES.md",
@@ -413,8 +413,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "2d57296835f96b723904bbac53a48d4751d469921b7e8d185d20f381f0ae8101",
-          "size": 17766
+          "sha256": "84960bb8313e8cfc0e6fda47e0518ff8fd5999fb3b9d1332320e320ac00d1c03",
+          "size": 17797
         },
         {
           "path": "TASKS.md",
@@ -443,22 +443,22 @@
         },
         {
           "path": "references/recognize.md",
-          "sha256": "c539d9bfcce839a25a95879ee9cbfb8d389fc39784064fb58f5e63345b92729a",
-          "size": 8756
+          "sha256": "00e09400c4fc60d93a4a034f5d87ae713865c219b235050764ed181b2caa8f95",
+          "size": 9523
         },
         {
           "path": "skill-card.md",
-          "sha256": "d24c0d75fc63b96fbb1b5a09dc419ee371e5a10611aa382398f118c0aee9208f",
-          "size": 7550
+          "sha256": "5ebd93a7d4c19388c5d64204e0f822520db6e0d4ea3ef3db820c35c645520f16",
+          "size": 7795
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "7d7fd2475fe0dd7cc38f1ba25a49b5b8e1856691d2670c36c6d546cef4512bf8",
+          "sha256": "bcd43e1bc247d96f0b886cd430487c81dca33d0719a44114adc0234c19e31d07",
           "size": 5977
         }
       ],
       "name": "doca-setup",
-      "sha256": "36b850e5465a5bf4547c9738af775236d16d21502ff3c59f3c40fe05aff9a74d",
+      "sha256": "e890f226add9a79c0db8ab027badc50cdc6c6a7df07764f634bb1ad778630ddd",
       "source_path": "skills/doca-setup"
     },
     {
@@ -544,8 +544,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "a568b8cb0da3a34bc5db80c32bc0cd8f53674d40af04a4acebbd689a73dbcc9b",
-          "size": 10097
+          "sha256": "7e8d8d0c560535a07fc5ff27851a62e1aa89849870665e56820bb02e14f4b938",
+          "size": 11074
         },
         {
           "path": "CAPABILITIES.md",
@@ -554,8 +554,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "7160c1b40072114df021f6920e16d460d5530f191fafff7aa4b0f6076c15b63c",
-          "size": 12069
+          "sha256": "bf2cabcd1af9eee569a2c8176d6d74476b96b98cf611a1941e3973d6c7413d29",
+          "size": 12088
         },
         {
           "path": "TASKS.md",
@@ -569,25 +569,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "ebc9eef895c6a038652663a76c8e9314e37e69224b1d62596c7db82c3cdadf27",
-          "size": 7400
+          "sha256": "dee7fa7bec969faf81ddca26670b0c1f43fefa88c0218feafcb0ed6eeec4644d",
+          "size": 7082
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "897ed42724671653da5b4f74caa7797301572f9d3f014a9e7d064bf496e055b9",
+          "sha256": "8c311827678c9ab8702c1c0eb5bfcafd8ecd6214b3f14905f9370678e1545be9",
           "size": 5021
         }
       ],
       "name": "doca-version",
-      "sha256": "d38431c6480f52596aa1a6783090658e2a88ff00d915dab4b66556c526340b0f",
+      "sha256": "7830aa38d2f527e8bd58492addc8e2d2735ac8faed68dde8b8cd18f4fcace6f0",
       "source_path": "skills/doca-version"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "eb416b438a38dd96b5e5d0993e47a3defad6d4dd10bdfa05f846009fa9857cbe",
-          "size": 10082
+          "sha256": "e7fe5294f77f905e0db65cdb9bd54240c26efbc887132c834052000c3a371589",
+          "size": 10361
         },
         {
           "path": "CAPABILITIES.md",
@@ -596,8 +596,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "4f0b223a27c02f3426455b1c4bcaafe63945d820631598e6d211a2522cf7e8d1",
-          "size": 17466
+          "sha256": "a04f2863b5856b3b2089356d7d5670d938b5e0830e15d5c76fe2e1a24b2064d0",
+          "size": 17521
         },
         {
           "path": "SKILLCARD.yaml",
@@ -616,35 +616,35 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "d0c4d4b4ba29af5b5ca8078a753bb46e2c37ba411add1e1e1cf75bbf8c3ce805",
-          "size": 7429
+          "sha256": "423081dee3ce759d432f6b0c42b977a42e5e4b48c4243c1088f1e5a925cf130c",
+          "size": 8220
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "098b814a9920830f977ad2c6dcb9eacc56c39ee78b174dd263e43500888135c3",
+          "sha256": "788c633bdbd3866b16699ef768ae7de22ff985de043acc315e64139bb31765b6",
           "size": 5245
         }
       ],
       "name": "doca-aes-gcm",
-      "sha256": "a6931ad8df29f49f8f89585622ba5cbf2c1c52e8f7131e9f18ed879dd139ad6d",
+      "sha256": "cd8fe9277cb6d67023826c54cd7ca7b4c0d6ee3ad1b6b75a1480b3fcad1c24e8",
       "source_path": "skills/libs/doca-aes-gcm"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "394b1a783f07f6a40276ea98112542a71ed412015b3d9a90825dc7fd437dc1f4",
-          "size": 10382
+          "sha256": "48e7d85aa0f526bd876c1be5a24619fc0b8c952df50f5297b412f6331ab753fb",
+          "size": 10055
         },
         {
           "path": "CAPABILITIES.md",
-          "sha256": "fcb0339ff05a816db9b5a3a6651079defb56bd83e42ef7e7c0cf46d14cf3ae82",
-          "size": 20641
+          "sha256": "9ca81ab851db274e1b31828110253f63f9b6183fdd41175482a603eb88529c57",
+          "size": 20634
         },
         {
           "path": "SKILL.md",
-          "sha256": "d84035bccdd290386ab0f1a4789d0d378720871b3bf95f87f3f629548f3b1e73",
-          "size": 12971
+          "sha256": "5c60174f76ed3c4ded492ebeb4c4203581cc9157cf2550b256d5a5aa7d59af3a",
+          "size": 13028
         },
         {
           "path": "SKILLCARD.yaml",
@@ -653,8 +653,8 @@
         },
         {
           "path": "TASKS.md",
-          "sha256": "ecb9d0ccbbe0d81c2eff9b5d963cf7a6f1d404bd3917bc7df60f09a63166775d",
-          "size": 25299
+          "sha256": "ced98db080a7403f08bc67b51d41fe680b91b569b056ef42aa90681072a69ca9",
+          "size": 25286
         },
         {
           "path": "evals/evals.json",
@@ -663,25 +663,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "175e97af0d72d012b4c11685c1e5baa49ac2911729f5910765d79b2b6da2e5ef",
-          "size": 7520
+          "sha256": "a5a7419501b3c0451e306638d44f51573216e62641e3ccf8bce8e92531e85cbf",
+          "size": 6562
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "f2e4cdea911b56654847fbd3e7b63062548d04271519589f8a72ac2212b40aab",
-          "size": 5241
+          "sha256": "1ea5b6dfa4c3a41ef7f97337265063ca3fb17c4139c49d4e1a6efcdd70a80bfa",
+          "size": 5237
         }
       ],
       "name": "doca-argp",
-      "sha256": "51f3d4448b37b5fa357c7470dfad18daa0385b750d1c26496899549769bdec8c",
+      "sha256": "f23bdeee04f6330f172abf6559815a98966ab0a98e013e9b9bda76ead7b0fd61",
       "source_path": "skills/libs/doca-argp"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "5a47b4bea0c27ae4a5e111dd63c9f1805b8512f3fa47dc0d421c302b5681f67b",
-          "size": 10140
+          "sha256": "c5b5a0ffc41b2562d3bd7d890e84014df63a9ec9410cf73859bd8e62298573a9",
+          "size": 10311
         },
         {
           "path": "CAPABILITIES.md",
@@ -690,8 +690,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "acdcf33906b486cd705dd3401a20f29b4071e70f667a374f8528ba09c4cf0e85",
-          "size": 13187
+          "sha256": "343c6e64be8cb1452b0e725ab1a6b03c87a69de94d812577a7f5a5a2fa161eb4",
+          "size": 13242
         },
         {
           "path": "SKILLCARD.yaml",
@@ -710,25 +710,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "0762d1b4afcbcdea0a51510f8879f541c62be1605152051b19525edef572dafb",
-          "size": 7414
+          "sha256": "20abe813fe30abf9c9ace73cd8eb07c122913dfb89e9b5fe21afd907ea335f60",
+          "size": 7445
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "8c2c5940f5e78516162af3f70ebe21bba9175f38ff2c76fb00121846542e8171",
-          "size": 5237
+          "sha256": "36c1bf7e8d4ca439ae04a8cfb51928dc4d369c82735184f562f47265df979c8a",
+          "size": 5241
         }
       ],
       "name": "doca-comch",
-      "sha256": "47737c58a8e86b47b4f988dd37115915fb6b761c1564d83c65926aca8e658216",
+      "sha256": "84e0b9b65e9813c919f2325fa841bac4276ae6391658095b24bfe1d85c450ed3",
       "source_path": "skills/libs/doca-comch"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "a5c9d977ed17df122237cfbf19cb9d7ea222c3aa0e6242354f710c1c237ce76c",
-          "size": 10678
+          "sha256": "58b2314e017f45fe0789a2d69154b195d079473234f1943783af202fe1f7bb6c",
+          "size": 10968
         },
         {
           "path": "CAPABILITIES.md",
@@ -737,13 +737,13 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "ea9abf3f5510f9bfc2f00c2eb568c1dc4e4dae599ab2c21c456dee028acfbf49",
-          "size": 16673
+          "sha256": "5c6015c161759892f2fd8b22f73cbe6b2049da87cf8334d8f12ffe281c4cf97a",
+          "size": 16734
         },
         {
           "path": "SKILLCARD.yaml",
-          "sha256": "04c019f3263164c983c2e1709cf1ccb01dd00a8ed30ceee44a69230d8a99126f",
-          "size": 2367
+          "sha256": "491aa63e98c7cbea48da1734ad62aab76ec849e4a4771add3f400c45bc2a3949",
+          "size": 2374
         },
         {
           "path": "TASKS.md",
@@ -757,25 +757,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "0143e6025f20325f74d0928eefbabb2781548b10d322f76a2f20df59a799a145",
+          "sha256": "22cca14c465f5aa48b6ec702830783eaad9caaa571810ce0b438859154638581",
           "size": 7650
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "3f866a52830068df33577c70d75b72eb1b548dc5cc23df6e52cd99be7518a152",
+          "sha256": "976c58d4627bf9c8a8763035af0f154b2a408cbfc0cd35e6f3df23f8dad26234",
           "size": 5245
         }
       ],
       "name": "doca-common",
-      "sha256": "7835f951c6b25a121fc7524217ebd23b4b36e3f204b55358eedbe565458bbc18",
+      "sha256": "0ba304c283c47912d816f9b36628ff074999658fc8203776f341f816b6363704",
       "source_path": "skills/libs/doca-common"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "bdfc4b6aff0e237b30210a40e151e6b92dc1f4c57a026c3d087a7b0cb6990c99",
-          "size": 11081
+          "sha256": "f2332be2158aff07561fc6dbd40cf0c78395976b52ddc083e7b6ae1235cc37fe",
+          "size": 10398
         },
         {
           "path": "CAPABILITIES.md",
@@ -784,8 +784,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "a2b611e4e5c0f677d835cc30dfdf3ca0db98b36e3005551ee2a13f2c532f6480",
-          "size": 15590
+          "sha256": "cabb844eec43f33b0af4fb0b27d695cd4fe9295fe277964f71ae65d638030b68",
+          "size": 15647
         },
         {
           "path": "SKILLCARD.yaml",
@@ -804,25 +804,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "d26c22b63e60b83e8264f7bd726668de407bab0ff7754443f9d3f5341360538e",
-          "size": 7025
+          "sha256": "6e9d7a36bc315e6f5cf390666f0cefe8230281198fe7d1842c4bad693dbf6fa9",
+          "size": 7023
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "e4d40f3c7f8574bfa86855a8c620bf8075afe456fdf86f971562c0d3385a6bdb",
-          "size": 5241
+          "sha256": "c69e11d6663223c166ba8949c0ee740ecb92802cf14e608dd04be7e0ba5a921b",
+          "size": 5245
         }
       ],
       "name": "doca-compress",
-      "sha256": "0c48974932a2e692121bada4ec8fe7a3510ae72e475f68fddef660cbbe220bd8",
+      "sha256": "1c62921e771cc3862581eceb9fcabc5e2647e976af67a16d2b1462eb844cf4ab",
       "source_path": "skills/libs/doca-compress"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "c3568d1b7fce3fdcf8a372b6afd0c1c5da638c4c2f2c81a8f84da7c378170f3e",
-          "size": 12465
+          "sha256": "e98adc70f1610df787e6a1eb783f3441830ca787c1c0b6c40aa42a591af88942",
+          "size": 12751
         },
         {
           "path": "CAPABILITIES.md",
@@ -831,8 +831,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "b9f6ba90efb976d487b812c6b450acd94e2055429bc978548b4d95643cd232bf",
-          "size": 14332
+          "sha256": "414ce76a671ab3df0afc731912c8439a59d8a8eba66791d65a0d26ed70d6d74e",
+          "size": 14389
         },
         {
           "path": "SKILLCARD.yaml",
@@ -856,25 +856,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "101c27006743c4ca39f3c8591ed6066f7d3a530dd9839265b8af902a6a0852df",
-          "size": 7906
+          "sha256": "c0141a1afd7c8205b4f5f898979f9f15c76b237e8e45658e86827f989e4f3b83",
+          "size": 7664
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "eec393201852724bb242940832b20547e273127f13a876b6f7f8edfbb6ffc3a7",
-          "size": 5477
+          "sha256": "dadd9076e5b2e341195dfe40118458c15a83808bf25fe73a2020bd9c18ed3ce5",
+          "size": 5473
         }
       ],
       "name": "doca-devemu",
-      "sha256": "8eb61fa885dfdcf50f5473f53648d818aefc39a8cac4ca376649fdf6a1f3a6fb",
+      "sha256": "ee720cfe21d65b6004aa5e8c88921b7c07e17995072a4144efe522c32f1aa796",
       "source_path": "skills/libs/doca-devemu"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "d8140156a16b998dc49e7aca42e11efe5eb4e4662f250327f8caee958c21d575",
-          "size": 10002
+          "sha256": "3ca5a6210b20173c6906199bec8eea9ac8f4a9559e3cfafc296b9818f150398b",
+          "size": 10297
         },
         {
           "path": "CAPABILITIES.md",
@@ -883,8 +883,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "331540bb88e66a70e90c18ccbb71e16d5de416f4a4c7e5120c3c6651fc8573d0",
-          "size": 13422
+          "sha256": "a74bffc79bf5758c583c987f6afd817aba3fd062d0246c230101f36487aea5cb",
+          "size": 13477
         },
         {
           "path": "SKILLCARD.yaml",
@@ -903,25 +903,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "b917f0c2fac149c9878306a38e81bd1cb2bd955a89150a993c90c9754474385f",
-          "size": 7274
+          "sha256": "ae26922192a10cf50d6468fdccbc2b270f5330e16e0f70b697e45949c9c6196e",
+          "size": 7197
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "d7865ceb928f472883992ce58d1c0dd304c3e4ceb07afd0b755adb30e5aa1f82",
+          "sha256": "351cd3a9027005bfaac5e730bdc0f45fd9d280873769469b7c416f129b0e8f01",
           "size": 5241
         }
       ],
       "name": "doca-dma",
-      "sha256": "b7f98d4f98ebe9ec97af2721158ff53dcc067dc4d66d0e2f81f412896d9088f6",
+      "sha256": "828c0ff2929ea62837798100e5277544065fbc536faf0e620a3f3391f4b29535",
       "source_path": "skills/libs/doca-dma"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "92b4060c65b203cdd9382ed344d337f940ceeda41d7a88c6c076bfe946af8c96",
-          "size": 10669
+          "sha256": "6c13047dc9f6da0fb4a64839c1d75664cb4cd2fe1c0f282690a8cf7ee351594d",
+          "size": 10951
         },
         {
           "path": "CAPABILITIES.md",
@@ -930,8 +930,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "acdcb68ada7580e70ecb84de8e83481fbc8ff68bf16011ce1873f902be3d1023",
-          "size": 16339
+          "sha256": "7088445283478111e9452245653f7a72d67f99b4e910cf63a6afd432b326cb19",
+          "size": 16364
         },
         {
           "path": "SKILLCARD.yaml",
@@ -950,25 +950,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "fe2425ab00bb88b4b3b42f83b40b9288816ea320e194ee233568c114bad0ad37",
-          "size": 7738
+          "sha256": "d34b88ba0a53552c60071725c9fd9ef15ec82c8b11196c7b86c5d5b1c071ff5a",
+          "size": 7545
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "aba8d95a5bb762a9096c335be88c9407776ba7b9e8292aa72844f6cb40c8a11d",
-          "size": 5237
+          "sha256": "7d177f378fa6c400360a851a68913565dbe8cd15773ef90dff05ba043d5ccaf0",
+          "size": 5241
         }
       ],
       "name": "doca-dpa",
-      "sha256": "dbede3d754fe0dcfda63f9c026636e67fe074e63b0c134f67f27dc41b159dc10",
+      "sha256": "d6280dad4a736bfccda0b4847854b047b62a139e980936ee8777fcf0892a46ff",
       "source_path": "skills/libs/doca-dpa"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "c9072b8bc0bcafa48f66a859f00dc16cb9f3e03cf153c4ce55931c8369d5cfdf",
-          "size": 12957
+          "sha256": "ac15452d18f1622261446328eacb58fc09d4a335b69c6e538f831e028a549ab6",
+          "size": 10834
         },
         {
           "path": "CAPABILITIES.md",
@@ -977,8 +977,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "c26e3cc80896c7f160c652f6499d16a3e90d1388449f9640985f8cc40ba9b4f0",
-          "size": 15812
+          "sha256": "8f995e2fa94d7894183ff180e417a1f158f5da631a718d55adfd8a82f18dce69",
+          "size": 15839
         },
         {
           "path": "SKILLCARD.yaml",
@@ -997,25 +997,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "6f171cafba47a56aa5c6132b356afeb7cfaf3b4543b020b11d159dcdf13ea3cd",
-          "size": 7228
+          "sha256": "bce5fc4343113b332b4509e228a9d6a39ccb8a8a0da99a58e69533c07ffa480f",
+          "size": 7226
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "95e1f46f4c57ddc8df65fb9719214e677bb78cb72366bf25d6e41604136665f7",
+          "sha256": "cc1eb3bd0522381c6f870fb4dfecc3291a8619a933674a0e07c4150e9dabb7ca",
           "size": 5249
         }
       ],
       "name": "doca-dpdk-bridge",
-      "sha256": "50502aa87cfaf4058f021aec5e58a8fce4cf9b766f396801b76be9a6589c9ae8",
+      "sha256": "622c2ebc3ec453f040e446c41edf2d92d7682426a2952ac937ddf36f73814246",
       "source_path": "skills/libs/doca-dpdk-bridge"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "777b2d34b76da0d2fbd6353cc9c1c95aa72ba866ab42c2a9d34acac979166544",
-          "size": 11587
+          "sha256": "65ac8d4fcbdefdf411b461b5ddd315d2315da0750ce39efe8d2720e43b43d9a8",
+          "size": 11871
         },
         {
           "path": "CAPABILITIES.md",
@@ -1024,8 +1024,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "0d7053f4d0b3a928a5cf4804f6a18a37b6fe52a226dc2db62ffd86c6a30b1758",
-          "size": 18147
+          "sha256": "7e19261c28c9252c05b4831a4e614a83c5a7a4207e5caa43336802ebb8319edf",
+          "size": 18204
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1044,25 +1044,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "a63b3395107dd17016b761dc38f55a868aabb0c03204821f26e3310fa70d46e9",
-          "size": 7198
+          "sha256": "d7d8eaeec7a06542a4a26aba1f3d912159233ef92641657dd2c7aea1398358c5",
+          "size": 7199
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "b1fa61e7c5a45141dc22741f899af3f625f95d0020599c009a9f3be8b870a59c",
+          "sha256": "1ad6f992ecb298b79f8234fe2798a49b5eafcea765cbf87ea037794625c722fb",
           "size": 5253
         }
       ],
       "name": "doca-erasure-coding",
-      "sha256": "1136db7865efb9337210cce07076b6e5b43024b2231be75f46016e3d26278380",
+      "sha256": "08b7cefd74db1c1060daec3d5816ac246aeb21833f019ce27c0cdd32eb05ce77",
       "source_path": "skills/libs/doca-erasure-coding"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "a34058e3259e71df9248e44050239e237e286f1d567674a6ca8523b9e465e9ae",
-          "size": 9992
+          "sha256": "1a9babd53e28623c6ad59394a33f71b61d5e60d7c41bbb1720048daa20b607fb",
+          "size": 10279
         },
         {
           "path": "CAPABILITIES.md",
@@ -1071,8 +1071,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "62e4323d7975f01a43107dec97df46f18f24ec6a6e922afe1e9ad156e1519065",
-          "size": 15523
+          "sha256": "06f7fa3a04dbedcb1a6fc85e29262d23f3c092955561a66043711203ada2198b",
+          "size": 15578
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1091,25 +1091,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "47697bcf3b08bc4895d773b606c786d80dcd8de537e62ebd6f5d42ce33a6ca44",
-          "size": 7422
+          "sha256": "5d07379565a46909f6941fca539703b3560830c05a9a73a893644db8243994a7",
+          "size": 6935
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "b29fd4cb90a20458ab9b1187427a372a3a55eb5e5ce676508fe072ecaf2ec2a8",
+          "sha256": "aa3dfed8d03b4acade0bcca72911f3cc17f86abbb5503f8b4bf7d21ec5d2cbb9",
           "size": 5241
         }
       ],
       "name": "doca-eth",
-      "sha256": "f73a13cbf7d5988cfa0da657910afc0659c3d2304b94711640671fa088166358",
+      "sha256": "d6a99e269caa0bec4c0d53b1fd19e2ea1b932d819b34f70e1f6cda81f582a1f6",
       "source_path": "skills/libs/doca-eth"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "188aa22ce2da9be6f46df52baa63007cc0311c273ecedb93d20224bcf0eb1878",
-          "size": 10648
+          "sha256": "a231ff0226c2e5f75af4aeb218d4eefaee4fad31132cb11b477af65902af8386",
+          "size": 10940
         },
         {
           "path": "CAPABILITIES.md",
@@ -1118,8 +1118,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "22b2139e3c65cd0019eb5ad99c7817683148d0835d6b0dc923e93da5ca006e31",
-          "size": 16679
+          "sha256": "6f87930ba9a8e40d5de41f2ec2233c2e4125341af59f5321f10e78b002a141fb",
+          "size": 16736
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1138,25 +1138,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "8c3a48ef9c797653e20f883d35236bad7ac2d62e6392c1beabe814d8cb94658d",
+          "sha256": "e5f88089f72147bc9e6b2409c5d826e43d85ec27efdc938a9011c45439dd295e",
           "size": 7368
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "5a6dd7e9f0fd83d41ef2d46896623e935f79936b9a6b954ab0a1757df24d957f",
-          "size": 5241
+          "sha256": "6a04911c526024358b1fa7759f3bf8108e05528357f4134de138aa99f087bfec",
+          "size": 5237
         }
       ],
       "name": "doca-flow",
-      "sha256": "175e7ef30b79a614299cc8bc3d5d87514efcab394dbbabdbbfc0ce33abc5d132",
+      "sha256": "51cb3d861ac3b023cac05e526685e6b0b71179c5617e74f5d90ae6c2cef234ac",
       "source_path": "skills/libs/doca-flow"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "2f388c92a8ee3e085b4a6d0db3f492a9244b9ebbf698257cc4d3d67a868fc6c6",
-          "size": 10361
+          "sha256": "8b24ad6e8265646d903efead9ed0f9395445aaf882d19f11ed27351d87a55a13",
+          "size": 10645
         },
         {
           "path": "CAPABILITIES.md",
@@ -1165,13 +1165,13 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "9ef5bde7b2721cf3c626772ae37337860327278f57305fe05a70ce5658288a52",
-          "size": 15329
+          "sha256": "ea5e050c4b7094d2a22931800eceb209e78892b3822a71ea6bde5ec359915156",
+          "size": 15306
         },
         {
           "path": "SKILLCARD.yaml",
-          "sha256": "73c260782c037af38812e805c3f7899393600f6cdd39a662fc68f76ef117160c",
-          "size": 2399
+          "sha256": "4c9a3b85404935a11dd0dde48c5d353fffe7edf4e6548e6bce539ccdc2424eb2",
+          "size": 2372
         },
         {
           "path": "TASKS.md",
@@ -1185,17 +1185,17 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "1227a8a41147f9f738689b459846dd56ffac14b38bc977e802ffd5f3386e65af",
-          "size": 7699
+          "sha256": "7142b05d7fb2a2b4b0761ae25ca206befc53df62cb1ff63fd8c5b2030ea1f9b7",
+          "size": 7700
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "96037b3ebcd575bb262a3320d80ba8ce4c5ec09db651f1185b8386cf7345c6f6",
+          "sha256": "6d24652de65f543f2ee35bcdaf087a4d8976d00792c9cd4ded708db66139332c",
           "size": 5241
         }
       ],
       "name": "doca-gpunetio",
-      "sha256": "176631d1c9988b0c03e4cc9071dad1b85a0dfbb4574925d3aa37620d841b5960",
+      "sha256": "645b46465c9a4d909e651b1220238a3c010f0b9dac47d0a8b90a4a97d1b710df",
       "source_path": "skills/libs/doca-gpunetio"
     },
     {
@@ -1343,8 +1343,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "40a64ebc9cc24099f3d163a7104c440b2eb9218a9be8c67b4b5ea766e0480733",
-          "size": 10010
+          "sha256": "9237c4109e1367a87655c0ee9d71a749fed5ed6bdd0943df94ba8ff323cb7510",
+          "size": 10298
         },
         {
           "path": "CAPABILITIES.md",
@@ -1353,8 +1353,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "9a97e9a23a09826e67d9dad8e5ec9f59c1b8c938a7be38e47d8bdc054965c800",
-          "size": 19287
+          "sha256": "75d47a3591ea8ee185fce71e2c126e6a96f46d8af7f91bc2296adbac5599d9a0",
+          "size": 19354
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1373,25 +1373,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "f02d254a77fb683acc2c0f34c8813900718063a6119460519a1d2505057fc282",
-          "size": 7603
+          "sha256": "c44094e94981680032c00a0c4d928976241d27104308b497d16f39ed92847b65",
+          "size": 7604
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "1c88e10b46521494de16dbf30e6c7550eb9d63b8763381aff6522fbd94f78be5",
+          "sha256": "1df0fd03bee70857582e589c39fa655690e8889fab7c51dafb27e1026c55715e",
           "size": 5241
         }
       ],
       "name": "doca-rmax",
-      "sha256": "b8be0de62785cf33fac8b015aec41f75b718bef2dac0abd3fe667ea6f22291cc",
+      "sha256": "1f29efa289681ac132edb49463894d510258aa113c58ab318e4cc83cfdf094d3",
       "source_path": "skills/libs/doca-rmax"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "14fa9d29215d6058cffbc1dd4703dabc40e44d3b2555dbd913f9efda52b4ee03",
-          "size": 10801
+          "sha256": "024a495b2935aa83b9b6e7d73e8d3fb0e14fdab0c5b84afb0933a0863cd3093a",
+          "size": 11091
         },
         {
           "path": "CAPABILITIES.md",
@@ -1400,8 +1400,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "98d21ab1cd1cc516a0d18fb83feb6fa33ba7d7c3044ba19ebe9c1022ac06084e",
-          "size": 14743
+          "sha256": "b1067d3a4d9d75db1fa91e2072782cf33043963647eac0cff6b6189d42a98ad9",
+          "size": 14802
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1420,25 +1420,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "678ef64c74a7d90060a8e6361d3e34905ca8b547109c1089ceaeacd52ee11c60",
-          "size": 7272
+          "sha256": "f9fad4be82c15a52e24d8f1bf0ce316acf537f3c7ed5a0c487badf121ab134ca",
+          "size": 7233
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "b67f611cd8f5a2167558fc3fe00d1faacd3a816481d96297f4971f4f91897be1",
+          "sha256": "2fa64698448c3d86c5350cff1385f076e5c7270ff0982327655775a9e7322c04",
           "size": 5241
         }
       ],
       "name": "doca-sha",
-      "sha256": "1324cd0063aa676253006bca8f7c05cab83d0ca9ef3eeabedf3d6e2b253337c2",
+      "sha256": "d19d88cf18a27c5a26ba22df786b6448a0a2845a6715d363c9a0b6ee582203d3",
       "source_path": "skills/libs/doca-sha"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "eee404a4bb4a41c275640f09bfc4b166d54e76b181660a17f55d79915aadfe79",
-          "size": 11176
+          "sha256": "59c3509c0f2b3d5919ff848880d065fc34b30bb43f0316eb87620105f7f7a285",
+          "size": 11466
         },
         {
           "path": "CAPABILITIES.md",
@@ -1447,8 +1447,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "d2a6275b927f442705f8ac98c91d6674815c359436757db22d098f5b66e5d44d",
-          "size": 16681
+          "sha256": "b5d43752343d6fd24a86bbc37b0362e039c3043e4f9cf36cf1ec4045b4d67c7d",
+          "size": 16738
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1467,25 +1467,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "a280a50d74ae5808632b947c46593435e1d202b4cb315722598a68013965e6c6",
-          "size": 7613
+          "sha256": "47136e79d1982d8528fe67bf01e0a86781d55be0e986fc44f0b7fe244fb3cd6b",
+          "size": 7614
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "73c92d64139e90091745b7f5c2e01102be410fd5d32590dbd111a103e72cbd96",
-          "size": 5237
+          "sha256": "263d971d78178f385059f9d606c79764333f885bcf8561ba8790bf1ce575f60c",
+          "size": 5241
         }
       ],
       "name": "doca-sta",
-      "sha256": "37f4e9d625466fca4e3b4631baf66b3162c5594d70cf8f63955fc4a75a66b786",
+      "sha256": "2609406533c3fe9e47a2dd62ae8a75ee5ffca4d9c86334c89d397dd235a2ada2",
       "source_path": "skills/libs/doca-sta"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "e99b9bcc5cec66b3dfd419241fb8307c8f9d34f7adad016ec63ef3b8a60b858e",
-          "size": 11923
+          "sha256": "761340d1b212648e4ecd54fbe05538601bb33f91eee99be5784c338919111099",
+          "size": 12318
         },
         {
           "path": "CAPABILITIES.md",
@@ -1494,8 +1494,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "b206f118ed031040a4644570732aa95f12e7127a887e78bd778905164899b210",
-          "size": 18364
+          "sha256": "393e2da5531f41701c955582b905edc4c4112fe5846e2c9fb9285455a7fbe1ef",
+          "size": 18421
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1519,25 +1519,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "242b30bbc6872b35e9b6e372eaed6aac07e9090eee7a1d004e87698e58c3c569",
-          "size": 7443
+          "sha256": "2e035db70139c3161de00b5459cdbd8f2006197374280dcc26b9b12876aa9fae",
+          "size": 7555
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "7cf122c706d594a630fab4c133a7c8a7d57128428f52747883155fffd17306ad",
+          "sha256": "199d6a1d287f90eb469b55f87056aec0553ac432671c0eb9e7556d3b89aadd29",
           "size": 5481
         }
       ],
       "name": "doca-telemetry",
-      "sha256": "c6af335a4a61c058b75544c05eb4e505a42ed1d97f31e99fa04072a35ad42d23",
+      "sha256": "97dcfa98edf375139d6e10114c849d0353a0930b83d01113dc1a98cd2881d6a2",
       "source_path": "skills/libs/doca-telemetry"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "c2f8aedafa6652d47994a36a410b14086035472410f6f8e3c43f7ae4fece1c0a",
-          "size": 10287
+          "sha256": "4f5cf0315783c84e5129098155c8bb6af5ccece006ba5dc3c2f44d84bc67c9ff",
+          "size": 10577
         },
         {
           "path": "CAPABILITIES.md",
@@ -1546,8 +1546,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "b1d3307a3f6b47936c7bd5bf36f8dcec865b018c14a3fb5cfcbd0efaa637a44e",
-          "size": 16823
+          "sha256": "f5398bb3d9dff6673eea4cf853d9188b61ea6449f6b32cb331bd75e4154f045e",
+          "size": 16880
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1566,25 +1566,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "6facc53fe39ccbef6635d753337b63fad9fb5ad4c88053604b1c932dcd1f20ee",
-          "size": 7169
+          "sha256": "7600201ecdbe3813751508dcd50b421ac6a3743c91c52a39e52c83cfc26d496c",
+          "size": 7470
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "c797f949bd6d2e6cee201eee48b473ef0b665948fd997b09b99a53d934f2685a",
-          "size": 5257
+          "sha256": "a86ab92634524bd536610246798bbb64f88c4f5b89a2084a65474c0a837fa2e4",
+          "size": 5261
         }
       ],
       "name": "doca-telemetry-exporter",
-      "sha256": "a8c58ba573fe533fd868f687648f616d69d4c08dbe478e5b12ceec5779304fa0",
+      "sha256": "e1629de4791f68104e3aa84054cd25a4ff77499ceea19862fd871ea0a0a8121b",
       "source_path": "skills/libs/doca-telemetry-exporter"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "7da9f24e73286e7f99e6e3d61690fb18090a5b9ea0e3fb75f60216e04109d2ae",
-          "size": 10153
+          "sha256": "40fe0e45ff83470b25317183bf347051273ac6779f2b86438bcea3f121d4f36e",
+          "size": 10441
         },
         {
           "path": "CAPABILITIES.md",
@@ -1593,8 +1593,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "5eed0515b85cf721a72d3ae5682b38f7deceac38c0668d08e38e57ad33017833",
-          "size": 17183
+          "sha256": "10a60daa7d9dfc7d796652860bb13a38181c6551a37a7f9cb84cae0ee7c0cc12",
+          "size": 17240
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1613,25 +1613,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "26dfe87cab008bea48d951f91f4bc5055eca91bfb9009e230be5e779f393137c",
+          "sha256": "1c0f1ceb0376111dc1e969fe2ab5a16b7f17787bacc9a458ad8592aab8727926",
           "size": 7754
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "31b2a02d80e806b35f6ebf9eca6ff8179c38139570fbf01fc49d3a048b9a07d6",
+          "sha256": "f53b366aaeb7f0a17c221ab7d43ae141a05902f671c918c88b11ea74e5451c22",
           "size": 5241
         }
       ],
       "name": "doca-urom",
-      "sha256": "92e180904a5415bb19715cf99665717000bde75fb29996284997768356868296",
+      "sha256": "1fe806c7903cb18f9d59ee3119fb9c72c7910142c01ce35d065aa73871d71bfd",
       "source_path": "skills/libs/doca-urom"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "2afeaf19c303f33eab0b5f355c54398273aae400e9c12717c6321ea050a5e07e",
-          "size": 10055
+          "sha256": "173c97a04247e81c2693ce0e0777883521da3aabfe00f97257bca72272da515a",
+          "size": 11055
         },
         {
           "path": "CAPABILITIES.md",
@@ -1640,8 +1640,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "972e6f744bc6814453e1405d527437722bbc1e531f522ce499f68979eaa711ec",
-          "size": 16168
+          "sha256": "037b1c2057814836bdae54ed915e3f038eef2537916040e8e948db6e2d9bde32",
+          "size": 16195
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1690,17 +1690,17 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "af7e0ae575a9874997821e8ca271d29a673fc331616680ef40e4a6a4501807a7",
-          "size": 7539
+          "sha256": "b044c56a84fd96b8bd6a15a2f85683c6ab71448c792bcd5f14c4062f123b7a94",
+          "size": 8064
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "e7d3f9f0ad36c2ffc22dbd032324e91e913e3ed1f285f7321549876d97f6ac82",
-          "size": 6673
+          "sha256": "62275c757e4d9f468f09e401fd9e348b40c8177de818521ca460e9e461a70273",
+          "size": 6669
         }
       ],
       "name": "doca-verbs",
-      "sha256": "b0123b01959268694de20f0dc52f8b104b12530430d14c2e2600436f406f42af",
+      "sha256": "4bb536cb46b3b4174f7aae7c5becf88baee369150874185d11697446c3215f37",
       "source_path": "skills/libs/doca-verbs"
     },
     {
@@ -1801,8 +1801,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "e550249e7c0eac11314d8ce690e916dd0eb330542aee3039a2a84974d85aaec5",
-          "size": 10489
+          "sha256": "f6a3606271e2865dec3439a70c664d49278988f2046f009e09cdf8ab95468f16",
+          "size": 10774
         },
         {
           "path": "CAPABILITIES.md",
@@ -1821,8 +1821,8 @@
         },
         {
           "path": "TASKS.md",
-          "sha256": "8547f359ce875e2861b12f18aed889a4554ebbe1d2c1b0bae33e039f7d899fc0",
-          "size": 39856
+          "sha256": "44f479f10e1618aa5fbd51eb71ff3cbe86e292ca7f5aea5ebff04ae55b90357b",
+          "size": 39857
         },
         {
           "path": "evals/evals.json",
@@ -1831,17 +1831,17 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "b382862b4c1b5d43bd013e224eed849629080ed54b67d37dafe22969f3b8fda4",
-          "size": 7901
+          "sha256": "0bc4acb5353827e984388d20d96daee48432576f95d6c70db25b29036365e00e",
+          "size": 8046
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "bd9f13ba76d155e827a893bc4664cadcc148cd522752359f7993b96701ee9712",
+          "sha256": "8a802704afff99dc4569b356a4a2abb91eeba43dc1e44e9db1de7b80572677f4",
           "size": 5241
         }
       ],
       "name": "doca-dts",
-      "sha256": "e4fb0fba4493654c49d5d4e05ec84e1066df5fe473fc164660f990f633e1a7a8",
+      "sha256": "9dcf4c2eb707e6c8ef934c210e780f0824798c38ceac60d586fa1deb0cc1a196",
       "source_path": "skills/services/doca-dts"
     },
     {
@@ -1942,8 +1942,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "c8af19628db067e92812a2688f4a0df32bca6f57356145881f8275e91320fa3c",
-          "size": 10255
+          "sha256": "d6e68e207dd2167f4150b0fefe0d015fa675db61fdb71710a92357b3d98bae8c",
+          "size": 10664
         },
         {
           "path": "CAPABILITIES.md",
@@ -1952,8 +1952,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "3f1f4549714049838e26bacbfd95c72a0dcffc2cf70f588c5e0799467f57a8c2",
-          "size": 14244
+          "sha256": "162da5da6af78feccfc137f3b1038f8289562db70d3d9781547362269ff8ee03",
+          "size": 14299
         },
         {
           "path": "SKILLCARD.yaml",
@@ -1972,25 +1972,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "417c62e6593e1807003660df41de521809badb7ae8532e19c56edb8b19ca2fb0",
-          "size": 7224
+          "sha256": "2e7ddb2b46ec3f49145c484c20e469809836fb3207cc0e763ad1935d973c02ee",
+          "size": 7509
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "446e0a95ce7a5410d3a514bab9500f60e9c7e7fa6ac831d099b4e5a334ffcb8e",
-          "size": 5241
+          "sha256": "e11f244e2c48b581afc41e128f51a3759fa600eef827cfd74150484b1f43d449",
+          "size": 5237
         }
       ],
       "name": "doca-bench",
-      "sha256": "530838d4d3f5858eb821b3e909f3d5463d90eedb5bd867a334bd740eb73895e3",
+      "sha256": "572c3d6e54de677a0666e1697371264574c4ad2a73f07a580246dea5b3548699",
       "source_path": "skills/tools/doca-bench"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "778015fe9d576b0a9b1a8561e3a9feab268e1e49bb4b285d0b7f4ebf8ba72a86",
-          "size": 10735
+          "sha256": "5fae222da235f32bb84fc2b1d6a91cf007706fd2c070c0e6db2b571829f5e882",
+          "size": 11021
         },
         {
           "path": "CAPABILITIES.md",
@@ -1999,8 +1999,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "0da8602536e41a201e9e48d05b14d3ee3c90cd317eeb338ccb51eb7dc10d6a5f",
-          "size": 13563
+          "sha256": "99f8d116c7b0bbbfe557b29544a9e7c10135498c01a736a882700c11e03f6eb7",
+          "size": 13620
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2019,25 +2019,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "966bfaf4431076bb33bbb5f660cf483a71ed3626bad92996667529ad9369c625",
-          "size": 7602
+          "sha256": "b8991dc25a34d46e9ce2bb1451402212383e64564663096a286d5c30f714a37f",
+          "size": 7573
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "18ce9ea6ca9741d3ea7ed30078eda3a47621fcdb43637246d3afe3dde8dd14b8",
+          "sha256": "fe2cdffd73cfa253d01820ac1a747b7fcb2561fa10795b916444b6055011c5c5",
           "size": 5241
         }
       ],
       "name": "doca-caps",
-      "sha256": "8f648b92f6d11f4742cf95ede03fac708c362dda502f4cc69f11d6ec8106d7a8",
+      "sha256": "a99012c5c504a5430dca69bf9d7af1571fa5014d64d09be153e8ca2eef50599a",
       "source_path": "skills/tools/doca-caps"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "5932cc672ef7369f9178c8ebfbd8b513324e517ac67a51d636d8b0f2cdef92fe",
-          "size": 10225
+          "sha256": "5597da84adf5b386dc045af584c90415f9f2a1b40ce9e09ee635929b3b79ee7e",
+          "size": 11116
         },
         {
           "path": "CAPABILITIES.md",
@@ -2046,8 +2046,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "7a7ebf75e17489395b79363c8b501a83fa2626d4be367396fed905a09e2c1131",
-          "size": 12575
+          "sha256": "59a651b7bedb71c79eff9f09c4df4ef63887daa9aa5238938438c55594959b46",
+          "size": 12632
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2066,25 +2066,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "23cd53bd85b5971e44770b71aeff48d8af98f2bccf8effb4cbcbc38f849d0ed6",
-          "size": 6757
+          "sha256": "f5fb5905e5b8275fb2f1874f36a09423dea82c5d1711c0b767ed8cc297a5101d",
+          "size": 7344
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "f29b77e11c1d10ebd999a6c7930ed2db23c7c2e2b28985423361d11e78816bea",
-          "size": 5261
+          "sha256": "37f59209966cfb657113d9d867703416d9262121b5a0e7d231fafaea3d66b9e1",
+          "size": 5257
         }
       ],
       "name": "doca-comm-channel-admin",
-      "sha256": "bffbbe1d2b63f50de49d062e9e392bab12883df5a591e864b247856ad3c64630",
+      "sha256": "1dccdb13c11c7bd74018dcbaa62ca80a6cd570c0cd502862c8e5f49a71a35525",
       "source_path": "skills/tools/doca-comm-channel-admin"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "76d8f9842b1dd596b25e250e45cb8ca5650044d49c9f590b056e0b8ced98f798",
-          "size": 10536
+          "sha256": "af75a2717fef47d2b2d75599c12f1880672de5dc543db044bfd9282f70d0ee41",
+          "size": 10827
         },
         {
           "path": "CAPABILITIES.md",
@@ -2093,8 +2093,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "d841d6f4e88f71d0c9887a2970ba0306bf65679b5b3c60e78f563e9c0ec0365c",
-          "size": 16625
+          "sha256": "4b85f8cd0ef62d24f5db1187ac239f2214721e39e745288cb2b8b5a54dc18ec0",
+          "size": 16682
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2113,17 +2113,17 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "298d38d33986fe1b53c9aabac0d12b0fa9b92e24bfc03a3100574fc6f6e750b2",
-          "size": 7467
+          "sha256": "d19d83eb157c2d1efafd6ca1305dc0f8586689894ea910d10178c647e8f70a66",
+          "size": 7386
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "eb9c7e1e20ff0ec3dfde57c48fd5fa7b61c8614828ca699f767d527905ffd892",
+          "sha256": "aa6b17a3ad1daf3dc5b397d001c431da84adca2dc6da27abc9561295033f650f",
           "size": 5249
         }
       ],
       "name": "doca-flow-tune",
-      "sha256": "5ab41c2623f04ba880fbcbccfe025b877da787f0bd1492546763bcfff2810590",
+      "sha256": "63159fade522ed9de3f7084c0d3e2bb36d8da7f9ab49787c111aaa799355bc18",
       "source_path": "skills/tools/doca-flow-tune"
     },
     {
@@ -2365,8 +2365,8 @@
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "cf8ea4a357378eda7a924ae52b1ec23c82f8299b3483b86d1ec02cb8185e69d2",
-          "size": 11274
+          "sha256": "3474d1f6bac07cf49ee25d1e816ed96b4aa4c2964b2849ffb45524e67b43ba69",
+          "size": 11379
         },
         {
           "path": "CAPABILITIES.md",
@@ -2375,8 +2375,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "ee42313717fd72a1c218f83ed12fcf2db0babb444baaa521ca9f21567c512447",
-          "size": 15702
+          "sha256": "d3449435f642af35883a0107024c9fc2ea5db017fef32f8da5b08e3c69d03d3e",
+          "size": 15759
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2395,25 +2395,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "e116657dfd23e15bcf36e0bd9b78c5ffe0a38ff880b56aac681beb449fe0a863",
-          "size": 7720
+          "sha256": "7a40e86d021e236bd3ce97f27c6c98640bc0a9516cab8bc5a241bff3ece4231a",
+          "size": 7169
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "824ab11cd68fff3f33a97a56ea294f9f71e2b5e9cd1982307aefa1e52c010e21",
+          "sha256": "90f56804b424ad912db96a859a00dc938f72f8b5a11484a544ee07609eda7d4e",
           "size": 5253
         }
       ],
       "name": "doca-socket-relay",
-      "sha256": "03986a0509620053fded096e4697227286fdd6df8b20b7ee88f812b5a29a72b6",
+      "sha256": "2cb945083097a287ac7ddcc1e83f9b0d5ad2aad508b98a6ceea8710c6c08386a",
       "source_path": "skills/tools/doca-socket-relay"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "c5871f68e67455ec6144f92bc67fbbeb682b5eed7cde64449821d86419781493",
-          "size": 10448
+          "sha256": "abfbaf2f537be6b35d1d01f7d50aab63905a55645c79e9f55f6ce2d60d320935",
+          "size": 10740
         },
         {
           "path": "CAPABILITIES.md",
@@ -2422,8 +2422,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "41695ff78d2d2d577046e6c483f52f2b9f7c907c8871de1d4427cd888e163ffd",
-          "size": 18154
+          "sha256": "e5d9dbbb3310dedab8d6cb5237c397b933b8d7694643ea315e9d9d69636404c6",
+          "size": 18181
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2442,25 +2442,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "284b9932629af656f6f1c11c644fd29ebe930e669d54d7f2a261cc26e58dabae",
-          "size": 7495
+          "sha256": "908928fe67e3c3596b1f296014542c90e1627657c4d60cb030dcefef75ba3221",
+          "size": 7100
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "8faa2d391fc12b103af5466c6c215614aa654a8bf6199950288b91d8b6eeefdb",
-          "size": 5245
+          "sha256": "088f64352cd830d4f78b207fc12e3e563e7a5b9ee7a1cf3ced90ffb354b05922",
+          "size": 5241
         }
       ],
       "name": "doca-spcx-cc",
-      "sha256": "38c01e6cbedd4ba075487708e362177c77db4fae0349b17f4cd2ca91078135ab",
+      "sha256": "f7ae0baf1effa5f4d8cdf8be68035bb18d64e2c331f21609add0ccad6d16fcc6",
       "source_path": "skills/tools/doca-spcx-cc"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "049efbb90905c29e702fc549d937647b2f2aecf6eaea90066291001325b60c06",
-          "size": 10977
+          "sha256": "1d93611d4693f8157f5d0770dcc68d69b69918453fc0c1ac18f2f7b92d796c9a",
+          "size": 11248
         },
         {
           "path": "CAPABILITIES.md",
@@ -2469,8 +2469,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "013c4b2df4f11e3d116e1cd0b199f5785fc964be58ea96ce0dc5de612865bc56",
-          "size": 13097
+          "sha256": "6f9bccd29838f433bd5d179496bbabc62ed1f089d2c20752d3221e800bc79383",
+          "size": 13154
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2489,25 +2489,25 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "58c51ab7fc71170a1ea5a796773ef425f7379faf9ed257ed2610a731820ae967",
-          "size": 7327
+          "sha256": "07be45857e37c70a6d52d5eb004cde2064c6a3eded655980612ad5dcdd161c88",
+          "size": 7272
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "781bca0080a6d529cb77840a3871981768233c0be5ca03e8462da7110637c463",
-          "size": 5277
+          "sha256": "d714b249698c14ed9d0506101247895bc501384e2bd07d72f72b5545473d860c",
+          "size": 5273
         }
       ],
       "name": "doca-telemetry-traceback-application",
-      "sha256": "658738eb94c061dd91ebf9dcc4b998974f3c4e682e9044551505046980988618",
+      "sha256": "1b1be6b94f2827a663e61b793e0030b6b872fe609ba644b658c3b554184ff810",
       "source_path": "skills/tools/doca-telemetry-traceback-application"
     },
     {
       "files": [
         {
           "path": "BENCHMARK.md",
-          "sha256": "8894421f47a5cb48caf2d8d5d640c5038c20432b9145d39cbd1bcfca410c935c",
-          "size": 12143
+          "sha256": "cb365cdd69d9269806e6584d86d11c0a7cf014d46f09c6d021127f4f6bb4995a",
+          "size": 12432
         },
         {
           "path": "CAPABILITIES.md",
@@ -2516,8 +2516,8 @@
         },
         {
           "path": "SKILL.md",
-          "sha256": "4af730d8e60e9fdaba29ebd53c5b1f080fbc42175222aef568dc2fa1932becb2",
-          "size": 15627
+          "sha256": "2273f02baee94c4e4ca748985467e18f23509d828b4b344373353339dd59976d",
+          "size": 15684
         },
         {
           "path": "SKILLCARD.yaml",
@@ -2536,17 +2536,17 @@
         },
         {
           "path": "skill-card.md",
-          "sha256": "146ff4e70df751622ef291cbde91875b8f140b4cacd96eee056bea19145a1b9b",
-          "size": 7551
+          "sha256": "2bec88d76a0cb6c062c8a0371d559f6961bc95d736d4eacf11b5dfb3aa1ff06a",
+          "size": 7293
         },
         {
           "path": "skill.oms.sig",
-          "sha256": "a62c98b7fb7d89a3074e2f2ce1e9b5e3a255be13c93a4c76050661e9aceae99d",
+          "sha256": "b28b59477a041a24e00274cb21a467f056bbdccd54951875faa83517a00a3c05",
           "size": 5257
         }
       ],
       "name": "doca-telemetry-utils",
-      "sha256": "38dbff6cc57034d3cefe255904cda8593401303a77bee1d3ff1de17d001d05a1",
+      "sha256": "575824b6d5eeb92338d83012da47abc7cf167e367f2e09d659df0be8854b950d",
       "source_path": "skills/tools/doca-telemetry-utils"
     }
   ]

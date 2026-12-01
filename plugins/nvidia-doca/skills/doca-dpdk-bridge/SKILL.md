@@ -24,11 +24,12 @@ metadata:
     - dpdk
     - bridge
 compatibility: >
-  Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
-  22.04/24.04 or RHEL/SLES) with a BlueField DPU or ConnectX NIC
-  attached, plus a separate DPDK install whose version falls within the
-  bridge's matched-pair window. On the user's DOCA host, reads the user's local install via
-  `pkg-config doca-dpdk-bridge` and `pkg-config libdpdk`, and inspects
+  Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
+  host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
+  or ConnectX NIC attached, plus a separate DPDK install whose version
+  falls within the bridge's matched-pair window. On the user's DOCA host,
+  reads the user's local install via `pkg-config doca-dpdk-bridge` and
+  `pkg-config libdpdk`, and inspects
   /opt/mellanox/doca/{lib,include,samples,applications}. The validation
   steps require a live DOCA install.
 ---

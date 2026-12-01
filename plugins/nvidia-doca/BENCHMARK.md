@@ -2,7 +2,7 @@
 
 > ✅ **PASS**
 > All four publication checks pass.
-> Tested Date not recorded · v1.0.0 · Claude Code, Codex · 24 tasks × 1 attempt · Self-assessed
+> Tested Date not recorded · v1.0.1 · Claude Code, Codex · 24 tasks × 1 attempt · Self-assessed
 
 ## Does it help?
 
