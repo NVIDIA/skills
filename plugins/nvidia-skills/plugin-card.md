@@ -1,4 +1,4 @@
-# nvidia-skills Plugin
+# NVIDIA Skill Finder Plugin
 
 ## Description:
 NVIDIA Skills recommends relevant NVIDIA skills through local prompt matching and live catalog discovery, with optional GPU-library guidance and human-confirmed skill installation.

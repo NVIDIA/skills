@@ -39,7 +39,6 @@
             "Write"
         ],
         "websiteURL": "https://build.nvidia.com/skills/",
-        "supportURL": "https://github.com/NVIDIA/skills/issues",
         "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-center/",
         "termsOfServiceURL": "https://developer.nvidia.com/legal/terms",
         "logo": "./assets/nvidia.png",
