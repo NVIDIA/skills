@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+
+name: NCCL
+repo: NVIDIA/nccl
+ref: dev
+description: >-
+  Build NCCL and its examples, consult version-matched documentation, and
+  learn GPU communication through guided tutorials.
+links:
+  contributing: CONTRIBUTING.md
+  security: false
+skills:
+  - path: skills/nccl-build/
+    catalog_dir: nccl-build
+  - path: skills/nccl-docs/
+    catalog_dir: nccl-docs
+  - path: skills/nccl-tutorial/
+    catalog_dir: nccl-tutorial
