@@ -513,6 +513,13 @@
       "last_modified": "2026-11-24"
     },
     {
+      "name": "cudaq-algorithms",
+      "path": "skills/cudaq-algorithms",
+      "content_digest": "sha256:44ac525c1fd400119b870dbcda866c47bcc952aa8ceabb18a94bbec0031a35dd",
+      "last_commit": "dfc25537686353ce0acf371fb131100a7dfbc08c",
+      "last_modified": "2026-11-30"
+    },
+    {
       "name": "cudaq-guide",
       "path": "skills/cudaq-guide",
       "content_digest": "sha256:9922e87f68d954bdbbbea65821350634fb4f98004bb5364e3d0ee93ce8c215da",
@@ -560,6 +567,13 @@
       "content_digest": "sha256:defe0e1fabf9c408825a52b2d87cee3f70e0c9b225b47e95e981fd2311a28b80",
       "last_commit": "3aecfe9ba84e4df15fa7b224987f2803c2ba70e7",
       "last_modified": "2026-10-25"
+    },
+    {
+      "name": "cute-dsl-deprecation-migration",
+      "path": "skills/cute-dsl-deprecation-migration",
+      "content_digest": "sha256:e4274f0d67f14f03b5d27da64aa52176578665cabe0d031a03fa9b9143621dd2",
+      "last_commit": "dfc25537686353ce0acf371fb131100a7dfbc08c",
+      "last_modified": "2026-11-30"
     },
     {
       "name": "dali-dynamic-mode",

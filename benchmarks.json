@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 502,
-  "result_row_count": 4704,
+  "skill_count": 504,
+  "result_row_count": 4724,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -1560,6 +1560,27 @@
       "average_uplift_pct": 9.53
     },
     {
+      "skill": "cudaq-algorithms",
+      "evaluation_date": "2026-11-19",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:a7a94a02e3c9ca8ea4625e1963e98c7cafba2a7a5256e9b55cdf6610a6e59158",
+      "validation_status": "passed",
+      "tasks": 19,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "has_results": true,
+      "average_uplift_pct": 9.7
+    },
+    {
       "skill": "cudaq-guide",
       "evaluation_date": "2026-11-23",
       "environment": "k8s-sandbox",
@@ -1705,6 +1726,27 @@
       "component": "cuOpt",
       "has_results": true,
       "average_uplift_pct": 4.35
+    },
+    {
+      "skill": "cute-dsl-deprecation-migration",
+      "evaluation_date": "2026-11-30",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:917c41cae719d863cbc6411150041be14a70fd89262024638eb9bf75c4cb421c",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "has_results": true,
+      "average_uplift_pct": 7.13
     },
     {
       "skill": "dali-dynamic-mode",
@@ -16948,6 +16990,96 @@
       "uplift_pct": null
     },
     {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 10.5
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.7,
+      "uplift_pct": 5.2
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 89.5,
+      "uplift_pct": 12.7
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.8,
+      "uplift_pct": 4.2
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 92.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 77.5,
+      "uplift_pct": 14.7
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 81.5,
+      "uplift_pct": 10.9
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 89.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cudaq-algorithms",
+      "component": "CUDA-Q Algorithms",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 79.0,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "cudaq-guide",
       "component": "CUDA-Q",
       "dimension": "Security",
@@ -17575,6 +17707,96 @@
       "num": null,
       "agent": "codex",
       "score_pct": 69.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 83.3,
+      "uplift_pct": -8.4
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 90.0,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.7,
+      "uplift_pct": 3.4
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 75.0,
+      "uplift_pct": 13.9
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.6,
+      "uplift_pct": 13.9
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 90.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cute-dsl-deprecation-migration",
+      "component": "CUTLASS",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 59.4,
       "uplift_pct": null
     },
     {
