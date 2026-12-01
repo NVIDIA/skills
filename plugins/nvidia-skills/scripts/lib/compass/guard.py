@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""GPU guard decision for the PreToolUse hook (L5-T5, ADR 0005).
+"""GPU guard decision for the PreToolUse hook.
 
 The guard answers one question per Bash, Write or Edit call: may the agent run a CPU library that
-the skill pick ruled out?  It denies only when all four ADR 0005 conditions hold, advises once per
+the skill pick ruled out?  It denies only when all four conditions below hold, advises once per
 library per session otherwise, and never uses "ask" or updatedInput.
 
 Conditions (all read from state on disk; nothing here runs a subprocess or touches the network):
@@ -21,14 +21,13 @@ Conditions (all read from state on disk; nothing here runs a subprocess or touch
 
 KNOWN SMALL (condition 4), exactly:
   A problem is known small only when every one of these holds:
-    (a) accel_map.size_threshold_for(library) is a number.  The shipped map has null for every row
-        until the L5-T4 sweep sets it; null means unknown, and unknown does NOT block a refusal.
+    (a) accel_map.size_threshold_for(library) is a number.
+        A null threshold means the size is unknown, which allows a refusal.
     (b) the call names at least one existing regular data file inside ``cwd`` by a literal path
         (extensions in DATA_EXTENSIONS, realpath containment, so no ``..`` or symlink escape);
     (c) the byte size of the largest such file is strictly below the threshold, read as bytes.
   A threshold with no file evidence is NOT known small, so the call is refusable.
-  Literal array shapes (PLAN 4.4) are not read in this version; see the open questions in the
-  L5-T5 report.
+  The guard uses file sizes as evidence of problem size.
 
 Decision table (library detected means condition 3 holds):
   mode off                              -> allow,  record abstained / disabled
@@ -50,13 +49,13 @@ Public API:
         action        "allow" | "advise" | "deny"
         library       detected cpu_library key, or None
         reason_text   permissionDecisionReason for deny, additionalContext for advise (factual, recommend-only
-                  wording since 0.3.7), else a short
+                  wording), else a short
                       label for the log ("disabled", "gate_skip", ...)
         record_fields stage-log fields: stage, outcome and the optional ones (library,
                       advised_library, selected_ids, gpu, reason, degraded_reasons)
     decide(tool, cwd, session_id, mode, *, data_dir=None) -> Decision   tool: canonical contract.Tool
         Never raises: on any internal error it returns allow with record stage abstained,
-        outcome failed (hook-io.md rule 1).
+        outcome failed.
     size_evidence_bytes(tool, cwd) -> int | None
         Largest referenced data file in bytes, or None when the call names none.
 
@@ -70,7 +69,7 @@ from pathlib import Path
 from . import accel_map, contract, detect, directive, gpu_probe, hookio, session
 
 MODES = ("off", "advise", "refuse")
-REFUSE_CAP = 2  # refusals per library per session before the guard advises instead (ADR 0005 amendment)
+REFUSE_CAP = 2  # refusals per library per session before the guard advises instead
 REFUSE_CAP_REASON = "refuse_cap_reached"
 DATA_EXTENSIONS = (
     "csv", "tsv", "json", "jsonl", "parquet", "txt", "lp", "mps", "npy", "npz", "pkl", "pickle",
@@ -92,7 +91,7 @@ class Decision:
 
 # ----------------------------------------------------------------------------- helpers
 def _text_of(tool):
-    """The text a call writes or runs, from the canonical fields (never the host tool name; issue D3)."""
+    """The text a call writes or runs, from the canonical fields (never the host tool name)."""
     kind = getattr(tool, "kind", None)
     if kind in (contract.SHELL, contract.PROCESS):
         value = tool.command
@@ -185,7 +184,7 @@ def _gpu_picks(sess, m=None):
 
 def _ruled_out(picks, m):
     """Union over GPU picks of each pick's ruled-out libraries: the record's ``ruled_out_libraries`` plus the
-    map row of the pick's top skill only (ISSUES.md I1: a shortlist lists up to three skills, and a lower-ranked
+    map row of the pick's top skill only (a shortlist lists up to three skills, and a lower-ranked
     skill's CPU libraries must not be steered away from on a task the top skill owns)."""
     out = []
     for pick in picks:
@@ -368,5 +367,5 @@ def decide(tool, cwd, session_id, mode, *, data_dir=None):
     """Decide one tool.before call for the canonical ``contract.Tool``; see the module docstring. Never raises."""
     try:
         return _decide(tool, cwd, session_id, mode, data_dir)
-    except Exception:  # noqa: BLE001 - fail open, hook-io.md rule 1
+    except Exception:  # noqa: BLE001 - fail open
         return Decision("allow", None, "error", {"stage": "abstained", "outcome": "failed"})

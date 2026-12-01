@@ -53,7 +53,7 @@ Scores use a 0–100 scale. Each comparison uses the same matched task pairs for
 | Total | 53 |
 
 - The evaluated dataset contains 14 plugin-root cases and 18 bundled Skill Finder cases covering NVIDIA workflow routing, catalog discovery, installation guidance and abstention on generic tasks.
-- Execution used Codex 0.160.1 with the configured model `openai/openai/gpt-6.1-sol`, one attempt per task and variant, and concurrency 30.
+- Execution used Codex 0.160.1 with the model `gpt-6.1-sol`, one attempt per task and variant, and concurrency 30.
 - Both variants used the same dataset, model, Linux ARM64 Docker compute image and access policy. Execution used CPU compute.
 - The evaluated scope was the plugin’s bundled skills.
 

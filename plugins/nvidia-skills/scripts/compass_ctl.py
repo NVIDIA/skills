@@ -47,8 +47,8 @@ PLUGIN_GLOB = hookio.PLUGIN_NAME + "*"
 
 BOOL_TRUE = {"1", "true", "yes", "on"}
 BOOL_FALSE = {"0", "false", "no", "off"}
-REMOVED_STYLES = ("pointer", "inline")   # legacy install styles, removed in 0.3.7
-VALID_KEYS = ("per_prompt_pick", "hint_style", "gpu_guard_mode", "stage_log")   # install_mode and strip_evals removed in 0.3.7
+REMOVED_STYLES = ("pointer", "inline")   # legacy install styles
+VALID_KEYS = ("per_prompt_pick", "hint_style", "gpu_guard_mode", "stage_log")
 
 
 def _default_cursor_data_dir(environ=os.environ, home: Path | None = None) -> Path:
@@ -186,8 +186,8 @@ def _parse_kv(pair: str):
         canon = directive.canonical_style(val)
         if canon in REMOVED_STYLES:
             raise ValueError(
-                f"hint_style {val!r} was removed in 0.3.7: it installed skills into the workspace, and Skill Finder "
-                "now only recommends; use config, ask-finder or shortlist-top3"
+                f"hint_style {val!r} is no longer supported. Skill Finder "
+                "only recommends skills. Use config, ask-finder or shortlist-top3."
             )
         if canon not in ("config", *directive.STYLES):
             raise ValueError(

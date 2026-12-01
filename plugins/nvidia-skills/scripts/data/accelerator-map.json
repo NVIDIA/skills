@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "version": "0.1.0",
-  "source": "docs/implementation/stages/L5-gpu-guard/PLAN.md section 4.4 table, copied Nov 5, 2026; ADR 0005. Thresholds are null until the L5-T4 sweep on the L40S sets them. skill_ids are folder names in NVIDIA/skills at commit 25340619336e89bcc40365c28bfe9e790430468e (harness/local-discovery/skills-25340619); the six cuOpt skills that commit a79ed3dca393fd894ddfb907f4b5e70a4098ec80 removed (cuopt-developer, cuopt-install, cuopt-numerical-optimization-api, cuopt-numerical-optimization-formulation, cuopt-routing-api-python, cuopt-server-api-python) were dropped from the cuOpt rows at that pin.",
+  "source": "Skill IDs are folder names in the pinned NVIDIA/skills catalog. A null threshold means the problem size is unknown.",
   "rows": [
     {
       "cpu_library": "highs",

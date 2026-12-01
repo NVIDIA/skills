@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""NVIDIA Skill Finder plugin for Hermes Agent (tested on v0.23.3; docs/harnesses/hermes.md).
+"""NVIDIA Skill Finder plugin for Hermes Agent (tested on v0.23.3).
 
 Install by linking this folder into the active Hermes home, so the plugin finds the core next to it:
 
@@ -14,11 +14,10 @@ with one JSON object on stdin (the Hermes keyword arguments the adapter reads, p
 and ``hook``) and the rendered effect on stdout. All host knowledge lives in ``scripts/lib/compass/adapters/hermes.py``;
 this file only moves data and enforces fail-open.
 
-Why a child process (experiments/harness-adapters/hermes/FINDINGS.md): Hermes serves several profiles from one
-gateway process, so any setting read from ``os.environ`` in-process would leak between profiles, and the core
-still resolves paths and options from the process environment.
+Hermes serves several profiles from one gateway process.
+Running each hook in a child process lets it resolve paths and options from that profile's environment.
 
-Fail open (issue G19): Hermes blocks the tool when a ``pre_tool_call`` callback raises or outlives
+Fail open: Hermes blocks the tool when a ``pre_tool_call`` callback raises or outlives
 ``plugins.hook_callback_timeout``. Every callback here therefore catches every exception and returns None (no
 effect), and every child runs under a deadline shorter than both the adapter's per-entry budget and 80 % of the
 Hermes hook timeout, after which the child is killed and the callback returns None.
@@ -40,7 +39,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 LAUNCH = PLUGIN_ROOT / "scripts" / "launch.py"
 HOST = "hermes"
 SCHEMA = "1"
-# Per-entry budgets in seconds; equal to HermesAdapter.capabilities.timeout_s (tests/adapters/test_hermes_adapter.py).
+# Per-entry budgets in seconds; equal to HermesAdapter.capabilities.timeout_s.
 BUDGET_S = {"session_start": 5.0, "prompt": 5.0, "guard": 3.0}
 HERMES_TIMEOUT_SHARE = 0.8     # a child may use at most this share of plugins.hook_callback_timeout
 HERMES_DEFAULT_TIMEOUT_S = 30.0
@@ -190,8 +189,8 @@ def pre_tool_call(**kwargs):
     return None
 
 
-# No transform_tool_result (plugin 0.3.7): advice reaches the model only through pre_llm_call context and is never
-# appended to a tool result. No post_tool_call either (plugin 0.3.7): nothing runs after a tool call.
+# No transform_tool_result: advice reaches the model only through pre_llm_call context and is never
+# appended to a tool result. No post_tool_call either: nothing runs after a tool call.
 HOOKS = {"on_session_start": on_session_start, "pre_llm_call": pre_llm_call, "pre_tool_call": pre_tool_call}
 
 
