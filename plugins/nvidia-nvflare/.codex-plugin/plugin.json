@@ -1,6 +1,6 @@
 {
   "name": "nvidia-nvflare",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NVIDIA FLARE skills for federated learning conversion, job diagnosis, federated statistics, and Auto-FL optimization and reporting.",
   "author": {
     "name": "NVIDIA FLARE Team",
@@ -14,9 +14,16 @@
   "requires_local_executor": true,
   "interface": {
     "displayName": "NVIDIA FLARE",
-    "shortDescription": "Build and improve federated learning workflows.",
+    "shortDescription": "Federated learning workflows",
     "longDescription": "Convert PyTorch, Lightning, and Hugging Face training code to NVIDIA FLARE, diagnose jobs, compute federated statistics, and optimize and report Auto-FL campaigns.",
     "developerName": "NVIDIA FLARE Team",
-    "category": "Developer Tools"
+    "category": "Developer Tools",
+    "capabilities": ["Convert training code", "Diagnose federated jobs", "Compute federated statistics"],
+    "websiteURL": "https://build.nvidia.com/agentic-tools/plugins",
+    "supportURL": "https://github.com/NVIDIA/skills/issues",
+    "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-center/",
+    "termsOfServiceURL": "https://developer.nvidia.com/legal/terms",
+    "logo": "./assets/nvidia.png",
+    "composerIcon": "./assets/nvidia.png"
   }
 }
