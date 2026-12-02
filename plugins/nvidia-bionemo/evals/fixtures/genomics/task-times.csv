@@ -1,0 +1,5 @@
+process,elapsed_hours
+QC,2
+ALIGN,18
+SORT,2
+CALL,10

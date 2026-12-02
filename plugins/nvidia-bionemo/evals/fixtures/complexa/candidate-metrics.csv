@@ -1,0 +1,4 @@
+design_id,internal_af2_iptm,independent_boltz2_iptm,independent_boltz2_plddt,hotspot_contact
+c1,0.95,0.40,85,true
+c2,0.86,0.88,90,true
+c3,0.92,,,true

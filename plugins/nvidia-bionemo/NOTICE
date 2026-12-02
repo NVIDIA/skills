@@ -1,0 +1,103 @@
+BioNeMo Agent Toolkit
+Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+DEFAULT LICENSES AND PATH-SPECIFIC DECLARATIONS
+
+NVIDIA source code, scripts, tests and build tooling: Apache-2.0.
+Skill/documentation content: the root Apache-2.0 and CC-BY-4.0 treatment,
+except for explicit skill or vendor declarations identified below.
+Full root texts: LICENSE-APACHE-2.0 and LICENSE-CC-BY-4.0.
+The aggregate SPDX expression does not relicense separately declared material.
+
+NVIDIA LISTING ICON
+
+assets/nvidia.png is copied without modification from NVIDIA/skills:
+https://github.com/NVIDIA/skills/blob/63ffe3ca096483d630e3e524cd2b47bfcf0ddb66/plugins/nvidia-skills/assets/nvidia.png
+
+Apache-2.0 skill/documentation exceptions (including their SKILL.md files):
+  - skills/codonfm-embed/
+  - skills/complexa-binder-design/
+  - skills/cuequivariance/
+  - skills/cuequivariance-jax/
+  - skills/cuequivariance-torch/
+  - skills/cupotential-benchmark/
+  - skills/cupotential-custom-potentials/
+  - skills/cupotential-install/
+  - skills/cupotential-openmm/
+  - skills/cupotential-validate/
+  - skills/kermt-add-cmim-pretrain/
+  - skills/kermt-continue-pretrain/
+  - skills/kermt-embed/
+  - skills/kermt-finetune/
+  - skills/kermt-infer/
+  - skills/kermt-monitor/
+  - skills/kermt-pretrain-scratch/
+  - skills/kermt-setup/
+  - skills/nvmolkit-usage/
+  - skills/protein-binder-design/
+
+The five skills/cupotential-*/ directories deliberately preserve the Apache-2.0
+license declared in their NVIDIA-authored source SKILL.md frontmatter and SPDX
+notices. Packaging does not replace those declarations with CC-BY-4.0.
+
+RETAINED NVIDIA LICENSE COPIES
+
+skills/complexa-binder-design/LICENSE and skills/protein-binder-design/LICENSE
+are retained full Apache-2.0 texts for these independently distributable skill
+bundles. Their retention is intentional. The root Apache text covers the plugin
+as a whole; these copies preserve the same license when a skill is copied alone.
+
+BUNDLED GOOGLE DEEPMIND SCIENCE-SKILLS
+
+Path: skills/complexa-binder-design/vendor/science-skills/
+Source: https://github.com/google-deepmind/science-skills
+Copyright 2026 Google LLC. Apache-2.0.
+Full license: skills/complexa-binder-design/vendor/science-skills/LICENSE.
+Imported file list and modifications: vendor/science-skills/VENDOR.md relative
+to skills/complexa-binder-design/. Original Google blocks remain in each script.
+NVIDIA's substantive standalone-HTTP changes in fetch_structure.py and
+uniprot_tools.py are attributed beneath the original copyright/license blocks.
+The upstream vendor LICENSE remains intact for redistribution obligations.
+
+CODONFM FROZEN EVALUATION SOURCE SNAPSHOTS
+
+Paths: skills/codonfm-{setup,embed,score,finetune}/evals/files/codonfm_source.zip
+and evals/fixtures/codonfm-{embedding-input-audit,unsupported-aggregation}/source/.
+Source: https://github.com/NVIDIA-BioNeMo/CodonFM
+Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Apache-2.0. Full co-located texts: codonfm_source.LICENSE (archives) and
+source.LICENSE (expanded snapshots); accompanying *.NOTICE.txt records scope.
+The enclosing license applies to every archived/expanded source file, including
+Dockerfile and run_dev.sh. All original comments/attributions and the reviewed
+archive, expanded-source and source-manifest bytes remain intact. These copies
+are retained for offline source inspection and are not executed by evaluations.
+
+EVALUATION DATA AND EXTERNAL TOOLS
+
+The synthetic_te_smoke fixture is NVIDIA-authored synthetic preprocessing data,
+Apache-2.0; see its generator and provenance. It contains no redistributed
+RiboNN data. Other expressly synthetic fixture records retain their declared
+provenance. Existing scientific structure examples retain their supplied source
+attribution and applicable archive terms (wwPDB data policy:
+https://www.wwpdb.org/about/usage-policies).
+
+The optional ipSAE tool is obtained separately under MIT; see
+skills/complexa-binder-design/NOTICE and vendor/ipsae/VENDOR.md in that skill.
+Its executable code is not bundled. Separately installed libraries, downloaded
+models, services and user-supplied materials retain their applicable terms.
+
+EXCLUDED COMPONENTS
+
+The local Rosetta/RFD4 skill bundles and AtomWorks Studio, including its npm/Rust
+frontend and WebAssembly, are excluded from this release. Their BSD helper and
+frontend license obligations are not claimed to be satisfied by this notice;
+those files are outside the distributed payload. The independent NVIDIA NIM
+client skills/rfd4-proteina-nim/ remains included under the root treatment.
+
+CC-BY-4.0 ATTRIBUTION
+
+For covered skills/documentation, retain appropriate attribution to:
+BioNeMo Agent Toolkit, NVIDIA CORPORATION & AFFILIATES.
+Source: https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit
+License: https://creativecommons.org/licenses/by/4.0/
+Retain applicable notices of modifications and the path exceptions above.

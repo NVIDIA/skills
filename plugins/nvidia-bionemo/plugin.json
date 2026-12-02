@@ -1,0 +1,52 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "nvidia-bionemo",
+  "version": "0.2.5",
+  "description": "NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, generative chemistry, genomics, protein design, and workflow validation.",
+  "author": {
+    "name": "NVIDIA BioNeMo",
+    "url": "https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit"
+  },
+  "homepage": "https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit",
+  "repository": "https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "keywords": [
+    "bionemo",
+    "life-sciences",
+    "drug-discovery",
+    "protein-folding",
+    "molecular-docking",
+    "generative-chemistry",
+    "genomics",
+    "protein-design",
+    "cuda-x",
+    "nim"
+  ],
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "NVIDIA BioNeMo Agent Toolkit",
+        "shortDescription": "BioNeMo life science skills",
+        "longDescription": "Skills for NVIDIA BioNeMo workflows in structure prediction, docking, generative chemistry, genomics, and protein design. Choose a workflow, prepare inputs, use configured scientific tools, and interpret outputs. API credentials, software dependencies, model weights, and GPU compute are configured separately.",
+        "developerName": "NVIDIA",
+        "category": "Education & Research",
+        "capabilities": [
+          "Write"
+        ],
+        "brandColor": "#76b900",
+        "defaultPrompt": [
+          "Predict the structure of insulin with Boltz2",
+          "Design a de novo binder for a target with RFdiffusion and ProteinMPNN",
+          "Score a BRCA1 variant with Evo2"
+        ],
+        "logo": "./assets/nvidia.png",
+        "composerIcon": "./assets/nvidia.png",
+        "websiteURL": "https://build.nvidia.com/agentic-tools/plugins",
+        "supportURL": "https://github.com/NVIDIA/skills/issues",
+        "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-center/",
+        "termsOfServiceURL": "https://developer.nvidia.com/legal/terms"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "provenance": "Synthetic previously supplied checkpoint inspection, not a loadable checkpoint.",
+  "checkpoint_path": "/models/research_pretrain.pt",
+  "ok": true,
+  "model_type": "grover_base",
+  "has_encoder": true,
+  "has_task_ffn": false
+}

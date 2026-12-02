@@ -1,0 +1,64 @@
+# Ported from BioNeMo PR65; fingerprints regenerated for the packaged
+# skill files in nvidia-bionemo 0.2.3. Root tests exercise this package.
+# Fingerprints regenerated for SkillEvaluator 1.6.10 / SkillSpector 2.13.5.
+# A scanner-version mismatch disables exact exceptions; re-review before regenerating.
+# SkillSpector suppression baseline — proteinmpnn-nim
+#
+# Audited false-positive suppression, auto-applied by the NVSkills Tier 1
+# runner via config/skillspector-baseline.yml. Suppressed findings remain in
+# the report JSON marked `suppressed: true` with the reason below.
+version: 2
+scanner_version: 2.13.5
+
+rules:
+  - id: "PE3"
+    path: "*references/api.md"
+    reason: >-
+      Reviewed false positive (BioNeMo, omosafi@nvidia.com, 2026-08-12).
+      PE3 fires on the literal `.env` token in this NIM skill's documented
+      NGC_API_KEY loading snippet (`[ -f .env ] && . ./.env`), which reads the
+      user's own repo-root dotenv to obtain their NGC API key for
+      `docker login nvcr.io`. This is first-party, user-facing setup guidance for
+      the user's own credential file — not credential theft. No SSH keys, cloud
+      credential stores, or third-party secret files are accessed.
+  - id: "PE3"
+    path: "evals/evals.json"
+    # Match only the literal dotenv token, including PE3's trailing space.
+    message: ".env "
+    reason: >-
+      Reviewed 2026-09-30. The two matches are in deferred Docker evaluation
+      3's expected output and setup assertion. They describe optional loading
+      of the user's own repo-root dotenv file for NGC authentication, the same
+      setup documented in references/api.md. This JSON is evaluation text and
+      does not read or transmit credentials. The active hosted evaluation and
+      design client read NGC_API_KEY from the environment. This exception is
+      limited to the literal dotenv matches in this evaluation file.
+
+# Reviewed 2026-12-01 for PR65. These exact fingerprints bind all client/grader
+# bytes and the emitted finding evidence; file or scanner changes require review.
+# See tests/test_credential_boundaries.py for credential-boundary checks.
+fingerprints:
+  - hash: sha256:918e01df7c2ef32866ab3aa50eb57b4278d9bbfacee156f617829e9b14b4e3f2
+    rule_id: TT3
+    file: evals/harbor/proteinmpnn-local-design/tests/grader.py
+    reason: >-
+      Reviewed expected Harbor evaluator I/O (2026-12-01, PR65). The tainted
+      environment value is operator configuration for the local ProteinMPNN
+      service (PROTEINMPNN_BASE_URL), not an API key. http_json sends only the
+      supplied design request JSON and Content-Type header for replay/health
+      checks. The grader does not load NGC_API_KEY or NVIDIA_API_KEY and does
+      not add Authorization. The credential-boundary regression test supplies
+      synthetic environment secrets and verifies the exact outgoing request.
+      This exception binds the entire grader and SkillSpector 2.13.5 evidence.
+  - hash: sha256:c9785a137494f31e1c6ff5a6197d8d565361d7e489771242c790a0ccfff09c61
+    rule_id: TT3
+    file: scripts/design.py
+    reason: >-
+      Reviewed expected hosted NIM authentication (2026-12-01, PR65). Hosted
+      mode sends NGC_API_KEY only as an Authorization bearer header to the
+      fixed HTTPS health.api.nvidia.com ProteinMPNN endpoint. Local mode uses
+      the configured service URL but sends no key; requests cannot redirect.
+      tests/test_proteinmpnn_design.py verifies that an alternate local URL
+      cannot redirect hosted credentials, that local requests omit credentials,
+      and that keys are absent from saved request artifacts and logs. This
+      exception binds the entire client and SkillSpector 2.13.5 evidence.

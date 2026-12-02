@@ -1,0 +1,4 @@
+CodonFM public source snapshot; Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Apache-2.0; see source.LICENSE. This enclosing license covers every source/ file, including Dockerfile and run_dev.sh.
+The 47 source/ files and source-manifest.json remain byte-for-byte equal to codonfm_source.zip. Existing source notices are retained.
+The snapshot is used for offline inspection; its Docker image and run_dev.sh are not executed.

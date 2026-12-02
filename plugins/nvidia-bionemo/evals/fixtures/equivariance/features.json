@@ -1,0 +1,16 @@
+{
+  "provenance": "Synthetic flattened features with irreps 2x0 + 2x1.",
+  "irreps": "2x0 + 2x1",
+  "source_layout": "ir_mul",
+  "destination_layout": "mul_ir",
+  "values": [
+    10,
+    20,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ]
+}
