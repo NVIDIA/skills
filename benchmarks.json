@@ -5802,9 +5802,9 @@
     },
     {
       "skill": "nemo-fabric-integrate",
-      "evaluation_date": "2026-11-18",
+      "evaluation_date": "2026-12-02",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.9",
+      "evaluator_version": "1.6.10",
       "dataset_digest": "sha256:4e12e11bb429ad195c00ceab9cd53bbf6351f32173f03b0ae827531ba2441a9e",
       "validation_status": "passed",
       "tasks": 6,
@@ -5819,7 +5819,7 @@
       "catalog_dir": "nemo-fabric-integrate",
       "component": "NeMo Fabric",
       "has_results": true,
-      "average_uplift_pct": 28.25
+      "average_uplift_pct": 23.32
     },
     {
       "skill": "nemo-gym-analyzing-results",
@@ -33723,8 +33723,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
+      "score_pct": 66.7,
+      "uplift_pct": -33.3
     },
     {
       "catalog_dir": "nemo-fabric-integrate",
@@ -33732,8 +33732,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": -16.7
+      "score_pct": 91.7,
+      "uplift_pct": 8.4
     },
     {
       "catalog_dir": "nemo-fabric-integrate",
@@ -33742,7 +33742,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 90.0,
-      "uplift_pct": 56.7
+      "uplift_pct": 43.3
     },
     {
       "catalog_dir": "nemo-fabric-integrate",
@@ -33750,8 +33750,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 63.3,
-      "uplift_pct": 40.0
+      "score_pct": 76.7,
+      "uplift_pct": 50.0
     },
     {
       "catalog_dir": "nemo-fabric-integrate",
@@ -33768,7 +33768,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 87.5,
+      "score_pct": 88.8,
       "uplift_pct": null
     },
     {
@@ -33777,8 +33777,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 65.1,
-      "uplift_pct": 26.1
+      "score_pct": 68.3,
+      "uplift_pct": 36.4
     },
     {
       "catalog_dir": "nemo-fabric-integrate",
@@ -33786,8 +33786,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 70.1,
-      "uplift_pct": 46.7
+      "score_pct": 58.5,
+      "uplift_pct": 35.1
     },
     {
       "catalog_dir": "nemo-fabric-integrate",
@@ -33795,7 +33795,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 72.8,
+      "score_pct": 71.0,
       "uplift_pct": null
     },
     {
@@ -33804,7 +33804,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.4,
+      "score_pct": 76.2,
       "uplift_pct": null
     },
     {
