@@ -12,3 +12,5 @@ links:
 skills:
   - path: skills/nixl-docs/
     catalog_dir: nixl-docs
+  - path: skills/nixl-install/
+    catalog_dir: nixl-install
