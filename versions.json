@@ -2326,6 +2326,13 @@
       "last_modified": "2026-11-30"
     },
     {
+      "name": "nixl-install",
+      "path": "skills/nixl-install",
+      "content_digest": "sha256:c2a32152d3dd94637649ab59f2feeee71372204b5834e92bd0d4f3e326a2e023",
+      "last_commit": "044e54fefbb2890b85374a8f985177f3a023aacc",
+      "last_modified": "2026-12-02"
+    },
+    {
       "name": "nsight-port-cpu-to-gpu",
       "path": "skills/nsight-port-cpu-to-gpu",
       "content_digest": "sha256:b24c80cdb437080ac1b356866a774d80773eaedb4ac9da2ede611ca621be31b0",
@@ -2835,6 +2842,27 @@
       "content_digest": "sha256:fcd13eb48cc98e5ec681d2cbd5fb19b6dc16948f67b06fb86d509cb5f4f49533",
       "last_commit": "99c4b87840af2152a6d0b16f335b7169ea22f730",
       "last_modified": "2026-11-24"
+    },
+    {
+      "name": "sionna-bench-paper2sionna",
+      "path": "skills/sionna-bench-paper2sionna",
+      "content_digest": "sha256:64aae87bd4827415f7c60baac1e069f0e9dd1aaf4dcafda5ff413c0be1f3042d",
+      "last_commit": "ae5b5c7bd21eb708262a10331b953f9f002ac56b",
+      "last_modified": "2026-12-02"
+    },
+    {
+      "name": "sionna-install",
+      "path": "skills/sionna-install",
+      "content_digest": "sha256:a1e8cb03f2fc8a65bb4414053341435a80a9b90e6f9183b03a5d1f90d9ea203d",
+      "last_commit": "ae5b5c7bd21eb708262a10331b953f9f002ac56b",
+      "last_modified": "2026-12-02"
+    },
+    {
+      "name": "sionna-rt-install",
+      "path": "skills/sionna-rt-install",
+      "content_digest": "sha256:331a51dbbfd506263b45ba5670eb0f0284f3e78971cb033a1c089cab64804e1c",
+      "last_commit": "ae5b5c7bd21eb708262a10331b953f9f002ac56b",
+      "last_modified": "2026-12-02"
     },
     {
       "name": "skill-card-generator",
