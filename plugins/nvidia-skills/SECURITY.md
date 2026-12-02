@@ -10,7 +10,7 @@ If you discover a potential security vulnerability, please **do not open a publi
     [NVIDIA public PGP Key](https://www.nvidia.com/en-us/security/pgp-key)
 
 Please include the following information:
-- Product/project name and version (for example `nvidia-skills` 2.0.0), and the host agent and its version
+- Product/project name and version (for example `nvidia-skills` 2.0.1), and the host agent and its version
 - Type of vulnerability
 - Step-by-step reproduction instructions
 - Proof-of-concept code (if available)
