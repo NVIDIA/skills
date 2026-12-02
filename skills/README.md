@@ -15,7 +15,7 @@ npx skills add nvidia/skills --list
 npx skills add nvidia/skills
 
 # Install one skill
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api-python
+npx skills add nvidia/skills --skill cuopt-multi-objective-exploration
 ```
 
 See the repository [README](../README.md) for the full catalog, or [Advanced installation](../docs/advanced-install.md) for agent-specific and non-interactive installs.
