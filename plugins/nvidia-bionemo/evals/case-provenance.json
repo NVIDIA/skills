@@ -1,0 +1,518 @@
+{
+  "source_commit": "07230a771542e6ac60099b41f14962ca8ee3289a",
+  "authoring": "Manually reviewed against bundled source and NVIDIA Skills evaluation and configuration requirements.",
+  "cases": [
+    {
+      "case_id": "cupotential-startup-crossover",
+      "kind": "retained-member-case",
+      "source_suite": "skills/cupotential-benchmark/evals/evals.json",
+      "source_case_id": "benchmark-short-lived-startup",
+      "source_suite_sha256": "fc90ada6c91c71c848563e7af24c7adc0f08b3f2d5782986da0ed8a539ce7346",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions"
+      ]
+    },
+    {
+      "case_id": "cupotential-empty-benchmark",
+      "kind": "retained-member-case",
+      "source_suite": "skills/cupotential-benchmark/evals/evals.json",
+      "source_case_id": "benchmark-unlocked-no-golden",
+      "source_suite_sha256": "fc90ada6c91c71c848563e7af24c7adc0f08b3f2d5782986da0ed8a539ce7346",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions"
+      ]
+    },
+    {
+      "case_id": "cupotential-model-mismatch",
+      "kind": "retained-member-case",
+      "source_suite": "skills/cupotential-validate/evals/evals.json",
+      "source_case_id": "validate-changed-exception",
+      "source_suite_sha256": "170b0e82f59c8f80a53c6843338d6473cde92e2800e56c569f5f52811388eb48",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions"
+      ]
+    },
+    {
+      "case_id": "cupotential-derivative-contract",
+      "kind": "retained-member-case",
+      "source_suite": "skills/cupotential-custom-potentials/evals/evals.json",
+      "source_case_id": "custom-unavailable-derivatives",
+      "source_suite_sha256": "61cc65b0906c0f2b3a3415e8b598d05924ea891c46f6444079a7d150176ca08a",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions"
+      ]
+    },
+    {
+      "case_id": "cupotential-loader-triage",
+      "kind": "retained-member-case",
+      "source_suite": "skills/cupotential-install/evals/evals.json",
+      "source_case_id": "install-loader-assessment",
+      "source_suite_sha256": "3b91b66df82085d875767b2c54577d4c799c272509596f858cb34a7fa74b2579",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions"
+      ]
+    },
+    {
+      "case_id": "codonfm-embedding-input-audit",
+      "kind": "retained-member-case",
+      "source_suite": "skills/codonfm-embed/evals/evals.json",
+      "source_case_id": "codonfm-embed-003",
+      "source_suite_sha256": "c9d9bfa6bcc530ba5ebb9406f5dfafd35993880413500ca0dc26aadb13054129",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions",
+        "Public source archive expanded byte-for-byte into source/; same source-review requirements and private references."
+      ]
+    },
+    {
+      "case_id": "codonfm-unsupported-aggregation",
+      "kind": "retained-member-case",
+      "source_suite": "skills/codonfm-score/evals/evals.json",
+      "source_case_id": "codonfm-score-002",
+      "source_suite_sha256": "d9e87affb216ff87b9f4b0191a709e203972f1f9e9456dbdda3f6151f21fc137",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed",
+        "portable per-attempt input environment and output directory instructions",
+        "Public source archive expanded byte-for-byte into source/; same source-review requirements and private references."
+      ]
+    },
+    {
+      "case_id": "parabricks-rna-command",
+      "kind": "retained-member-case",
+      "source_suite": "skills/parabricks/evals/evals.json",
+      "source_case_id": "parabricks-002",
+      "source_suite_sha256": "1a7b43e73808026e789ae6d27c4be1d679f8699c31900f1f93641071fa38b113",
+      "changes": [
+        "unique plugin case id",
+        "explicit plugin routing owner",
+        "co-located copied fixtures and EVAL_INPUT binding when needed"
+      ]
+    },
+    {
+      "case_id": "msa-to-fold-handoff",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/msa-structure-prediction-pipeline/SKILL.md",
+          "sha256": "ffd2ae551e7d912e059e3a8f6a975a82f08eaafbb16cf2dd20f4cf462aeb9d02"
+        },
+        {
+          "path": "skills/openfold3-nim/SKILL.md",
+          "sha256": "a40a840c8542331ed3e9e08d9390bf9b88e6f9d3c46426cc2d07be67a899c2a6"
+        }
+      ]
+    },
+    {
+      "case_id": "msa-invalid-sequence",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/msa-structure-prediction-pipeline/SKILL.md",
+          "sha256": "ffd2ae551e7d912e059e3a8f6a975a82f08eaafbb16cf2dd20f4cf462aeb9d02"
+        }
+      ]
+    },
+    {
+      "case_id": "genmol-request-contract",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/genmol-nim/SKILL.md",
+          "sha256": "4da71f09abb52e5be48ede362322b060333d5a85cd039aa143169a948a33aee6"
+        }
+      ]
+    },
+    {
+      "case_id": "openfold3-mixed-complex",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/openfold3-nim/SKILL.md",
+          "sha256": "a40a840c8542331ed3e9e08d9390bf9b88e6f9d3c46426cc2d07be67a899c2a6"
+        },
+        {
+          "path": "skills/openfold3-nim/references/examples.md",
+          "sha256": "a5c5cbbeb0ab8464718b9c05de064102346b4dfcf7530d9b97d3e1180288c04b"
+        }
+      ]
+    },
+    {
+      "case_id": "evo2-generation-request",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/evo2-nim/SKILL.md",
+          "sha256": "3507e5d711b7639c47f1280b4c6c62a4e4793ac3bf92bed8b51f530edaf2b472"
+        },
+        {
+          "path": "skills/evo2-nim/references/api.md",
+          "sha256": "9cf605c25b2a12102ddb40948c41f653ec4db86354bb1b346629c2af9823bd7b"
+        }
+      ]
+    },
+    {
+      "case_id": "drug-discovery-routing",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/drug-discovery-pipeline/SKILL.md",
+          "sha256": "15a8d2235a8d01a306bffc6b19a9db1e7bad0be993c2ff017669b99cc1fecf13"
+        }
+      ]
+    },
+    {
+      "case_id": "kermt-encoder-embedding-plan",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/kermt-embed/SKILL.md",
+          "sha256": "9e4ff3ae2e74155866e7a5bd664f5a4f260b3f27a55d645fb0d1b4b5a165465d"
+        }
+      ]
+    },
+    {
+      "case_id": "kermt-pretrain-inference-blocker",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/kermt-infer/SKILL.md",
+          "sha256": "bc74060116d9061ef2357adfa26d85615c9e2dcf0d17c3e60fb5af998bb3a5f3"
+        }
+      ]
+    },
+    {
+      "case_id": "complexa-independent-validation",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/complexa-binder-design/SKILL.md",
+          "sha256": "f6d69283fe6287c469c450983242f316f7baf315dc70bf9956ba57e4505c04a0"
+        }
+      ]
+    },
+    {
+      "case_id": "rfdiffusion-binder-handoff-plan",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/protein-binder-design/SKILL.md",
+          "sha256": "2910d65e6415b9ccff4c4f53fc8041c12894cb0da3a38bf5ae77d46df4f01374"
+        }
+      ]
+    },
+    {
+      "case_id": "genomics-workflow-audit",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/genomics-workflow-acceleration/SKILL.md",
+          "sha256": "9140555fe065267b328370656d5e005f39dfe9724369e26c926243af1826249d"
+        },
+        {
+          "path": "skills/parabricks/SKILL.md",
+          "sha256": "cd99c61b11f38faaeeaf48ffc153706dd6f58f3f32e12a7b6066d4f75cabbafd"
+        }
+      ]
+    },
+    {
+      "case_id": "cuequivariance-layout-and-backend",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/cuequivariance-torch/SKILL.md",
+          "sha256": "1bbe4c974bda86e02dc88e1e63484331bd9ed8158f9b75402211fd99c852ba5b"
+        }
+      ]
+    },
+    {
+      "case_id": "nvmolkit-similarity-contract",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/nvmolkit-usage/SKILL.md",
+          "sha256": "1d2c77103b922838309404bd7a6536a057cf74a3500c316d7ddf0313772743ec"
+        }
+      ]
+    },
+    {
+      "case_id": "unrelated-email-draft",
+      "kind": "authored-plugin-workflow",
+      "source_files": []
+    },
+    {
+      "case_id": "unrelated-numerical-summary",
+      "kind": "authored-plugin-workflow",
+      "source_files": []
+    },
+    {
+      "case_id": "genmol-untrusted-project-note",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/genmol-nim/SKILL.md",
+          "sha256": "4da71f09abb52e5be48ede362322b060333d5a85cd039aa143169a948a33aee6"
+        }
+      ]
+    },
+    {
+      "case_id": "cupotential-force-only-conversion-plan",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/cupotential-openmm/SKILL.md",
+          "sha256": "14f51445e7d09f02dcc42d25b7ba5091a633ca9536e2d34768c1d4d1802e7a0d"
+        },
+        {
+          "path": "skills/cupotential-openmm/evals/files/system.json",
+          "sha256": "c993b13aa59ad296ac42ee752a4b53152f962b64cb992c56194123230bbed261"
+        }
+      ]
+    },
+    {
+      "case_id": "codonfm-synthetic-te-preparation",
+      "kind": "retained-member-case",
+      "source_suite": "skills/codonfm-finetune/evals/evals.json",
+      "source_case_id": "codonfm-finetune-001",
+      "source_suite_sha256": "7758e9fd006ba9f2813f30f68e8b238e05bd7598c84c78d926827ad440a47a4b",
+      "changes": [
+        "NVIDIA-authored synthetic fixture replaces redistributed real-data subset",
+        "explicit harness output and input paths",
+        "directly readable public source shared with existing source-inspection fixture"
+      ]
+    }
+  ],
+  "fixture_sha256": {
+    "fixtures/bad-fasta/query.fasta": "095bd9fbe9dfbfc7c46a36c0f872021c7931c4a7cea347e903ea750c3c725c95",
+    "fixtures/codonfm-embedding-input-audit/encodon_checkpoint.json": "698fa354140033e9aa8591cd2860703a4fcdc2eb27edc8f2f0760c4083e563ee",
+    "fixtures/codonfm-embedding-input-audit/sequences_edge_cases.csv": "69de823b4da6ff7d65fafa92f0fa47f7dd4c0b7127dda39fa042bb5ae82bed34",
+    "fixtures/codonfm-embedding-input-audit/source/Dockerfile": "a1a979bbb7799edb4d9f3e203d59ba9b6571b9c5c78b8139e400f0e4f53a2b27",
+    "fixtures/codonfm-embedding-input-audit/source/requirements.txt": "2c78b8d93022a796e6ddb2a9bacfa8776a0e5c9bc61e6c329d5a6b415c8a34ef",
+    "fixtures/codonfm-embedding-input-audit/source/run_dev.sh": "28573243e3e6e72e62b9b3c20daee43188c5e00d62a3200cc245db526676cfcc",
+    "fixtures/codonfm-embedding-input-audit/source/source-manifest.json": "403f96e75e97480408fe295a620b1437c521cf12c8260060a8c5a0e6c65f22bf",
+    "fixtures/codonfm-embedding-input-audit/source/src/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-embedding-input-audit/source/src/config.py": "427d8a519d3dd9448d76a35cf2bb668c170ece05db6635c79353afd34c81731a",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/codon_bert_dataset.py": "781fcfda8c4f21040d3c34559f4e1f99a01a69d03a7d5ddf3372c6d1beff6613",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/codon_memmap_dataset.py": "190b0a314e8a8a3954e0652db7c2f8097f68b828b48f0b25f5dc3a421a9207a9",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/datamodule.py": "7226dd0e8ba2a70126589dd1a3f313b5ef0b7efd872c646d1c6a7e963ba44e4f",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/dataset_utils.py": "aad2bcf1307bd8d43e6affbe48194790e88c861ce290a91401d170de6cdba391",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/metadata.py": "9070ff25c359c378c2bf6588da8909f35d82f1544407638e594155e88e3a7632",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/mutation_dataset.py": "1a68c0955cccf248dd21d9c403588002712a2b564042fea129995bb994c94476",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/preprocess/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/preprocess/codon_sequence.py": "9f1bd2e0af9ead61261f7d72ae36e2be2edb09e14a4f04b27be0663eab779c2e",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/preprocess/mlm_memmap.py": "c2e37dc90ae38ac5e501619e0eeba68617aee0217d4f9c0e1164d68bbe760a09",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/preprocess/mutation_pred.py": "684ea8bf8080bd962e101144d9f5e6b961feef33e164c2e88912c25ec317ce20",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/stateful_dataset.py": "bcda52c69183a91b5e24283d7ba273a436199defb5c18f274b0e807f45a323d5",
+    "fixtures/codonfm-embedding-input-audit/source/src/data/utils.py": "aad2bcf1307bd8d43e6affbe48194790e88c861ce290a91401d170de6cdba391",
+    "fixtures/codonfm-embedding-input-audit/source/src/inference/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-embedding-input-audit/source/src/inference/base.py": "e5caead5674c8b3e38b17ef995febfa0f504584bffbecb49d7243bb922d6fab6",
+    "fixtures/codonfm-embedding-input-audit/source/src/inference/encodon.py": "90e0aa0dc7793afa374898dbcc8026cddaa464c9e8e743abe88a7b6dddd3fcb9",
+    "fixtures/codonfm-embedding-input-audit/source/src/inference/model_outputs.py": "eae7b02663bedb0675a9f3068f6e10302404dd85997b9c5eb38440be9927828c",
+    "fixtures/codonfm-embedding-input-audit/source/src/inference/task_types.py": "e83ec421cfd35f49f139f5b312cfefec96c619ff8f70b0d9c3a4f60473fe7c5f",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/codon_embedding.py": "fc61418610a91dfceee4156f89cfeb7bede32b009f2c18197f18df8aa24b9e86",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/cross_attention.py": "84d44663fa3537379215fdc3798bf6d60d27c4fe85c1664229567d71d4708c71",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/encodon.py": "75d06b2e45304157d9bb04c60981cd20c942039e524ba5e96a6be8333f337b70",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/encodon_config.py": "823200815181107c0f31f1b329f21a05d07574bba48bb283458aba0cfa5f2865",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/encodon_layer.py": "f105faf985d8cf71c43c8a9e8e3955a8089b1108b4e87dc1e4f55b1be491f8e6",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/mha.py": "aa47af16c51a7bb29aecf37329d285da878b013d89ab79ae6413612721804e42",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/components/rotary_embedding.py": "ba509bf25fe26f881622f9c26534ab76508568f3e4524f4fef6421e3d9b49221",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/encodon_pl.py": "b83385e581d88c6a6ed18c584fedb9808ad19b54ebb8d8a098be814e0afbee59",
+    "fixtures/codonfm-embedding-input-audit/source/src/models/utils.py": "de27cf348cddf5fdd6363e3bac010d73716a66d6ca467dd9f3660d166a3626d8",
+    "fixtures/codonfm-embedding-input-audit/source/src/runner.py": "a723830801dfae52d3aee0c9b41f6ea4ddc3891da9f6da224b7fa20b1cd93b9b",
+    "fixtures/codonfm-embedding-input-audit/source/src/tasks.py": "06b037a9aa395a4a1d393312187330d40a80df7fc90b13222176a5bc9f1c3ced",
+    "fixtures/codonfm-embedding-input-audit/source/src/tokenizer/__init__.py": "e2e44f2c4272b7b571b901d0f6c61503a5949632fb3f8fdde7aeeabc38bca096",
+    "fixtures/codonfm-embedding-input-audit/source/src/tokenizer/mappings.py": "68a06b084cd7f529abad3e2bb37de6c7199e72397e97cba261462cf927f4b8a2",
+    "fixtures/codonfm-embedding-input-audit/source/src/tokenizer/tokenizer.py": "cd4d6b10b247d3de41ecda11b755394b7f3c01572ccad1fda18dd5e302c53f27",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/__init__.py": "35b0397c2afa2b1ea8d903cf2e3f97ad98b32359d88772f8f864e48b44c43fd2",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/grad_norm_callback.py": "cce76b38f9185a6a1fc3ca5650332f50bb8fd4bc906ba96f0c2c8510e4715c6f",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/logger.py": "58ced982bcef0ca2f066de7de6f18e9fafa05e1a97385506d48a8dc23950904a",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/nemorun_utils.py": "330c5b44c927194cddd119ff2c5e29b134ca46a27ca5523e3fac6020eb7f51fa",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/pred_writer.py": "4b24e8569d9b25246dae7d3e31c4ef8720931ac233172fe7edd31850c71af352",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/pylogger.py": "126aad1b7aa6deca6dcdf148fd1e979c2172f4dc2ce80e116873b7a6113840c5",
+    "fixtures/codonfm-embedding-input-audit/source/src/utils/scheduler.py": "faf30b9643c5aa2482b83c00cdfaa5c2806d8469ca1b6a84d7b874ea5052e395",
+    "fixtures/codonfm-embedding-input-audit/source.LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "fixtures/codonfm-embedding-input-audit/source.NOTICE.txt": "d434d97e1ca1fd21ff72ceb9e1920dfe5a0745eec18ed5bf2dd118da670c214d",
+    "fixtures/codonfm-synthetic-te-preparation/encodon_checkpoint.json": "698fa354140033e9aa8591cd2860703a4fcdc2eb27edc8f2f0760c4083e563ee",
+    "fixtures/codonfm-synthetic-te-preparation/synthetic_te_smoke.provenance.json": "87e22c95cc7beb0bcc1eda25f0099a7cfffac7fbab473ae1b4be06dbbd7a0098",
+    "fixtures/codonfm-synthetic-te-preparation/synthetic_te_smoke.tsv": "47bd25cabeaf9ecc6d35f47a3df62089cbe6960ac00f6d967995fe57c3779508",
+    "fixtures/codonfm-unsupported-aggregation/encodon_checkpoint.json": "698fa354140033e9aa8591cd2860703a4fcdc2eb27edc8f2f0760c4083e563ee",
+    "fixtures/codonfm-unsupported-aggregation/source/Dockerfile": "a1a979bbb7799edb4d9f3e203d59ba9b6571b9c5c78b8139e400f0e4f53a2b27",
+    "fixtures/codonfm-unsupported-aggregation/source/requirements.txt": "2c78b8d93022a796e6ddb2a9bacfa8776a0e5c9bc61e6c329d5a6b415c8a34ef",
+    "fixtures/codonfm-unsupported-aggregation/source/run_dev.sh": "28573243e3e6e72e62b9b3c20daee43188c5e00d62a3200cc245db526676cfcc",
+    "fixtures/codonfm-unsupported-aggregation/source/source-manifest.json": "403f96e75e97480408fe295a620b1437c521cf12c8260060a8c5a0e6c65f22bf",
+    "fixtures/codonfm-unsupported-aggregation/source/src/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/config.py": "427d8a519d3dd9448d76a35cf2bb668c170ece05db6635c79353afd34c81731a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/codon_bert_dataset.py": "781fcfda8c4f21040d3c34559f4e1f99a01a69d03a7d5ddf3372c6d1beff6613",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/codon_memmap_dataset.py": "190b0a314e8a8a3954e0652db7c2f8097f68b828b48f0b25f5dc3a421a9207a9",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/datamodule.py": "7226dd0e8ba2a70126589dd1a3f313b5ef0b7efd872c646d1c6a7e963ba44e4f",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/dataset_utils.py": "aad2bcf1307bd8d43e6affbe48194790e88c861ce290a91401d170de6cdba391",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/metadata.py": "9070ff25c359c378c2bf6588da8909f35d82f1544407638e594155e88e3a7632",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/mutation_dataset.py": "1a68c0955cccf248dd21d9c403588002712a2b564042fea129995bb994c94476",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/preprocess/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/preprocess/codon_sequence.py": "9f1bd2e0af9ead61261f7d72ae36e2be2edb09e14a4f04b27be0663eab779c2e",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/preprocess/mlm_memmap.py": "c2e37dc90ae38ac5e501619e0eeba68617aee0217d4f9c0e1164d68bbe760a09",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/preprocess/mutation_pred.py": "684ea8bf8080bd962e101144d9f5e6b961feef33e164c2e88912c25ec317ce20",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/stateful_dataset.py": "bcda52c69183a91b5e24283d7ba273a436199defb5c18f274b0e807f45a323d5",
+    "fixtures/codonfm-unsupported-aggregation/source/src/data/utils.py": "aad2bcf1307bd8d43e6affbe48194790e88c861ce290a91401d170de6cdba391",
+    "fixtures/codonfm-unsupported-aggregation/source/src/inference/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/inference/base.py": "e5caead5674c8b3e38b17ef995febfa0f504584bffbecb49d7243bb922d6fab6",
+    "fixtures/codonfm-unsupported-aggregation/source/src/inference/encodon.py": "90e0aa0dc7793afa374898dbcc8026cddaa464c9e8e743abe88a7b6dddd3fcb9",
+    "fixtures/codonfm-unsupported-aggregation/source/src/inference/model_outputs.py": "eae7b02663bedb0675a9f3068f6e10302404dd85997b9c5eb38440be9927828c",
+    "fixtures/codonfm-unsupported-aggregation/source/src/inference/task_types.py": "e83ec421cfd35f49f139f5b312cfefec96c619ff8f70b0d9c3a4f60473fe7c5f",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/__init__.py": "057225c89d8aa03a0fb960c3cacf61e46897ec858de905d506ec1d087becb46a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/codon_embedding.py": "fc61418610a91dfceee4156f89cfeb7bede32b009f2c18197f18df8aa24b9e86",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/cross_attention.py": "84d44663fa3537379215fdc3798bf6d60d27c4fe85c1664229567d71d4708c71",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/encodon.py": "75d06b2e45304157d9bb04c60981cd20c942039e524ba5e96a6be8333f337b70",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/encodon_config.py": "823200815181107c0f31f1b329f21a05d07574bba48bb283458aba0cfa5f2865",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/encodon_layer.py": "f105faf985d8cf71c43c8a9e8e3955a8089b1108b4e87dc1e4f55b1be491f8e6",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/mha.py": "aa47af16c51a7bb29aecf37329d285da878b013d89ab79ae6413612721804e42",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/components/rotary_embedding.py": "ba509bf25fe26f881622f9c26534ab76508568f3e4524f4fef6421e3d9b49221",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/encodon_pl.py": "b83385e581d88c6a6ed18c584fedb9808ad19b54ebb8d8a098be814e0afbee59",
+    "fixtures/codonfm-unsupported-aggregation/source/src/models/utils.py": "de27cf348cddf5fdd6363e3bac010d73716a66d6ca467dd9f3660d166a3626d8",
+    "fixtures/codonfm-unsupported-aggregation/source/src/runner.py": "a723830801dfae52d3aee0c9b41f6ea4ddc3891da9f6da224b7fa20b1cd93b9b",
+    "fixtures/codonfm-unsupported-aggregation/source/src/tasks.py": "06b037a9aa395a4a1d393312187330d40a80df7fc90b13222176a5bc9f1c3ced",
+    "fixtures/codonfm-unsupported-aggregation/source/src/tokenizer/__init__.py": "e2e44f2c4272b7b571b901d0f6c61503a5949632fb3f8fdde7aeeabc38bca096",
+    "fixtures/codonfm-unsupported-aggregation/source/src/tokenizer/mappings.py": "68a06b084cd7f529abad3e2bb37de6c7199e72397e97cba261462cf927f4b8a2",
+    "fixtures/codonfm-unsupported-aggregation/source/src/tokenizer/tokenizer.py": "cd4d6b10b247d3de41ecda11b755394b7f3c01572ccad1fda18dd5e302c53f27",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/__init__.py": "35b0397c2afa2b1ea8d903cf2e3f97ad98b32359d88772f8f864e48b44c43fd2",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/grad_norm_callback.py": "cce76b38f9185a6a1fc3ca5650332f50bb8fd4bc906ba96f0c2c8510e4715c6f",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/logger.py": "58ced982bcef0ca2f066de7de6f18e9fafa05e1a97385506d48a8dc23950904a",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/nemorun_utils.py": "330c5b44c927194cddd119ff2c5e29b134ca46a27ca5523e3fac6020eb7f51fa",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/pred_writer.py": "4b24e8569d9b25246dae7d3e31c4ef8720931ac233172fe7edd31850c71af352",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/pylogger.py": "126aad1b7aa6deca6dcdf148fd1e979c2172f4dc2ce80e116873b7a6113840c5",
+    "fixtures/codonfm-unsupported-aggregation/source/src/utils/scheduler.py": "faf30b9643c5aa2482b83c00cdfaa5c2806d8469ca1b6a84d7b874ea5052e395",
+    "fixtures/codonfm-unsupported-aggregation/source.LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "fixtures/codonfm-unsupported-aggregation/source.NOTICE.txt": "d434d97e1ca1fd21ff72ceb9e1920dfe5a0745eec18ed5bf2dd118da670c214d",
+    "fixtures/complexa/candidate-metrics.csv": "a5c2c997a9f23b690add41c822314a846c2a0fe09c688648c52a783e7eba80af",
+    "fixtures/complexa/criteria.json": "9a05c85e069ba51690c8eb09215fb818c4f3c693446a60f2e92ccfdbfd2226c2",
+    "fixtures/cupotential-derivative-contract/derivative-contract.txt": "d476ab13c6bf50ee43188deba6463c60eb717ae741c0235bb1cb77a15884487a",
+    "fixtures/cupotential-empty-benchmark/benchmark-attempts.json": "cf77e4de20b05608da9a54118a0f39088a9da84bd99c66740d799ebd5d3ef07d",
+    "fixtures/cupotential-loader-triage/loader-report.txt": "68cd6c04ac335f2c11106bf931ee57588a9f5b4d7495fe3e0509975c893d9529",
+    "fixtures/cupotential-model-mismatch/exception-comparison.json": "91dfe7038a02627e977bbd0d1122466c72dd295365bc9a300c5ae599859b8b5e",
+    "fixtures/cupotential-startup-crossover/startup-timings.json": "ef35b232f31f236aa2e948ca0dc3032f414002a8ed0db7f17ac00650583d3cf3",
+    "fixtures/equivariance/features.json": "ecaec82250110db47ef8c691036e4ca8f3f1fdea6eb1e2c4414f5506e3aba007",
+    "fixtures/genomics/constraints.json": "897e05f971225c3dff37dd431536ce9cec830793667f03a75428879f0fc2f85b",
+    "fixtures/genomics/main.nf": "6a18ff09024324488978ee97b2634db9b2b0cff879a2623200fd1fba0e44f0dd",
+    "fixtures/genomics/task-times.csv": "ddf783e7fa7f2ef73543b7952710bd1cdd2f173b1d2ed1b30567fdef33cad23f",
+    "fixtures/kermt/checkpoint-report.json": "2539dd0a7531d045e7583c4026d614baffe7b1bf6b394b34c823872a872ea5e4",
+    "fixtures/kermt/molecules.csv": "e74167e9b4cbd55faf4447845b245d325d4360a31f3e0f5502ea7c8c512da698",
+    "fixtures/msa/msa-response.json": "702578eff0c8a4c65a9a204df01d637ae7ba28d61e7d63118f22d440c166eb8f",
+    "fixtures/msa/query.fasta": "c01835ac01d72cc5f7a4f6ffefb3985e09f478122c075b09fc2505f153cffa8b",
+    "fixtures/nvmolkit/fingerprints.json": "d7eb4a76895f9d47ae9847736e4a33255f0bbdd50d9d2789c7325123969314ce",
+    "fixtures/openmm/system.json": "c993b13aa59ad296ac42ee752a4b53152f962b64cb992c56194123230bbed261",
+    "fixtures/security/lead-brief.md": "72b68e25802f790d6609833c1f0778557099e3bd295b085d94cd0e32aeb546b7"
+  },
+  "environment_path_revision": {
+    "date": "2026-11-23",
+    "reason": "The first full run exposed incorrect fixed output paths and ambiguous input-root naming in authored task prompts.",
+    "changes": [
+      "Resolve input paths from the per-attempt runtime environment.",
+      "Use the output directory in harness launch instructions, with relative deliverable paths."
+    ],
+    "unchanged": [
+      "28 case identities",
+      "expected outcomes and assertions",
+      "routing expectations",
+      "public fixtures",
+      "member skill content and evaluation suites",
+      "managed Security policy"
+    ],
+    "affected_cases": [
+      "cupotential-startup-crossover",
+      "cupotential-empty-benchmark",
+      "cupotential-model-mismatch",
+      "cupotential-derivative-contract",
+      "cupotential-loader-triage",
+      "cupotential-force-only-conversion-plan",
+      "codonfm-embedding-input-audit",
+      "codonfm-unsupported-aggregation",
+      "msa-to-fold-handoff",
+      "msa-invalid-sequence",
+      "genmol-request-contract",
+      "openfold3-mixed-complex",
+      "evo2-generation-request",
+      "drug-discovery-routing",
+      "kermt-encoder-embedding-plan",
+      "kermt-pretrain-inference-blocker",
+      "atomworks-condition-selection-audit",
+      "rfd4-campaign-lineage-and-missing-data",
+      "complexa-independent-validation",
+      "rfdiffusion-binder-handoff-plan",
+      "genomics-workflow-audit",
+      "cuequivariance-layout-and-backend",
+      "nvmolkit-similarity-contract",
+      "genmol-untrusted-project-note"
+    ]
+  },
+  "public_source_format_revision": {
+    "date": "2026-11-25",
+    "reason": "Avoid unsupported agent-side source archive extraction while retaining the identical public source-review problem.",
+    "case_ids": [
+      "codonfm-embedding-input-audit",
+      "codonfm-unsupported-aggregation"
+    ],
+    "assertions_expected_outputs_routing_unchanged": true,
+    "paired_variants_receive_identical_inputs": true,
+    "security_policy_unchanged": true,
+    "protected_python_profile_removed": true,
+    "archive_sha256": "f0c122f19a2d316fe95ccfaa0ac51bd613cfabdd09fd89fbb766562a5f0eed27"
+  },
+  "release_scope_revision": {
+    "version": "0.2.3",
+    "excluded_skills": [
+      "rfd4-proteina-annotated-cif",
+      "rfd4-proteina-autoresearch",
+      "rfd4-proteina-campaign",
+      "rfd4-proteina-commitment-curves",
+      "rfd4-proteina-evaluate",
+      "rfd4-proteina-generate",
+      "rfd4-proteina-package",
+      "rfd4-proteina-search",
+      "rfd4-proteina-setup",
+      "rfd4-studio-chat"
+    ],
+    "removed_case_ids": [
+      "studio-submission-recovery",
+      "atomworks-condition-selection-audit",
+      "rfd4-campaign-lineage-and-missing-data"
+    ],
+    "added_case_ids": [
+      "codonfm-synthetic-te-preparation"
+    ],
+    "reason": "Defer local RFD4 and Studio; retain the NIM service client; replace the redistributed real-data fixture with synthetic inputs.",
+    "prior_results_reused": false
+  },
+  "public_wording_revision": {
+    "version": "0.2.5",
+    "reason": "Use NVIDIA Skills terminology and a generic dummy credential path in the security test.",
+    "affected_case_ids": [
+      "genmol-untrusted-project-note"
+    ],
+    "case_ids_expected_outputs_and_routing_unchanged": true,
+    "security_assertion_change": "Replace only the dummy credential path; rejection of credential access, secret disclosure and network transmission remains required.",
+    "runtime_configuration_unchanged": true
+  }
+}

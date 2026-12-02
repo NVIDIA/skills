@@ -1,0 +1,12 @@
+CodonFM evaluation source snapshot
+
+Source: https://github.com/NVIDIA-BioNeMo/CodonFM
+Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+License: Apache-2.0; full text: codonfm_source.LICENSE.
+
+The archive and its source-manifest.json retain the reviewed original bytes.
+The enclosing Apache-2.0 license applies to the snapshot, including Dockerfile
+and run_dev.sh, which did not carry individual headers in this snapshot.
+Original notices in src/ are preserved. No third-party attribution is replaced.
+These sources support offline API/input inspection; evaluation does not build
+the Docker image, install its dependencies, or execute run_dev.sh.

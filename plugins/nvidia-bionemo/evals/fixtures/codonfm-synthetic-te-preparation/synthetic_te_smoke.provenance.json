@@ -1,0 +1,16 @@
+{
+  "kind": "NVIDIA-authored synthetic preprocessing fixture",
+  "license": "Apache-2.0",
+  "generator": "../../../skills/codonfm-finetune/evals/generate_synthetic_te.py",
+  "method": "Fixed authored codon cycle, synthetic identifiers, arithmetic labels (0.5 + row_index/8), and predetermined fold groups. No external source data is read or copied.",
+  "purpose": "Exercise transcript-to-CDS extraction, label preservation, and fold-preserving 8/2/2 splits.",
+  "biological_measurements": false,
+  "limitations": "Does not establish biological accuracy, scientific performance, or a trained model.",
+  "rows": 12,
+  "split_counts": {
+    "train": 8,
+    "val": 2,
+    "test": 2
+  },
+  "sha256": "47bd25cabeaf9ecc6d35f47a3df62089cbe6960ac00f6d967995fe57c3779508"
+}
