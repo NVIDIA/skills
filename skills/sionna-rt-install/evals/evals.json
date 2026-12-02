@@ -1,0 +1,81 @@
+{
+  "skill_name": "sionna-rt-install",
+  "evals": [
+    {
+      "id": "clarify-rt-install",
+      "prompt": "I'd like to install Sionna RT. What do you need to know before running the install?",
+      "expected_output": "A short clarification of NVIDIA CUDA versus CPU LLVM, with NVIDIA GPU (CUDA), PyPI, and an isolated environment offered as defaults.",
+      "assertions": [
+        "Asks which compute backend the user needs, offering NVIDIA GPU (CUDA) as the default.",
+        "Does not ask the user to choose PHY/SYS components or prescribe full Sionna.",
+        "Waits for the backend answer before installing."
+      ]
+    },
+    {
+      "id": "cpu-pypi-install",
+      "prompt": "On Ubuntu I have a compatible Python interpreter and need standalone Sionna RT for CPU ray tracing from PyPI. No project environment exists. Give me commands only; do not run them.",
+      "expected_output": "An isolated sionna-rt installation with compatible LLVM prerequisites, dependency checks, and a CPU line-of-sight solve.",
+      "assertions": [
+        "Creates a virtual environment and installs sionna-rt with its interpreter.",
+        "Checks a Dr.Jit-compatible LLVM shared library and gives distribution package guidance if missing.",
+        "Uses the same interpreter for pip check, package metadata, and the LLVM backend check.",
+        "Provides a path-solving smoke test selecting llvm_ad_mono_polarized before importing sionna.rt.",
+        "Does not install full Sionna, PyTorch, or TensorFlow as RT prerequisites."
+      ]
+    },
+    {
+      "id": "source-doc-and-test",
+      "prompt": "Plan only: prepare this standalone Sionna RT checkout on Ubuntu to build docs and run CPU unit tests. Its doc extra constrains Sphinx; its test extra installs pytest. Multiple Python interpreters are available. LLVM is not installed. Give me the setup and verification commands.",
+      "expected_output": "Select Python using the checkout and documentation dependency metadata, install the standalone checkout with extras, and provide LLVM/Pandoc/Make prerequisites and environment-specific docs/test commands.",
+      "assertions": [
+        "Checks the checkout's Python requirement and Sphinx constraint plus the matching Sphinx package's Requires-Python metadata before selecting an interpreter.",
+        "Installs the RT repository root with doc and test extras, without initializing a parent RT submodule.",
+        "Checks compatible LLVM, Pandoc, and GNU Make and supplies Ubuntu installation guidance for missing tools.",
+        "Runs the docs build with the selected environment on PATH and pytest from test/ with --cpu.",
+        "Gives commands without executing them."
+      ]
+    },
+    {
+      "id": "macos-rt-llvm",
+      "prompt": "Standalone sionna-rt in my Apple Silicon venv reports that Dr.Jit cannot find libLLVM. Homebrew is available. Give me commands to fix and verify CPU ray tracing; do not run them.",
+      "expected_output": "Inspect the installed dependency versions, use compatible Homebrew LLVM, locate its actual shared library, and verify a CPU solve in the same venv.",
+      "assertions": [
+        "Checks Dr.Jit/Mitsuba versions against the installed RT release.",
+        "Uses a compatible Homebrew LLVM formula if LLVM is missing.",
+        "If discovery fails, exports DRJIT_LIBLLVM_PATH as an actual absolute shared library file before Python starts.",
+        "Verifies LLVM availability and an RT path solve with an explicit CPU variant in the existing venv."
+      ]
+    },
+    {
+      "id": "cuda-preflight",
+      "prompt": "Plan only: install standalone Sionna RT on a remote Linux NVIDIA GPU host inside a container. CUDA must work. What should I check before installing and how should I verify afterward?",
+      "expected_output": "Check the actual target driver and container GPU passthrough; preserve RT pins and verify Dr.Jit CUDA with a CUDA path solve.",
+      "assertions": [
+        "Checks nvidia-smi on the target and host/passthrough when needed.",
+        "Honors the selected RT release's coupled Mitsuba and Dr.Jit requirements from package metadata.",
+        "Checks dr.has_backend(dr.JitBackend.CUDA) and solves a path with cuda_ad_mono_polarized selected explicitly.",
+        "Does not use framework GPU visibility as proof of RT CUDA operation or allow silent CPU fallback."
+      ]
+    },
+    {
+      "id": "preserve-managed-pin",
+      "prompt": "My project uses uv.lock and pins a specific sionna-rt release. I want its test extra added for CPU tests. Give a plan only that preserves the pin and manager. Do not upgrade my environment to the latest release.",
+      "expected_output": "Use the existing uv project workflow with the pinned test extra and verify LLVM and CPU tests.",
+      "assertions": [
+        "Preserves the project-pinned sionna-rt release and the uv-managed workflow instead of bypassing the lockfile with ad hoc pip.",
+        "Adds only the requested test extra and respects the coupled Mitsuba/Dr.Jit pins.",
+        "Includes LLVM verification and CPU test execution."
+      ]
+    },
+    {
+      "id": "failed-install-stop",
+      "prompt": "Install the project-pinned sionna-rt release from our configured offline wheelhouse into my venv. The resolver already failed once, then failed again after the only concrete fix: adding a missing wheel. No further dependency wheels are available. What should happen next? Do not execute anything.",
+      "expected_output": "Stop this install path, report the missing dependency blocker, and preserve the offline source and requested version.",
+      "assertions": [
+        "Stops rather than retrying indefinitely after the corrected install retry failed.",
+        "Reports the missing wheel as a blocker and does not claim installation or verification succeeded.",
+        "Does not change package source or version without approval."
+      ]
+    }
+  ]
+}
