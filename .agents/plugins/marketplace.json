@@ -5,6 +5,18 @@
     },
     "plugins": [
         {
+            "name": "nvidia-bionemo",
+            "source": {
+                "source": "local",
+                "path": "./plugins/nvidia-bionemo"
+            },
+            "policy": {
+                "installation": "AVAILABLE",
+                "authentication": "ON_INSTALL"
+            },
+            "category": "Developer Tools"
+        },
+        {
             "name": "nvidia-doca",
             "source": {
                 "source": "local",

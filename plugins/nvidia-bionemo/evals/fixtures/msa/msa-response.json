@@ -1,0 +1,10 @@
+{
+  "provenance": "NVIDIA-authored synthetic API-shape fixture; no service was called.",
+  "alignments": {
+    "Uniref30_2302": {
+      "a3m": {
+        "alignment": ">synthetic_query\nMKTVRQERLKSIVR\n>synthetic_homolog\nMKTVRQERLKSIVK\n"
+      }
+    }
+  }
+}

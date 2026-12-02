@@ -1,0 +1,15 @@
+{
+  "provenance": "Synthetic four-bit vectors; not calculated Morgan fingerprints.",
+  "ids": [
+    "m1",
+    "m2",
+    "m3"
+  ],
+  "fingerprints": [
+    "1100",
+    "1000",
+    "0011"
+  ],
+  "requested_morgan_radius": 2,
+  "requested_morgan_bits": 2048
+}

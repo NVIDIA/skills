@@ -1,0 +1,7 @@
+{
+  "provenance": "Synthetic metric records for filtering only; no structures were generated or validated.",
+  "independent_iptm_min_inclusive": 0.8,
+  "independent_plddt_min_inclusive": 80,
+  "requires_hotspot_contact": true,
+  "missing_independent_measurement": "incomplete"
+}

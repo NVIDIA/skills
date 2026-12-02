@@ -10,6 +10,11 @@
     },
     "plugins": [
         {
+            "name": "nvidia-bionemo",
+            "source": "./plugins/nvidia-bionemo",
+            "description": "NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, generative chemistry, genomics, protein design, and workflow validation."
+        },
+        {
             "name": "nvidia-doca",
             "source": "./plugins/nvidia-doca",
             "description": "NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices."

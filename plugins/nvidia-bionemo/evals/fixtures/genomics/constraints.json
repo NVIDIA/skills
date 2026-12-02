@@ -1,0 +1,8 @@
+{
+  "provenance": "Synthetic serial elapsed times, not GPU measurements.",
+  "retain_cpu_path": true,
+  "edit_workflow": false,
+  "run_jobs": false,
+  "qc_accelerated": false,
+  "reproducibility": "Preserve reference, read groups and paired-end inputs."
+}
