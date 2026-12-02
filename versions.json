@@ -1943,9 +1943,9 @@
     {
       "name": "nemo-fabric-integrate",
       "path": "skills/nemo-fabric-integrate",
-      "content_digest": "sha256:09d115a590593e652af9e458d94dff9b911de42b4ed0b08fd8784b72394955e4",
-      "last_commit": "4887f922ff7188470e9e64662885d2c9ca41608c",
-      "last_modified": "2026-11-18"
+      "content_digest": "sha256:bceac540c1a03eeb0297b8b4f458651c594b2595070e1f92617f1409853d2ada",
+      "last_commit": "be56cefd14c7768c35e158452f435b4d8e019edd",
+      "last_modified": "2026-12-02"
     },
     {
       "name": "nemo-gym-analyzing-results",
