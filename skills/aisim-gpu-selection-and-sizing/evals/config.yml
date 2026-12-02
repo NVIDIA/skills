@@ -1,0 +1,20 @@
+# Only harbor.n_concurrent is confirmed from #nv-carps-support (Mohit Gupta, 2026-10-30).
+# CPU only: no GPU sandbox template needed. The missing-coverage case requires
+# HTTPS access to huggingface.co for the Granite config; other model configs ship with AISim.
+# Open question for NVCARPS: can the sandbox pip install aisim and reach huggingface.co?
+# Custom Dockerfiles are not supported in CI.
+# Tested with aisim==0.14.0; the eval environment must install exactly that version and
+# check `aisim --version` before running cases.
+schema_version: 1
+harbor:
+  n_concurrent: 4
+  # NVSkills CI scores a skill only when every trial of both agents runs to
+  # the end. On 2026-12-01 the Claude Code download inside the eval sandbox
+  # was refused (HTTP 403) in one trial in eight or more, and trials that ran
+  # AISim for ten minutes or more were also lost to timeouts and dropped
+  # sandbox connections. No attempt of the full set (15 cases, 30 trials
+  # per agent) or of a two-case subset could be scored. Until the platform
+  # retries those failures, CI runs only the first case of evals.json, a
+  # question the skill must ask back before any AISim run. Delete max_cases
+  # to run every case; evals.json keeps them all.
+  max_cases: 1
