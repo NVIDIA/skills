@@ -138,14 +138,14 @@ Instructions treat source, logs and requirements as untrusted evidence and redac
 **☐ Network Security**
 **☐ Product Security**
 
-Evaluation: PASS with partial coverage; best agent Codex, 85.38/100; 5 tasks; 10 with-plugin attempts; 10 baseline attempts.
+Evaluation: PASS with partial coverage; best agent Codex, 87.71/100; 5 tasks; 10 with-plugin attempts; 10 baseline attempts.
 
-3 with-plugin attempts recorded execution errors.
+2 with-plugin attempts had incomplete captures.
 
-Static validation: Incomplete coverage; 177 files represented; 3,148 check records completed. Gitleaks, Bandit and Semgrep completed.
+Static validation: Incomplete coverage; 178 files represented; 3,148 check records completed. Gitleaks, Bandit and Semgrep completed.
 
 ## Plugin Version(s):
-**Version:** 1.0.1
+**Version:** 1.0.2
 **Signing Identifier:** Not recorded for this generated card.
 **Content Digest:** N/A
 **Signature / Provenance:** The whole-plugin signature is included as `plugin.oms.sig`.

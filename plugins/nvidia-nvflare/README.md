@@ -62,6 +62,9 @@ It also declares `requires_local_executor: true`, because these workflows use
 local Python programs and workspaces. The OpenAI marketplace entry is intended
 for desktop execution.
 
+The Claude directory manifest points its `icon` field to `./.claude-plugin/icon.png`,
+a byte-for-byte copy of the catalog PNG.
+
 The build copies real files and preserves executable permissions. It packages
 only tracked skill files, the four manifests, the catalog icon, this guide as `README.md`,
 the plugin-level `evals/evals.json` and `regression-evals.json`, `evals/config.json`, evaluation fixtures, `LICENSE`, `LICENSE-CC-BY-4.0`,
