@@ -2,6 +2,14 @@
 
 Release notes for `nvidia-skills` (NVIDIA Skill Finder), newest first.
 
+## 2.0.1
+
+This documentation release clarifies how to install, verify, and remove Skill Finder on each host, with separate instructions for Cursor's Claude Code import and for Hermes scanner review.
+The runtime and bundled Finder skill are unchanged from 2.0.0.
+
+- The [tested-host table](README.md#tested-hosts) records the package and host versions used for the baseline checks.
+- The [install guide](docs/install.md) pairs a relevant prompt with an unrelated control and explains how to inspect the recommendation.
+
 ## 2.0.0
 
 This release adds local skill suggestions to the plugin.

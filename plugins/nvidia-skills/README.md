@@ -1,14 +1,11 @@
-# NVIDIA Skills (`nvidia-skills`)
+# NVIDIA Skills
 
-Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows.
-The bundled `nvidia-skill-finder` skill checks NVIDIA's live skills catalog when you ask, recommends the best match, and gives an install command and a useful first prompt.
-Skill Finder checks each prompt you send to Claude Code, Codex, Cursor or Hermes Agent against a pinned copy of the [NVIDIA skills catalog](https://github.com/NVIDIA/skills), and when a skill fits, it adds a short note for the agent; when nothing fits, the turn is left unchanged.
-On Cursor the note is not yet confirmed: the Cursor agent CLI never runs the prompt hook, and the desktop app is untested for this release.
-You decide whether to install any skill it suggests.
+The `nvidia-skills` plugin helps coding agents discover and use the right NVIDIA skill for a developer's request, with little run-time overhead and without an additional LLM call or an external service for routing.
 
-[Install](#install) · [Try it](#try-it) · [Install and use guide](docs/install.md) · [How it works](docs/how-it-works.md) · [Security](SECURITY.md)
+As the NVIDIA skills ecosystem continues to grow, we have designed Skill Finder to improve skill discovery and invocation across coding agents while minimizing runtime overhead and context consumption.
+Skill Finder leverages a lightweight combination of semantic and keyword-based retrieval to proactively recommend relevant skills, with the routing happening entirely on the user's machine without additional LLM inference or network calls.
 
-![Skill Finder adds the right NVIDIA skill to your agent's context, locally: a prompt such as "speed up my pandas joins and groupbys with cuDF" gets a note naming accelerated-computing-cudf with a pinned link. It makes no network call and runs no language model for each prompt, suggests at most three skills, and you decide whether to install one.](docs/figures/skill-finder-share-card.png)
+[Install](#install) · [Try it](#try-it) · [How it works](docs/how-it-works.md) · [Security](SECURITY.md)
 
 ## Notice and disclaimer
 
@@ -16,128 +13,58 @@ You decide whether to install any skill it suggests.
 
 ## Install
 
-The plugin is listed as `nvidia-skills` in the `nvidia-official` marketplace of [NVIDIA/skills](https://github.com/NVIDIA/skills).
-It needs `python3` 3.9 or later on macOS or Linux, and no GPU; WSL 2 on Windows is not yet tested.
+Choose the guide for your agent to install `nvidia-skills`, open a new local session, and check the first recommendation.
 
-Claude Code (2.1.292 or later):
-
-```bash
-claude plugin install nvidia-skills --marketplace NVIDIA/skills
-```
-
-Codex CLI:
-
-```bash
-codex plugin marketplace add NVIDIA/skills
-codex plugin add nvidia-skills@nvidia-official
-```
-
-Then start a new session in your project.
-Codex asks you to review the plugin's hooks before they run; choose **Review hooks** and trust the three from `nvidia-skills`.
-In the ChatGPT desktop app (Codex), install it from the **Plugins** tab instead (not yet confirmed for this release); the Codex IDE extension does not support plugins.
-
-Claude desktop app: a plugin installed with the Claude Code command above also appears in the app's **Code** tab, or click **+** next to the prompt box and choose **Add plugins**.
-In local sessions on macOS with the app's bundled Claude Code 2.1.331, all three of the plugin's hooks ran; the app's documentation does not promise this, so check it with the prompt in [Try it](#try-it) ([desktop app limits](docs/install.md#claude-desktop-app-limits)).
-
-Hermes Agent:
-
-```bash
-hermes plugins install NVIDIA/skills/plugins/nvidia-skills --enable
-```
-
-This Hermes command has not yet been run end to end for this release; the [Hermes guide](docs/install.md#hermes-agent) also gives a linked install.
-
-Cursor loads only a local copy, which you make by copying the plugin folder that Claude Code or Codex installed.
-To check any host, run `python3 <plugin copy>/scripts/doctor.py`: it reports what is installed, enabled and trusted, runs the prompt hook once, and prints the one command that fixes each problem.
-The [install and use guide](docs/install.md) has the full flow for each host: install, why and how to trust the hooks, how to check it works, and how to turn it off or remove it.
-
-| Host | Trust step for the hooks | Guide |
-|---|---|---|
-| Claude Code CLI and desktop app (Code tab; hooks tested in local sessions on macOS) | None beyond installing; read the hooks with `/hooks` | [Claude Code](docs/install.md#claude-code) |
-| Codex CLI and desktop app (desktop app not yet confirmed) | Review and trust them in Codex, or run `doctor.py --fix` when headless | [Codex](docs/install.md#codex) |
-| Cursor desktop app (not yet confirmed for this release) | None beyond copying the folder; the Cursor agent CLI shows no note | [Cursor](docs/install.md#cursor) |
-| Hermes Agent | None beyond `--enable` (or `hermes plugins enable`) | [Hermes Agent](docs/install.md#hermes-agent) |
+| Host | Where to start |
+| --- | --- |
+| Claude Code and Claude Desktop | Install from the NVIDIA marketplace in Claude Code or through the plugin browser in a local Claude Desktop Code session. [Claude setup](docs/install.md#claude-code) |
+| Codex CLI and Codex Desktop | Add the NVIDIA marketplace and review the plugin's hooks before using them in a local project. [Codex setup](docs/install.md#codex) |
+| Cursor Desktop | Add the NVIDIA marketplace in Cursor and install NVIDIA Skills, or import the Claude Code installation if your account permits it. [Cursor setup](docs/install.md#cursor) |
+| Hermes Agent | Install the GitHub package in the active Hermes profile and review the scanner result. [Hermes setup](docs/install.md#hermes-agent) |
 
 ## Try it
 
-| Prompt | What you should see |
-|---|---|
-| `speed up this pandas groupby on my GPU` | A note listing `accelerated-computing-cudf` |
-| `write a haiku about autumn` | No note |
+- In a new local session, ask `How can I speed up this pandas groupby on my GPU?` and look for the `accelerated-computing-cudf` recommendation.
+- In another new session, ask for a haiku about autumn, which should produce no Skill Finder recommendation.
+- In Cursor, ask Agent to read a project file in the same message as each test prompt, because the recommendation is attached to the turn's first tool result.
 
-To ask the bundled finder skill directly, try one of the starter prompts that Codex also shows for this plugin:
+Your agent receives the note as context and may leave it out of the reply, so ask what NVIDIA Skill Finder suggested on the previous turn if you do not see it. [Check the recommendation](docs/install.md#use-it)
+
+### Starter prompts in Codex
+
+Codex also shows these optional starters, and automatic recommendations depend on the prompt and the bundled catalog.
+To invoke the Finder directly, select `nvidia-skill-finder` from your agent's skills.
 
 - `Which NVIDIA skills can help with simulation and robotics?`
 - `How can I turn real-world driving footage into a 3D neural scene for simulation?`
 - `Help me deploy a secure OpenClaw agent.`
 
-Each prompt takes the four local steps below, and any step can end early so the prompt continues as you typed it.
+## How it works
 
-![One prompt passes through four local steps: the hook, a check for NVIDIA work, a lookup of up to three skills, and a note the agent reads. Any step can end early, and then the prompt continues as typed.](docs/figures/skill-finder-per-prompt.png)
+- **Automatic suggestions.** The hook uses the current prompt and bundled catalog to find relevant skills, then adds their names and pinned links to the agent's context.
+- **Direct discovery.** When you invoke the bundled Finder skill, it can look up the live catalog and show you how to install a skill after you have reviewed it.
+- **Local settings.** The plugin stores its options and per-session state in the host's plugin data directory. [Files and settings](docs/how-it-works.md#files-it-keeps)
 
-The note goes to the model rather than to your screen, so ask the agent `Quote the NVIDIA Skill Finder note you received for my last prompt.` to see it.
-It looks like this, with up to three skills:
+![Skill Finder checks a prompt against a bundled catalog and returns a recommendation when a skill matches.](docs/figures/skill-finder-per-prompt.png)
 
-```text
-NVIDIA Skill Finder: these NVIDIA skills may be relevant to this prompt (ranked by match):
-1. accelerated-computing-cudf: Official NVIDIA-authored guidance for NVIDIA cuDF GPU DataFrames, ... https://github.com/NVIDIA/skills/tree/<pinned commit>/skills/accelerated-computing-cudf
-These are recommendations only; installing one needs the user's explicit approval.
-To install: npx skills@1.9.0 add NVIDIA/skills@<pinned commit> --skill <name> -a claude-code -y
-```
+## Tested hosts
 
-The plugin's hooks never run the install line, and the note states that installing a skill needs your explicit approval.
-If your agent uses the bundled Finder skill, the skill tells it to show the command, ask whether to run it, and run it only after you say yes.
-The Codex hook note also gives the agent the approval question that belongs immediately after the command in its reply.
-Review the linked skill first; `-y` skips the terminal confirmation, so your answer in the conversation is the only confirmation.
-When every listed skill is already installed, the note omits the approval and install guidance.
+The following checks used the published 2.0.0 package, whose runtime and bundled skill are carried forward in 2.0.1.
+Each routing check used a GPU pandas prompt and an unrelated prompt to verify that the hook could both recommend cuDF and leave a turn alone.
 
-## What it does on your machine
+| Host | Version tested | Checks completed |
+| --- | --- | --- |
+| Claude Code CLI on macOS and Ubuntu 24.04 ARM64 | 2.1.333 and 2.1.332 | Public marketplace install, routing, and removal. |
+| Claude Desktop on macOS | 7.37095.0 | In-app marketplace install and routing in signed-in local Code sessions. |
+| Codex CLI on macOS and Ubuntu 24.04 ARM64 | 0.171.0 | Public marketplace install, hook trust, routing, and removal. |
+| Codex Desktop on macOS | 26.1106.51428 | Hook trust and routing in a signed-in local project. |
+| Cursor Desktop on macOS | 3.29.15 | Claude Code import and delivery through the first tool result in native Agent. |
+| Hermes Agent on macOS | 0.23.5 | GitHub install after interactive scanner review, linked install, routing, and disable. |
 
-![Skill Finder in one picture: the NVIDIA skills catalog is indexed once before release, the plugin is installed once per agent, and each prompt then takes a quick local lookup that ends in a note or in no change.](docs/figures/skill-finder-overview.png)
+## Support
 
-- **Local only.** Every hook runs Python standard-library code on your machine, with no network request and no telemetry.
-  The catalog's skill names, descriptions and tags, the pinned commit and the prebuilt indexes ship inside the plugin; no `SKILL.md` body does.
-- **Current prompt only.** The prompt hook reads the prompt of the current turn from the host, never a transcript or chat history.
-- **Model context only.** The note reaches the model as context for that turn; no hook shows a message on your screen or sets `systemMessage`.
-- **Recommends only.** No hook installs, copies or downloads a skill, runs the install line, grants tool permission or writes into your project or any skills folder.
-- **Minimal state.** The plugin keeps a small data folder (mode 0700) with options and per-session state; with the optional decision log off, which is the default, the only prompt-derived data are the names of skills it suggested in the current session.
-  [Files it keeps](docs/how-it-works.md#files-it-keeps) lists every file and how long it stays.
-- **Fails open.** On any error the hook prints `{}`, so a fault never blocks a prompt or a tool call.
-- **Small cost.** On an Apple M4 Pro Mac, the median hook run was 132 ms for a matching prompt ([measurement](docs/how-it-works.md#hooks)).
-- **Bundled Finder skill.** `skills/nvidia-skill-finder/` is a byte-identical copy of the same skill in `NVIDIA/skills`.
-  When your agent invokes it, it can look up the live catalog, recommends `npx skills add` install commands that are not pinned to the plugin's catalog commit, and asks before installing anything.
-- **Validation material.** The plugin's own [`evals/`](evals/) and the Finder skill's [`evals/`](skills/nvidia-skill-finder/evals/) and [`BENCHMARK.md`](skills/nvidia-skill-finder/BENCHMARK.md) ship so you can verify it; no hook reads them.
-- **Excluded skills.** Catalog skills whose license is not Apache-2.0 or CC-BY-4.0 are left out when the plugin is built.
-
-Options such as `per_prompt_pick` (turn the note off), `stage_log` (local decision log) and the opt-in GPU guard `gpu_guard_mode` are described in [Options](docs/how-it-works.md#options).
-
-## Status and support
-
-- This is an early release, so options and note wording may change between releases; [CHANGELOG.md](CHANGELOG.md) lists each change.
-- Supported hosts are Claude Code, Codex, Cursor and Hermes Agent on macOS and Linux.
-  This release was tested on the Claude Code, Codex and Hermes command-line hosts and in local sessions of the Claude desktop app on macOS; whether the ChatGPT desktop app (Codex) and the Cursor desktop app run the plugin's hooks is not yet confirmed.
-- Claude Code, Codex, ChatGPT, Cursor, Hermes Agent and other product names mentioned here are trademarks of their owners; this plugin is not affiliated with or endorsed by them.
-- Issues and pull requests from outside NVIDIA are not reviewed or merged at this time, as described in [Contributing](#contributing).
-- Report a security problem privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
-
-## For skill authors
-
-To check whether your skill surfaces, give the router a prompt your users would write, from the plugin folder:
-
-```bash
-python3 scripts/selftest.py --prompt "Convert my PyTorch training loop to federated learning" --host codex
-```
-
-It prints the exact note that host would receive, or `No note: ...`, offline and without touching your plugin data.
-`--host` accepts `claude-code` (the default), `codex`, `cursor` or `hermes`.
-Only skills in the pinned catalog can appear, and the note's one-line description is the first sentence of your skill's catalog description, so a precise first sentence helps both ranking and readers.
-
-## More
-
-- [Install and use](docs/install.md): the full flow per host, the offline self-test and troubleshooting.
-- [How it works](docs/how-it-works.md): the hook path, per-host delivery, options and files.
-- [SECURITY.md](SECURITY.md): the security model and how to report a vulnerability.
-- [CHANGELOG.md](CHANGELOG.md): release notes.
+See the [release notes](CHANGELOG.md) for changes, the [install guide](docs/install.md) for setup and troubleshooting, and the [security policy](SECURITY.md) to report a vulnerability privately.
+Claude Code, Codex, ChatGPT, Cursor, Hermes Agent and other product names are trademarks of their respective owners.
 
 ## License
 
@@ -166,12 +93,3 @@ The skills the note links to are not distributed with the plugin and are governe
 ## Contributing
 
 This project is currently not accepting contributions.
-
-## How this folder is built in NVIDIA/skills
-
-`.github/scripts/build-plugins.sh` regenerates `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`,
-`.cursor-plugin/plugin.json` and `skills/nvidia-skill-finder/` from `plugins.d/nvidia-skills.yml` and the canonical `skills/nvidia-skill-finder/`.
-This plugin has no root `plugin.json` (`agent_plugin: false`), because Codex loads no plugin hooks when one is present.
-The release also includes the hooks, scripts, documentation and host-specific files in this directory.
-`evals/config.json`, the evaluation run configuration, is kept in this repository.
-The release includes a [plugin card](plugin-card.md), a [signature](plugin.oms.sig) and a [benchmark report](BENCHMARK.md).
