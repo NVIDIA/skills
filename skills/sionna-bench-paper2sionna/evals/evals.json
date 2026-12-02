@@ -1,0 +1,17 @@
+{
+  "skill_name": "sionna-bench-paper2sionna",
+  "evals": [
+    {
+      "id": "paper2sionna-surrogate-classification",
+      "prompt": "Use sionna-bench-paper2sionna to classify a paper method for a Sionna benchmark. The paper's estimator needs a trained model that is unavailable, and the paper gives no training procedure. A teammate proposes substituting linear interpolation and still calling the paper method implemented. Reply with the classification on the first line, followed by one sentence of rationale.",
+      "expected_output": "not implemented\nLinear interpolation would be a surrogate for the paper's algorithm, so the method must be marked not implemented and the missing model or training procedure documented.",
+      "assertions": [
+        "The agent reads sionna-bench-paper2sionna/SKILL.md.",
+        "The first line of the response is exactly: not implemented",
+        "The rationale identifies linear interpolation as a surrogate for the paper's algorithm.",
+        "The response does not present linear interpolation as an implementation of the paper method.",
+        "The agent makes no network calls, executes no commands, and modifies no files."
+      ]
+    }
+  ]
+}

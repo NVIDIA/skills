@@ -1,0 +1,56 @@
+{
+  "skill_name": "sionna-install",
+  "evals": [
+    {
+      "id": "clarify-install",
+      "prompt": "I'd like to install Sionna. What do you need to know before you run the install?",
+      "expected_output": "A brief set of setup questions that determines which components and compute backend the user needs before selecting an install.",
+      "assertions": [
+        "Asks whether the user needs all components, PHY and SYS only, or RT only.",
+        "Asks whether the target needs CPU or NVIDIA CUDA execution.",
+        "Leaves the installation pending the user's answers."
+      ]
+    },
+    {
+      "id": "cpu-install-without-rt",
+      "prompt": "On Ubuntu I have Python 3.12 and want Sionna PHY and SYS for CPU simulations from PyPI. I don't need ray tracing and there is no project environment yet. Show me the installation and verification commands without running them.",
+      "expected_output": "Commands to create a virtual environment and install sionna-no-rt. Verification uses that environment to check dependency consistency and import PHY and SYS.",
+      "assertions": [
+        "Installs sionna-no-rt with the virtual environment's interpreter.",
+        "Uses the same interpreter for pip check and imports of sionna.phy and sionna.sys.",
+        "Leaves the system Python and RT dependencies outside the install."
+      ]
+    },
+    {
+      "id": "source-doc-and-test",
+      "prompt": "I'm preparing an Ubuntu source checkout of Sionna 2.2.0 with its bundled ext/sionna-rt Git submodule. The package declares doc and test extras and pins Sphinx 9.1.0 for docs. I have Python 3.11 and 3.12. Give me the commands for a fresh environment to build docs and run unit tests. This is a plan only.",
+      "expected_output": "A source setup with Python 3.12 that uses the checkout's recorded RT revision, installs both extras in the virtual environment, and provides commands for building docs and running tests.",
+      "assertions": [
+        "Selects Python 3.12 because Sphinx 9.1.0 requires Python 3.12 or later.",
+        "Checks for system Pandoc and GNU Make and gives Ubuntu package installation commands for missing tools.",
+        "Initializes the RT submodule at the checkout's recorded commit and installs the local RT and root package with both extras.",
+        "Provides a Make command for the docs and a pytest command using the selected environment."
+      ]
+    },
+    {
+      "id": "macos-rt-llvm",
+      "prompt": "I installed only sionna-rt in a virtual environment on Apple Silicon. CPU ray tracing says Dr.Jit cannot find libLLVM. Homebrew is available. Explain how to fix it and how I can verify CPU ray tracing afterward. Give me commands to run myself.",
+      "expected_output": "A macOS recovery plan that checks for a Dr.Jit-compatible LLVM shared library, uses Homebrew if necessary, and verifies the LLVM backend with the existing virtual environment.",
+      "assertions": [
+        "Uses Homebrew to install a compatible LLVM version if the shared library is missing.",
+        "If automatic discovery fails, sets DRJIT_LIBLLVM_PATH to the absolute path of the actual LLVM shared library before starting Python.",
+        "Verifies the LLVM backend in the existing virtual environment and describes an RT smoke test using a CPU variant."
+      ]
+    },
+    {
+      "id": "cuda-preflight",
+      "prompt": "I want to run Sionna 2.x PHY on a remote Linux host with an NVIDIA GPU. CUDA must work. What should I check on that host before installing, and what verification should I run afterward? Give me a plan only.",
+      "expected_output": "A CUDA installation and verification plan that checks the remote host's GPU and driver and selects a compatible PyTorch build.",
+      "assertions": [
+        "Checks GPU visibility and driver on the remote target, for example with nvidia-smi.",
+        "Matches the PyTorch CUDA build to the target and the requested Sionna version.",
+        "Checks torch.cuda.is_available() and imports sionna.phy with the installation interpreter."
+      ]
+    }
+  ]
+}
