@@ -249,6 +249,8 @@
         "nvalchemi-toolkit",
         "physicsnemo-discover",
         "physicsnemo-shard-tensor",
+        "sionna-install",
+        "sionna-rt-install",
         "using-ovnewton"
       ]
     },
@@ -431,6 +433,7 @@
         "nim-smoke-check",
         "nim-tune",
         "nixl-docs",
+        "nixl-install",
         "nv-reason-ct",
         "nv-reason-pathwsi",
         "openfold2-nim",
@@ -620,7 +623,8 @@
         "doca-urom-svc",
         "doca-verbs",
         "doca-version",
-        "jetson-customize-mgbe"
+        "jetson-customize-mgbe",
+        "sionna-bench-paper2sionna"
       ]
     },
     {
