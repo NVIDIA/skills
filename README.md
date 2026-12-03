@@ -149,7 +149,7 @@ For non-interactive installs, global installs, agent-specific installs, updates,
 | **cuDNN Frontend** | Install cuDNN and compile, serialize, and reload C++ execution plans. | [`cudnn-compile-and-serialize`](skills/cudnn-compile-and-serialize), [`cudnn-install`](skills/cudnn-install) |
 | **cuGraph** | Accelerate graph analytics with cuGraph and pylibcugraph, including multi-GPU and multi-node workflows. | [`accelerated-computing-cugraph`](skills/accelerated-computing-cugraph) |
 | **cuML** | Official NVIDIA-authored guidance for cuML GPU machine learning, scikit-learn acceleration with cuml.accel, API compatibility, multi-GPU process execution, and model export. | [`cuml`](skills/cuml) |
-| **cuOpt** | GPU-accelerated optimization — LP, MILP, QP, and VRP. | [`cuopt-multi-objective-exploration`](skills/cuopt-multi-objective-exploration) |
+| **cuOpt** | GPU-accelerated optimization — LP, MILP, QP, and VRP. | [`cuopt-multi-objective-exploration`](skills/cuopt-multi-objective-exploration), [`cuopt-mip-algorithm-discovery`](skills/cuopt-mip-algorithm-discovery) |
 | **CUTLASS** | Help developers migrate CuTe DSL code across releases using official deprecation guidance. | [`cute-dsl-deprecation-migration`](skills/cute-dsl-deprecation-migration) |
 | **DALI** | GPU-accelerated data loading and processing with NVIDIA DALI. | [`dali-dynamic-mode`](skills/dali-dynamic-mode) |
 | **DAQIRI** | Guide DAQIRI setup, configuration, troubleshooting, and first benchmarks. | [`daqiri-onboarding`](skills/daqiri-onboarding) |
