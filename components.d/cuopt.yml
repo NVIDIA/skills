@@ -6,3 +6,5 @@ description: GPU-accelerated optimization — LP, MILP, QP, and VRP.
 skills:
   - path: skills/cuopt-multi-objective-exploration/
     catalog_dir: cuopt-multi-objective-exploration
+  - path: skills/cuopt-mip-algorithm-discovery/
+    catalog_dir: cuopt-mip-algorithm-discovery
