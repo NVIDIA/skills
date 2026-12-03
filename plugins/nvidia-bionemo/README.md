@@ -1,6 +1,6 @@
 # NVIDIA BioNeMo Agent Toolkit
 
-Install name: `nvidia-bionemo`. Plugin version: `0.2.5`.
+Install name: `nvidia-bionemo`. Plugin version: `0.2.6`.
 
 This plugin contains 43 life-science skills for structure prediction,
 molecular docking, generative chemistry, genomics, protein design, simulation,
