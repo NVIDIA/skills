@@ -2538,9 +2538,9 @@
     {
       "name": "nvidia-ontology-management",
       "path": "skills/nvidia-ontology-management",
-      "content_digest": "sha256:c7100dc6d7eef774dbfcd6d1be7982c80bb94d5812d7a10088fa4dd88d7268db",
-      "last_commit": "eeaf2daa3134155f2b3d702f5b3d5ddccfd5b4f5",
-      "last_modified": "2026-11-19"
+      "content_digest": "sha256:9830e7ddb64145d4f918ba33d05cfbee59a6fd591391ccbf65e5a62ef1f9c1f7",
+      "last_commit": "9cebd0162f76b5e1a7e8de1f1ed6219f33677922",
+      "last_modified": "2026-12-03"
     },
     {
       "name": "nvidia-ontology-query",
