@@ -16,6 +16,20 @@
       "last_modified": "2026-11-30"
     },
     {
+      "name": "aisim-deployment-search",
+      "path": "skills/aisim-deployment-search",
+      "content_digest": "sha256:de353581b870d400c9090807910e07016240ada88ea9c6464c7013f20b7d7992",
+      "last_commit": "25814d91bbd4bf2ae1ac34ebb25c7567c491decf",
+      "last_modified": "2026-12-02"
+    },
+    {
+      "name": "aisim-gpu-selection-and-sizing",
+      "path": "skills/aisim-gpu-selection-and-sizing",
+      "content_digest": "sha256:c4b072838297e151250b8c1ccfe9cf73664e2d74ac8062dffdd7443768ffc398",
+      "last_commit": "25814d91bbd4bf2ae1ac34ebb25c7567c491decf",
+      "last_modified": "2026-12-02"
+    },
+    {
       "name": "ambient-healthcare-agent-with-nemotron-voice-agent",
       "path": "skills/ambient-healthcare-agent-with-nemotron-voice-agent",
       "content_digest": "sha256:24537301b005d7016223c050b8a444c888764eedad76d96958ec6b52d483415d",
