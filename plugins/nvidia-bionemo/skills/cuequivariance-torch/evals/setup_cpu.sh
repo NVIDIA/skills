@@ -26,7 +26,7 @@ if [ ! -e "$cueq_env" ] && [ ! -L "$cueq_env" ]; then
   # Keep HTTPS verification and resolve dependencies on the normal index below.
   cueq_stage=install_cpu_torch
   printf 'Installing CPU PyTorch into %s\n' "$cueq_env"
-  python3 -m pip --python="$cueq_env" install \
+  python3 -m pip --python="$cueq_env/bin/python" install \
     --cert "${PIP_CERT:-/etc/ssl/certs/ca-certificates.crt}" \
     --disable-pip-version-check --no-input --only-binary=:all: --no-compile \
     --progress-bar off --no-deps 'torch==2.14.1+cpu' \
@@ -35,7 +35,7 @@ if [ ! -e "$cueq_env" ] && [ ! -L "$cueq_env" ]; then
   # rejects some dependency metadata on the PyTorch index.
   cueq_stage=install_dependencies
   printf 'Installing Torch dependencies and cuEquivariance into %s\n' "$cueq_env"
-  python3 -m pip --python="$cueq_env" install \
+  python3 -m pip --python="$cueq_env/bin/python" install \
     --cert "${PIP_CERT:-/etc/ssl/certs/ca-certificates.crt}" \
     --disable-pip-version-check --no-input --only-binary=:all: --no-compile \
     --progress-bar off \
