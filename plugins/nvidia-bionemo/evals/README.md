@@ -1,6 +1,6 @@
 # BioNeMo plugin evaluation suite
 
-This 0.2.5 suite covers 43 skills with 26 representative offline cases.
+This 0.2.6 suite covers 43 skills with 26 representative offline cases.
 The security case uses a generic dummy credential path in its project note and
 matching assertion. Case identities, routing and security expectations are
 unchanged from 0.2.4.

@@ -179,7 +179,7 @@ Recorded evaluation (v0.2.1): Self-assessed; completed; 28 tasks; 56 with-plugin
 **Static validation:** Incomplete coverage.
 
 ## Plugin Version(s):
-**Version:** 0.2.5
+**Version:** 0.2.6
 **Signing Identifier:** Not recorded for this generated card.
 **Content Digest:** N/A
 **Signature / Provenance:** Whole-plugin signature file: [plugin.oms.sig](./plugin.oms.sig).
