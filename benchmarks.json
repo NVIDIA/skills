@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 512,
-  "result_row_count": 4799,
+  "skill_count": 514,
+  "result_row_count": 4819,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -67,6 +67,48 @@
       "component": "cuGraph",
       "has_results": true,
       "average_uplift_pct": 23.93
+    },
+    {
+      "skill": "aisim-deployment-search",
+      "evaluation_date": "2026-12-02",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:e7f36830c97c46c673609c2742257145f441e23735cad8ae583131fad1aff680",
+      "validation_status": "passed",
+      "tasks": 1,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "has_results": true,
+      "average_uplift_pct": 1.91
+    },
+    {
+      "skill": "aisim-gpu-selection-and-sizing",
+      "evaluation_date": "2026-12-02",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:d65e7743c66592fc56f808e6dc61d3fef30e98378b084f0bcc70286ce9e00d40",
+      "validation_status": "passed",
+      "tasks": 1,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "has_results": true,
+      "average_uplift_pct": 37.23
     },
     {
       "skill": "ambient-healthcare-agent-with-nemotron-voice-agent",
@@ -10900,6 +10942,186 @@
       "num": null,
       "agent": "codex",
       "score_pct": 67.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 0.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 87.5,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 99.7,
+      "uplift_pct": 0.9
+    },
+    {
+      "catalog_dir": "aisim-deployment-search",
+      "component": "AISim",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 61.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 80.0,
+      "uplift_pct": 60.0
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 80.0
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 50.0,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 66.7
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 72.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aisim-gpu-selection-and-sizing",
+      "component": "AISim",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.9,
       "uplift_pct": null
     },
     {

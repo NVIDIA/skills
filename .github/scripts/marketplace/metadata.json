@@ -25,6 +25,30 @@
       }
     },
     {
+      "path": "skills/aisim-deployment-search",
+      "name": "aisim-deployment-search",
+      "description": "Ranks serving configs for one model on a GPU type and budget already chosen, simulated on CPU with AISim. Not for sizing (how many GPUs a load needs, or whether a GPU count can carry it); use aisim-gpu-selection-and-sizing. Not for published recipes or running deployments.",
+      "metadata": {
+        "product.primary": "AISim",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,platform_engineer,solutions_architect,devops_engineer",
+        "discovery.activity_tags": "optimize,benchmark,configure,select,inference"
+      }
+    },
+    {
+      "path": "skills/aisim-gpu-selection-and-sizing",
+      "name": "aisim-gpu-selection-and-sizing",
+      "description": "Sizes how many GPUs of which type serve a model's inference request rate within a latency SLA (AISim on CPU). Not for tuning a GPU budget already chosen (use aisim-deployment-search) and not for training jobs.",
+      "metadata": {
+        "product.primary": "AISim",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,solutions_architect,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "select,scale,inference,benchmark,optimize"
+      }
+    },
+    {
       "path": "skills/ambient-healthcare-agent-with-nemotron-voice-agent",
       "name": "ambient-healthcare-agent-with-nemotron-voice-agent",
       "description": "Customize NVIDIA Nemotron Voice Agent's Generic Pipecat example for healthcare appointment, five-field patient intake, or custom tool-calling workflows without a separate backend.",
