@@ -1,6 +1,6 @@
 {
   "skill_name": "nvidia-bionemo",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Representative BioNeMo plugin workflows, retained fixture cases, routing, failure handling and untrusted-input handling.",
   "scope_note": "Representative offline workflows for the 43-skill release. Local RFD4 skills and Studio are excluded; the RFD4 NIM client remains available. This suite does not execute scientific GPU backends or hosted services.",
   "baseline_methodology": {

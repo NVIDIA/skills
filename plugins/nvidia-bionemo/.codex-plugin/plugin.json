@@ -1,6 +1,6 @@
 {
   "name": "nvidia-bionemo",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, generative chemistry, genomics, protein design, and workflow validation.",
   "author": {
     "name": "NVIDIA BioNeMo",
