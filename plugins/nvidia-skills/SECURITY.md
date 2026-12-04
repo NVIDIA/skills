@@ -67,11 +67,11 @@ It writes state to the plugin's data folder.
 - With the stage log off, the only prompt-derived data stored are the names of the skills Skill Finder suggested in the current session, for the optional GPU guard.
   A session's folder is removed at a later session start once nothing in it changed for 24 hours.
   Hermes fires session start only on the first turn of a new session, so there the sweep runs at the next new session.
-- The other files hold no prompt text: per-session counters and flags in `state.json`, an empty `.session.lock` used for file locking, and the session's GPU probe result; [Files it keeps](docs/how-it-works.md#files-it-keeps) lists each one.
-- The stage log and its key file `digest.key` are created with mode 0600.
-- The data folder is created with mode 0700.
+- Other session files hold counters and flags, a file lock, and the GPU probe result. [Files it keeps](docs/how-it-works.md#files-it-keeps).
+- On macOS and Linux, the stage log and its key file `digest.key` are created with mode 0600 and the data folder with mode 0700.
   A data folder the user owns is tightened to 0700 whenever the group or others have any access to it.
   A data folder that another user owns is refused if the group or others can write to it.
+- On Windows, new state is private to the owner, SYSTEM, and local Administrators. The hooks refuse state with broader access and refuse reparse points, including directory junctions.
 
 ### Threat Model
 
@@ -80,7 +80,7 @@ The following scenarios represent the primary security concerns for this project
 1. **Instructions hidden in a catalog description:** a skill description from the pinned `NVIDIA/skills` commit reaches the model in the note; each description is cut to its first sentence and at most 200 characters, and the note lists at most three skills.
 2. **Unattended skill install:** the note's install command ends in `-y`; an agent allowed to run shell commands could install a suggested skill without the `skills` CLI prompt, so the host's tool permission is the control; the bundled Finder skill also tells the agent to ask first and run the command only after the user says yes.
    On Hermes the command is the unpinned `hermes skills install`, which takes the catalog's current version of the skill rather than the reviewed commit and asks for Hermes's own confirmation.
-3. **Prompt disclosure on a shared machine:** the prompt is never stored, the optional decision log keeps only a keyed digest, and the data folder is kept at mode 0700 with links refused.
+3. **Prompt disclosure on a shared machine:** the prompt is never stored, the optional decision log keeps only a keyed digest, and the hooks check access to their data folder and refuse links.
 4. **Malformed hook payload:** a bad or oversized payload makes the launcher print `{}` and exit 0, so a fault never blocks a prompt or a tool call.
 5. **Session id used as a folder name:** ids are mapped to a safe character set and hashed when changed, so they cannot point outside the data folder.
 6. **Helper scripts:** `scripts/codex_hook_trust.py` and `scripts/doctor.py --fix` rewrite the user's Codex `config.toml` only when the user runs them; `nvidia-smi` is run with a 2 second limit and no shell.

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 session_start",
+            "command": "${0+true} = @'\n'; . \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.sh\"\n: <<'#'\n'@\n& $env:ComSpec /d /v:off /s /c '\"\"%CLAUDE_PLUGIN_ROOT%\\scripts\\claude-hook.cmd\"\"'; exit $LASTEXITCODE\n#",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 prompt",
+            "command": "${0+true} = @'\n'; . \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.sh\"\n: <<'#'\n'@\n& $env:ComSpec /d /v:off /s /c '\"\"%CLAUDE_PLUGIN_ROOT%\\scripts\\claude-hook.cmd\"\"'; exit $LASTEXITCODE\n#",
             "timeout": 5
           }
         ]
@@ -29,7 +29,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 guard",
+            "command": "${0+true} = @'\n'; . \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.sh\"\n: <<'#'\n'@\n& $env:ComSpec /d /v:off /s /c '\"\"%CLAUDE_PLUGIN_ROOT%\\scripts\\claude-hook.cmd\"\"'; exit $LASTEXITCODE\n#",
+            "onFailure": "continue",
             "timeout": 3
           }
         ]

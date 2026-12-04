@@ -47,6 +47,9 @@ HOSTS = {
 def run(host, entry, payload, home):
     """One launcher call with a clean environment rooted at ``home``; the parsed JSON it prints."""
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "HERMES_HOME": str(home / ".hermes")}
+    if os.name == "nt":
+        env.update(SystemRoot=os.environ["SystemRoot"], USERPROFILE=str(home),
+                   LOCALAPPDATA=str(home / "AppData" / "Local"), APPDATA=str(home / "AppData" / "Roaming"))
     done = subprocess.run([sys.executable, "-B", str(LAUNCH), "--host", host, "--schema", "1", entry],
                           input=json.dumps(payload), text=True, capture_output=True, env=env,
                           cwd=str(home), timeout=TIMEOUT_S)
