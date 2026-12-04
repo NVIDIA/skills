@@ -1,0 +1,12 @@
+{
+ "selections": [
+  {
+   "expnum": 412,
+   "chip": "C07",
+   "filter": "r",
+   "image": "sci_0412_c07.fits",
+   "template": "ref_f12.fits",
+   "ref_var": "ref_f12_var.fits"
+  }
+ ]
+}

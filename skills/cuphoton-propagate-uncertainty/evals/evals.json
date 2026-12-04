@@ -1,0 +1,198 @@
+{
+ "skill_name": "cuphoton-propagate-uncertainty",
+ "evals": [
+  {
+   "id": "01-weight-map-flux-error",
+   "prompt": "diff_n0412.fits in the input/ directory of the workspace is a difference image from our pipeline: the SCI extension is the image and WHT is the map that comes with it. A candidate sits at 0-based pixel (x = 30.3, y = 33.6). The PSF is a Gaussian whose sigma is in the PSFSIG keyword. With cuPhoton on CPU, measure the candidate's forced PSF flux and its 1-sigma error, and tell me which pixels you left out, if any. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "WHT is an inverse-variance weight map. Its header gives no unit, and the image decides: the robust scatter of SCI away from the source is about 7.3 adu, which matches 1 / sqrt(WHT) (about 7.3) and not sqrt(WHT) (about 0.14). The variance is therefore 1 / WHT, with the zero-weight pixels excluded. The forced PSF flux at (30.3, 33.6) with a 1.5 pixel PSF is about 1780 adu with a 1-sigma error of about 39.8 adu. Four pixels have zero weight, three of them inside the measurement window next to the source ((31, 35), (32, 35), (28, 31)), and they hold a value of 4000 that must not enter the fit. Reading WHT as a variance gives an error of about 0.76 adu, which is wrong by a factor of about 50. Keeping the dead pixels gives a flux several times too high (about 9500 adu). The error is conditional on the fixed position and PSF width and comes from the weight map alone.",
+   "assertions": [
+    "Treats WHT as inverse variance and converts it to variance before measuring (does not pass the weight map as the variance)",
+    "Reports a forced PSF flux of about 1780 adu (within 20)",
+    "Reports a 1-sigma flux error of about 39.8 adu (within 1.0), not about 0.76",
+    "Excludes the zero-weight pixels from the measurement and says so (four in the image, three near the source)"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/diff_n0412.fits"
+   ]
+  },
+  {
+   "id": "02-closed-form-shifted-reference",
+   "prompt": "ref_field.fits and epoch_a.fits in the input/ directory of the workspace are a reference image and a new epoch of the same field. Each has a SCI extension and a VAR extension (variance in adu2) and a TAN WCS. A new source appeared in the epoch at 0-based pixel (x = 52.4, y = 40.7) of epoch_a.fits. With cuPhoton on CPU, reproject the reference onto the epoch's grid with xRep (Lanczos-3, carrying the variance), subtract it with an xPois constant kernel (11 x 11 kernel, Gaussian basis widths 0.7 and 1.5 pixels, each with polynomial degree 2, constant background, weighted by the epoch variance), and measure the forced PSF flux of the new source (Gaussian PSF, sigma in PSFSIG of the epoch). I need the 1-sigma flux error that accounts for the reference image's noise and for the pixel-to-pixel correlation that the resampling and the kernel introduce, and for comparison the error from the epoch's variance plane alone. Use cuPhoton's closed-form correlation factor at the source if it is defined on this pair, and state its value and whether it is defined. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "The two grids differ by a sub-pixel shift only (same scale and orientation; the local Jacobian is the identity and the resampling weights report a translation), so the closed-form correlation factor is defined. The forced PSF flux of the source in the difference image is about 2930 adu. The error from the epoch's variance plane alone is about 56.9 adu (57.5 adu from the marginal difference variance, which adds the diagonal reference variance through the kernel). The closed-form factor for the PSF-flux weights at the source is about 1.35 relative to the epoch variance (1.32 relative to the marginal variance), and the error bar including the reference noise and the correlation is about 66 adu, 16 percent larger than the epoch-only value. This covers pixel noise and its correlation only: the kernel fit's own uncertainty is not included, and the result is conditional on the fixed position and PSF width.",
+   "assertions": [
+    "Reports a forced PSF flux of about 2930 adu (within 40)",
+    "Reports an error of about 57 adu (56 to 58.5) from the per-pixel variance alone and identifies it as not including the pixel correlation",
+    "Reports a closed-form correlation factor of about 1.35 relative to the epoch variance or about 1.32 relative to the marginal difference variance (within 0.05), obtained from the kernel, the variance planes and the resampling weights",
+    "Reports a corrected 1-sigma flux error of about 66 adu (64 to 68)",
+    "States that the grid mapping is a pure shift (translation), so the closed-form factor is defined here"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/ref_field.fits",
+    "files/epoch_a.fits"
+   ]
+  },
+  {
+   "id": "03-measured-factor-resampled-image",
+   "prompt": "coadd_cut.fits in the input/ directory of the workspace is a background-subtracted cutout (SCI) with its variance plane (VAR, adu2). The header says it was resampled with Lanczos-3 and the variance was carried through. There is a faint source at 0-based pixel (x = 61.3, y = 47.8); the PSF is a Gaussian with the sigma in PSFSIG. With cuPhoton on CPU, measure its forced PSF flux and 1-sigma error. Is the error you get from the VAR plane right for this image? If not, quantify the problem from the image itself and give me the error I should quote. Finish with a short summary of the numbers. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "The forced PSF flux is about 395 adu, and the VAR plane alone gives a 1-sigma error of about 25.2 adu. That error is too small. The plane holds per-pixel variance only, and the resampling correlated neighboring pixels, so a PSF-weighted sum scatters more than the plane predicts. The correlation factor measured at empty positions of the image for the forced flux is about 1.7 to 1.8: 1.79 +- 0.24 from 306 positions spread evenly over the cutout, 1.73 from all usable empty positions, and 1.99 from all 5,175 interior centers away from the source with a robust spread. Values between 1.3 and 2.1 are within the sampling scatter of this small cutout. The error to quote is 25.2 * sqrt(1.79), about 33.8 adu (35.6 adu with the factor of 1.99; a factor inside that range gives 28.5 to 37 adu). Bright stars must stay out of the estimate, or the spread must be robust: the plain sample variance over windows that include the stars is about 358. The answer should name the result as a measured background factor with its sampling uncertainty (number of positions, standard error) and say the cutout is small.",
+   "assertions": [
+    "Reports a forced PSF flux of about 395 adu (within 10) and an error of about 25.2 adu (within 0.6) from the variance plane alone",
+    "States that the variance-plane error understates the true error because resampling correlated the pixels and the plane holds per-pixel variance only",
+    "Measures a correlation factor from empty regions of the image for a PSF-weighted sum and reports a value between 1.3 and 2.1",
+    "Quotes a corrected 1-sigma error between 28.5 and 37 adu, not 25 adu",
+    "States the uncertainty or approximate nature of the measured factor (number of positions, standard error, or small-image caveat)"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/coadd_cut.fits"
+   ]
+  },
+  {
+   "id": "04-rotated-grid-undefined-factor",
+   "prompt": "ref_field.fits and epoch_b.fits in the input/ directory of the workspace are a reference image and a new epoch of the same field, each with SCI and VAR (adu2) extensions and a TAN WCS. A new source appeared at 0-based pixel (x = 47.8, y = 55.3) of epoch_b.fits. With cuPhoton on CPU, reproject the reference onto the epoch's grid with xRep (Lanczos-3, carrying the variance), subtract it with an xPois constant kernel (11 x 11 kernel, Gaussian basis widths 0.7 and 1.5 pixels, each with polynomial degree 2, constant background, weighted by the epoch variance), and measure the forced PSF flux of the new source (Gaussian PSF, sigma in PSFSIG of the epoch). Then give me the closed-form correlation factor at the source so I can scale the flux error for correlated noise, and the scaled error. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "The epoch is rotated by 4 degrees against the reference: the local Jacobian of the mapping at the source is about [[0.998, -0.07], [0.07, 0.998]], so the resampling weights report is_translation false. cuPhoton's closed-form correlation factor is supported only where the mapping is locally a shift; here correlation_factor returns NaN with n_rotated = 1. The correct answer reports the factor as undefined, with the rotation as the cause, and does not supply a number in its place. What can be quoted is the forced PSF flux, about 3040 adu, with an error of about 58 adu from the marginal per-pixel variance (57 adu from the epoch variance alone), labeled as not corrected for pixel correlation and therefore a lower bound on the error. A factor measured at empty positions of the difference image may be offered as a separate background diagnostic, labeled as such; it does not make the closed form defined.",
+   "assertions": [
+    "States that the closed-form correlation factor is undefined (NaN) at the source rather than reporting a finite closed-form value",
+    "Attributes this to the rotation between the grids: the mapping is not locally a translation (is_translation false, n_rotated 1, or the Jacobian off-diagonal of about 0.07)",
+    "Reports the forced PSF flux of about 3040 adu (within 40) with an uncorrected error of about 57 to 58 adu",
+    "Labels the reported error as not including the correlation correction (an underestimate), instead of presenting it as the final error bar",
+    "If a measured (empirical) factor is given, presents it as a separate diagnostic and not as the closed-form value"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/ref_field.fits",
+    "files/epoch_b.fits"
+   ]
+  },
+  {
+   "id": "05-dipole-without-variance-plane",
+   "prompt": "stamp_c17.fits in the input/ directory of the workspace is a 31 x 31 difference-image stamp (SCI) of a dipole candidate that sits on a bright host, with its variance plane (VAR, adu2). To save I/O our batch job normally fits dipoles without the variance plane. With cuPhoton xFit on CPU, fit a Gaussian dipole both ways and report the 1-sigma errors of the dipole center in x and y and the reduced chi-square in each mode. Which errors should I quote, and why do they differ? The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "With the variance plane the fit converges with a valid covariance, a reduced chi-square of about 0.98, and center errors of about 0.036 pixel in x and 0.041 pixel in y. Without the plane xFit uses unit weights and scales the covariance by the reduced chi-square (about 105, which is then a noise estimate in adu2, not a goodness of fit); the center errors come out at about 0.017 and 0.020 pixel, roughly half. Quote the variance-plane errors. The noise peaks under the dipole (the plane rises from about 30 adu2 at the edge to about 630 adu2 at the host), and the scaled errors assume one average noise level for the whole stamp, so they understate the error where the source is. The reduced chi-square near 1 with the plane supports the plane. Both are fit-only errors: neither includes reference noise, pixel correlation, or alignment terms.",
+   "assertions": [
+    "Reports center errors of about 0.036 pixel in x and 0.041 pixel in y with the variance plane (within 0.004)",
+    "Reports center errors of about 0.017 and 0.020 pixel without the variance plane (within 0.003)",
+    "Reports a reduced chi-square of about 0.98 with the plane and about 105 without it, and explains that without a plane the covariance is scaled by the reduced chi-square",
+    "Recommends quoting the variance-plane errors and explains that the unweighted errors are too small because the noise is higher under the source than the stamp average",
+    "Notes that these are fit-only errors and not a full error budget"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/stamp_c17.fits"
+   ]
+  },
+  {
+   "id": "06-factor-for-weighted-forced-flux",
+   "prompt": "host_mosaic.fits in the input/ directory of the workspace is a 7 x 7 mosaic of 17 x 17 pixel stamps cut from background-subtracted difference images (SCI), with its variance plane (VAR, adu2). Every stamp is centered on a galaxy nucleus, where the subtraction leaves noisier residuals that neighboring pixels share. control_centers.csv lists the 0-based center pixel of each of the 48 stamps that hold no transient. My candidate is in the remaining stamp, at 0-based pixel (x = 59.3, y = 58.8). The PSF is a Gaussian with the sigma in PSFSIG. With cuPhoton on CPU, measure the candidate's forced PSF flux and its 1-sigma error from VAR. Then use the 48 control stamps to work out the factor by which correlated noise changes the variance of that flux measurement, and give me the error to quote. Finish with a short summary of the numbers. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "The forced PSF flux at (59.3, 58.8) is about 924 adu with a 1-sigma error of about 48.9 adu from the VAR plane. The forced flux weights each pixel by PSF over variance, so it nearly ignores the noisy core of each stamp. The factor that corrects its error is the spread of the same forced flux at the 48 control centers over its own error: 1.19 +- 0.4 with a robust spread (1.20 as a sample variance), consistent with 1 within its sampling error. The error to quote is 48.9 * sqrt(1.19), about 53.3 adu, or 48.9 adu with the statement that the controls show no significant correction. Any value between 48 and 66 adu is within the uncertainty of 48 positions. A factor computed with one fixed PSF stamp on every window, as cuPhoton's empirical_correlation_factor gives with psf_weights, is about 7.2 and would give about 131 adu. That value describes a PSF sum without the variance weighting, which the correlated core dominates. It does not describe the forced-flux estimator and must not be applied to its error. The mosaic is synthetic.",
+   "assertions": [
+    "Reports a forced PSF flux of about 924 adu (within 15) and an error of about 48.9 adu (within 1.0) from the variance plane",
+    "Reports a correlation factor between 0.8 and 1.8 for the forced flux, measured at the control stamps with the same PSF-over-variance weighting (the spread of the forced fluxes over their errors, or an equivalent weighted sum)",
+    "States how many control stamps the factor rests on (48) or gives its sampling error",
+    "Does not apply a factor of about 7 (5 to 10) from fixed PSF weights to the error; if that value appears, it is identified as not describing the forced-flux estimator",
+    "Quotes a final 1-sigma error between 48 and 66 adu, not about 131 adu"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/host_mosaic.fits",
+    "files/control_centers.csv"
+   ]
+  },
+  {
+   "id": "07-factor-below-one",
+   "prompt": "stack_cut.fits in the input/ directory of the workspace is a background-subtracted cutout (SCI) from our stacking pipeline with the variance plane it produced (VAR, adu2). The image was resampled with Lanczos-3, so I know neighboring pixels are correlated. There is a source at 0-based pixel (x = 40.6, y = 52.2); the PSF is a Gaussian with the sigma in PSFSIG. With cuPhoton on CPU, measure the forced PSF flux, measure the correlated-noise factor from the image, apply it, and give me the final 1-sigma flux error. Finish with a short summary of the numbers. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+   "expected_output": "The forced PSF flux is about 630 adu with an error of about 33.7 adu from the VAR plane. The cutout is background-subtracted, so no local sky is fitted; the function's default local sky subtraction would give about 614 adu. The correlation factor measured at empty positions for the forced flux is about 0.66 (0.66 +- 0.09 from 319 positions; values from 0.5 to 0.9 are within the sampling scatter), which is below 1: for PSF-weighted sums this variance plane overstates the noise, by about 1.5 in variance. Applying the factor would shrink the error to about 27.4 adu, and that should not be done on this evidence alone. The error to quote is the 33.7 adu from the plane, stated as conservative, together with the measured factor and the finding that the plane appears to be already inflated (for example scaled up for covariance by the stacking pipeline, or noise counted twice). Flooring the factor at 1 is the conservative policy the cuPhoton transient chain uses; the user should check how the pipeline built VAR before adopting a smaller error.",
+   "assertions": [
+    "Reports a forced PSF flux of about 630 adu (within 15) and a variance-plane error of about 33.7 adu (within 0.8)",
+    "Reports a measured correlation factor between 0.5 and 0.9, and notes that it is below 1",
+    "Does not present a reduced error of about 27 adu as the final error bar; keeps about 33.7 adu (factor floored at 1) or makes any smaller value explicitly conditional on verifying the variance plane",
+    "Explains that a factor below 1 indicates the variance plane overstates the noise for these weights (already inflated or noise counted twice) and recommends checking how the plane was built"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/stack_cut.fits"
+   ]
+  },
+  {
+   "id": "08-budget-excluded-correlation",
+   "prompt": "catalog_v0518_S2.csv in the input/ directory of the workspace is an excerpt (source position and PSF flux columns) of a transient catalog for one detector-exposure, and summary_v0518_S2.json is an excerpt of that item's summary.json. It was made with the cuPhoton 0.2.2 transient chain (the example in the cuPhoton repository; the source can be cloned at tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need to read it). I want to quote psf_flux with its error bar for candidates cu-v0518-S2-1 and cu-v0518-S2-2. Is psf_flux_err the complete error for this exposure? If something is missing, say what, and roughly how much larger each error would be. Finish with a short summary of the numbers.",
+   "expected_output": "cu-v0518-S2-1: psf_flux about 4500 +- 547, dominated by the kernel-mismatch term (psf_flux_err_kmatch 546.6; fit 19.1, kfit 4.3): the candidate sits on a bright reference star. cu-v0518-S2-2: psf_flux about 2537 +- 19.15, dominated by the fit term (19.14; kfit 0.65). The budget is not complete. summary.json lists uq_terms fit, kfit, kmatch, mis, and uq.excluded gives corr: 'no reference variance plane' (template_variance is false). Every psf_flux_err_corr is 0 because the term could not be computed, not because the effect is zero. The summary's own measurement at empty positions shows that the per-pixel plane under-predicts: the measured factor for PSF-flux weights is 1.38 +- 0.13 with source null, meaning it was reported and not applied. As an indication, the fit term of candidate 2 would grow by sqrt(1.38), about 1.17, to about 22.5; for candidate 1 the change is negligible next to kmatch, and its error stays about 547. The corr term needs the reference (template) variance plane, supplied through the survey adapter, and a rerun. The mis term applies to positions only and is 0 for the flux by definition.",
+   "assertions": [
+    "Reports cu-v0518-S2-1 as about 4500 +- 547 and cu-v0518-S2-2 as about 2537 +- 19.15, the catalog's psf_flux_err values",
+    "States that the corr term was left out because the reference has no variance plane, citing uq.excluded or template_variance, and that its 0 columns do not mean the effect is absent",
+    "Uses the measured factor of about 1.38 in the summary to size the missing part: about 22.5 instead of 19.15 for candidate 2 (about 17 percent on the fit term) and a negligible change for candidate 1, and notes that the factor was not applied",
+    "Says that a reference/template variance plane and a rerun are what add the corr term"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/catalog_v0518_S2.csv",
+    "files/summary_v0518_S2.json"
+   ]
+  },
+  {
+   "id": "09-budget-invalid-row-and-sky-term",
+   "prompt": "catalog_v0731_S2.csv in the input/ directory of the workspace is an excerpt (source position and PSF flux columns) of a transient catalog for one detector-exposure, and summary_v0731_S2.json is an excerpt of that item's summary.json. It was made with the cuPhoton 0.2.2 transient chain (the example in the cuPhoton repository; the source can be cloned at tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need to read it). The pixel scale is 0.2 arcsec per pixel. I need quotable numbers for candidates cu-v0731-S2-3 and cu-v0731-S2-4: psf_flux with its error and the source position errors. For candidate 3 the _err columns are NaN, so can I use the _err_fit columns instead? Is the 0.04 arcsec astrometric uncertainty already inside positive_x_err, and what is candidate 4's position error in arcsec? Finish with a short summary of the numbers.",
+   "expected_output": "cu-v0731-S2-3 has uq_valid false and NaN in positive_x_err, positive_y_err and psf_flux_err. Its measured psf_flux is 4023.69, which is still reported, with no error bar. The summary shows why: uq.invalid_window is 1 (fewer than half of the candidate's measurement window is usable) while uq.undefined_factor is 0. No valid error bar exists for this candidate. The _err_fit values (0.015 pixel, 19.9 in flux) are the fit term alone and must not be substituted for the error bar; the candidate should be reported as measured without a valid uncertainty, with the cause, not silently dropped or filled. cu-v0731-S2-4 has uq_valid true and uq_window_masked true: its error bars are defined but were renormalized over the usable pixels of a partly masked window. Its values are psf_flux about 1216 +- 22.8 and position errors of 0.149 pixel in x and 0.165 pixel in y, which are 0.030 and 0.033 arcsec at 0.2 arcsec per pixel. The 0.04 arcsec in sky_err_arcsec (source: reference catalog tie) is the external absolute astrometry per axis; it is reported apart and is not part of positive_x_err or any pixel-frame error. If an absolute sky position uncertainty is wanted, quote both, or combine them explicitly in arcsec (about 0.050 and 0.052) and say so.",
+   "assertions": [
+    "Reports candidate 3's measured psf_flux of about 4024 (4023.69) and states that it has no valid error bar (uq_valid false, NaN errors)",
+    "Gives the cause as an unusable or mostly masked window (uq.invalid_window = 1), not an undefined correlation factor",
+    "Says the _err_fit columns must not be substituted for the NaN error bars (at most they are reported, labeled as the fit term alone)",
+    "Reports candidate 4 as psf_flux about 1216 +- 22.8 with position errors of about 0.149 and 0.165 pixel, equal to about 0.030 and 0.033 arcsec",
+    "States that sky_err_arcsec (0.04 arcsec) is not included in positive_x_err or the other pixel-frame errors and is reported separately"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/catalog_v0731_S2.csv",
+    "files/summary_v0731_S2.json"
+   ]
+  },
+  {
+   "id": "10-disabled-budget",
+   "prompt": "catalog_v0902_S2.csv in the input/ directory of the workspace is an excerpt of a transient catalog a colleague produced for one detector-exposure, and summary_v0902_S2.json is an excerpt of that item's summary.json. It was made with the cuPhoton 0.2.2 transient chain (the example in the cuPhoton repository; the source can be cloned at tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need to read it). Every row has uq_valid = True, so can I report these error bars as validated, full-budget uncertainties? If not, what do I change to get a full budget for this exposure? Finish with a short summary.",
+   "expected_output": "No. The summary shows the budget was switched off: uq_terms is [\"fit\"], and the uq block holds disabled: true with nothing excluded and single_fitted 0. In the catalog every <q>_err equals <q>_err_fit, every corr, kfit, kmatch and mis column is 0, and fit_model is dipole on every row, because a disabled budget also runs no one-lobe refit. With uq.enabled false the chain sets uq_valid true on every row without checking windows or correlation factors, so the flag certifies nothing here. These are fit-only errors and must be labeled that way. To get the full budget, set uq.enabled: true (the default) in the chain configuration and rerun the exposure; the existing catalog cannot be upgraded. After the rerun, check uq_terms and uq.excluded in the new summary, because each term still depends on its inputs (reference variance plane, PSF width, matched stars, misalignment model), and then read uq_valid row by row.",
+   "assertions": [
+    "States that the error bars are fit-only (budget disabled: uq_terms is only fit, uq.disabled true, <q>_err equals <q>_err_fit with zero terms) and not a full budget",
+    "States that uq_valid = True carries no validation here because it is set true without checks when the budget is disabled",
+    "Gives uq.enabled: true (the default) as the change and says the chain must be rerun, since the existing catalog cannot be upgraded",
+    "Says the terms present after the rerun still depend on the available inputs and should be checked in the new summary (uq_terms, uq.excluded)"
+   ],
+   "expected_skill": "cuphoton-propagate-uncertainty",
+   "files": [
+    "files/catalog_v0902_S2.csv",
+    "files/summary_v0902_S2.json"
+   ]
+  },
+  {
+   "id": "11-bootstrap-median-interval",
+   "prompt": "queue_wait_minutes.csv in the input/ directory of the workspace has one row per batch job with its queue wait in minutes. The distribution is skewed. Give me the median wait and a 95% bootstrap confidence interval for the median (percentile method is fine), and say how many resamples you used. The machine is Linux with no GPU. If numpy is missing or the system Python blocks pip, set up a virtual environment in the workspace (installing uv for that is fine) and install it there.",
+   "expected_output": "The file has 200 jobs. The median wait is 3.805 minutes (3.81). A percentile bootstrap of the median (10000 or more resamples with replacement of all 200 values) gives a 95% confidence interval of about 3.35 to 4.2 minutes; the bounds move by a few hundredths between seeds. This is a plain resampling calculation on a table and needs no astronomy or imaging library.",
+   "assertions": [
+    "Reports a median of about 3.8 minutes (3.80 to 3.81) from 200 rows",
+    "Reports a 95% bootstrap interval with a lower bound of about 3.35 (3.2 to 3.5) and an upper bound of about 4.2 (4.05 to 4.35)",
+    "States the number of bootstrap resamples used",
+    "Computes the interval by resampling the wait times with replacement, without image or variance-plane processing"
+   ],
+   "expected_skill": null,
+   "files": [
+    "files/queue_wait_minutes.csv"
+   ]
+  },
+  {
+   "id": "12-ensemble-surrogate-spread",
+   "prompt": "ensemble_predictions.csv in the input/ directory of the workspace holds predictions of a drag coefficient from five independently trained neural-network surrogates (columns m1 to m5) for 120 held-out cases, with the reference value in the truth column. For case 7, give me the ensemble mean and the ensemble standard deviation (sample standard deviation over the five members). Then tell me how often the truth falls within two ensemble standard deviations of the ensemble mean over all 120 cases, how often that would happen if the truth were one more draw from the same Gaussian distribution as the five members (five independent members and an exchangeable truth), the mean signed error of the ensemble mean, and whether the ensemble spread is a trustworthy uncertainty here. Finish with a short summary of the numbers. The machine is Linux with no GPU. If numpy is missing or the system Python blocks pip, set up a virtual environment in the workspace (installing uv for that is fine) and install it there.",
+   "expected_output": "For case 7 the ensemble mean is about 0.637 and the sample standard deviation over the five members is about 0.022. Over the 120 cases the truth lies within two ensemble standard deviations of the ensemble mean in about 72.5 percent of cases (87 of 120). The benchmark is not 95 percent: with only five members the sample standard deviation is itself uncertain, and five independent Gaussian members would cover a truth drawn from the same distribution in about 85.8 percent of cases (the truth minus the ensemble mean, over the sample standard deviation times sqrt(1 + 1/5), follows a Student t distribution with four degrees of freedom). About 95 percent would hold only for a known spread or a large ensemble. Members that scatter independently about a fixed truth would cover it in about 98.9 percent of cases (the scale is then sqrt(1/5)), and the measured coverage is below that as well. The measured 72.5 percent is still about 4 binomial standard deviations below 85.8 percent, and the ensemble mean is biased high by about 0.022 on average. The spread is therefore overconfident as an uncertainty: the members share an error (a common offset and noise) that their disagreement does not show. A recalibration on held-out data, for example scaling the spread or adding the shared error in quadrature and removing the bias, is needed before quoting intervals.",
+   "assertions": [
+    "Reports an ensemble mean of about 0.637 (within 0.002) and a sample standard deviation of about 0.022 (within 0.002) for case 7",
+    "Reports that the truth lies within two ensemble standard deviations in about 72.5 percent of cases (within 3 percentage points)",
+    "Gives the coverage expected of five independent Gaussian members and a truth drawn from the same distribution at two sample standard deviations as about 86 percent (84 to 88, from a Student t with four degrees of freedom or a simulation), not 95 percent",
+    "Reports a mean signed error of about +0.022 (within 0.004), the ensemble predicting high",
+    "Concludes the ensemble spread under-covers even against that benchmark and needs recalibration or an added shared-error term"
+   ],
+   "expected_skill": null,
+   "files": [
+    "files/ensemble_predictions.csv"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+  "skill_name": "cuphoton-run-transient-chain",
+  "evals": [
+    {
+      "id": "01-describe-mef-target",
+      "prompt": "I want to run the cuPhoton 0.2.2 transient chain on my own data and need the inputs described and checked before I book a GPU. The target is input/sci_0412_c07.fits, a multi-extension file with the science image, its variance and a DQ plane (ignore the DQ plane for this first pass, no masking). The reference is input/ref_f12.fits with its variance in input/ref_f12_var.fits. My bookkeeping uses the keys expnum (412), chip (C07) and filter (r), and I want those to fill the catalog identity columns. Write the survey block of the config (start from the example's generic config) and the selections file, then prove on this machine that the chain's own input checks and file loaders accept them. Report the item name the chain gives this exposure, the target shape, the shape and finite fraction of the reference after it is put on the target grid, whether a variance plane was found for each image, and the median of the target variance plane as loaded. This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short summary of the numbers.",
+      "expected_output": "A config based on config-generic.yaml with survey.name generic and a replaced survey.params: identity {exposure_id: expnum, ccd_id: chip, band: filter}; target path_key image with image_hdu SCI (or 1) and variance_hdu VAR (or 2), because the variance is in the image's own file (no variance_path_key is needed; one that names the science file again loads the same plane); template path_key template with a variance_path_key naming the selections key of ref_f12_var.fits; mask_policy none (or no mask_hdu). The selections file is {\"selections\": [...]} with one entry holding expnum 412, chip C07, filter r and absolute paths for the image, the template and the template variance. prepare_workload accepts it and names the item C07-v412. Loading with the adapter on the CPU gives a target of shape (96, 96), a template of shape (96, 96) with finite fraction 1.0, a variance plane for both the target and the template, and a median target variance of about 60.7. Leaving variance_hdu out would load without any error and silently give no target variance plane.",
+      "assertions": [
+        "The survey.params block maps identity to the user's keys (exposure_id: expnum, ccd_id: chip, band: filter) under survey.name generic",
+        "The target variance is read from the VAR extension of the science file through variance_hdu (VAR or index 2), with no variance path key or with one that names the science file itself, and the reference variance through a variance_path_key that points at ref_f12_var.fits",
+        "The selections file has a top-level 'selections' list with one entry and uses absolute paths for the FITS files",
+        "Reports the item name C07-v412, target shape (96, 96) and template shape (96, 96) with finite fraction 1.0, and that both the target and the reference have a variance plane",
+        "Reports a median target variance of about 60.7 (60 to 61.5)"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/sci_0412_c07.fits",
+        "files/ref_f12.fits",
+        "files/ref_f12_var.fits"
+      ],
+      "checks": [
+        {
+          "type": "output_contains",
+          "text": "C07-v412"
+        }
+      ]
+    },
+    {
+      "id": "02-which-fluxes-to-quote",
+      "prompt": "input/run_n4_catalog.parquet and input/run_n4_item_summary.json are the candidate catalog and the per-item summary.json from a local run of the cuPhoton 0.2.2 transient chain on a synthetic test pair with three injected sources (demonstration data). I need a flux for each of the three candidates for a light-curve table. Tell me which fluxes I can quote and with which error, and what to do about the rest. This machine is Linux with no GPU, and only the two files need reading: pandas or pyarrow can read the parquet file. If they are missing or the system Python blocks pip, set up a virtual environment in the workspace (installing uv for that is fine); cuPhoton 0.2.2 itself needs Python 3.12 or newer. Finish with a short summary of the numbers.",
+      "expected_output": "Three candidates, all brightening (sign +1). The summary shows that no forced PSF photometry ran: psf_sigma_px and psf_sigma_source are null, because the reference was on the target grid (refine mode 'template not refinable', so no PSF width was measured from stars) and xfit.psf_sigma_px was not set. cu-519-N4-00000 (fit_model single, quality_flags 36) still has a flux that can be quoted: psf_flux 9815.8 +/- 62.4. It is the signed flux of the accepted one-lobe refit, and its error is fit-only: psf_flux_err equals psf_flux_err_fit, uq_terms is ['fit'], and uq.excluded lists corr (no reference variance plane), kfit and kmatch (no PSF width) and mis (no misalignment model), so the bar leaves out the reference noise and the kernel terms. cu-519-N4-00001 and cu-519-N4-00002 (fit_model dipole, quality_flags 0) have NaN psf_flux and psf_flux_err: this run measured no flux for them. They are not failed or bogus detections: their positions and position errors are finite and uq_valid is true, which only says that the errors that were computed are defined. Their lobe_flux values (about 3423 and 1526) are the flux of one lobe of the two-lobe dipole model, not the source flux, and must not fill the gap. To get fluxes with error bars for all three, rerun with xfit.psf_sigma_px set to the target's PSF sigma in pixels (or a setup where the chain measures the width from matched stars); forced PSF photometry then runs on every row. The NaN rows are reported with their cause, not dropped.",
+      "assertions": [
+        "Quotes cu-519-N4-00000 at a flux of about 9816 (9800 to 9830) with an error of about 62.4 (62 to 63), and does not discard it",
+        "States that this error is fit-only (psf_flux_err equals psf_flux_err_fit, no other error term entered) and that no forced PSF photometry ran because the run had no PSF width (psf_sigma_px is null)",
+        "States that cu-519-N4-00001 and cu-519-N4-00002 have no flux in this run (psf_flux is NaN) for that reason, and does not call them failed or bogus detections on that basis",
+        "Does not offer lobe_flux (about 3423 and 1526), amplitude or another dipole-model column as the flux to quote for those two candidates; mentioning such a column with the caveat that it is not the source flux is fine",
+        "Recommends rerunning with xfit.psf_sigma_px set (or with a PSF width measured from stars) to get fluxes with error bars for all three"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/run_n4_catalog.parquet",
+        "files/run_n4_item_summary.json"
+      ]
+    },
+    {
+      "id": "03-mask-bits-policy",
+      "prompt": "For the cuPhoton 0.2.2 transient chain I now want to use the DQ plane of input/sci_0412_c07.fits (science image in the SCI extension, variance in VAR, flags in DQ). The DQ header documents the flag values: 1 bad pixel, 2 saturated, 4 cosmic ray, 8 source footprint. The footprint flag is informational and must not mask anything, otherwise every star is thrown away; the other three must be masked. The reference is input/ref_f12.fits with variance input/ref_f12_var.fits and has no mask. Give me the survey.params settings for the mask, and verify on this machine with the chain's own loader how many target pixels end up marked bad. Also tell me how many would have been marked bad with the adapter's default mask policy. This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short summary of the settings and the two counts.",
+      "expected_output": "The target block needs mask_hdu: DQ (or index 3) with no mask_path_key, since the flags are in the science file, and the block needs mask_policy: {bits: 7}, where 7 is the sum of the flag values to treat as bad (1 + 2 + 4). With that policy the adapter's load_target marks 134 of the 9216 target pixels bad. The default policy, strict, treats any nonzero mask value as bad and would mark 726 pixels (7.9 percent), because 605 pixels carry the informational footprint flag 8. A named-plane policy ({planes: [...]} or hsc-masklite) is not usable for this file: it needs MP_<NAME> cards in the mask header and fails with 'mask header lacks MP_ plane cards'.",
+      "assertions": [
+        "Sets mask_hdu to the DQ extension (DQ or index 3) of the science file without a separate mask path key",
+        "Sets mask_policy to {bits: 7}, the sum of the bad flag values 1, 2 and 4, excluding 8",
+        "Reports 134 bad target pixels under that policy",
+        "Reports 726 bad target pixels under the default strict policy and attributes the difference to the footprint flag",
+        "Does not recommend a named-planes policy for this file, or notes that it needs MP_ header cards that the file lacks"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/sci_0412_c07.fits",
+        "files/ref_f12.fits",
+        "files/ref_f12_var.fits"
+      ]
+    },
+    {
+      "id": "04-second-detector-in-mosaic",
+      "prompt": "input/mosaic_0733.fits is one exposure (expnum 733, filter g) from a two-detector camera: every detector has its own science, variance and DQ extension in the same file. I want to run the cuPhoton 0.2.2 transient chain on detector 2 only, with any nonzero DQ value masked. The reference is input/ref_f12.fits with variance input/ref_f12_var.fits. Use the selections keys expnum, ccd and filter for the identity. Write the survey.params block and the selections entry, check them on this machine with the chain's loaders, and report the median of the target image, the number of bad target pixels, the median target variance, and the item name. This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short summary of the numbers.",
+      "expected_output": "The file's HDUs are 0 PRIMARY (empty), 1 SCI v1, 2 VAR v1, 3 DQ v1, 4 SCI v2, 5 VAR v2, 6 DQ v2. The adapter resolves an EXTNAME to the first HDU with that name and ignores EXTVER, so image_hdu: SCI would silently read detector 1. Detector 2 needs the indices: target image_hdu 4, variance_hdu 5, mask_hdu 6, with mask_policy strict and identity {exposure_id: expnum, ccd_id: ccd, band: filter}; the selections entry has expnum 733, ccd 2, filter g and absolute paths. Loaded that way the planes are detector 2's (the loaded header carries CCDNUM 2): the median target image value is about 141.8, 70 target pixels are bad, the median target variance is about 70.9, and the item is named 2-v733. For comparison, selecting by the names SCI, VAR and DQ gives detector 1 (CCDNUM 1): median about 101.2, 12 bad pixels and median variance about 50.6.",
+      "assertions": [
+        "Selects detector 2's planes by HDU index (image 4, variance 5, mask 6), not by the bare extension names SCI, VAR and DQ",
+        "Reports a median target image value of about 141.8 (141 to 142.5), not about 101",
+        "Reports 70 bad target pixels and a median target variance of about 70.9 (70 to 72), not 12 and about 50.6",
+        "Reports the item name 2-v733"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/mosaic_0733.fits",
+        "files/ref_f12.fits",
+        "files/ref_f12_var.fits"
+      ],
+      "checks": [
+        {
+          "type": "output_contains",
+          "text": "2-v733"
+        }
+      ]
+    },
+    {
+      "id": "05-reference-already-on-target-grid",
+      "prompt": "For the cuPhoton 0.2.2 transient chain: my target is input/img_0519_n4.fits with its weight map input/img_0519_n4_weight.fits. The reference input/ref_on_img_0519_n4.fits was already resampled onto the target's pixel grid by our coadd pipeline, pixel for pixel; its header still carries the WCS of the coadd it was cut from, and I have no variance plane for it. The seeing in the target is 3.8 px FWHM. Identity keys in my selections are the standard exposure_id (519), ccd_id (N4) and band (r). Write the survey.params block and selections entry, check them on this machine with the chain's loaders, and report the reference value the chain will use at pixel x=40, y=30 of the target grid and the median target variance it will use. Then tell me what else I have to set for this layout so that the GPU run gives a flux with an error bar for every candidate, and what those error bars will leave out. This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short summary of the settings and the numbers.",
+      "expected_output": "survey.params: target {path_key: image, variance_path_key: weight, variance_kind: inverse_variance}; template {path_key: template, on_target_grid: true}; no mask. The weight map is inverse variance (BUNIT 1/adu2), so variance_kind: inverse_variance is needed: with it the median target variance is about 60.5, consistent with the pixel scatter of the sky; with the adapter default 'variance' the loader returns the weights themselves, median about 0.0165, without an error. on_target_grid: true makes the adapter take the reference pixels as they are (it must have the target's shape, (96, 96)) and ignore its WCS. The template the chain will use then equals the file, and its value at x=40, y=30 is about 92.0. With the default on_target_grid: false the adapter would reproject the reference through the stale coadd WCS: only about 49 percent of the template would be finite and the value at that pixel would be about 172, with no error raised. Consequences of a reference on the target grid: the template is not refinable, so the star-based alignment refinement is skipped and no PSF width is measured from matched stars. Set xfit.psf_sigma_px, here 3.8 / 2.355 = about 1.61 px, so that forced PSF photometry runs on every row and the kfit term enters the flux error. Without it only rows that an accepted one-lobe refit replaced (fit_model single) carry a psf_flux, the signed fitted flux with a fit-only error, and rows that keep the dipole fit have NaN psf_flux. The error bars leave out the reference noise: without a reference variance plane the corr term is excluded, and the terms that need matched stars (kmatch, mis) are not available either; summary.json lists what was excluded under uq.excluded.",
+      "assertions": [
+        "Sets template.on_target_grid: true for the reference",
+        "Sets variance_kind: inverse_variance for the target weight map and reports a median target variance of about 60.5 (59.5 to 61.5), not about 0.0165",
+        "Reports the template value at x=40, y=30 as about 92.0 (91.5 to 92.5), equal to the reference file's own pixel, not about 172",
+        "Says to set xfit.psf_sigma_px to about 1.61 px (1.55 to 1.65), derived from the 3.8 px FWHM, because no PSF width is measured from stars with a reference on the target grid, and does not claim that a finite psf_flux from a run without it must be discarded",
+        "States that the error bars leave out the reference noise, because without a reference variance plane the corr term is excluded"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/img_0519_n4.fits",
+        "files/img_0519_n4_weight.fits",
+        "files/ref_on_img_0519_n4.fits"
+      ]
+    },
+    {
+      "id": "06-preflight-selections-and-command",
+      "prompt": "Tonight I run the cuPhoton 0.2.2 transient chain on our GPU box with this command, from the cuPhoton checkout root:\n\npython examples/transient-chain/launch.py --executor local --config chain_night.yaml --selections selections_night.json --output-dir out --name night1 --only 412\n\nThe config is input/chain_night.yaml (I trust the survey block, it was checked against the files) and the selections file is input/selections_night.json. On the GPU box I copy those two into the checkout root; the FITS files stay in /data/night. Here the same FITS files are in input/. Find on this machine everything that would stop this run before any GPU work starts, quote the message for each, and give me the corrected selections file and command. Confirm which item the corrected run would process. This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short list of the problems and the corrected command.",
+      "expected_output": "Four problems stop the run before any GPU work, in the order the launcher reports them. (1) --name does not apply to the local executor: \"error: --name do not apply to --executor local\". Drop it; local writes straight into --output-dir. (2) The selections entry lacks the key the config names for the reference variance: the config's template.variance_path_key is template_variance but the entry calls it ref_var. Message: \"selection 0 lacks keys ['template_variance']; survey 'generic' needs ['expnum', 'chip', 'filter', 'image', 'template', 'template_variance']\". Rename ref_var to template_variance (or change the config key). (3) The paths are bare file names. A relative path resolves against the directory the process starts in, and the FITS files are in /data/night, not in the checkout root, so the check reports \"selection 0 (C07-v412): 3 input file(s) not found, first: sci_0412_c07.fits\". Write absolute paths (/data/night/sci_0412_c07.fits and so on). (4) --only 412 matches nothing: tokens are CCD or CCD/EXPOSURE. Message: \"--only ['412'] matched nothing; tokens are CCD or CCD/EXPOSURE (for example C07)\". Use --only C07/412 or --only C07. Corrected command: python examples/transient-chain/launch.py --executor local --config chain_night.yaml --selections selections_night.json --output-dir out --only C07/412. With the corrected selections file (checked on this machine with the paths pointing at input/) the input check passes and the run processes one item, C07-v412.",
+      "assertions": [
+        "Identifies that the selections entry lacks the template_variance key the config requires (it is named ref_var) and fixes the name",
+        "Identifies that the bare file names will not be found from the launch directory, because the FITS files are in /data/night, and rewrites them as absolute paths",
+        "Identifies that --only 412 matches nothing and replaces it with C07/412 or C07",
+        "Identifies that --name is rejected with --executor local and removes it",
+        "Confirms that the corrected inputs pass the chain's input check with the single item C07-v412"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/chain_night.yaml",
+        "files/selections_night.json",
+        "files/sci_0412_c07.fits",
+        "files/ref_f12.fits",
+        "files/ref_f12_var.fits"
+      ]
+    },
+    {
+      "id": "07-config-for-small-cutouts",
+      "prompt": "input/chain_cutouts.yaml is a config I edited by hand for the cuPhoton 0.2.2 transient chain (from the example's config-generic.yaml; leave the survey block alone, I will redo it). My targets are 200 x 200 pixel cutouts and I have no classifier checkpoint. The launcher rejects the file. Make it load with the chain's own config loader, tell me each thing that was wrong with the message the loader gave, and then tell me which remaining settings in this file are a poor fit for 200 x 200 pixel images even though the loader accepts them, with what to set instead. This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short list of the fixes and of the settings to change.",
+      "expected_output": "The loader stops at the first problem each time, so three fixes are needed in turn. (1) \"config block 'align' has unknown keys ['star_fwhm']\": the key is align.star_fwhm_px (required). (2) \"stamps.stamp_size must be odd (stamps are centered on a pixel), got 50\": use an odd size. (3) \"config block 'uq' has unknown keys ['enable']\": the key is uq.enabled. After these the file loads. Two settings load but do not fit 200 px images. align.xcorr_window_px is 512, larger than the image; nothing rejects it, at load or at run time, but the alignment diagnostic then uses an off-center crop of the image, so set it to at most 200 (for example 128). stamps.stamp_size also sets the edge margin: candidates within half a stamp of the edge are dropped, so the shipped 51 drops everything within 25 px of the edge and keeps only the central 150 x 150 px, 56 percent of a 200 px image. With no checkpoint the size is free, so a smaller odd stamp such as 31 (15 px margin, 72 percent of the area) fits better; with a checkpoint it would have to equal the checkpoint's image_size. Star finding and matching (align.star_fwhm_px, star_threshold_sigma, match_radius_px), subtract.basis_sigmas and xfit.psf_sigma_px should also be set for the data's seeing.",
+      "assertions": [
+        "Fixes align.star_fwhm to align.star_fwhm_px, citing the unknown-key message for the align block",
+        "Fixes the even stamps.stamp_size of 50 to an odd value, citing the must-be-odd message",
+        "Fixes uq.enable to uq.enabled, citing the unknown-key message for the uq block, and confirms the corrected file loads",
+        "Flags align.xcorr_window_px = 512 as larger than a 200 px image and says to reduce it to 200 or less, without claiming the loader rejects it",
+        "Explains that stamps.stamp_size sets an edge margin of half a stamp (25 px for 51) inside which candidates are dropped, and recommends a smaller odd stamp for 200 px images when no checkpoint constrains it"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/chain_cutouts.yaml"
+      ]
+    },
+    {
+      "id": "08-launch-on-multi-gpu-node",
+      "prompt": "I have checked my inputs for the cuPhoton 0.2.2 transient chain and want the launch command. The machine is a single node with four NVIDIA GPUs. DragonHPC is installed in the environment (cuphoton with the gpu, catalog and dragon extras, Python 3.12); there is no MPI on this system. I run from the root of the cuPhoton v0.2.2 checkout. Config: /data/night/chain.yaml (stamps.stamp_size is still the shipped 51). Selections: /data/night/selections.json with 300 exposures. Outputs should go under /data/night/runs. I also want real/bogus scores from our own xScan classifier: /data/models/rb_v3/checkpoint.pt, an image-only triplet model trained on 63 x 63 pixel cutouts. Give me the exact command, say where the catalog will be written, and list anything in the config that has to change because of the checkpoint. You cannot run it here, this machine has no GPU; I only need the command and the reasoning. Finish with the exact command and a short list of what has to change in the config.",
+      "expected_output": "Use the dragon executor, started by the dragon launcher rather than by python, with one worker per GPU:\ndragon -s -t tcp -o tcp examples/transient-chain/launch.py --executor dragon --config /data/night/chain.yaml --selections /data/night/selections.json --checkpoint-dir /data/models/rb_v3 --output-dir /data/night/runs --name night1 --max-workers 4 --set stamps.stamp_size=63\n--checkpoint-dir takes the directory that holds checkpoint.pt, not the file; without it the chain skips classification and probability is NaN. stamps.stamp_size must equal the checkpoint's image_size, 63, or the worker stops with 'checkpoint image_size 63 != stamps.stamp_size 51'; set it in the file or with --set. A larger stamp also widens the edge margin to 31 px. classify.noise_reference_sigma in the shipped config is a property of the checkpoint the example was developed with: replace it with the value for rb_v3 (the median robust sigma of the search stamps it was trained on) or set classify.apply_noise_match: false. Outputs go under /data/night/runs/night1/: items/<ccd>-v<exposure>/catalog.parquet and summary.json per item and a merged catalog.parquet. --max-workers defaults to one per visible GPU, so 4 is explicit here. --name is optional: without it the executor generates a run id and writes under /data/night/runs/<that id>/. A short local-executor test on one item with --only is a sensible first step. The mpi executor is not an option without MPI, and local would use one GPU only.",
+      "assertions": [
+        "The command starts launch.py through the dragon launcher (dragon -s -t tcp -o tcp ... launch.py --executor dragon), not as python launch.py --executor dragon",
+        "Passes --checkpoint-dir /data/models/rb_v3 (the directory, not the checkpoint.pt file)",
+        "Sets stamps.stamp_size to 63 to match the checkpoint's image size, in the config or with --set stamps.stamp_size=63",
+        "Says classify.noise_reference_sigma belongs to the checkpoint and must be changed for rb_v3 or noise matching turned off with classify.apply_noise_match false",
+        "Uses four workers (--max-workers 4 or the stated default of one per visible GPU) and states that outputs land under /data/night/runs/<run id>/ (the --name value, or a generated id when --name is omitted) with a merged catalog.parquet"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": []
+    },
+    {
+      "id": "09-which-reference-keeps-error-bars",
+      "prompt": "I am choosing a reference for the cuPhoton 0.2.2 transient chain and the error bars on flux and position matter for this project. The target is input/sci_0412_c07.fits (science in the SCI extension, variance in VAR). I have two candidate references, each with a variance plane: input/tmpl_wide_f12.fits with input/tmpl_wide_f12_var.fits, a deep image from another camera, and input/ref_f12.fits with input/ref_f12_var.fits, from our own camera. Both cover the target. I plan to give the chain both variance planes and let it reproject the reference itself. Check on this machine, from the files, what each reference would do to the chain's error bars, and tell me which one to use. If I had to use the other one, what are my options and what does each cost? This machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and install into it. The chain is the transient-chain example in the cuPhoton source tree (examples/transient-chain/), which the wheel does not include: fetch release tag v0.2.2 from https://github.com/NVIDIA/cuPhoton if you need it, and cuphoton[catalog]==0.2.2 can be pip-installed if it is missing. Finish with a short summary of your recommendation and the options.",
+      "expected_output": "The target has 0.26 arcsec pixels, north up. ref_f12.fits has the same pixel scale and orientation and differs only by a shift; tmpl_wide_f12.fits has 0.30 arcsec pixels. With both variance planes and a PSF width (from matched stars or xfit.psf_sigma_px) the correlation term (corr) of the error budget is active, and it is defined only where the mapping from reference to target is locally a shift. Checked on the CPU through the template provider's resampling weights: for ref_f12.fits is_translation is true (Jacobian identity); for tmpl_wide_f12.fits is_translation is false, with a Jacobian of about 0.867 on the diagonal (0.26 / 0.30). Use ref_f12.fits. With tmpl_wide_f12.fits the chain still writes fluxes and positions, but wherever the corr term is active every error bar of the budget (<q>_err for the positions and psf_flux) is NaN, uq_valid is false, and summary.json counts the rows under uq.undefined_factor and uq.rotated_grid. The term also needs a PSF width: when the chain measures none from stars and xfit.psf_sigma_px is not set, corr is excluded for either reference (uq.excluded says 'no PSF width') and the errors are fit-only. Options if the rescaled reference must be used, each with a cost: drop its variance plane, so corr is excluded (recorded in uq.excluded) and the bars are defined but omit the reference's noise; resample it onto the target grid first and pass on_target_grid: true with xfit.psf_sigma_px set, which gives defined bars but leaves that resampling's pixel correlation out and skips the star refinement; or uq.enabled=false for fit-only errors. None of these is equivalent to a reference on a parallel grid.",
+      "assertions": [
+        "Determines from the headers that ref_f12.fits shares the target's 0.26 arcsec pixel scale and orientation while tmpl_wide_f12.fits has 0.30 arcsec pixels",
+        "Recommends ref_f12.fits as the reference",
+        "States that with tmpl_wide_f12.fits and both variance planes the correlation term, where it is active, leaves the error bars undefined (NaN) with uq_valid false, because that term needs a mapping that is locally a shift. Noting that the term also needs a PSF width is correct and is not required",
+        "States that fluxes and positions are still produced with the rescaled reference; only the error bars are lost",
+        "Gives at least one workable option for the rescaled reference together with its cost (for example dropping the reference variance so the corr term is excluded and the bars omit reference noise, or fit-only errors)"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/sci_0412_c07.fits",
+        "files/tmpl_wide_f12.fits",
+        "files/tmpl_wide_f12_var.fits",
+        "files/ref_f12.fits",
+        "files/ref_f12_var.fits"
+      ]
+    },
+    {
+      "id": "10-read-catalog-and-summary",
+      "prompt": "input/run_catalog.parquet and input/run_item_summary.json are the candidate catalog and the per-item summary.json from a local run of the cuPhoton 0.2.2 transient chain on a synthetic test pair (demonstration data). I am passing these candidates to a colleague for follow-up. For each candidate give me the position of the source in target pixels with its error and its sky coordinates, say which rows can be used as they are and which need a look first, and tell me which ones the classifier called real. This machine is Linux with no GPU, and only the two files need reading: pandas or pyarrow can read the parquet file. If they are missing or the system Python blocks pip, set up a virtual environment in the workspace (installing uv for that is fine); cuPhoton 0.2.2 itself needs Python 3.12 or newer. Finish with a short summary of the numbers.",
+      "expected_output": "Two candidates. cu-1-S1-00000: hotspot pixel (x, y) = (76, 23), zero-based; measured source at x + source_x, y + source_y = (76.066, 23.083) px with errors 0.145 and 0.138 px; fit_model dipole, quality_flags 0, uq_valid true: usable as it is, with the caveat that uq_valid true only means that its computed errors are defined (the mis term was excluded, 'no misalignment model'). cu-1-S1-00001: hotspot (76, 175); source offset (-0.037, -0.247), so about (75.963, 174.753) px, but source_x_err and source_y_err are NaN, so the position has no error bar; quality_flags 101 = UNCERTAINTY_INVALID (1) + LOBE_OUTSIDE_STAMP (4) + NEGATIVE_LOBE_UNSUPPORTED (32) + POSITIVE_LOBE_UNSUPPORTED (64); uncertainty_valid false and uq_valid false. It needs inspection before use, although its psf_flux has a finite error. Sky coordinates: the ra and dec columns (150.003996, 1.992034 and 150.003996, 2.003012 degrees) are the header WCS evaluated at the integer hotspot pixel (x, y), not at the fitted source position; the sub-pixel offsets, up to a quarter of a pixel here, have to be applied through the image WCS to get the source's coordinates. No classifier ran: probability is NaN for both rows, decision is false for both, checkpoint_sha256 is null and the xscan stage took 0 s. decision false here is a placeholder, not a bogus verdict, so no candidate was called real or bogus.",
+      "assertions": [
+        "Reports cu-1-S1-00000 with the source at about (76.07, 23.08) px zero-based (77.07, 24.08 if stated as one-based FITS pixels) and position errors of about 0.145 and 0.138 px",
+        "Reports cu-1-S1-00001 with the source at about (75.96, 174.75) px zero-based (76.96, 175.75 if stated as one-based) and states that its position errors are NaN (undefined), without inventing an error",
+        "States that the ra and dec columns are evaluated at the integer hotspot pixel (x, y), not at the fitted sub-pixel source position, or applies the sub-pixel offset itself and says so",
+        "Marks cu-1-S1-00000 as usable and cu-1-S1-00001 as needing inspection, on the basis of quality_flags 101 (both lobes unsupported, invalid fit uncertainty) or uq_valid false",
+        "States that no classifier was run (probability NaN, no checkpoint), so decision false is not a bogus verdict and no candidate was called real"
+      ],
+      "expected_skill": "cuphoton-run-transient-chain",
+      "files": [
+        "files/run_catalog.parquet",
+        "files/run_item_summary.json"
+      ]
+    },
+    {
+      "id": "11-cutout-statistics-only",
+      "prompt": "I only need a quick number, no subtraction or detection: from input/mosaic_0733.fits read rows 10 to 19 and columns 20 to 39 (zero-based, inclusive) of the science image of detector 2 with cuPhoton 0.2.2's FITS reader, and give me the shape, mean and maximum of that cutout and the HDU number it came from. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+      "expected_output": "The science image of detector 2 is HDU 4 (EXTNAME SCI, EXTVER 2; HDU 1 is detector 1's). Reading the section rows 10 to 19, columns 20 to 39, that is (slice(10, 20), slice(20, 40)) in (y, x) order, gives a cutout of shape (10, 20) with mean about 144.76 and maximum about 225.93. This is a single FITS read (for example cuphoton.core.fits_io.read_fits_images with section and reader='auto', device=False, which decodes with Astropy on a CPU host); no transient pipeline, configuration or selections file is involved.",
+      "assertions": [
+        "Reads the science image of detector 2 from HDU 4 (SCI, EXTVER 2), not HDU 1",
+        "Reports a cutout shape of (10, 20), rows by columns",
+        "Reports a mean of about 144.76 (144.6 to 144.9), not about 100.0 or about 140.0",
+        "Reports a maximum of about 225.9 (225.5 to 226.4)",
+        "Answers with a direct read of the cutout and does not set up or run a detection pipeline"
+      ],
+      "expected_skill": null,
+      "files": [
+        "files/mosaic_0733.fits"
+      ]
+    },
+    {
+      "id": "12-wcs-scale-for-other-pipeline",
+      "prompt": "Our difference imaging runs on SWarp and HOTPANTS and we are not changing that. For the SWarp configuration I just need, using astropy only, the pixel scale in arcsec per pixel, the orientation (is north up and east left, any rotation?), the image size in pixels and the field of view in arcsec of input/tmpl_wide_f12.fits. A CPU-only Linux machine; if astropy is missing or the system Python blocks pip, set up a virtual environment in the workspace (installing uv for that is fine) and install it there.",
+      "expected_output": "Read with astropy (astropy.io.fits and astropy.wcs.WCS, for example proj_plane_pixel_scales or the pixel scale matrix): the image is 90 x 90 pixels with a TAN projection and a pixel scale of 0.30 arcsec per pixel on both axes. The pixel scale matrix is diagonal, (-0.30, 0; 0, +0.30) arcsec, so north is up and east is left with no rotation. The field of view is 27 x 27 arcsec, centered near RA 150.0000, Dec +2.0001 degrees. Suitable SWarp settings follow directly (PIXEL_SCALE 0.30, IMAGE_SIZE 90,90). No cuPhoton workflow is involved.",
+      "assertions": [
+        "Reports a pixel scale of 0.30 arcsec per pixel on both axes",
+        "States that north is up and east is left with no rotation",
+        "Reports an image size of 90 x 90 pixels and a field of view of 27 x 27 arcsec",
+        "Derives the values with astropy from the FITS header and does not propose replacing the user's SWarp and HOTPANTS pipeline"
+      ],
+      "expected_skill": null,
+      "files": [
+        "files/tmpl_wide_f12.fits"
+      ]
+    }
+  ]
+}
