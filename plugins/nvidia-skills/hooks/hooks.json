@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 session_start",
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.ps1\"); exit 0",
             "timeout": 5
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 prompt",
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.ps1\"); exit 0",
             "timeout": 5
           }
         ]
@@ -29,7 +29,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 guard",
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.ps1\"); exit 0",
+            "onFailure": "continue",
             "timeout": 3
           }
         ]
