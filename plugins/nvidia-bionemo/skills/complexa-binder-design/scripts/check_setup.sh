@@ -37,7 +37,7 @@ PY
 
 # 4. ipSAE vendored
 [ -f "$SKILL_DIR/vendor/ipsae/ipsae.py" ] && pass "ipSAE present (vendor/ipsae/ipsae.py)" \
-  || note "ipSAE not fetched yet — run: bash scripts/fetch_ipsae.sh"
+  || fail "bundled ipSAE missing: $SKILL_DIR/vendor/ipsae/ipsae.py — restore the complete plugin package"
 
 # 5. GPU / CUDA (best-effort)
 $PY - <<'PY' 2>/dev/null
