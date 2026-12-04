@@ -79,7 +79,7 @@ def _private_descriptor():
 
 
 def _attributes():
-    return _SecurityAttributes(ct.sizeof(_SecurityAttributes), ct.addressof(_private_descriptor()), False)
+    return _SecurityAttributes(ct.sizeof(_SecurityAttributes), ct.cast(_private_descriptor(), _POINTER), False)
 
 
 def _sid(sid):
