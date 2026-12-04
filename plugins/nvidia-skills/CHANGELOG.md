@@ -2,6 +2,10 @@
 
 Release notes for `nvidia-skills` (NVIDIA Skill Finder), newest first.
 
+## 2.0.2
+
+- Claude Code hooks can run on native Windows with the `py -3` launcher and use Windows file locks for local session state. A hook startup failure allows the tool call to proceed.
+
 ## 2.0.1
 
 This documentation release clarifies how to install, verify, and remove Skill Finder on each host, with separate instructions for Cursor's Claude Code import and for Hermes scanner review.

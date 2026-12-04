@@ -11,9 +11,10 @@ Use this guide to install NVIDIA Skill Finder in a local project, check that you
 
 ## Before you start
 
-- Use macOS or Linux with Python 3.9 or later on the path your agent gives its hooks.
+- On macOS and Linux, install Python 3.9 or later on the path your agent gives its hooks.
   Hermes Agent uses its own Python.
-- The examples use the default configuration folders and the 2.0.1 cache path.
+- For native Windows, use Claude Code 2.1.295 or later with Python 3.9 or later. In PowerShell, run `py -3 --version` to check the Windows Python launcher. Git Bash is optional.
+- The examples use the default configuration folders and the 2.0.2 cache path.
   If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the configured folder where the examples show `~/.claude` or `~/.codex`.
   Use the version reported by your host if it differs from the example.
 - Use one copy of the plugin per host to avoid duplicate recommendations.
@@ -57,8 +58,10 @@ To read them first, see [Where to read the hooks](#where-to-read-the-hooks).
 1. Run the doctor for Claude Code
 
     ```bash
-    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host claude-code
+    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py --host claude-code
     ```
+
+    In Windows PowerShell, use `py -3 "$HOME/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py" --host claude-code`.
 
     Look for `doctor: healthy`
     The data folder may be absent until the first session.
@@ -140,7 +143,7 @@ Later, `/hooks` in the CLI, or **Settings > Hooks** in the desktop app, shows th
 There, let the doctor trust this plugin's three hooks and nothing else:
 
 ```bash
-python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host codex --fix
+python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py --host codex --fix
 ```
 
 Look for `trusted by --fix: 3 of 3 hooks` or `3 of 3 hooks trusted` if the hooks were already trusted.
@@ -151,7 +154,7 @@ Look for `trusted by --fix: 3 of 3 hooks` or `3 of 3 hooks trusted` if the hooks
 1. Run the doctor for Codex.
 
     ```bash
-    python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host codex
+    python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py --host codex
     ```
 
     You should see a `hook trust` line saying `3 of 3 hooks trusted`, and `doctor: healthy`.
@@ -175,7 +178,7 @@ Look for `trusted by --fix: 3 of 3 hooks` or `3 of 3 hooks trusted` if the hooks
        You should see `"tables_removed": 3` if the hooks were trusted.
 
         ```bash
-        python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/codex_hook_trust.py remove --plugin nvidia-skills@nvidia-official
+        python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/codex_hook_trust.py remove --plugin nvidia-skills@nvidia-official
         ```
 
     2. Once that succeeds, remove the plugin.
@@ -369,7 +372,7 @@ Add `--prompt "your prompt" --host codex` to print the exact note that host woul
 
 Skill Finder works through hooks: small commands your agent runs on your machine, as you, at fixed moments such as each time you send a prompt.
 Any hook can run arbitrary local code, so every host gives you a point where you decide to allow a plugin's hooks, and a way to read what they run.
-Skill Finder's hooks all run one command, `python3 -B scripts/launch.py`, which reads the current prompt, makes no network request and prints either a note or `{}` ([How it works](how-it-works.md#hooks)).
+Skill Finder passes each hook event to `scripts/launch.py` using Python 3. It processes the event locally and returns its response as JSON. [How it works](how-it-works.md#hooks).
 Codex runs trusted hooks outside its sandbox, so it asks you to [review and trust each exact hook definition](https://learn.chatgpt.com/docs/hooks) before it runs; Claude Code, Cursor and Hermes treat installing or enabling the plugin as that decision.
 
 ### Where to read the hooks
@@ -389,7 +392,7 @@ Codex runs trusted hooks outside its sandbox, so it asks you to [review and trus
 | Codex says hooks need review | The count covers every hook Codex has loaded, not only this plugin's three. Review each source before trusting it. |
 | No note in Cursor Desktop | Confirm that the plugin is enabled, then ask Agent to read a file before answering. The note arrives with the first tool result. |
 | No note on Claude Code under managed settings | An organization setting `allowManagedHooksOnly` blocks plugin hooks. Ask your administrator. |
-| No note on native Windows | The hooks need POSIX file locks. Run the plugin on macOS or Linux. |
+| No note in Claude Code on Windows | Run `py -3 --version` in the shell that starts Claude. Use the Claude Code doctor command above to check routing and the plugin data folder. |
 | A new NVIDIA skill is never suggested | The catalog is pinned to one commit; skills added later appear when a release moves the pin. |
 
 To see why a prompt did or did not get a note, turn on the local decision log (`stage_log`, see [Options](how-it-works.md#options)) and run `python3 scripts/compass_ctl.py last --data-dir "<plugin data folder>"` from the plugin folder.

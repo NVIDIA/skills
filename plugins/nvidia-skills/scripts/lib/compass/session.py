@@ -12,7 +12,7 @@ Layout under the data root (hookio.data_dir() unless `root` is given):
     sessions/<safe session id>/pick.json     latest full pick record, and
     sessions/<safe session id>/picks.jsonl   every full pick record: written only while the user has the local stage
                                               log turned on (route.py decides), never read by the guard.
-Every read-modify-write runs under an fcntl lock on sessions/<id>/.session.lock.
+Every read-modify-write runs under an exclusive file lock on sessions/<id>/.session.lock.
 With default settings the only prompt-derived data here is ``suggested.json``: skill names, with no prompt text, no
 digest of it, no reason, gate signal or turn index.  A ``prompt_claims`` map from a legacy session is
 dropped by ``sweep`` at session start and on the next write, because ``_load_state`` keeps only the keys above.
@@ -66,10 +66,11 @@ import os
 import re
 import shutil
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 from . import hookio, private_dir, stage_log
-from ._vendor.storage import atomic_json, state_lock
+from ._vendor.storage import atomic_json, read_json, state_lock
 
 SCHEMA = 1
 LOAD_VALUES = ("on_disk", "install_pinned", "none")
@@ -90,6 +91,9 @@ def safe_session_id(raw):
     """Map any session id to [A-Za-z0-9_-]; ids that change get a hash suffix so two ids never collide."""
     raw = "" if raw is None else str(raw)
     cleaned = _UNSAFE.sub("_", raw)[:_MAX_ID]
+    # NTFS folds case and reserves device names even when the name is used as a directory.
+    if os.name == "nt" and (cleaned != cleaned.lower() or private_dir.windows.reserved(cleaned)):
+        cleaned = "_" + cleaned.lower()
     if cleaned == raw and raw:
         return cleaned
     suffix = hashlib.sha256(raw.encode("utf-8", "surrogatepass")).hexdigest()[:16]
@@ -132,8 +136,12 @@ def make_pick(session_id, turn_index, skills, load, reason, router_version, *,
 
 def _read_object(path):
     try:
-        value = json.loads(Path(path).read_text())
-    except (OSError, ValueError):
+        value = read_json(path)
+    except (FileNotFoundError, ValueError):
+        return None
+    except OSError:
+        if os.name == "nt":
+            raise  # An unreadable or unsafe state file must never become an empty state in a read-modify-write.
         return None
     return value if isinstance(value, dict) else None
 
@@ -189,28 +197,32 @@ def sweep(root, *, keep=None, now=None, max_age_s=SESSION_MAX_AGE_S, log_on=None
     out = {"removed": 0, "cleaned": 0}
     try:
         base = Path(root) / "sessions"
-        if base.is_symlink() or not base.is_dir():
-            return out
-        now = time.time() if now is None else now
-        if log_on is None:
-            log_on = stage_log.enabled(data_dir=root)
-        kept = safe_session_id(keep) if keep is not None else None
-        with os.scandir(base) as entries:
-            folders = [e for e in entries if e.is_dir(follow_symlinks=False)]
-        for entry in folders:
-            folder = Path(entry.path)
-            try:
-                if entry.name != kept and now - _newest_mtime(folder) > max_age_s:
-                    shutil.rmtree(folder)
-                    out["removed"] += 1
+        with private_dir.windows.directory(base) if os.name == "nt" else nullcontext():
+            if base.is_symlink() or not base.is_dir():
+                return out
+            now = time.time() if now is None else now
+            if log_on is None:
+                log_on = stage_log.enabled(data_dir=root)
+            kept = safe_session_id(keep) if keep is not None else None
+            with os.scandir(base) as entries:
+                folders = [e for e in entries if e.is_dir(follow_symlinks=False)]
+            for entry in folders:
+                folder = Path(entry.path)
+                try:
+                    # A Windows junction can satisfy is_dir(follow_symlinks=False); pin the plain folder during cleanup.
+                    with private_dir.windows.directory(folder) if os.name == "nt" else nullcontext():
+                        expired = entry.name != kept and now - _newest_mtime(folder) > max_age_s
+                        if not expired:
+                            cleaned = _drop_prompt_claims(folder / "state.json")
+                            if not log_on and _drop_pick_records(folder):
+                                cleaned = True
+                            if cleaned:
+                                out["cleaned"] += 1
+                    if expired:
+                        shutil.rmtree(folder)  # Windows requires releasing the child's handle before removing it.
+                        out["removed"] += 1
+                except OSError:
                     continue
-                cleaned = _drop_prompt_claims(folder / "state.json")
-                if not log_on and _drop_pick_records(folder):
-                    cleaned = True
-                if cleaned:
-                    out["cleaned"] += 1
-            except OSError:
-                continue
     except Exception:  # noqa: BLE001 - housekeeping never fails a hook
         pass
     return out
@@ -419,7 +431,7 @@ class Session:
             raise TypeError("pick_record_not_dict")
         line = json.dumps(record, ensure_ascii=True, allow_nan=False, sort_keys=True)
         with self._lock():
-            fd = os.open(self.picks_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+            fd = private_dir.open_file(self.picks_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT)
             try:
                 os.write(fd, (line + "\n").encode())
             finally:
@@ -431,7 +443,11 @@ class Session:
 
     def picks(self):
         try:
-            lines = self.picks_path.read_text().splitlines()
+            if os.name == "nt":
+                with os.fdopen(private_dir.open_file(self.picks_path, os.O_RDONLY), encoding="utf-8") as stream:
+                    lines = stream.read().splitlines()
+            else:
+                lines = self.picks_path.read_text().splitlines()
         except OSError:
             return []
         out = []
