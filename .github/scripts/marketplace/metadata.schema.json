@@ -223,6 +223,7 @@
             "cuNumeric",
             "cuOpt",
             "cuPCL",
+            "cuPhoton",
             "CUPTI",
             "CUPTI Python",
             "CuPy",

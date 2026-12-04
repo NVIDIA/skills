@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+name: cuPhoton
+repo: NVIDIA/cuPhoton
+description: CUDA-accelerated Python tools for astronomical imaging, radio interferometry, and X-ray trace analysis.
+skills:
+  - path: skills/cuphoton-align-fits/
+    catalog_dir: cuphoton-align-fits
+  - path: skills/cuphoton-measure-signal-delay/
+    catalog_dir: cuphoton-measure-signal-delay
+  - path: skills/cuphoton-run-transient-chain/
+    catalog_dir: cuphoton-run-transient-chain
+  - path: skills/cuphoton-propagate-uncertainty/
+    catalog_dir: cuphoton-propagate-uncertainty
+links:
+  discussions: false
