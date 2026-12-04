@@ -4,6 +4,10 @@ name: cuPhoton
 repo: NVIDIA/cuPhoton
 description: CUDA-accelerated Python tools for astronomical imaging, radio interferometry, and X-ray trace analysis.
 skills:
+  - path: skills/cuphoton-discover/
+    catalog_dir: cuphoton-discover
+  - path: skills/cuphoton-read-fits/
+    catalog_dir: cuphoton-read-fits
   - path: skills/cuphoton-align-fits/
     catalog_dir: cuphoton-align-fits
   - path: skills/cuphoton-measure-signal-delay/
