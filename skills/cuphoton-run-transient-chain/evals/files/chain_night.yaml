@@ -1,0 +1,76 @@
+io:
+  reader: auto
+survey:
+  name: generic
+  params:
+    identity:
+      exposure_id: expnum
+      ccd_id: chip
+      band: filter
+    target:
+      path_key: image
+      image_hdu: SCI
+      variance_hdu: VAR
+    template:
+      path_key: template
+      variance_path_key: template_variance
+    mask_policy: none
+align:
+  refine: true
+  star_finder: gpu
+  mapping_grid_step: 100
+  min_affine_matches: 15
+  min_shift_matches: 4
+  star_fwhm_px: 4.0
+  star_threshold_sigma: 20.0
+  max_stars: 600
+  star_box_px: 15
+  centroid_iterations: 4
+  match_radius_px: 8.0
+  verify_radius_px: 5.0
+  xcorr_window_px: 64
+subtract:
+  kernel_height: 15
+  kernel_width: 15
+  basis_sigmas:
+  - 1.5
+  - 3.0
+  - 6.0
+  basis_degrees:
+  - 2
+  - 1
+  - 0
+  background_degree: 0
+  flux_conserve: false
+  template_bad_dilation_px: 0
+  auto_stamp_mask: true
+  auto_stamp_size: 31
+  auto_stamp_count: 5
+  auto_peak_percentile: 99.5
+  auto_background_filter_size: 15
+  auto_peak_filter_size: 9
+  auto_compact_core_size: 3
+detect:
+  threshold_sigma: 5.0
+  min_pixels: 3
+stamps:
+  stamp_size: 31
+xfit:
+  mode: difference
+  compute_dtype: float64
+  solver: {}
+  psf_sigma_px: null
+uq:
+  enabled: true
+  kernel_fit: true
+  measure_correlation: true
+  correlation_positions: 1000
+  sky_astrometry_arcsec: null
+  sky_astrometry_source: null
+  single_source_refit: true
+classify:
+  inference_policy: strict
+  apply_noise_match: true
+  noise_reference_sigma: 114.70530480194091
+  decision_threshold: 0.5
+  batch_size: 256
