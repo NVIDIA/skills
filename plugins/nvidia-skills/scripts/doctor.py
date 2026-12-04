@@ -191,6 +191,8 @@ def check_hooks_file(report, host, root, fix=None):
         # Normalize the escaped Windows separators in the serialized command.
         commands = json.dumps(hooks.get(event)).replace("\\\\", "/")
         if host == "claude-code":
+            if "scripts/claude-hook.ps1" in commands:
+                return (Path(root) / "scripts/claude-hook.ps1").is_file()
             if "scripts/claude-hook.sh" in commands and "scripts/claude-hook.cmd" in commands:
                 return True
             if os.name == "nt":
