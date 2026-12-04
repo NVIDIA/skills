@@ -59,6 +59,18 @@ NVIDIA's substantive standalone-HTTP changes in fetch_structure.py and
 uniprot_tools.py are attributed beneath the original copyright/license blocks.
 The upstream vendor LICENSE remains intact for redistribution obligations.
 
+BUNDLED PROTEINA-COMPLEXA SUPPORT RESOURCES
+
+Source: https://github.com/NVIDIA-BioNeMo/Proteina-Complexa/tree/6a4ec481bd0aec0b91511958f429c8486685ec44
+Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Apache-2.0; full root text: LICENSE-APACHE-2.0.
+Paths: scripts/preflight.sh and scripts/write_manifest.py in each of
+skills/complexa-{setup,design,sweep,evaluate-pdbs}/, and reference/hardware.md
+in those four skills and skills/complexa-target/.
+The hardware reference copies retain this Apache-2.0 treatment as an explicit
+exception to the default documentation treatment. Per-skill UPSTREAM.md files
+record the original paths, source hashes and local changes for bundled use.
+
 CODONFM FROZEN EVALUATION SOURCE SNAPSHOTS
 
 Paths: skills/codonfm-{setup,embed,score,finetune}/evals/files/codonfm_source.zip
@@ -81,10 +93,14 @@ provenance. Existing scientific structure examples retain their supplied source
 attribution and applicable archive terms (wwPDB data policy:
 https://www.wwpdb.org/about/usage-policies).
 
-The optional ipSAE tool is obtained separately under MIT; see
-skills/complexa-binder-design/NOTICE and vendor/ipsae/VENDOR.md in that skill.
-Its executable code is not bundled. Separately installed libraries, downloaded
-models, services and user-supplied materials retain their applicable terms.
+The ipSAE script is bundled under MIT at
+skills/complexa-binder-design/vendor/ipsae/ipsae.py.
+Source: https://github.com/DunbrackLab/IPSAE/tree/6174cf9e71cb1bd660cc805856a18c4871a6dec3
+Copyright (c) 2025 Lab of Dr. Roland Dunbrack.
+Full license: skills/complexa-binder-design/vendor/ipsae/LICENSE.
+Immutable source and digest: vendor/ipsae/VENDOR.md in that skill.
+Separately installed libraries, downloaded models, services and user-supplied
+materials retain their applicable terms.
 
 EXCLUDED COMPONENTS
 

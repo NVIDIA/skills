@@ -1,10 +1,20 @@
 ---
 name: complexa-sweep
 description: Use this skill whenever the user wants to run a parameter sweep over a Proteina-Complexa design pipeline — cartesian-product hyperparameter scans, Pareto search over generation/reward/evaluation knobs, or any "compare configurations" workflow. Trigger phrases include "sweep beam width", "sweep nsteps", "hyperparameter sweep", "parameter scan", "scan beam_width and temperature", "compare configurations", "find the best generation params", "what's the optimal nsteps", "Pareto search for binder quality vs wall-clock", "complexa sweep", "tune Complexa", "ablate the reward weights", "configs/sweeps", "--sweeper", "run beam_width.yaml". This is the only skill that owns sweeper YAML authoring, cartesian-product expansion, and per-config result ranking.
-allowed-tools: Bash, Read, Write, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 ---
 
 # complexa-sweep
+
+Run scientific commands from the Proteina-Complexa checkout root. Set
+`SKILL_DIR` to the absolute directory containing this installed `SKILL.md`,
+using the location from which you loaded this skill; retain it for the commands
+below. The helper scripts and hardware reference are bundled with this skill,
+so they do not require another repository's skill files.
+
+```bash
+SKILL_DIR="<absolute directory containing this SKILL.md>"
+```
 
 Run cartesian-product parameter sweeps over Proteina-Complexa design pipelines. Pick or author a sweeper YAML in `configs/sweeps/`, expand it to N inference configs with `script_utils/generate_inference_configs.py`, loop `complexa design` over those configs, then aggregate per-config success metrics into a ranked summary CSV plus a manifest.
 
@@ -23,7 +33,8 @@ Run cartesian-product parameter sweeps over Proteina-Complexa design pipelines. 
 ## Step 1: Pre-flight
 
 ```bash
-bash .claude/skills/_shared/scripts/preflight.sh
+mkdir -p ./complexa_setup
+bash "$SKILL_DIR/scripts/preflight.sh" --out ./complexa_setup/preflight.json
 ```
 
 Read `./complexa_setup/preflight.json`. A sweep multiplies GPU time by the number of configs. **Before launching, confirm the cost with the user**:
@@ -34,7 +45,7 @@ If `gpu.available=false`, stop — sweeps are not feasible on CPU.
 
 ## Step 2: Pick the pipeline + target
 
-Use the same dialogue as `complexa-design` — do **not** duplicate it here. See [`.claude/skills/complexa-design/SKILL.md`](../complexa-design/SKILL.md) Step 2 ("Pick the pipeline") and Step 3 ("Gather parameters"). Capture:
+Use the same dialogue as `complexa-design` — do **not** duplicate it here. See [complexa-design](../complexa-design/SKILL.md) Step 2 ("Pick the pipeline") and Step 3 ("Gather parameters"). Capture:
 
 - `pipeline_config_name` — e.g. `search_binder_local_pipeline` (default), `search_ligand_binder_local_pipeline`, `search_ame_local_pipeline`.
 - `task_name` — e.g. `02_PDL1`, `22_DerF21`, `39_7V11_LIGAND`. Passed as `--override generation.task_name=<task>`.
@@ -174,7 +185,7 @@ Capture the resolved invocation + outputs for replay. The shared helper takes a 
 
 ```bash
 BEST_ID=4   # from Step 6 ranking
-python3 .claude/skills/_shared/scripts/write_manifest.py \
+python3 "$SKILL_DIR/scripts/write_manifest.py" \
     --output-dir ./evaluation_results/eval_${BEST_ID}_my_sweep \
     --command "python script_utils/generate_inference_configs.py --config_name search_binder_local_pipeline --sweeper configs/sweeps/my_sweep.yaml --override generation.task_name=22_DerF21 --run_name my_sweep && for cfg in configs/inference_configs/inf_*_my_sweep.yaml; do complexa design \"\$cfg\"; done" \
     --skill complexa-sweep \

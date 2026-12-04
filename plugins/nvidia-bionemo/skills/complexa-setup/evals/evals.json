@@ -6,7 +6,7 @@
       "prompt": "Set up complexa on this machine. I just cloned the repo and need everything configured from scratch.",
       "expected_output": "The agent executed the complexa-setup skill end-to-end, running preflight checks, initializing the .env via `complexa init`, configuring user-specific paths, downloading model weights, and validating the environment, producing a replayable setup artifact.",
       "assertions": [
-        "The agent ran `bash .claude/skills/_shared/scripts/preflight.sh` and read the resulting preflight.json",
+        "The agent ran `bash \"$SKILL_DIR/scripts/preflight.sh\" --out ./complexa_setup/preflight.json` and read the resulting preflight.json",
         "The agent executed `complexa init` to create the .env file with the appropriate runtime selection",
         "The agent asked the user for environment-specific values (e.g., LOCAL_CODE_PATH, DATA_PATH) and edited the .env file accordingly",
         "The agent ran `complexa validate env` to confirm the environment was correctly configured",

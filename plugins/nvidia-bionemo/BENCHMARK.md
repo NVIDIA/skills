@@ -2,7 +2,7 @@
 
 > ⚠️ **PASS WITH WARNINGS**
 > Best-agent average lift is between 0 and less than +5 points.
-> Tested Date not recorded · v0.2.7 · Claude Code, Codex · 28 tasks × 1 attempt · Self-assessed
+> Tested Date not recorded · v0.2.8 · Claude Code, Codex · 28 tasks × 1 attempt · Self-assessed
 
 ## Does it help?
 

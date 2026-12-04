@@ -6,10 +6,20 @@ description: >
   codesignability, explicitly requested redesign-based designability, and
   replayable per-folder reports; this is a standalone analysis stage.
 compatibility: "complexa CLI installed (pip install -e .); CUDA GPU; AF2_DIR (colabdesign) or RF3_CKPT_PATH+RF3_EXEC_PATH (rf3_latest); ESMFold weights for monomer paths"
-allowed-tools: Bash, Read, Write, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 ---
 
 # Complexa Evaluate-PDBs Skill
+
+Run scientific commands from the Proteina-Complexa checkout root. Set
+`SKILL_DIR` to the absolute directory containing this installed `SKILL.md`,
+using the location from which you loaded this skill; retain it for the commands
+below. The helper scripts and hardware reference are bundled with this skill,
+so they do not require another repository's skill files.
+
+```bash
+SKILL_DIR="<absolute directory containing this SKILL.md>"
+```
 
 Score a directory of pre-existing PDB files against the same metrics Proteina-Complexa uses internally. Wraps `complexa analysis <evaluate_config> ++sample_storage_path=<dir>`: the CLI runs the `evaluate` step (refold + interface metrics + monomer metrics) and then the `analyze` step (success thresholds, diversity, pass-rate CSVs). Do **not** run `complexa generate` here — the inputs already exist.
 
@@ -40,16 +50,18 @@ or probing hardware; run the preflight below only for requested execution.
 Always check GPU / disk / tool binaries before launching a refold job. RF3 and ColabDesign-AF2 are large.
 
 ```bash
-bash .claude/skills/_shared/scripts/preflight.sh
+mkdir -p ./complexa_setup
+bash "$SKILL_DIR/scripts/preflight.sh" --out ./complexa_setup/preflight.json
 ```
 
-Surface from `preflight.json`:
+Surface from `./complexa_setup/preflight.json`:
 
 - `gpu.available` and `gpu.vram_gb` — colabdesign/RF3 need ≥40 GB; ESMFold tolerates ≥24 GB.
-- `env.missing_required` — must include the keys for the chosen folding backend:
-  - `colabdesign` → `AF2_DIR`
-  - `rf3_latest` → `RF3_CKPT_PATH`, `RF3_EXEC_PATH`
-  - `esmfold` → ESMFold weights resolvable
+- `env.missing_required` — any listed base path must be configured.
+- Backend resources must exist for the chosen refolder:
+  - `colabdesign` → `community_models.AF2_DIR.exists`
+  - `rf3_latest` → `community_models.RF3_CKPT_PATH.exists` and `tools.rf3.exists`
+  - `esmfold` → verify ESMFold weights in the prepared environment; the helper does not probe them
 - `tools.{foldseek,mmseqs}` — required by `aggregation.compute_diversity` / `compute_mmseqs_diversity` (both default `true`).
 
 If any required key is missing, route the user to the `complexa-setup` skill.
@@ -183,7 +195,7 @@ Summarize to the user:
 Capture the resolved invocation + outputs for replay.
 
 ```bash
-python3 .claude/skills/_shared/scripts/write_manifest.py \
+python3 "$SKILL_DIR/scripts/write_manifest.py" \
   --output-dir ./evaluation_results/${run_name} \
   --command "complexa analysis configs/evaluate_from_pdb_dir.yaml ++sample_storage_path=<dir> ++dataset.task_name=<task> ++metric.binder_folding_method=<backend> ++run_name=<run>" \
   --skill complexa-evaluate-pdbs \
@@ -214,7 +226,7 @@ The manifest pins: resolved config, git SHA, ckpt SHA-256s, the result CSV paths
 
 - **GPU**: ≥1 CUDA GPU. AF2 (`colabdesign`) and RF3 (`rf3_latest`) need ≥40 GB VRAM (A100/H100/L40S). ESMFold runs on ≥24 GB. Multi-GPU via `++eval_njobs=N`.
 - **CPU/disk**: 24 CPUs default (`ncpus_: 24`). Each refolded PDB + intermediate output is ~1–5 MB; `keep_folding_outputs=true` can balloon to tens of GB for thousands of inputs.
-- See `_shared/reference/hardware.md` for per-backend wall-clock and VRAM tables.
+- See [reference/hardware.md](reference/hardware.md) for per-backend wall-clock and VRAM tables.
 
 ## Troubleshooting
 
