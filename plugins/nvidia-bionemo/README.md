@@ -1,6 +1,6 @@
 # NVIDIA BioNeMo Agent Toolkit
 
-Install name: `nvidia-bionemo`. Plugin version: `0.2.7`.
+Install name: `nvidia-bionemo`. Plugin version: `0.2.8`.
 
 This plugin contains 43 life-science skills for structure prediction,
 molecular docking, generative chemistry, genomics, protein design, simulation,
@@ -106,17 +106,19 @@ project and run its source-relative commands from its root:
 | Skill family | Required checkout or environment | Files to check before execution |
 | --- | --- | --- |
 | CodonFM setup, embedding, scoring and fine-tuning | [NVIDIA-BioNeMo/CodonFM](https://github.com/NVIDIA-BioNeMo/CodonFM), public v1 code matching the selected skill | `src/runner.py`, `src/config.py`, `Dockerfile`, `run_dev.sh`, `requirements.txt`; fine-tuning examples can also need the documented notebook/data. |
-| Complexa setup, design, evaluation, sweep and target selection | [NVIDIA-BioNeMo/Proteina-Complexa](https://github.com/NVIDIA-BioNeMo/Proteina-Complexa), including its matching CLI and `.claude/skills/_shared/` resources | `.claude/skills/_shared/scripts/preflight.sh` and `.claude/skills/_shared/scripts/write_manifest.py`; use the checkout's actual hardware-reference location. |
+| Complexa setup, design, evaluation, sweep and target selection | [Proteina-Complexa release 1.0.0](https://github.com/NVIDIA-BioNeMo/Proteina-Complexa/tree/abf53e953640d574ccfd687967513676f6ea7197), its CLI, scientific dependencies and model weights | Each execution skill bundles `scripts/preflight.sh` and `scripts/write_manifest.py`; the five skills include their own `reference/hardware.md`. Follow the selected skill's local paths. |
 | KERMT training and inference | The KERMT checkout and container environment documented by the selected skill | The selected training/inference entrypoint, model/checkpoint, dataset and GPU requirements. |
 | cuEquivariance, cuPotential, nvMolKit and Parabricks | The library or container environment documented by the selected skill | Supported Python/CUDA versions, required packages and input files. |
 
 CodonFM's source-relative Markdown links refer to the CodonFM checkout, not to
-files shipped at this plugin's root. The Complexa `.claude/skills/_shared/`
-commands refer to its source checkout, including when Codex runs them. Merely
-installing a CLI does not guarantee those source files are present. Check the
-actual checkout and version before executing; if a required helper is missing,
-report the missing path and obtain the matching upstream source. Do not create
-replacement helpers or infer a model run from an input-only check.
+files shipped at this plugin's root. For Complexa, set `SKILL_DIR` to the absolute
+installed directory of the selected skill, as its instructions describe. Run
+the bundled helpers by that path while working in the scientific checkout.
+The helper scripts and hardware references resolve inside the installed skill.
+The preflight helper requires Bash 4 or later and Python 3; the manifest helper
+requires Python 3.10 or later.
+Check the scientific checkout and its version before executing, and keep an
+input-only check distinct from a completed model run.
 
 Use a prepared environment for vendored Complexa science helpers. Their
 upstream references include `uv run` examples without a committed lockfile.

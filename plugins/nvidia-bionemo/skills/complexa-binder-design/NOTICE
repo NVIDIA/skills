@@ -3,8 +3,8 @@ Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This skill orchestrates, but does not redistribute, the following third-party
-components. Each is obtained by the user from its own source under its own license:
+This skill uses the following third-party components under their own licenses.
+Bundled files are identified below; other components are obtained by the user:
 
 - Proteina-Complexa (model + code)
   https://github.com/NVIDIA-Digital-Bio/Proteina-Complexa
@@ -15,8 +15,10 @@ components. Each is obtained by the user from its own source under its own licen
 - ipSAE (interaction prediction Score from Aligned Errors)
   https://github.com/dunbracklab/IPSAE  (ipsae.py)
   Author: Roland L. Dunbrack Jr., Fox Chase Cancer Center
-  License: MIT.
-  Fetched on demand by scripts/fetch_ipsae.sh into vendor/ipsae/ (not bundled).
+  License: MIT (see vendor/ipsae/LICENSE).
+  Bundled verbatim at vendor/ipsae/ipsae.py from commit
+  6174cf9e71cb1bd660cc805856a18c4871a6dec3.
+  Source and file digest: vendor/ipsae/VENDOR.md.
 
 - science-skills (UniProt + AlphaFold-DB Stage-1 tooling), vendored under
   vendor/science-skills/ with a small stdlib-urllib shim (changes noted in-file

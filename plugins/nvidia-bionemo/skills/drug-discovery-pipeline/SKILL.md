@@ -6,7 +6,7 @@ description: >
   Orchestrate GenMol → DiffDock → Boltz2, preserving filtering, budgets and
   missing-target handoffs. Use individual NIM skills for one service alone.
 license: Apache-2.0 AND CC-BY-4.0
-allowed-tools: Bash, Read, Write, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 ---
 
 # Drug Discovery Pipeline
