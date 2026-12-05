@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Evidence-bound exceptions for verbatim public third-party license notices.
+# Re-review the actual findings before renewal; never redact upstream notices.
+version: 1
+waivers:
+- id: UPSTREAM-LICENSE-001
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 287
+  evidence_sha256: 3196a7b08d643ed135d7a863fcd947a599a6678b27d953d7f1560e57d91d1209
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-002
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 294
+  evidence_sha256: 98dda4820960f4f032a44d0734accc4e20ae8cf5a8fc9200bf900f506571c275
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-003
+  category: ip_addresses
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 1106
+  evidence_sha256: 6bf644d59b68cb5e9058989f96ae5130457d729a909358436826518d34c1b715
+  reason: The matched dotted number is the libjpeg-turbo release version in a copied dependency license
+    heading, not a network address.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-004
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 2577
+  evidence_sha256: e68d1d8e66f3f5d8025fb330e6adac76d655954e4dfb7d4cfb02f564802f67f8
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-005
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 2578
+  evidence_sha256: a40da0d865266cc97b7f06c39d7910fccfdc6e5431f9504c6cd351c8c0b600f1
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-006
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 3213
+  evidence_sha256: 635fc08cb64ec0096bc1915f9ac586a44e7a13238462e7740cb40f3b9635647c
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-007
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 3214
+  evidence_sha256: 5460e9cccac84e826ec332c1fd5bd279a92e86b810cb63cf5be3af231904e8a6
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-008
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 3351
+  evidence_sha256: 0f23b4a7cc8cbb8ffc9d76c24ff8b6bb8a801784a933a7794574eaca3750e371
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
+- id: UPSTREAM-LICENSE-009
+  category: emails
+  file: assets/THIRD-PARTY-LICENSES.txt
+  line: 3512
+  evidence_sha256: c5f602f1ec4587ca3c62b58a16941204df161ec0bc7bdf8ab08cb2d5574d2e77
+  reason: Public upstream license attribution or project contact, preserved verbatim from the dependency
+    license files. This is legal notice content, not a private user identifier.
+  owner: ue-run maintainers
+  created: '2026-11-11'
+  expires: '2027-02-09'
+  detector_version: 2.7.0
