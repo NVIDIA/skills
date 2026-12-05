@@ -31,7 +31,7 @@ upstream_refs:
     repo_id: nvidia/NV-Generate-CT
     revision: 75ac080fb1083c403793563477724c038e7d430c
     notes: Supplies the immutable autoencoder_v1.pt reused by MR-Brain.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 intended_use:
   summary: >
     Engineering-time wrapper around NVIDIA-Medtech/NV-Generate-CTMR's
