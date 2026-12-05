@@ -590,6 +590,34 @@
       "last_modified": "2026-10-25"
     },
     {
+      "name": "cuphoton-align-fits",
+      "path": "skills/cuphoton-align-fits",
+      "content_digest": "sha256:6973690ecbfe95302617df101e4f4884642347496d130ac5691267024d35fac1",
+      "last_commit": "02d28db877295f3fc11ffbd934226162c1694034",
+      "last_modified": "2026-12-04"
+    },
+    {
+      "name": "cuphoton-measure-signal-delay",
+      "path": "skills/cuphoton-measure-signal-delay",
+      "content_digest": "sha256:5e70415f7de2fafbb5121050240f7a9030ca2a679d8749a3a1c6a9ab5a0c1a45",
+      "last_commit": "02d28db877295f3fc11ffbd934226162c1694034",
+      "last_modified": "2026-12-04"
+    },
+    {
+      "name": "cuphoton-propagate-uncertainty",
+      "path": "skills/cuphoton-propagate-uncertainty",
+      "content_digest": "sha256:6e1020513c2718e9e96e83a4e0e73f06e01b96b1fecedf9aafa5ec0547ad3875",
+      "last_commit": "02d28db877295f3fc11ffbd934226162c1694034",
+      "last_modified": "2026-12-04"
+    },
+    {
+      "name": "cuphoton-run-transient-chain",
+      "path": "skills/cuphoton-run-transient-chain",
+      "content_digest": "sha256:a8830df7b4c0f2bf2a518f1adf29c72c4234e85e591ee619bf7b20b59f51e068",
+      "last_commit": "02d28db877295f3fc11ffbd934226162c1694034",
+      "last_modified": "2026-12-04"
+    },
+    {
       "name": "cute-dsl-deprecation-migration",
       "path": "skills/cute-dsl-deprecation-migration",
       "content_digest": "sha256:e4274f0d67f14f03b5d27da64aa52176578665cabe0d031a03fa9b9143621dd2",
