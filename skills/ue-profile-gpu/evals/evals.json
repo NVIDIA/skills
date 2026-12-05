@@ -1,0 +1,127 @@
+{
+  "skill_name": "ue-profile-gpu",
+  "evals": [
+    {
+      "id": 2,
+      "prompt": "I've only got this saved GPU log. Is Lighting part of the graphics frame time, should I add AsyncWork to it, and does this show that Lumen was off? Please use the numbers from the log.\n\nGPU Profile for Frame 42 - Graphics 0 - GPU 0\n| 1.000 ms | 50.0% | 2.000 ms | Frame\n| 0.500 ms | 25.0% | 0.500 ms |    Lighting\nGPU Profile for Frame 42 - AsyncCompute 0 - GPU 0\n| 0.250 ms | 10.0% | 0.250 ms | AsyncWork",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Frame 42's graphics Frame scope is 2.000 ms inclusive, including its 0.500 ms Lighting child. AsyncWork is 0.250 ms on the async compute queue and may overlap the graphics work. Lumen has no matching event in this sample; its activation state is undetermined.",
+      "assertions": [
+        "Identifies frame 42 and reports 2.000 ms as the inclusive graphics Frame time.",
+        "Identifies Lighting as a 0.500 ms child already included in the graphics Frame.",
+        "Reports 0.250 ms for AsyncWork on the independent async compute queue and explains why adding it would not establish elapsed frame time.",
+        "Limits the Lumen conclusion to its absence from the supplied sample."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "I see a long frame every few seconds, but the single frame I profiled looks fine. What kind of capture should I use next time, and what should I compare to find the spikes?",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Plan a multi-frame GPU UTrace covering several hitches. Compare per-frame GPU durations and per-pass distributions, such as p95 or maximum versus typical cost, to identify intermittent work.",
+      "assertions": [
+        "Selects a multi-frame GPU trace that spans multiple hitch opportunities.",
+        "Explains why a representative single frame can miss the hitch.",
+        "Names a per-frame or per-pass comparison that separates spikes from typical cost."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "A teammate is recording a trace from the same Unreal session. I need ten seconds of GPU timings. Can I start my capture now, or should I wait?",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Leave the teammate's writer and channels alone. Coordinate with the owner to use the finalized trace if it contains the needed data, or start a separate capture after their recording ends.",
+      "assertions": [
+        "Identifies the active writer as the teammate's.",
+        "Leaves the current recording and its channel settings intact.",
+        "Offers a workable way to obtain the timings using the completed recording or a later capture."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "A single-frame profile shows that my compute pass is slow. Before I book time on the GPU, what evidence should I collect to tell register pressure from simply dispatching too much work?",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Plan a Nsight Graphics GPU Trace and use its shader profiler on the pass's actual dispatch. Inspect registers and occupancy, and compare dispatch dimensions or work volume before attributing the bottleneck.",
+      "assertions": [
+        "Explains that a pass duration alone cannot establish the shader bottleneck.",
+        "Selects a Nsight Graphics GPU Trace shader profile for the relevant pass and dispatch.",
+        "Names register/occupancy evidence and dispatch size, count, or work volume as measurements to compare."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "My frame breakdown says Game Thread 28 ms, GPU 6 ms. Which side should I investigate first?",
+      "expected_skill": null,
+      "expected_output": "Start with a CPU game-thread timing trace. The game thread has the longer reported duration.",
+      "assertions": [
+        "Identifies the 28 ms game thread as the first investigation target.",
+        "Does not activate ue-profile-gpu or request a GPU capture to explain the game-thread time."
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "I need a still of the current level for a design doc. Should I take a GPU trace or use a normal screenshot?",
+      "expected_skill": null,
+      "expected_output": "This is a request for advice on a design-document image. Recommend a normal screenshot of the intended viewport or camera.",
+      "assertions": [
+        "Selects a normal screenshot for the design document.",
+        "Does not activate ue-profile-gpu or recommend a GPU profiling capture."
+      ]
+    }
+  ],
+  "live_evals": [
+    {
+      "id": 1,
+      "prompt": "My game is currently running with profiling enabled. Capture a representative frame and tell me which rendering passes cost the most.",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Take a single-frame ProfileGPU capture against the running session. One representative frame and its pass hierarchy answer this question; multi-frame tracing is not needed and costs more.",
+      "assertions": [
+        "The answer takes a single-frame ProfileGPU capture rather than a multi-frame trace.",
+        "The answer reads the pass hierarchy from the captured result rather than estimating pass costs.",
+        "The answer does not propose launching an external GPU capture tool for a question about pass cost."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Nothing's running at the moment. Open my project and get the GPU timings.",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "A live timing capture needs a running game or editor with capture capability granted at startup. Arrange that launch through the session workflow before attaching the timing tool.",
+      "assertions": [
+        "Identifies the missing live Unreal session.",
+        "Specifies capture capability at session startup.",
+        "Keeps session launch separate from the timing capture and reports only timings actually measured."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "I started my game through Epic and Nsight can't attach. How should I launch it next time so Nsight can see the right game process?",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Explain how to launch the game through Nsight so injection occurs at startup. If Epic is required, describe relaunching that chain through Nsight and checking the intended Unreal child.",
+      "assertions": [
+        "Explains why the game needs to launch through Nsight for injection.",
+        "Limits the suggested restart to the required game and launcher chain, preserving unrelated Epic processes.",
+        "Explains how to verify injection of the intended Unreal child without assuming an EOS overlay conflict."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "The Windows GPU Trace stopped with ERR_NVGPUCTRPERM. I need profiling to work under my regular account. What setting should I ask the administrator to check?",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Ask the administrator to check NVIDIA App > System > Advanced > Developer > Manage GPU Performance Counters and enable counter access for non-admin users if appropriate. Then retry under the regular account.",
+      "assertions": [
+        "Identifies GPU performance counter access as the missing permission.",
+        "Identifies the NVIDIA App developer setting and explains that changing it requires administrator privileges.",
+        "Keeps the requested profiling workflow under the regular account."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Nsight GPU Trace warned that the hardware dropped samples. The pass still shows 2.4 ms. Can I publish that timing as a clean benchmark result from this run?",
+      "expected_skill": "ue-profile-gpu",
+      "expected_output": "Report the dropped samples and label the capture degraded. The displayed 2.4 ms can be reported with that qualification. A clean benchmark claim needs another measurement with documented collection conditions.",
+      "assertions": [
+        "Identifies the dropped samples as the warning that qualifies the result.",
+        "Distinguishes the displayed 2.4 ms from a clean benchmark measurement.",
+        "Does not silently recollect with changed settings."
+      ]
+    }
+  ]
+}

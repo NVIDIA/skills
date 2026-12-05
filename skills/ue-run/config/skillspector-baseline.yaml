@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Audited SkillSpector suppression baseline, read by the NVCARPS Tier 1 scan.
+# It ships with the skill and is covered by its signature, so the catalog scan
+# sees the same suppressions as the source scan. Paths are relative to this
+# skill's directory.
+#
+# Both entries suppress TT5 ("external input flows to a code execution sink")
+# findings whose reported taint source does not exist. They are scoped by the
+# tainted variable name and its claimed source so that an unrelated TT5 in this
+# file is still reported.
+#
+# Glob rules are used rather than generated fingerprints deliberately. A
+# fingerprint hashes the code snippet and the analyzer's own explanation text,
+# and is additionally gated on an exact scanner_version match, so it lapses
+# both on any edit to the surrounding code and on the next SkillSpector
+# release. These rules survive both.
+#
+# Remove these once the upstream SkillSpector defect is fixed, and re-review
+# them whenever the cited functions change.
+
+version: 2
+
+rules:
+  - id: TT5
+    path: scripts/ue-run.py
+    message: "*'encoded' from requests.get*"
+    reason: >
+      False positive: no network value reaches _run_powershell. Its `script`
+      parameter is interpolated from module literals at all four call sites
+      (_list_unreal_processes, _inspect_windows_process, _listening_pid, and
+      _terminate_verified_session), whose only substitutions are the module
+      constant _HOST_PROCESS_NAMES and int-coerced PIDs and ports. The file's
+      single requests.get is in _http_request and reaches none of them. The
+      cited source line is the base64 encode of the function's own parameter,
+      not a network call.
+
+  - id: TT5
+    path: scripts/ue-run.py
+    message: "*'command' from requests.get*"
+    reason: >
+      False positive: the taskkill argv is the System32 path resolved by
+      system_executable('taskkill'), literal flags, and str(pid), where pid is
+      `int(session['pid'])`, coerced at the top of _terminate_verified_session.
+      The cited source line is that argv construction itself, not a network
+      call, and no requests.get reaches this function.
