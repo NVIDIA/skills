@@ -711,6 +711,21 @@ class _AIClient:
                     f"`{skill.name}`; metadata cannot be auto-generated. "
                     f"Please set this field manually or update the skill."
                 )
+            # Checked here, per skill, so a bad value takes the same recovery
+            # path as any other failed enrichment. Otherwise it only fails
+            # the schema check of the whole document, which stops the run.
+            allowed = set(taxonomy[f]["values"])
+            if taxonomy[f]["kind"] == "multi-csv":
+                values = obj[f].split(",")
+            else:
+                values = [obj[f]]
+            invalid = [v for v in values if v not in allowed]
+            if invalid:
+                raise EnrichmentError(
+                    f"AI returned {obj[f]!r} for `{f}` on skill "
+                    f"`{skill.name}`; not in the controlled vocabulary: "
+                    f"{', '.join(repr(v) for v in invalid)}"
+                )
         return obj
 
 

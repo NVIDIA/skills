@@ -26,6 +26,9 @@ Properties under test:
      summary line naming the skills that produced no entry.
   6. Product declarations are validated and take precedence over carried
      metadata and AI amendments, including when an enum spelling changes.
+  7. An enrichment response holding a value outside the controlled
+     vocabulary is rejected per skill, like any other failed enrichment,
+     instead of reaching the document and failing its schema validation.
 
 Run:
     python3 .github/scripts/marketplace/test_generate_skill_metadata.py
@@ -39,6 +42,7 @@ import importlib.util
 import io
 import json
 import sys
+import types
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -1644,6 +1648,87 @@ def check_product_declarations(gen, validator, taxonomy, baseline, prior, skill,
                     rc == 1 and "product_primary" in err.getvalue())
 
 
+def check_enrichment_vocabulary(gen, validator, taxonomy, baseline, prior, skill, r):
+    """Values the model returns must come from the controlled vocabulary.
+
+    Drives the real client against a stub transport in place of `requests`,
+    which answers with the reference entry's values plus any overrides.
+    """
+    overrides: dict = {}
+
+    class Response:
+        status_code = 200
+
+        def __init__(self, answer: dict) -> None:
+            self.payload = {"choices": [{"message": {"content": json.dumps(answer)}}]}
+            self.text = json.dumps(self.payload)
+
+        def json(self):
+            return self.payload
+
+    def post(_url, **kwargs):
+        user = json.loads(kwargs["json"]["messages"][1]["content"])
+        answer = {f: prior["metadata"][f] for f in user["requested_fields"]}
+        answer.update({f: v for f, v in overrides.items() if f in answer})
+        return Response(answer)
+
+    error = type("RequestError", (Exception,), {})
+    stub = types.SimpleNamespace(
+        post=post, Timeout=error, ConnectionError=error, RequestException=error
+    )
+    client = gen._AIClient()
+    client.api_key, client.model = "test-key", "test-model"
+    original = sys.modules.get("requests")
+    sys.modules["requests"] = stub
+    try:
+        r.check("vocabulary: valid response accepted",
+                client(skill, None, list(gen.MVP_FIELDS), taxonomy))
+        audience = taxonomy["audience"]["values"][:2]
+        spaced = ", ".join(audience)
+        for label, bad in {
+            "space after a comma": {"audience": spaced},
+            "empty item": {"audience": audience[0] + ","},
+            "invented multi-csv value": {"discovery.activity_tags": "not_a_real_tag"},
+            "invented single value": {"product.primary": "Not A Real Product"},
+        }.items():
+            overrides.clear()
+            overrides.update(bad)
+            try:
+                client(skill, None, list(gen.MVP_FIELDS), taxonomy)
+                err = ""
+            except gen.EnrichmentError as exc:
+                err = str(exc)
+            r.check(f"vocabulary: {label} rejected", next(iter(bad)) in err, f"err={err!r}")
+
+        # Amendment of a complete entry: a bad answer keeps the existing values.
+        overrides.clear()
+        overrides["audience"] = spaced
+        changed = gen.Skill(prior["path"], prior["name"], prior["description"] + " Updated.", {})
+        warnings: list[str] = []
+        notices: list[str] = []
+        entry = gen.build_skill_entry(changed, {}, baseline, {}, validator, taxonomy,
+                                      client, warnings, notices, is_materially_changed=True)
+        r.check("vocabulary: bad amendment keeps existing values",
+                entry and entry["metadata"] == prior["metadata"]
+                and validator.is_valid({"skills": [entry]}))
+        r.check("vocabulary: bad amendment retained, not omitted",
+                len(notices) == 1 and warnings == [], f"notices={notices} warnings={warnings}")
+
+        # A new skill with a bad answer is omitted and the field is named.
+        new_skill = gen.Skill("skills/zzz-vocabulary-fixture", "zzz-vocabulary-fixture",
+                              "fixture for an out-of-vocabulary enrichment", {})
+        warnings, notices = [], []
+        entry = gen.build_skill_entry(new_skill, {}, baseline, {}, validator, taxonomy,
+                                      client, warnings, notices)
+        r.check("vocabulary: bad fill omits the new skill and says why",
+                entry is None and len(warnings) == 1 and "audience" in warnings[0],
+                f"warnings={warnings}")
+    finally:
+        if original is None:
+            sys.modules.pop("requests", None)
+        else:
+            sys.modules["requests"] = original
+
 def main() -> int:
     gen = load_generator()
     schema = gen.load_json(gen.SCHEMA_PATH)
@@ -1847,6 +1932,7 @@ def main() -> int:
     )
 
     check_product_declarations(gen, validator, taxonomy, baseline, prior, skill, r)
+    check_enrichment_vocabulary(gen, validator, taxonomy, baseline, prior, skill, r)
     check_plugin_rollup(gen, taxonomy, validator, r)
     check_plugin_discovery(gen, taxonomy, validator, r)
     check_plugin_never_blocks_main(gen, r)
