@@ -1009,6 +1009,54 @@
       }
     },
     {
+      "path": "skills/cuphoton-align-fits",
+      "name": "cuphoton-align-fits",
+      "description": "Reproject FITS exposures onto a chosen reference image with cuPhoton xRep. Use for matching celestial WCS grids, preserving mask bits during resampling, or checking alignment before comparing images.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "scientific-visualization",
+        "audience": "research_academic,research_non_academic,hpc_developer,application_developer,data_scientist",
+        "discovery.activity_tags": "transform,convert,validate,compare,inspect"
+      }
+    },
+    {
+      "path": "skills/cuphoton-measure-signal-delay",
+      "name": "cuphoton-measure-signal-delay",
+      "description": "Measure the signed sample delay between two sensor recordings on a shared time grid with cuPhoton xBeam. Use when a user wants to know which channel lags, whether gaps obscure the peak, or whether the delay changes during a recording. Includes a noise control that tests whether a narrow search can be trusted.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "data-science",
+        "audience": "data_scientist,hpc_developer,application_developer,research_academic,simulation_engineer",
+        "discovery.activity_tags": "measure,compare,validate,test,inspect"
+      }
+    },
+    {
+      "path": "skills/cuphoton-propagate-uncertainty",
+      "name": "cuphoton-propagate-uncertainty",
+      "description": "Compute error bars from cuPhoton by carrying variance planes through alignment, subtraction and measurement, correcting for correlated noise, and reading the transient chain's error budget. Use when a user asks for a flux or position error, a correlation factor, what uq_valid or an _err_ column means, or whether error bars are right. Not for launching the chain or for generic statistics.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "data-science",
+        "audience": "research_academic,hpc_developer,application_developer,data_scientist",
+        "discovery.activity_tags": "measure,validate,assess,inspect,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/cuphoton-run-transient-chain",
+      "name": "cuphoton-run-transient-chain",
+      "description": "Run cuPhoton's transient detection chain on a FITS target and reference pair, from the adapter configuration and CPU input checks to the launch and the catalog. Use for difference-imaging candidates, the transient-chain example, selections files, and what catalog.parquet and summary.json hold. Not for a single read, reprojection alone, classifier training, or explaining the terms of an error bar.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "hpc_developer,research_academic,data_scientist,application_developer,developer",
+        "discovery.activity_tags": "configure,operate,validate,orchestrate,inspect"
+      }
+    },
+    {
       "path": "skills/cute-dsl-deprecation-migration",
       "name": "cute-dsl-deprecation-migration",
       "description": "Use the CUTLASS CuTe DSL deprecation list when upgrading, migrating, or changing CuTe DSL code across versions. Applies to functions and APIs implemented under cutlass/python/CuTeDSL/cutlass/ and Python code using imports provided by the nvidia-cutlass-dsl PyPI distribution.",

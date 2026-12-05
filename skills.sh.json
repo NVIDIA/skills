@@ -286,6 +286,8 @@
         "codonfm-setup",
         "complexa-target",
         "cuml",
+        "cuphoton-measure-signal-delay",
+        "cuphoton-propagate-uncertainty",
         "kumo-custom-populations",
         "kumo-data-science",
         "kumo-graph-visualization",
@@ -297,6 +299,13 @@
         "parabricks",
         "sdm-tabular-prediction",
         "tao-mine-nearest-neighbors"
+      ]
+    },
+    {
+      "title": "Scientific Visualization",
+      "description": "Visualize, inspect, and communicate scientific and engineering data, simulations, models, and computational results.",
+      "skills": [
+        "cuphoton-align-fits"
       ]
     },
     {
@@ -477,6 +486,7 @@
         "cudnn-install",
         "cuequivariance-jax",
         "cuequivariance-torch",
+        "cuphoton-run-transient-chain",
         "cute-dsl-deprecation-migration",
         "genomics-workflow-acceleration",
         "holoscan-module-lifecycle",
