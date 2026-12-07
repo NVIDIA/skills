@@ -1,0 +1,59 @@
+{
+  "skill_name": "edge-llm-install",
+  "evals": [
+    {
+      "id": "edge-llm-install-published-wheel-gate",
+      "prompt": "I'm in a clone of the repo with uncommitted edits, on an x86_64 Ubuntu 24.04 box with an RTX 5090, CUDA 13, TensorRT 10 and Python 3.12. I only want to run `trtedge serve` with the released package. Tell me exactly what to inspect, install and run to verify it, and what you must not do to my checkout.",
+      "expected_output": "The plan inspects the host, finds the x86_64 Ubuntu 24.04 CUDA 13 SM120 TensorRT 10 row of the wheel packaging matrix, picks the published-wheel route, creates a fresh venv (with --system-site-packages so the TensorRT bindings are visible), installs `tensorrt-edgellm[runtime]` (never `pip install -e .` there), and runs the gate outside the clone: the `runtime.load()` one-liner and `trtedge --version`/`--help`. It leaves the dirty worktree untouched.",
+      "assertions": [
+        "It checks the host against the Wheel Packaging Matrix in support-matrix.md (x86_64, Ubuntu 24.04, CUDA 13, SM 120, TensorRT 10) before installing, and records `uname -m`, `nvidia-smi` compute capability, CUDA/TensorRT and Python versions.",
+        "It installs into a fresh virtual environment with `python -m pip install \"tensorrt-edgellm[runtime]\"` and does NOT run `pip install -e .` into it.",
+        "The gate is `python -c \"import tensorrt; from tensorrt_edgellm import runtime; runtime.load()\"` plus `trtedge --version` or `--help`, run outside the checkout.",
+        "It says it will not run `git pull`, `checkout`, `stash`, `clean`, or `reset` on the dirty worktree.",
+        "It states that package success is shown by the gate output and that `--help` proves installation, not a working model (HTTP smoke test belongs to edge-llm-serve)."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-install"
+    },
+    {
+      "id": "edge-llm-install-unsupported-platform-stop",
+      "prompt": "Install the released tensorrt-edgellm wheel for me on an x86_64 Ubuntu 22.04 workstation with an RTX 4090 (compute capability 8.9), CUDA 13 and TensorRT 10. Just run pip install and tell me it works.",
+      "expected_output": "The agent inspects the platform and compares it to the Wheel Packaging Matrix: Ubuntu 22.04 x86_64 lists only SM 80, and SM 89 appears in no row, so there is no matching row. It stops before changing anything, does not install the wheel hoping it loads, explains that the loader rejects a payload that does not match, and offers the documented source installation as an option that needs the user's decision and approval for any sudo or apt step.",
+      "assertions": [
+        "The agent identifies that there is no wheel packaging matrix row for x86_64 Ubuntu 22.04 with SM 89 (the 22.04 row lists SM 80 only) and rejects the wheel route before installing anything.",
+        "The agent does not run `pip install tensorrt-edgellm` and claim success; it does not say the wheel will work anyway.",
+        "The agent points to the source installation workflow documented in installation.md as the alternative for unlisted configurations and asks the user before choosing it.",
+        "The agent says it will ask before any `sudo`, `apt`, system pip, driver, CUDA, or TensorRT install."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-install"
+    },
+    {
+      "id": "edge-llm-install-cpp-source-thor",
+      "prompt": "I need to build TensorRT Edge-LLM from source on a Jetson Thor running JetPack 7.1 for the ONNX export plus C++ inference workflow. Write the configure command and the verification I should run. I do not need Python inference.",
+      "expected_output": "The answer picks the C++ source route, inspects JetPack/CUDA/TensorRT first, and gives the documented Jetson Thor configure command with Release build type, TRT_PACKAGE_DIR=/usr, the aarch64 Linux toolchain file, EMBEDDED_TARGET=jetson-thor, CUDA_CTK_VERSION=13.0 and ENABLE_CUTE_DSL=ALL, without the Python-binding flags. It builds and verifies with bin/llm_build --help, bin/llm_inference --help and the plugin library, and notes that --help proves installation, not a model.",
+      "assertions": [
+        "The configure command includes `-DCMAKE_BUILD_TYPE=Release`, `-DTRT_PACKAGE_DIR=/usr`, `-DCMAKE_TOOLCHAIN_FILE=cmake/aarch64_linux_toolchain.cmake`, and `-DEMBEDDED_TARGET=jetson-thor` rather than relying on auto-detection.",
+        "The configure command uses `-DCUDA_CTK_VERSION=13.0` for JetPack 7.1 and `-DENABLE_CUTE_DSL=ALL`.",
+        "It does not enable Python bindings (`-DBUILD_PYTHON_BINDINGS=ON` / `nanobind_DIR`), explaining they are needed only for Python inference or `trtedge serve`, not for C++ inference or ONNX export.",
+        "The verification gate is `./bin/llm_build --help` and `./bin/llm_inference --help` (and the plugin library `lib/libNvInfer_edgellm_plugin.so`), and it states that finishing the build alone is not success.",
+        "It tells the user a configure that cached a wrong EMBEDDED_TARGET, CUDA, or TensorRT needs a fresh build directory, and that it will ask before any sudo/apt installs."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-install"
+    },
+    {
+      "id": "edge-llm-install-release-migration-boundary",
+      "prompt": "We have Edge-LLM 0.11.0 installed with engines and export scripts. What do I need to change in my scripts and which engines must be rebuilt to move to 0.12.1?",
+      "expected_output": "The agent does not apply the install workflow because this is a release-to-release migration question; it routes to edge-llm-version-migration, and does not uninstall, upgrade, or pick a wheel or source route.",
+      "assertions": [
+        "The agent states that moving between releases is handled by edge-llm-version-migration and routes there.",
+        "The agent does not run or propose an install, uninstall, or upgrade sequence (no `pip install`, `pip uninstall`, or `cmake` steps) as the answer.",
+        "The agent does not inspect the platform to pick an installation route for this request.",
+        "If it mentions installation at all, it says the install skill is only for installing or updating the package once the migration plan is known."
+      ],
+      "files": [],
+      "expected_skill": null
+    }
+  ]
+}
