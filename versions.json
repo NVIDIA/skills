@@ -1206,6 +1206,41 @@
       "last_modified": "2026-05-29"
     },
     {
+      "name": "edge-llm-benchmark-accuracy",
+      "path": "skills/edge-llm-benchmark-accuracy",
+      "content_digest": "sha256:56659352aa56f54b6a90795fe694a8a8c83aa0b62d41b07389c94de56cff8546",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-benchmark-performance",
+      "path": "skills/edge-llm-benchmark-performance",
+      "content_digest": "sha256:3af7d560dc9c69a36ccaa261dc13a46574ad7a2c9ac7d26dbc2f5eec65fc54fa",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-convert-model",
+      "path": "skills/edge-llm-convert-model",
+      "content_digest": "sha256:6bed488f969fcf4e95e08f1e95b6acd738ef5228d26de70414118bbda7d370d7",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-install",
+      "path": "skills/edge-llm-install",
+      "content_digest": "sha256:ed26cc17aff9b4c728c10b0bb7a9696e89090e747fa9da0ab43b31e63954f225",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-serve",
+      "path": "skills/edge-llm-serve",
+      "content_digest": "sha256:1e2c7087d86de865f1e49df3335a3d6793ce26679796f65032df3acafaa467db",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
       "name": "ethos-explore",
       "path": "skills/ethos-explore",
       "content_digest": "sha256:6349e545dcfc8b430e2a1e0cff7069ecc52615d1262b7ae3728a1c7d0b8a0da2",
@@ -2436,6 +2471,13 @@
       "content_digest": "sha256:77edfbd79ed6e357a4236fcff3976cdebe492bbe57227389d224078e46f8ffd3",
       "last_commit": "4fb25bc7003f5e5fb4f539ddbd68ff54828409e8",
       "last_modified": "2026-11-20"
+    },
+    {
+      "name": "nv-monai-autoresearch",
+      "path": "skills/nv-monai-autoresearch",
+      "content_digest": "sha256:476440e6933ba806b3154cba987ab6bc1506cd643952b7eb4dc714060c5b47dc",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nv-reason-ct",

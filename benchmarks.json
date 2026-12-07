@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 521,
-  "result_row_count": 4874,
+  "skill_count": 527,
+  "result_row_count": 4929,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -3611,6 +3611,111 @@
       "component": "Earth2Studio",
       "has_results": true,
       "average_uplift_pct": 1.1
+    },
+    {
+      "skill": "edge-llm-benchmark-accuracy",
+      "evaluation_date": "2026-11-25",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:670a633d0bf15246b801c92280edf0e453b32b96bf60ea8897784402d9b55293",
+      "validation_status": "passed",
+      "tasks": 4,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "has_results": true,
+      "average_uplift_pct": 28.2
+    },
+    {
+      "skill": "edge-llm-benchmark-performance",
+      "evaluation_date": "2026-11-25",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:0ce54dcf392d2b642d348ad59c838167eeb991c109cf0b2ffc308ded1678dbf3",
+      "validation_status": "passed",
+      "tasks": 4,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "has_results": true,
+      "average_uplift_pct": 21.87
+    },
+    {
+      "skill": "edge-llm-convert-model",
+      "evaluation_date": "2026-11-25",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:10669c636ef4c8ec29aa9f5c86127c68fe73e76dae86173170e19af7312b6c4c",
+      "validation_status": "passed",
+      "tasks": 4,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "has_results": true,
+      "average_uplift_pct": 31.82
+    },
+    {
+      "skill": "edge-llm-install",
+      "evaluation_date": "2026-11-25",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:6379307f83bd6a97e659807863464b625eae93b6b39a1ea57ece45d176aba8ff",
+      "validation_status": "passed",
+      "tasks": 4,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "has_results": true,
+      "average_uplift_pct": 12.92
+    },
+    {
+      "skill": "edge-llm-serve",
+      "evaluation_date": "2026-11-25",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:7bac5175746a9511214724970d8ef06038a5420e63bad0acd355e961de74378b",
+      "validation_status": "passed",
+      "tasks": 4,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "has_results": true,
+      "average_uplift_pct": 37.17
     },
     {
       "skill": "ethos-explore",
@@ -7289,6 +7394,26 @@
       "component": "Medical AI Skills",
       "has_results": true,
       "average_uplift_pct": 48.9
+    },
+    {
+      "skill": "nv-monai-autoresearch",
+      "evaluation_date": "2026-12-05",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:09f4cf8c4007172a5d80be1b2be449dd58cb53ed812787cb0d7b8d775f638c98",
+      "validation_status": "passed",
+      "tasks": 8,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "nv-monai-autoresearch",
+      "component": "Medical AI Skills",
+      "has_results": true,
+      "average_uplift_pct": 19.33
     },
     {
       "skill": "nv-reason-ct",
@@ -25353,6 +25478,456 @@
       "uplift_pct": -3.0
     },
     {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
+      "uplift_pct": -25.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 30.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": 50.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 90.0,
+      "uplift_pct": 36.7
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 78.3,
+      "uplift_pct": 52.5
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-accuracy",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 66.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 62.5,
+      "uplift_pct": -25.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 50.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 77.5,
+      "uplift_pct": 56.2
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 49.4,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 89.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-benchmark-performance",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 66.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": -12.5
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 70.0
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 76.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 85.0,
+      "uplift_pct": 71.7
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.5,
+      "uplift_pct": 41.7
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 86.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-convert-model",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 51.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 95.0,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 81.3,
+      "uplift_pct": 32.5
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 40.6,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 76.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-install",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 57.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 75.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 55.0
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": 50.0
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 75.0,
+      "uplift_pct": 68.7
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 68.1,
+      "uplift_pct": 49.3
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 78.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "edge-llm-serve",
+      "component": "TensorRT Edge-LLM",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.5,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "ethos-explore",
       "component": "ETHOS.md",
       "dimension": "Security",
@@ -40065,6 +40640,51 @@
       "num": null,
       "agent": "codex",
       "score_pct": 75.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nv-monai-autoresearch",
+      "component": "Medical AI Skills",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 6.2
+    },
+    {
+      "catalog_dir": "nv-monai-autoresearch",
+      "component": "Medical AI Skills",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.5,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "nv-monai-autoresearch",
+      "component": "Medical AI Skills",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nv-monai-autoresearch",
+      "component": "Medical AI Skills",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 66.7,
+      "uplift_pct": 31.8
+    },
+    {
+      "catalog_dir": "nv-monai-autoresearch",
+      "component": "Medical AI Skills",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.6,
       "uplift_pct": null
     },
     {

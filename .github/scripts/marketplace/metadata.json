@@ -2065,6 +2065,66 @@
       }
     },
     {
+      "path": "skills/edge-llm-benchmark-accuracy",
+      "name": "edge-llm-benchmark-accuracy",
+      "description": "Measure dataset accuracy (MMLU and other NeMo Evaluator benchmarks) of a TensorRT Edge-LLM deployment through its OpenAI-compatible chat endpoint with NeMo Evaluator. Use for \"benchmark accuracy\", \"run MMLU/GSM8K/IFEval on this checkpoint\", comparing a quantization, speculative-decoding, or engine-profile change against a baseline score, or gating a change on a minimum score. Do not use to launch a server only (edge-llm-serve), to measure latency or throughput (edge-llm-benchmark-performance), or to locate which layer diverges after a mismatch (edge-llm-few-layer-test, edge-llm-accuracy-debugging).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,developer,platform_engineer",
+        "discovery.activity_tags": "benchmark,evaluate,validate,measure,compare"
+      }
+    },
+    {
+      "path": "skills/edge-llm-benchmark-performance",
+      "name": "edge-llm-benchmark-performance",
+      "description": "Benchmark TensorRT Edge-LLM serving performance (TTFT, inter-token latency, request latency, output throughput, concurrency scaling) through the OpenAI-compatible server with AIPerf. Use for \"benchmark performance\", \"measure TTFT/ITL/tokens per second\", prefill or decode sweeps over input and output lengths, in-flight-batching concurrency scaling, or comparing two deployments (quantization, speculative decoding, engine profile, another runtime). Do not use to launch a server only (edge-llm-serve), to score dataset accuracy (edge-llm-benchmark-accuracy), or to profile kernels.",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ai_engineer,ml_engineer,application_developer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "benchmark,measure,compare,scale,validate"
+      }
+    },
+    {
+      "path": "skills/edge-llm-convert-model",
+      "name": "edge-llm-convert-model",
+      "description": "Convert and run one supported Hugging Face checkpoint with TensorRT Edge-LLM. Use for quantization, checkpoint-to-ONNX export, `llm_build`/`visual_build`/`audio_build`, C++ `llm_inference`, the experimental checkpoint-direct `trtedge build`, engine profile sizing, or copying ONNX artifacts to an Edge target. Do not use for HTTP serving (edge-llm-serve), implementing a new architecture (edge-llm-add-model), installation (edge-llm-install), or accuracy triage (edge-llm-few-layer-test).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,application_developer,platform_engineer,developer",
+        "discovery.activity_tags": "convert,inference,optimize,deploy,profile"
+      }
+    },
+    {
+      "path": "skills/edge-llm-install",
+      "name": "edge-llm-install",
+      "description": "Select, install, verify, update, or remove TensorRT Edge-LLM, and install this repository's agent skills into Claude Code or Codex. Inspects revision, CPU architecture, GPU or SoC, JetPack/DriveOS, CUDA, TensorRT, and Python, rejects unsupported combinations before changing anything, then picks exactly one route - published wheel, local wheel, C++ source for the ONNX workflow, or Python source for the experimental checkpoint-direct builder and server - and proves it with a per-route gate. Use when asked to install, set up, build from source, cross-compile, pip install tensorrt-edgellm, upgrade the installed package or build in place, uninstall, fix a CMake or wheel-load failure, or install, update, or remove the edge-llm skills. Do not use for running a model (use edge-llm-serve or edge-llm-convert-model), writing or selecting tests (edge-llm-e2e-test, edge-llm-cpp-test), accuracy debugging (edge-llm-few-layer-test, edge-llm-accuracy-debugging), or release-to-release migration (edge-llm-version-migration).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "developer,ai_engineer,ml_engineer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "get_started,configure,deploy,validate,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/edge-llm-serve",
+      "name": "edge-llm-serve",
+      "description": "Launch and verify TensorRT Edge-LLM's experimental OpenAI-compatible server for one Hugging Face checkpoint or local checkpoint. Use for `trtedge serve`, OpenAI API requests, server sizing, streaming, tools, media, batching, speculative decoding, or a server startup failure. Do not use for ONNX export or C++ inference (edge-llm-convert-model), installation (edge-llm-install), or adding architecture support (edge-llm-add-model).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ai_engineer,ml_engineer,application_developer,developer,devops_engineer",
+        "discovery.activity_tags": "deploy,inference,validate,troubleshoot,configure"
+      }
+    },
+    {
       "path": "skills/ethos-explore",
       "name": "ethos-explore",
       "description": "Captures what an AI agent is supposed to do — its purpose, boundaries, and success criteria — as a durable snapshot for anyone building, evaluating, reviewing, or changing it. Explores the user's codebase and docs first, then asks one intent question at a time for what source cannot supply. Hands its answers to ethos-write, which writes ethos.md. Use over generic brainstorming when the goal is an agent's ethos.md.",
@@ -4174,6 +4234,18 @@
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
         "discovery.activity_tags": "fine_tune,train,evaluate,validate"
+      }
+    },
+    {
+      "path": "skills/nv-monai-autoresearch",
+      "name": "nv-monai-autoresearch",
+      "description": "Supplies the operating contract, record templates, and helper scripts for NV-MONAI-Autoresearch medical-imaging research; the host agent itself plans, runs, and diagnoses the experiments. Each helper does one step - initialize a challenge folder, check and seal its records, export the skill, or serve an optional read-only localhost browser. Not for clinical decisions or standalone model inference.",
+      "metadata": {
+        "product.primary": "MONAI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "research_academic,research_non_academic,ml_engineer,ai_engineer,data_scientist",
+        "discovery.activity_tags": "orchestrate,get_started,validate,evaluate,inspect"
       }
     },
     {
