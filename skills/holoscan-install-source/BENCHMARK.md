@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `holoscan-install-source`
-- Evaluation date: 2026-10-15
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
-- Tasks: 6 evaluation tasks (5 positive, 1 negative)
-- Dataset digest: `sha256:8a153da53159948d77200bc314d7c3d7e7dba6b6df680fcd0eb31f5109fdb051` (skill-evaluator-dataset-snapshot/1)
+- Validation status: `passed`
+- Evaluation date: 2026-12-07
+- Evaluator version: `1.6.15`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Tasks: 10 evaluation tasks (9 positive, 1 negative)
+- Dataset digest: `sha256:8a8abe8ed60ecf22ceef09d3f8d7ae9114ed877459a04aeb31672bdd28fea391` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261207_153927_3435_c008cf79d61c`
+- Source digest: `sha256:f2be91952f03c67527b179f43c763f72e239b395f2167a3aedc9f889434e626f` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| holoscan-install-source | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-install-source | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-install-source | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-install-source | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| holoscan-install-source | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `holoscan-install-source`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 97.7% — baseline ran, but no comparable score was available; uplift unavailable | 97.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 66.7% → 100.0% (+33.3 points) | 83.3% → 100.0% (+16.7 points) |
-| Correctness | 83.3% → 100.0% (+16.7 points) | 100.0% → 96.7% (-3.3 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 65.8% → 90.0% (+24.2 points) | 78.3% → 95.0% (+16.7 points) |
-| Efficiency | 98.5% — baseline ran, but no comparable score was available; uplift unavailable | 98.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 98.6% — baseline ran, but no comparable score was available; uplift unavailable | 84.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 88.0% → 100.0% (+12.0 points) | 78.0% → 94.0% (+16.0 points) |
+| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 42.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 76.0% → 95.0% (+19.0 points) | 77.5% → 90.8% (+13.3 points) |
+| Efficiency | 98.1% — baseline ran, but no comparable score was available; uplift unavailable | 96.3% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -48,37 +66,56 @@ Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 96.2% → 96.2% (±0.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 93.4% → 92.6% (-0.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+
 ## Token Usage
 
 Actual Tier 3 execution usage is reported for every observed agent/case pair and both conditions.
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 477,734 | 1,539,621 | -1,061,887 | -68.97% | skill 6/6; base 6/6 |
-| claude-code | holoscan-install-source-5x-001 | 62,817 | 426,384 | -363,567 | -85.27% | skill 1/1; base 1/1 |
-| claude-code | holoscan-install-source-5x-002 | 62,766 | 184,777 | -122,011 | -66.03% | skill 1/1; base 1/1 |
-| claude-code | holoscan-install-source-5x-003 | 62,846 | 186,712 | -123,866 | -66.34% | skill 1/1; base 1/1 |
-| claude-code | holoscan-install-source-5x-004 | 162,349 | 431,392 | -269,043 | -62.37% | skill 1/1; base 1/1 |
-| claude-code | holoscan-install-source-5x-005 | 63,402 | 154,090 | -90,688 | -58.85% | skill 1/1; base 1/1 |
-| claude-code | holoscan-install-source-5x-006 | 63,554 | 156,266 | -92,712 | -59.33% | skill 1/1; base 1/1 |
-| codex | All cases | 238,954 | 383,825 | -144,871 | -37.74% | skill 6/6; base 6/6 |
-| codex | holoscan-install-source-5x-001 | 29,589 | 13,979 | +15,610 | +111.67% | skill 1/1; base 1/1 |
-| codex | holoscan-install-source-5x-002 | 28,973 | 13,816 | +15,157 | +109.71% | skill 1/1; base 1/1 |
-| codex | holoscan-install-source-5x-003 | 29,432 | 14,251 | +15,181 | +106.53% | skill 1/1; base 1/1 |
-| codex | holoscan-install-source-5x-004 | 92,332 | 313,651 | -221,319 | -70.56% | skill 1/1; base 1/1 |
-| codex | holoscan-install-source-5x-005 | 29,033 | 14,145 | +14,888 | +105.25% | skill 1/1; base 1/1 |
-| codex | holoscan-install-source-5x-006 | 29,595 | 13,983 | +15,612 | +111.65% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 716,688 | 1,923,446 | -1,206,758 | -62.74% | skill 12/12; base 12/12 |
+| claude-code | All cases | 792,854 | 1,746,684 | -953,830 | -54.61% | skill 10/10; base 10/10 |
+| claude-code | holoscan-install-source-5x-001 | 64,306 | 122,458 | -58,152 | -47.49% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-002 | 65,381 | 92,268 | -26,887 | -29.14% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-003 | 66,320 | 93,571 | -27,251 | -29.12% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-004 | 202,965 | 757,719 | -554,754 | -73.21% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-005 | 65,788 | 125,040 | -59,252 | -47.39% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-006 | 65,986 | 123,402 | -57,416 | -46.53% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-007 | 65,730 | 123,783 | -58,053 | -46.90% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-008 | 64,655 | 152,072 | -87,417 | -57.48% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-009 | 66,326 | 93,530 | -27,204 | -29.09% | skill 1/1; base 1/1 |
+| claude-code | holoscan-install-source-5x-010 | 65,397 | 62,841 | +2,556 | +4.07% | skill 1/1; base 1/1 |
+| codex | All cases | 254,498 | 182,357 | +72,141 | +39.56% | skill 10/10; base 10/10 |
+| codex | holoscan-install-source-5x-001 | 29,886 | 13,929 | +15,957 | +114.56% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-002 | 13,856 | 13,802 | +54 | +0.39% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-003 | 29,248 | 13,951 | +15,297 | +109.65% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-004 | 65,832 | 56,890 | +8,942 | +15.72% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-005 | 14,267 | 14,098 | +169 | +1.20% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-006 | 14,227 | 13,997 | +230 | +1.64% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-007 | 14,097 | 13,955 | +142 | +1.02% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-008 | 29,330 | 13,916 | +15,414 | +110.76% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-009 | 29,501 | 13,941 | +15,560 | +111.61% | skill 1/1; base 1/1 |
+| codex | holoscan-install-source-5x-010 | 14,254 | 13,878 | +376 | +2.71% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,047,352 | 1,929,041 | -881,689 | -45.71% | skill 20/20; base 20/20 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 7 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 8 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 6 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 10 task(s) |
 
 ## Findings and Observations
 
@@ -87,10 +124,10 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Instructions' (`team-skills/holoscan/holoscan-sdk/holoscan-install-source/SKILL.md`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`team-skills/holoscan/holoscan-sdk/holoscan-install-source/SKILL.md`)
+- **LOW** QUALITY/quality_discoverability: Description doesn't mention WHEN to use this skill (`team-skills/holoscan/holoscan-sdk/holoscan-install-source/SKILL.md`)
 - **LOW** QUALITY/quality_discoverability: No '## Purpose' section (`team-skills/holoscan/holoscan-sdk/holoscan-install-source/SKILL.md`)
 - **LOW** QUALITY/quality_reliability: No prerequisites/requirements documented (`team-skills/holoscan/holoscan-sdk/holoscan-install-source/SKILL.md`)
-- **LOW** QUALITY/quality_reliability: No limitations documented (`team-skills/holoscan/holoscan-sdk/holoscan-install-source/SKILL.md`)
-- 2 additional finding(s) are available in the full evaluation artifacts.
+- 3 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

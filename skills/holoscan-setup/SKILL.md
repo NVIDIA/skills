@@ -4,7 +4,7 @@ description: "Assess a host and choose a Holoscan SDK 5.x installation method us
 license: Apache-2.0
 metadata:
   author: "Holoscan Team <holoscan-team@nvidia.com>"
-  version: "2.0.0"
+  version: "2.1.0"
   github-url: "https://github.com/nvidia-holoscan/holoscan-sdk"
   tags:
     - holoscan
@@ -53,6 +53,12 @@ host cannot be routed to a nonexistent 5.x CUDA 12 package. ARM64 does not
 establish Tegra/iGPU support. Confirm hardware-specific support before offering
 installation on Jetson, IGX, DGX Spark, or Grace systems.
 
+SDK 5.1 expands the platform matrix to supported JetPack 7/IGX OS 2 and later
+systems using a single CUDA 13 stack for integrated and discrete GPUs. Check
+the exact device/BSP combination in that release's installation guide. For
+JetPack/IGX native packages, route to the L4T repository workflow; selecting
+CUDA APT Camera packages can omit SIPL/Argus backends.
+
 To check an already-pulled image, run the bundled helper from this skill's
 installation directory with the **full confirmed 5.x tag**, for example:
 
@@ -74,6 +80,21 @@ Present the relevant choices with separate publication and host-readiness status
 | Python wheels | Published `holoscan` metapackage or CUDA 13 component wheels in a venv |
 | Source | Explicit 5.x ref; build container and checkout-specific options |
 | Conda | Unavailable for 5.0; check the selected release's documentation for later 5.x support |
+
+For companion requests, keep the independently versioned module separate from
+Core/Vision/Visualization/Inference. Camera 1.1 wheels require Core 5.1; resolve
+the chosen Camera/Core versions together and preserve the requested SDK on a
+conflict. Route Python runtime use to `holoscan-install-wheel` and native Camera
+packages/source to the corresponding workflow. Select V4L2, SIPL, or Argus from
+the Camera platform/BSP matrix rather than from ARM64 alone.
+
+Multimedia is source-only C++ for SDK 5.1. Route a supplied compatible SDK
+**development installation** and selected Multimedia checkout directly to
+`holoscan-install-source`; do not reinstall the SDK or propose a Multimedia
+wheel merely to add the module. SDK wheels alone do not supply native headers
+and CMake development files. Confirm source/ref and image availability.
+The 5.1 development container includes Camera C++ V4L2 and Sensor Bridge,
+which does not imply Multimedia or SIPL/Argus is present.
 
 Recommend source when the requested Early Access binaries are unavailable.
 Recommend the development container for a ready-to-use environment when the

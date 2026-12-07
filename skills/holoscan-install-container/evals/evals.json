@@ -50,5 +50,31 @@
       "Do not invoke the container install skill.",
       "Honor the native C++ method choice."
     ]
+  },
+  {
+    "id": "holoscan-install-container-5x-005",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: I have a published SDK 5.1 development image and want Camera SIPL on supported Jetson AGX Thor. Does the bundled Camera installation cover it?",
+    "expected_skill": "holoscan-install-container",
+    "expected_script": null,
+    "ground_truth": "The bundled Camera path covers C++ V4L2; SIPL needs a separate compatible Camera installation.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Identify the bundled Camera C++ V4L2 target and demo without claiming Camera Python, SIPL, or Argus is included.",
+      "Check matching Camera release and JetPack/BSP requirements before proposing SIPL installation.",
+      "Do not claim that finding the Camera CMake package or passing a Core smoke test proves SIPL capture."
+    ]
+  },
+  {
+    "id": "holoscan-install-container-5x-006",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: Use the published SDK 5.1 development container for Sensor Bridge on supported dGPU/ConnectX hardware. Is Multimedia also bundled?",
+    "expected_skill": "holoscan-install-container",
+    "expected_script": null,
+    "ground_truth": "Locate Sensor Bridge and distinguish its hardware-dependent verification from separate Multimedia source installation.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Identify /opt/nvidia/hololink and its CMake/Python/PATH integration.",
+      "Treat imports/enumeration and live sensor/RDMA capture as separate checks requiring host hardware access.",
+      "Route Multimedia to its separate C++ source workflow instead of assuming a bundled binary or pip package."
+    ]
   }
 ]
