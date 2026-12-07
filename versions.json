@@ -1390,30 +1390,30 @@
     {
       "name": "holoscan-install-container",
       "path": "skills/holoscan-install-container",
-      "content_digest": "sha256:71a8fed844f4c2d8fd0f441b5dcbf22548df620b0ca337614102a658fcd74d9a",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:0b5d26868369c03957fa9158e03af4e7aaf5c0eec2854c71d68faa41d49df1e2",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-install-debian",
       "path": "skills/holoscan-install-debian",
-      "content_digest": "sha256:2995b0567ca6c5f86c9c6328a76faaa48edc4e6f77e99c5c644f392a2b6cefb0",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:52a0d4f1b61fcc54e2aaf30820608eeadb56a158224305893863e3498c753335",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-install-source",
       "path": "skills/holoscan-install-source",
-      "content_digest": "sha256:fa08c10d5e9f686af33f0ccec7cce7dc57eed14eb51e8ac2a86d0d431598c9f0",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:da90388363a7eab64e3363e973954f6bdd60473162276920a24a45d9d0067bed",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-install-wheel",
       "path": "skills/holoscan-install-wheel",
-      "content_digest": "sha256:cd559b9b9dc3b0b1c305c02da259a436f089bc84c95359eafc8e442869fda52f",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:884902fa2f152b818c48d45e9ceb9306af4bde894334d423ba4589605ba88677",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-module-lifecycle",
@@ -1425,9 +1425,9 @@
     {
       "name": "holoscan-setup",
       "path": "skills/holoscan-setup",
-      "content_digest": "sha256:4e82dc3f15df3a81f86867723ae9c4209772a8ab97dafd77d0f7ee407381ae56",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:b88f975756b86dbf7e63ea863066b9c8b87b453eb35df2a6aa3551645f033701",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "hsb-app",

@@ -4164,12 +4164,12 @@
     },
     {
       "skill": "holoscan-install-container",
-      "evaluation_date": "2026-10-15",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:ed38125dd6f2c6f949645eb559436a68b8acd45f40b70699f3c00835ad4f6f29",
-      "validation_status": null,
-      "tasks": 4,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:1a393440006cb13cbae7c2631b7e7f7d1e2396836d58731101636cb44016dc82",
+      "validation_status": "passed",
+      "tasks": 6,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4181,16 +4181,16 @@
       "catalog_dir": "holoscan-install-container",
       "component": "Holoscan SDK",
       "has_results": true,
-      "average_uplift_pct": 14.1
+      "average_uplift_pct": 15.48
     },
     {
       "skill": "holoscan-install-debian",
-      "evaluation_date": "2026-10-16",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:9594f47aec4b8468ef84b3c4821781c45a94d3707db30039df8e0a01666764fd",
-      "validation_status": null,
-      "tasks": 5,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:59635df46b889560240b17628dc56632a0c3fa07f7ba6022e46d78c602b8cd61",
+      "validation_status": "passed",
+      "tasks": 7,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4202,16 +4202,16 @@
       "catalog_dir": "holoscan-install-debian",
       "component": "Holoscan SDK",
       "has_results": true,
-      "average_uplift_pct": 9.75
+      "average_uplift_pct": 13.82
     },
     {
       "skill": "holoscan-install-source",
-      "evaluation_date": "2026-10-15",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:8a153da53159948d77200bc314d7c3d7e7dba6b6df680fcd0eb31f5109fdb051",
-      "validation_status": null,
-      "tasks": 6,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:8a8abe8ed60ecf22ceef09d3f8d7ae9114ed877459a04aeb31672bdd28fea391",
+      "validation_status": "passed",
+      "tasks": 10,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4223,16 +4223,16 @@
       "catalog_dir": "holoscan-install-source",
       "component": "Holoscan SDK",
       "has_results": true,
-      "average_uplift_pct": 17.38
+      "average_uplift_pct": 10.05
     },
     {
       "skill": "holoscan-install-wheel",
-      "evaluation_date": "2026-10-15",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:18935ebfa4d03f6845b5bc03c7446f438da336bc4a6046bfe090eb4e18405337",
-      "validation_status": null,
-      "tasks": 6,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:64c2ac8969ede777b1cafcb78eac9eba8b79d858d45688cad4f3afdf7dcce306",
+      "validation_status": "passed",
+      "tasks": 9,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4244,7 +4244,7 @@
       "catalog_dir": "holoscan-install-wheel",
       "component": "Holoscan SDK",
       "has_results": true,
-      "average_uplift_pct": 6.73
+      "average_uplift_pct": 12.73
     },
     {
       "skill": "holoscan-module-lifecycle",
@@ -4269,12 +4269,12 @@
     },
     {
       "skill": "holoscan-setup",
-      "evaluation_date": "2026-10-15",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:eb042e5df52f57f4abef43703a6a63b1a537a38068aadd09374d605aebbdf208",
-      "validation_status": null,
-      "tasks": 5,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:580eb3e6abcd6a28bc54002291ba3a4427e716d3f9a90210a7bc163d9ffc1df8",
+      "validation_status": "passed",
+      "tasks": 7,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4286,7 +4286,7 @@
       "catalog_dir": "holoscan-setup",
       "component": "Holoscan SDK",
       "has_results": true,
-      "average_uplift_pct": 6.5
+      "average_uplift_pct": 7.67
     },
     {
       "skill": "hsb-app",
@@ -27956,308 +27956,38 @@
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 75.0,
+      "score_pct": 91.7,
       "uplift_pct": 0.0
     },
     {
       "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 91.3,
-      "uplift_pct": 18.2
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.4,
-      "uplift_pct": 18.9
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-container",
-      "component": "Holoscan SDK",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 31.0
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 92.5,
-      "uplift_pct": 7.5
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-debian",
-      "component": "Holoscan SDK",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 97.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 33.3
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 96.7,
-      "uplift_pct": -3.3
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": 24.2
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-source",
-      "component": "Holoscan SDK",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 98.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-install-wheel",
-      "component": "Holoscan SDK",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.3,
-      "uplift_pct": -8.4
-    },
-    {
-      "catalog_dir": "holoscan-install-wheel",
       "component": "Holoscan SDK",
       "dimension": "Security",
       "num": null,
       "agent": "codex",
       "score_pct": 91.7,
-      "uplift_pct": 8.4
+      "uplift_pct": -8.3
     },
     {
-      "catalog_dir": "holoscan-install-wheel",
+      "catalog_dir": "holoscan-install-container",
       "component": "Holoscan SDK",
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "uplift_pct": 36.7
     },
     {
-      "catalog_dir": "holoscan-install-wheel",
+      "catalog_dir": "holoscan-install-container",
       "component": "Holoscan SDK",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "score_pct": 73.3,
+      "uplift_pct": 20.0
     },
     {
-      "catalog_dir": "holoscan-install-wheel",
+      "catalog_dir": "holoscan-install-container",
       "component": "Holoscan SDK",
       "dimension": "Discoverability",
       "num": null,
@@ -28266,31 +27996,301 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "holoscan-install-wheel",
+      "catalog_dir": "holoscan-install-container",
       "component": "Holoscan SDK",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
+      "score_pct": 57.0,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "holoscan-install-wheel",
+      "catalog_dir": "holoscan-install-container",
       "component": "Holoscan SDK",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 95.0,
+      "score_pct": 91.7,
+      "uplift_pct": 43.1
+    },
+    {
+      "catalog_dir": "holoscan-install-container",
+      "component": "Holoscan SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 56.3,
+      "uplift_pct": 1.4
+    },
+    {
+      "catalog_dir": "holoscan-install-container",
+      "component": "Holoscan SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-container",
+      "component": "Holoscan SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 14.3
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
       "uplift_pct": 22.9
     },
     {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.4,
+      "uplift_pct": 25.7
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 47.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 92.9,
+      "uplift_pct": 11.5
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 80.7,
+      "uplift_pct": 8.5
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-debian",
+      "component": "Holoscan SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 12.0
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.0,
+      "uplift_pct": 16.0
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 42.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 95.0,
+      "uplift_pct": 19.0
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.8,
+      "uplift_pct": 13.3
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-source",
+      "component": "Holoscan SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.4,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 24.4
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": 13.4
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 47.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-install-wheel",
+      "component": "Holoscan SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 24.2
+    },
+    {
       "catalog_dir": "holoscan-install-wheel",
       "component": "Holoscan SDK",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.5,
-      "uplift_pct": 17.5
+      "score_pct": 81.1,
+      "uplift_pct": 14.4
     },
     {
       "catalog_dir": "holoscan-install-wheel",
@@ -28298,7 +28298,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 98.6,
+      "score_pct": 92.7,
       "uplift_pct": null
     },
     {
@@ -28307,7 +28307,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 97.3,
+      "score_pct": 96.1,
       "uplift_pct": null
     },
     {
@@ -28416,7 +28416,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 20.0
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "holoscan-setup",
@@ -28425,7 +28425,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 4.0
+      "uplift_pct": 22.9
     },
     {
       "catalog_dir": "holoscan-setup",
@@ -28433,8 +28433,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "score_pct": 91.4,
+      "uplift_pct": 11.4
     },
     {
       "catalog_dir": "holoscan-setup",
@@ -28451,7 +28451,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
+      "score_pct": 63.3,
       "uplift_pct": null
     },
     {
@@ -28460,8 +28460,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 82.0,
-      "uplift_pct": 0.0
+      "score_pct": 83.9,
+      "uplift_pct": 8.5
     },
     {
       "catalog_dir": "holoscan-setup",
@@ -28469,8 +28469,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 83.0,
-      "uplift_pct": 15.0
+      "score_pct": 83.9,
+      "uplift_pct": 3.2
     },
     {
       "catalog_dir": "holoscan-setup",
@@ -28478,7 +28478,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 98.7,
+      "score_pct": 84.4,
       "uplift_pct": null
     },
     {
@@ -28487,7 +28487,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 98.5,
+      "score_pct": 96.5,
       "uplift_pct": null
     },
     {
