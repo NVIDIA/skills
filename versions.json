@@ -597,6 +597,13 @@
       "last_modified": "2026-12-04"
     },
     {
+      "name": "cuphoton-discover",
+      "path": "skills/cuphoton-discover",
+      "content_digest": "sha256:ce84dd4f935eb681a340f53cc1ff5586507f1c87eba49918b519473cb3d6e5f4",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
+    },
+    {
       "name": "cuphoton-measure-signal-delay",
       "path": "skills/cuphoton-measure-signal-delay",
       "content_digest": "sha256:5e70415f7de2fafbb5121050240f7a9030ca2a679d8749a3a1c6a9ab5a0c1a45",
@@ -609,6 +616,13 @@
       "content_digest": "sha256:6e1020513c2718e9e96e83a4e0e73f06e01b96b1fecedf9aafa5ec0547ad3875",
       "last_commit": "02d28db877295f3fc11ffbd934226162c1694034",
       "last_modified": "2026-12-04"
+    },
+    {
+      "name": "cuphoton-read-fits",
+      "path": "skills/cuphoton-read-fits",
+      "content_digest": "sha256:519a6db80729b1356f67ef19d335cc4469892ef4400ff96a4dad43ba3032bbf1",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "cuphoton-run-transient-chain",
@@ -1117,9 +1131,9 @@
     {
       "name": "dynamo-interconnect-check",
       "path": "skills/dynamo-interconnect-check",
-      "content_digest": "sha256:f73bc4dd4d7b3f4a21c28463e8f5e889b4683e0cbd8b789f6d7ebaf8117c95ad",
-      "last_commit": "efd358a207cd9ab26db8296467f340efe4bfb9d7",
-      "last_modified": "2026-05-28"
+      "content_digest": "sha256:06f16005bff950b799d76bd3a804b553a4cc0a55fe641934e73e2908263c588f",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "dynamo-recipe-runner",
@@ -1131,9 +1145,9 @@
     {
       "name": "dynamo-router-starter",
       "path": "skills/dynamo-router-starter",
-      "content_digest": "sha256:1bef1c68dcba0f776e904b5b3591ee4be1bc4729df756954c475ce798d2d1261",
-      "last_commit": "efd358a207cd9ab26db8296467f340efe4bfb9d7",
-      "last_modified": "2026-05-28"
+      "content_digest": "sha256:a985121fae1ff97231019a0f432e0c960f5e6b947710bd5b77338a33bc55458b",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "dynamo-troubleshoot",
@@ -1915,9 +1929,9 @@
     {
       "name": "medtech-model-evidence-export",
       "path": "skills/medtech-model-evidence-export",
-      "content_digest": "sha256:0ba7f547adb27b603e55213784f33c245e6a74632191026b4eb191cc35705737",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:abf2f52bce3b12537b55d10c4c6de10b021340e8b0166e17d4c6dbd25e91c108",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "modelopt-day0-release",
@@ -2370,9 +2384,9 @@
     {
       "name": "nixl-docs",
       "path": "skills/nixl-docs",
-      "content_digest": "sha256:4a1b9bb5ba177e442e1d6236f57fb0f33febf3a876d9cea2c55d7838b292e40e",
-      "last_commit": "71072ee1ff9c594a9adafd0b11c1cc5969bfe9d0",
-      "last_modified": "2026-11-30"
+      "content_digest": "sha256:e7c7a46d0d8772ee4949f2d93d2cca1091732b56cda0770b4dc9355e54e2477f",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nixl-install",
@@ -2405,9 +2419,9 @@
     {
       "name": "nv-generate-mr-brain",
       "path": "skills/nv-generate-mr-brain",
-      "content_digest": "sha256:ca29f093e1495ddf8e03c3dda4f03314b0671a0c864560d61a1d0bc323ffade6",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:4383e00d476c0b64076112a078eca35fd569e7bcd2263fecf78dc099a2f5d976",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nv-generate-mr-brain-finetune",
@@ -2440,9 +2454,9 @@
     {
       "name": "nv-reason-pathwsi",
       "path": "skills/nv-reason-pathwsi",
-      "content_digest": "sha256:357e1503d7f7186ff54b09b92f894a677d090cfcb7fe52af6f9ab933c27d5f97",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:55fa492943e97076b8cd28c5728e6326260d24b4cd0c380ff8fa8140b07b3d00",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nv-segment-ct",
@@ -2461,9 +2475,9 @@
     {
       "name": "nv-segment-ctmr",
       "path": "skills/nv-segment-ctmr",
-      "content_digest": "sha256:059950836ded72b3a1fa2c88f994fa728569ecbc262a7efefe8180db2c25492c",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:f09380cb9b606c018d21864aa53410e2ae6ea9075482f2aee2f8b6fb8b4fa9a5",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nvalchemi-toolkit",
