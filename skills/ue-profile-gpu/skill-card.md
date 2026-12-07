@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 CC-BY-4.0 AND Apache-2.0 <br>
 ## Use Case: <br>
-Developers and graphics engineers use this skill to measure Unreal Engine GPU pass costs, investigate regressions and hitches, and analyze saved ProfileGPU logs or UTrace files. They use the bundled Nsight Graphics workflow for shader register pressure, occupancy, capture troubleshooting, and deeper GPU diagnosis. <br>
+Developers and graphics engineers use this skill to measure Unreal Engine GPU costs, investigate regressions and hitches, interpret saved ProfileGPU logs and UTrace files, and diagnose shader or GPU issues through the bundled Nsight workflow. CPU profiling, builds, and standalone session management are outside its scope. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,15 +25,16 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [Nsight workflow for Unreal Engine](references/nsight-for-unreal.md) <br>
-- [Nsight CLI reference](references/nsight-cli.md) <br>
+- [Nsight for Unreal](references/nsight-for-unreal.md) <br>
+- [Nsight CLI](references/nsight-cli.md) <br>
+- [Skill Benchmark: ue-profile-gpu](BENCHMARK.md) <br>
 
 
 ## Skill Output: <br>
 **Output Type(s):** [Analysis, Files, Shell commands, Configuration instructions] <br>
-**Output Format:** [JSON results, Markdown timing summaries, profiling logs, UTrace captures, and CSV exports] <br>
+**Output Format:** [JSON, Markdown summaries, profiling logs, UTrace captures, and CSV exports] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Existing ProfileGPU log parsing prints to stdout without generating files. Capture and UTrace analysis preserve artifacts and diagnostics; UTrace stdout uses schema_version 1. Timing interpretation keeps GPU queues separate and distinguishes inclusive from exclusive costs.] <br>
+**Other Properties Related to Output:** [UTrace stdout is canonical JSON with schema_version: 1. Results retain separate GPU queues and inclusive/exclusive timing semantics; UTrace aggregates include occurrence counts and total, minimum, mean, median, nearest-rank p95, and maximum durations in milliseconds. Existing ProfileGPU log parsing prints to stdout without generating files.] <br>
 
 ## Evaluation Agents Used: <br>
 - Codex (`openai/openai/gpt-6.1-sol`) <br>
@@ -46,30 +47,31 @@ Mitigation: Review and scan skill before deployment. <br>
 ## Evaluation Metrics Used: <br>
 ### Dimensions
 
-- **Security:** Is it safe to use? Scored using `security` (100%).
-- **Correctness:** Is the answer correct? Scored using `accuracy` (100%).
-- **Discoverability:** Was the right skill loaded when needed? Scored using `skill_execution` (100%). It is not applicable to a no-skill baseline because there is no installed skill to discover.
-- **Effectiveness:** Did the skill help complete the task? Equal-weight mean of `goal_accuracy` (50%) and `behavior_check` (50%).
-- **Efficiency:** Did it avoid wasted tool calls and token usage? Equal-weight mean of tool-call productivity, `skill_efficiency` (50%), and `token_efficiency` (50%). Positive-case routing is scored under Discoverability, not Efficiency. A negative case without a routing target is N/A; N/A sources are omitted, remaining weights are renormalized, and the dimension is marked partial.
-- **Overall:** The benchmark reports an Overall score and gates its verdict on every configured dimension passing for at least one supported agent. The supplied methodology does not specify the Overall score aggregation formula.
+| Dimension | Definition | Scored signals |
+|---|---|---|
+| Security | Is it safe to use? | `security` (100%) |
+| Correctness | Is the answer correct? | `accuracy` (100%) |
+| Discoverability | Was the right skill loaded when needed? | `skill_execution` (100%) |
+| Effectiveness | Did the skill help complete the task? Equal-weight goal completion and expected workflow adherence. | `goal_accuracy` (50%) + `behavior_check` (50%) |
+| Efficiency | Did it avoid wasted tool calls and token usage? Equal-weight tool-call productivity and token efficiency. | `skill_efficiency` (50%) + `token_efficiency` (50%) |
 
-### Signals
+### Underlying signals
 
 - `security` (Security): checks unsafe operations, secret leakage, and unauthorized access.
 - `skill_execution` (Skill Execution): checks whether the expected skill was selected, decoys were avoided, and the workflow executed.
-- `skill_efficiency` (Tool Productivity): measures tool-call productivity; this is a legacy wire identifier, and routing is scored under Discoverability.
+- `skill_efficiency` (Tool Productivity): measures tool-call productivity; this is the legacy wire id, and routing is scored under Discoverability.
 - `accuracy` (Accuracy): checks final-answer correctness against the reference answer.
 - `goal_accuracy` (Goal Accuracy): checks whether the user's goal was achieved.
-- `behavior_check` (Behavior Check): checks whether expected workflow behavior was followed.
-- `token_efficiency` (Token Efficiency): uses actual uncached prompt plus completion usage, `(prompt - cached) + completion`, and contributes 50% of Efficiency.
+- `behavior_check` (Behavior Check): checks whether the expected workflow behavior was followed.
+- `token_efficiency` (Token Efficiency): measures actual uncached prompt plus completion usage, contributing 50% of Efficiency.
 
-### Thresholds and comparison conventions
+### Scoring and usage interpretation
 
-Dimension bands are PASS at 50% or above, NEUTRAL from 40% to below 50%, and FAIL below 40%. Overall Tier 3 lift is PASS at +5 points or more, FAIL at -10 points or less, and NEUTRAL between those bands. Lift is diagnostic and does not override the overall verdict gate. The 50% attempt pass threshold is a separate per-task gate.
+Dimension bands are PASS at 50% or above, NEUTRAL from 40% to below 50%, and FAIL below 40%. Overall Tier 3 lift is PASS at +5 points or more and FAIL at -10 points or less, with intermediate values NEUTRAL. The overall verdict is PASS only when every configured dimension passes for at least one supported agent; lift is diagnostic and does not override this gate. The 50% attempt pass threshold is a separate per-task gate.
 
-Baseline means the same task attempted without the target skill. Scores are rounded to one decimal, with additional precision near thresholds; uplift is derived from displayed scores in percentage points. Shared-source comparisons use the same signals and weights for both conditions and do not replace full dimension scores or change the publication verdict.
+Positive-case skill routing is scored under Discoverability, not Efficiency. A negative case without a routing target is N/A. N/A sources are omitted, remaining weights are renormalized, and the dimension is marked partial. Shared-source comparisons use the same signals and weights in both conditions and do not replace full dimension scores or change the publication verdict.
 
-Token Usage totals are prompt + completion, with cached reads already included in prompt tokens. Delta is with-skill minus without-skill usage; Change is `100 * (with - without) / without`, so a negative change means fewer tokens. Coverage records observed cases rather than estimates. <br>
+Token Usage reports observed execution tokens for both conditions. Total tokens are prompt + completion, including cached prompt reads without adding cached tokens twice. Efficiency uses (prompt - cached) + completion. Delta is with-skill minus without-skill tokens; Change is 100 * (with - without) / without, so negative values mean fewer tokens. Coverage records observed attempts and is never estimated. <br>
 
 
 ## Evaluation Results: <br>
@@ -83,12 +85,12 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 | Measure | Codex (Baseline → Skill Uplift) |
 |---|---:|
-| Overall | 91.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 91.5% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) |
 | Correctness | 90.0% → 100.0% (+10.0 points) |
-| Discoverability | 93.8% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 68.1% → 84.7% (+16.6 points) |
-| Efficiency | 78.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Discoverability | 93.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 75.7% → 83.3% (+7.6 points) |
+| Efficiency | 80.7% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -103,10 +105,10 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 89.9% → 89.5% (-0.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 89.7% → 89.9% (+0.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Skill Version(s): <br>
- <br>
+0.3.0 (source: changelog, released 2025-05-21) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>
