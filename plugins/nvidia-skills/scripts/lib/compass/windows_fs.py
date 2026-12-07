@@ -114,24 +114,44 @@ def _check_access(handle, ancestor):
         trusted = _trusted_owners()
         if ancestor:
             trusted = trusted | {_TRUSTED_INSTALLER}  # Windows owns system directories through this service.
-        if not acl or not owner or _sid(owner) not in trusted:
-            raise PermissionError("state has no private ACL or has an untrusted owner")
+        problems = []
+        if not owner:
+            problems.append("missing owner")
+        else:
+            owner_sid = _sid(owner)
+            if owner_sid not in trusted:
+                problems.append(f"untrusted owner {owner_sid}")
+        if not acl:
+            problems.append("missing DACL")
         allowed = trusted | {"S-1-3-0", "S-1-3-4"}  # CREATOR OWNER, OWNER RIGHTS
         # The ACL header's WORD AceCount is at byte 4; a basic ACCESS_ALLOWED_ACE's SID starts at byte 8.
-        count = wt.WORD.from_address(acl.value + 4).value
+        count = wt.WORD.from_address(acl.value + 4).value if acl else 0
         for i in range(count):
             ace = _POINTER()
             _check(_get_ace(acl, i, ct.byref(ace)))
             kind = ct.c_ubyte.from_address(ace.value).value
             if kind == 1:  # ACCESS_DENIED_ACE never grants access.
                 continue
+            if ancestor and ct.c_ubyte.from_address(ace.value + 1).value & 0x08:
+                continue  # INHERIT_ONLY does not grant rights on this ancestor.
+            if kind != 0:
+                problems.append(f"unsupported ACE type {kind}")
+                continue  # Object ACEs and other layouts have a different SID offset.
+            size = wt.WORD.from_address(ace.value + 2).value
+            # An allow ACE contains an 8-byte header/mask, an 8-byte SID header and its DWORD subauthorities.
+            if size < 16 or 16 + 4 * ct.c_ubyte.from_address(ace.value + 9).value > size:
+                problems.append("invalid access-allowed ACE size")
+                continue
             if ancestor:
-                flags = ct.c_ubyte.from_address(ace.value + 1).value
                 mask = wt.DWORD.from_address(ace.value + 4).value
-                if flags & 0x08 or (kind == 0 and not mask & _ANCESTOR_MUTATION):
-                    continue  # INHERIT_ONLY or an ordinary grant without rights to redirect this directory.
-            if kind != 0 or _sid(ace.value + 8) not in allowed:
-                raise PermissionError("unsafe ancestor ACL" if ancestor else "state ACL grants access to other accounts")
+                if not mask & _ANCESTOR_MUTATION:
+                    continue
+            trustee = _sid(ace.value + 8)
+            if trustee not in allowed:
+                problems.append(f"grants access to {trustee}")
+        if problems:
+            scope = "ancestor" if ancestor else "state"
+            raise PermissionError(errno.EACCES, f"unsafe {scope} ACL ({', '.join(dict.fromkeys(problems))})")
     finally:
         _free(descriptor)
 
@@ -154,8 +174,13 @@ def _open(path, access, share, creation, *, folder, ancestor=False):
             raise OSError(errno.EINVAL, "refusing a reparse point or non-plain state path", str(path))
         _check_access(handle, ancestor)
         return handle
-    except BaseException:
+    except BaseException as error:
         _close(handle)
+        if isinstance(error, FileNotFoundError):
+            # The name was opened. A failed inspection must not count as a missing path that is safe to create.
+            raise OSError(errno.EIO, f"could not inspect the open Windows path ({error.strerror})", str(path)) from error
+        if isinstance(error, OSError):
+            error.filename = str(path)
         raise
 
 
@@ -165,10 +190,10 @@ def reserved(name):
     return Path(name).is_reserved()
 
 
-def _check_name(name):
+def _check_name(name, path):
     if (not name or Path(name).name != name or ":" in name or name.endswith((" ", "."))
             or reserved(name)):
-        raise OSError(errno.EINVAL, "refusing an ambiguous Windows state path", name)
+        raise OSError(errno.EINVAL, "refusing an ambiguous Windows state path", str(path))
 
 
 def _pin_directory(path, *, leaf):
@@ -177,19 +202,32 @@ def _pin_directory(path, *, leaf):
     return _open(path, 0x20, _SHARE_READ | _SHARE_WRITE, _OPEN_EXISTING, folder=True, ancestor=not leaf)
 
 
-@contextmanager
 def directory(path, *, create=False):
     """Pin the checked directory chain until the caller finishes using the path."""
+    return _directory(path, create=create, as_parent=False)
+
+
+def check_directory(path, *, as_parent=False) -> bool:
+    """Return False if missing and raise for any unsafe component. Parent mode checks the leaf as an ancestor."""
+    try:
+        with _directory(path, create=False, as_parent=as_parent):
+            return True
+    except FileNotFoundError:
+        return False
+
+
+@contextmanager
+def _directory(path, *, create, as_parent):
     path = Path(os.path.abspath(path))
-    if path.drive.startswith(("\\\\?\\", "\\\\.\\")) or not path.name:
-        raise OSError("refusing a device path or drive root as plugin state")
+    if path.drive.startswith(("\\\\?\\", "\\\\.\\")) or (not as_parent and not path.name):
+        raise OSError(errno.EINVAL, "refusing a device path or drive root as plugin state", str(path))
     current = Path(path.anchor)
     with ExitStack() as held:
         for part in (None, *path.parts[1:]):
             if part is not None:
-                _check_name(part)
                 current /= part
-            leaf = current == path
+                _check_name(part, current)
+            leaf = current == path and not as_parent
             try:
                 handle = _pin_directory(current, leaf=leaf)
             except FileNotFoundError:
@@ -198,7 +236,9 @@ def directory(path, *, create=False):
                 # Only the plugin's own leaf gets a private ACL; the host owns its ancestors.
                 sa = _attributes() if leaf else None
                 if not _mkdir(str(current), ct.byref(sa) if sa is not None else None) and ct.get_last_error() != 183:
-                    raise ct.WinError(ct.get_last_error())
+                    error = ct.WinError(ct.get_last_error())
+                    error.filename = str(current)
+                    raise error
                 handle = _pin_directory(current, leaf=leaf)
             held.callback(_close, handle)
         yield path
@@ -207,7 +247,7 @@ def directory(path, *, create=False):
 def open_file(path, flags):
     """Open a regular private file, including checked ancestors and an atomic no-follow leaf open."""
     path = Path(path)
-    _check_name(path.name)
+    _check_name(path.name, path)
     with directory(path.parent) as root:
         return _file_fd(root / path.name, flags)
 
@@ -248,7 +288,7 @@ def temporary(root, prefix):
 
 def replace_private(source, target):
     """Publish within a pinned private directory, preserving any existing target that we cannot safely read."""
-    _check_name(target.name)
+    _check_name(target.name, target)
     try:
         fd = _file_fd(target, os.O_RDONLY)
     except FileNotFoundError:
@@ -281,7 +321,7 @@ def rotation_files(path, keep):
 def locked(root, name):
     """Block on a byte of a stable sidecar; the lock may extend past EOF on an empty new file."""
     lock_name = "." + name + ".lock"
-    _check_name(lock_name)
+    _check_name(lock_name, Path(root) / lock_name)
     with directory(root, create=True) as root:
         fd = _file_fd(root / lock_name, os.O_RDWR | os.O_CREAT, share_delete=False)
         try:
