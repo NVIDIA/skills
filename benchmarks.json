@@ -1,15 +1,13 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 519,
-  "result_row_count": 4854,
+  "skill_count": 521,
+  "result_row_count": 4874,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
     "digital-health-clinical-asr-setup",
-    "dynamo-interconnect-check",
     "dynamo-recipe-runner",
-    "dynamo-router-starter",
     "dynamo-troubleshoot",
     "earth2studio-create-datasource",
     "earth2studio-create-prognostic",
@@ -1811,6 +1809,27 @@
       "average_uplift_pct": -7.73
     },
     {
+      "skill": "cuphoton-discover",
+      "evaluation_date": "2026-12-03",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:af5485a50fa001bd78993b0f80427137f66ff7dbc0d350903c86301130b6ffaa",
+      "validation_status": "passed",
+      "tasks": 12,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "has_results": true,
+      "average_uplift_pct": 4.73
+    },
+    {
       "skill": "cuphoton-measure-signal-delay",
       "evaluation_date": "2026-12-03",
       "environment": "k8s-sandbox",
@@ -1850,6 +1869,27 @@
       "component": "cuPhoton",
       "has_results": true,
       "average_uplift_pct": 5.8
+    },
+    {
+      "skill": "cuphoton-read-fits",
+      "evaluation_date": "2026-12-03",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:d7a04cddc021634d9a49b7360cebd0021300c6fbdbe76a8a1862bf5f5b3e3f5c",
+      "validation_status": "passed",
+      "tasks": 12,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "has_results": true,
+      "average_uplift_pct": 0.7
     },
     {
       "skill": "cuphoton-run-transient-chain",
@@ -3358,21 +3398,24 @@
     },
     {
       "skill": "dynamo-interconnect-check",
-      "evaluation_date": "2026-05-28",
-      "environment": null,
-      "evaluator_version": null,
-      "dataset_digest": null,
-      "validation_status": null,
-      "tasks": null,
-      "attempts_per_task": null,
+      "evaluation_date": "2026-12-05",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:c7341569d9cc33496e59de476250f527403a4a830be295b703d1e74d193dd0e4",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
-      "agents": [],
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
       "evaluation_source": null,
       "catalog_dir": "dynamo-interconnect-check",
       "component": "Dynamo",
-      "has_results": false,
-      "average_uplift_pct": null
+      "has_results": true,
+      "average_uplift_pct": 30.57
     },
     {
       "skill": "dynamo-recipe-runner",
@@ -3394,21 +3437,24 @@
     },
     {
       "skill": "dynamo-router-starter",
-      "evaluation_date": "2026-05-28",
-      "environment": null,
-      "evaluator_version": null,
-      "dataset_digest": null,
-      "validation_status": null,
-      "tasks": null,
-      "attempts_per_task": null,
+      "evaluation_date": "2026-12-05",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:cb06c20266c1618dfe8e1e53d586f60d08f3cb443e37f3e90cde2efaf21cba3e",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
-      "agents": [],
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
       "evaluation_source": null,
       "catalog_dir": "dynamo-router-starter",
       "component": "Dynamo",
-      "has_results": false,
-      "average_uplift_pct": null
+      "has_results": true,
+      "average_uplift_pct": 35.38
     },
     {
       "skill": "dynamo-troubleshoot",
@@ -5716,9 +5762,9 @@
     },
     {
       "skill": "medtech-model-evidence-export",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-05",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:20dc012111b0aa3dc1ff37d9ba71d5f505c9fccdf540783bcb0acf6764f3c4b7",
       "validation_status": "passed",
       "tasks": 4,
@@ -5726,14 +5772,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "medtech-model-evidence-export",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 34.93
+      "average_uplift_pct": 15.33
     },
     {
       "skill": "modelopt-day0-release",
@@ -7081,9 +7126,9 @@
     },
     {
       "skill": "nixl-docs",
-      "evaluation_date": "2026-11-30",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:0fac1cee47214d06c42d07dec03ba91af781c867621b04639baf1ee27bffc8c4",
       "validation_status": "passed",
       "tasks": 5,
@@ -7091,14 +7136,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nixl-docs",
       "component": "NIXL",
       "has_results": true,
-      "average_uplift_pct": 10.78
+      "average_uplift_pct": 3.77
     },
     {
       "skill": "nixl-install",
@@ -7186,9 +7230,9 @@
     },
     {
       "skill": "nv-generate-mr-brain",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-05",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:cd7314cae4d2269a61962e6b3e8e7cc821983453218701162a4526ceecd5ee28",
       "validation_status": "passed",
       "tasks": 3,
@@ -7196,14 +7240,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-generate-mr-brain",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 40.42
+      "average_uplift_pct": 27.13
     },
     {
       "skill": "nv-generate-mr-brain-finetune",
@@ -7291,9 +7334,9 @@
     },
     {
       "skill": "nv-reason-pathwsi",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:03c9fb52f3e06656d761b9b4cdaf6c393a178b8147beb68e409cb91e72a764da",
       "validation_status": "passed",
       "tasks": 4,
@@ -7301,14 +7344,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-reason-pathwsi",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 40.82
+      "average_uplift_pct": 30.4
     },
     {
       "skill": "nv-segment-ct",
@@ -7354,9 +7396,9 @@
     },
     {
       "skill": "nv-segment-ctmr",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-05",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:d9381987f6fd5c438605f95aa26c4d59861ee8ddca4c7510f334009092399308",
       "validation_status": "passed",
       "tasks": 2,
@@ -7364,14 +7406,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-segment-ctmr",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 22.02
+      "average_uplift_pct": 0.0
     },
     {
       "skill": "nvalchemi-toolkit",
@@ -18337,6 +18378,96 @@
       "uplift_pct": null
     },
     {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 4.2
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 62.5,
+      "uplift_pct": -20.8
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": 13.3
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 3.3
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 85.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 95.0,
+      "uplift_pct": 17.5
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.2,
+      "uplift_pct": 10.9
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 74.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-discover",
+      "component": "cuPhoton",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 62.4,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "cuphoton-measure-signal-delay",
       "component": "cuPhoton",
       "dimension": "Security",
@@ -18469,6 +18600,96 @@
       "num": null,
       "agent": "codex",
       "score_pct": 62.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
+      "uplift_pct": -8.3
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 76.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuphoton-read-fits",
+      "component": "cuPhoton",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 61.8,
       "uplift_pct": null
     },
     {
@@ -24589,6 +24810,186 @@
       "num": null,
       "agent": "codex",
       "score_pct": 77.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 53.3
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 76.7,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 91.7,
+      "uplift_pct": 68.4
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 59.4,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 91.7,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 46.7
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": 26.7
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 74.4
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 69.5,
+      "uplift_pct": 39.5
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 89.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.5,
       "uplift_pct": null
     },
     {
@@ -33517,7 +33918,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 60.0
+      "uplift_pct": 20.0
     },
     {
       "catalog_dir": "medtech-model-evidence-export",
@@ -33525,7 +33926,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
+      "score_pct": 92.5,
       "uplift_pct": null
     },
     {
@@ -33535,7 +33936,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 78.1,
-      "uplift_pct": 44.8
+      "uplift_pct": 26.0
     },
     {
       "catalog_dir": "medtech-model-evidence-export",
@@ -33543,7 +33944,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 85.6,
+      "score_pct": 88.5,
       "uplift_pct": null
     },
     {
@@ -39131,15 +39532,6 @@
       "component": "NIXL",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nixl-docs",
-      "component": "NIXL",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -39148,46 +39540,19 @@
       "catalog_dir": "nixl-docs",
       "component": "NIXL",
       "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 36.0
-    },
-    {
-      "catalog_dir": "nixl-docs",
-      "component": "NIXL",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 88.0,
-      "uplift_pct": 12.0
-    },
-    {
-      "catalog_dir": "nixl-docs",
-      "component": "NIXL",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 99.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nixl-docs",
-      "component": "NIXL",
-      "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
       "score_pct": 92.0,
-      "uplift_pct": null
+      "uplift_pct": 8.0
     },
     {
       "catalog_dir": "nixl-docs",
       "component": "NIXL",
-      "dimension": "Effectiveness",
+      "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.7,
-      "uplift_pct": 16.7
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": null
     },
     {
       "catalog_dir": "nixl-docs",
@@ -39196,16 +39561,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 80.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nixl-docs",
-      "component": "NIXL",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 79.7,
-      "uplift_pct": null
+      "uplift_pct": 3.3
     },
     {
       "catalog_dir": "nixl-docs",
@@ -39213,7 +39569,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.1,
+      "score_pct": 77.0,
       "uplift_pct": null
     },
     {
@@ -39536,27 +39892,9 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 33.3
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 93.3
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-generate-mr-brain",
@@ -39565,16 +39903,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 93.3,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 46.6
     },
     {
       "catalog_dir": "nv-generate-mr-brain",
@@ -39590,27 +39919,9 @@
       "component": "Medical AI Skills",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 90.3
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
       "score_pct": 74.5,
-      "uplift_pct": 5.6
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.3,
-      "uplift_pct": null
+      "uplift_pct": 34.8
     },
     {
       "catalog_dir": "nv-generate-mr-brain",
@@ -39941,27 +40252,9 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-reason-pathwsi",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "nv-reason-pathwsi",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 70.0
+      "uplift_pct": 25.0
     },
     {
       "catalog_dir": "nv-reason-pathwsi",
@@ -39969,17 +40262,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 75.0
-    },
-    {
-      "catalog_dir": "nv-reason-pathwsi",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 47.5,
-      "uplift_pct": null
+      "score_pct": 95.0,
+      "uplift_pct": 35.0
     },
     {
       "catalog_dir": "nv-reason-pathwsi",
@@ -39987,17 +40271,8 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 91.3,
+      "score_pct": 87.5,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-reason-pathwsi",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 77.5,
-      "uplift_pct": 43.7
     },
     {
       "catalog_dir": "nv-reason-pathwsi",
@@ -40006,16 +40281,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 77.5,
-      "uplift_pct": 43.7
-    },
-    {
-      "catalog_dir": "nv-reason-pathwsi",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.3,
-      "uplift_pct": null
+      "uplift_pct": 31.2
     },
     {
       "catalog_dir": "nv-reason-pathwsi",
@@ -40023,7 +40289,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 91.5,
+      "score_pct": 95.6,
       "uplift_pct": null
     },
     {
@@ -40211,27 +40477,9 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-segment-ctmr",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-segment-ctmr",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
     },
     {
       "catalog_dir": "nv-segment-ctmr",
@@ -40240,16 +40488,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 90.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "nv-segment-ctmr",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-segment-ctmr",
@@ -40257,17 +40496,8 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.5,
+      "score_pct": 95.0,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-segment-ctmr",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 52.1
     },
     {
       "catalog_dir": "nv-segment-ctmr",
@@ -40283,17 +40513,8 @@
       "component": "Medical AI Skills",
       "dimension": "Efficiency",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.2,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-segment-ctmr",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
       "agent": "codex",
-      "score_pct": 82.4,
+      "score_pct": 82.6,
       "uplift_pct": null
     },
     {

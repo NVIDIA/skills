@@ -1021,6 +1021,18 @@
       }
     },
     {
+      "path": "skills/cuphoton-discover",
+      "name": "cuphoton-discover",
+      "description": "Route a task to the right cuPhoton component, CLI group, Python entry point, guide page, example directory and install extra, and say what needs a GPU and in which order the pieces chain. Use for \"which cuPhoton piece does X\", \"can cuPhoton do Y\", \"what do I install\", or \"where is the example\". Not for running a workflow, writing pipeline code, or questions that do not involve cuPhoton.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "hpc_developer,research_academic,application_developer,data_scientist,developer",
+        "discovery.activity_tags": "select,get_started,assess,inspect"
+      }
+    },
+    {
       "path": "skills/cuphoton-measure-signal-delay",
       "name": "cuphoton-measure-signal-delay",
       "description": "Measure the signed sample delay between two sensor recordings on a shared time grid with cuPhoton xBeam. Use when a user wants to know which channel lags, whether gaps obscure the peak, or whether the delay changes during a recording. Includes a noise control that tests whether a narrow search can be trusted.",
@@ -1042,6 +1054,18 @@
         "catalog.subdomain": "data-science",
         "audience": "research_academic,hpc_developer,application_developer,data_scientist",
         "discovery.activity_tags": "measure,validate,assess,inspect,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/cuphoton-read-fits",
+      "name": "cuphoton-read-fits",
+      "description": "Inspect astronomical FITS image extensions, read selected planes or pixel cutouts with cuPhoton, and diagnose Astropy versus xDR reader selection.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "data-science",
+        "audience": "research_academic,data_engineer,developer,hpc_developer,research_non_academic",
+        "discovery.activity_tags": "inspect,extract,troubleshoot,debug,validate"
       }
     },
     {
@@ -1911,13 +1935,13 @@
     {
       "path": "skills/dynamo-interconnect-check",
       "name": "dynamo-interconnect-check",
-      "description": "Validate that a Dynamo deployment's NIXL/UCX/NCCL interconnect is ready for disaggregated serving over RDMA/NVLink. Use after recipe-runner brings a deployment up (especially disagg/multi-node) to confirm the KV transport is correct; use troubleshoot for diagnosing already-failed pods.",
+      "description": "Validate that a Dynamo disaggregated deployment's NIXL/UCX/NCCL interconnect is ready for RDMA/NVLink serving by inspecting manifest transport environment variables and running non-mutating in-pod fabric and NIXL tooling probes via scripts/check_interconnect.py. Use after deploy-dynamo-recipe brings a disaggregated or multi-node deployment up; do not use for recipe bring-up (deploy-dynamo-recipe), router-mode setup or changes (dynamo-router-starter), or diagnosing already-crashing or unschedulable pods (troubleshoot-dynamo).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "inference-ai",
         "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "validate,monitor,troubleshoot,debug"
+        "discovery.activity_tags": "validate,inspect,test,assess"
       }
     },
     {
@@ -1935,13 +1959,13 @@
     {
       "path": "skills/dynamo-router-starter",
       "name": "dynamo-router-starter",
-      "description": "Start or patch Dynamo router modes and run router endpoint smoke checks. Use for round-robin, KV-aware, least-loaded, or device-aware routing setup; use recipe-runner for recipe deployment and troubleshoot for failure diagnosis.",
+      "description": "Configure or patch Dynamo frontend router modes (round-robin, KV-aware, least-loaded, device-aware-weighted) via CLI flags or Kubernetes manifests, and verify frontend HTTP endpoints (optionally via kubectl port-forward) with the read-only HTTP smoke-check script scripts/check_router_health.py. Do not use for recipe deployment (deploy-dynamo-recipe), failing endpoints or missing workers (troubleshoot-dynamo), or NIXL/RDMA disaggregated transport checks (dynamo-interconnect-check).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "inference-ai",
         "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "configure,deploy,integrate,validate,troubleshoot"
+        "discovery.activity_tags": "configure,validate,test,operate"
       }
     },
     {
