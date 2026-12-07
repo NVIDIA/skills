@@ -22,9 +22,9 @@ Fail open: Hermes blocks the tool when a ``pre_tool_call`` callback raises or ou
 effect), and every child runs under a deadline shorter than both the adapter's per-entry budget and 80 % of the
 Hermes hook timeout, after which the child is killed and the callback returns None.
 
-The child gets an allow-listed environment: ``PATH``, ``HOME``, locale, ``TMPDIR``, the stage-log opt-in
-``COMPASS_STAGE_LOG`` and ``HERMES_HOME`` set to the
-active profile's home. Provider keys and every other gateway variable stay out of it (issue S1).
+The child gets ``PATH``, ``HOME``, locale, ``TMPDIR``, the stage-log opt-in ``COMPASS_STAGE_LOG``, and
+``HERMES_HOME`` set to the active Hermes profile. On Windows it also gets the system root and the variables
+Python uses to find the Windows user profile. Provider keys stay in the gateway process (issue S1).
 """
 from __future__ import annotations
 
@@ -44,6 +44,9 @@ BUDGET_S = {"session_start": 5.0, "prompt": 5.0, "guard": 3.0}
 HERMES_TIMEOUT_SHARE = 0.8     # a child may use at most this share of plugins.hook_callback_timeout
 HERMES_DEFAULT_TIMEOUT_S = 30.0
 _ENV_KEEP = ("PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR", "COMPASS_STAGE_LOG")  # the last: user opt-in to the local stage log
+if os.name == "nt":
+    # Path.home() uses USERPROFILE or HOMEDRIVE/HOMEPATH on Windows. The child also needs its system DLL path.
+    _ENV_KEEP += ("USERPROFILE", "HOMEDRIVE", "HOMEPATH", "SystemRoot")
 _TOOL_KEYS = ("tool_name", "args", "session_id", "tool_call_id", "turn_id", "task_id", "conversation_id")
 # Hermes keyword arguments forwarded per hook; conversation history and tool results are never sent.
 PAYLOAD_KEYS = {
