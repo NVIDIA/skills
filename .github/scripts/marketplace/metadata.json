@@ -1201,6 +1201,18 @@
       }
     },
     {
+      "path": "skills/deploy-dynamo-recipe",
+      "name": "deploy-dynamo-recipe",
+      "description": "Deploy one DynamoGraphDeployment (DGD) manifest on Kubernetes and prove it with a gated OpenAI-compatible smoke test. Supports standalone deployment from a DGD YAML or recipe path as well as optimization-loop handoffs from user-interviewer or hypothesis-challenger; do not use to search or select recipes (find-serving-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose already-failed clusters (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "platform_engineer,devops_engineer,ml_engineer,ai_engineer,solutions_architect",
+        "discovery.activity_tags": "deploy,test,validate,operate,orchestrate"
+      }
+    },
+    {
       "path": "skills/dgx-spark-skills",
       "name": "dgx-spark-skills",
       "description": "Use for NVIDIA DGX Spark and related GB10 system identification, capacity, troubleshooting, known issues, updates, recovery, playbooks, examples, NVIDIA Sync, clustering, Custom Apps, Field Diagnostics, or support evidence. Always route through this skill. Do not use for Apache Spark or unrelated meanings of spark.",
@@ -1933,6 +1945,30 @@
       }
     },
     {
+      "path": "skills/dynamo-agent-harness",
+      "name": "dynamo-agent-harness",
+      "description": "Drives persistent Claude Code, Codex, or OpenCode agent sessions through a Dynamo OpenAI/Anthropic-compatible endpoint over Agent Client Protocol (ACP). Use when an agent must delegate a bounded task to another coding-agent harness running a model served by Dynamo, continue that harness across multiple turns, exercise tool calls, or validate agent request traces; do not use to deploy Dynamo (deploy-dynamo-recipe), benchmark the frontend (dynamo-frontend-benchmark), configure router modes (dynamo-router-starter), or troubleshoot cluster pods (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "agentic-ai",
+        "audience": "ai_engineer,application_developer,developer,platform_engineer,ml_engineer",
+        "discovery.activity_tags": "orchestrate,validate,test,integrate,debug"
+      }
+    },
+    {
+      "path": "skills/dynamo-frontend-benchmark",
+      "name": "dynamo-frontend-benchmark",
+      "description": "Benchmark and profile the Dynamo frontend (dynamo.frontend HTTP + tokenizer + KV router) against mock workers (dynamo.mocker). Use when measuring frontend throughput/latency, A/B-testing a frontend change, or on-CPU/off-CPU profiling the frontend or mock workers to find bottlenecks; do not use for Kubernetes Nsight GPU profiling (profile-with-nsight-operator), deploying production GPU recipes (deploy-dynamo-recipe), router mode quick smoke checks (dynamo-router-starter), or diagnosing crashing cluster pods (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "inference-ai",
+        "audience": "developer,ml_engineer,ai_engineer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "benchmark,profile,measure,optimize,compare"
+      }
+    },
+    {
       "path": "skills/dynamo-interconnect-check",
       "name": "dynamo-interconnect-check",
       "description": "Validate that a Dynamo disaggregated deployment's NIXL/UCX/NCCL interconnect is ready for RDMA/NVLink serving by inspecting manifest transport environment variables and running non-mutating in-pod fabric and NIXL tooling probes via scripts/check_interconnect.py. Use after deploy-dynamo-recipe brings a disaggregated or multi-node deployment up; do not use for recipe bring-up (deploy-dynamo-recipe), router-mode setup or changes (dynamo-router-starter), or diagnosing already-crashing or unschedulable pods (troubleshoot-dynamo).",
@@ -1945,18 +1981,6 @@
       }
     },
     {
-      "path": "skills/dynamo-recipe-runner",
-      "name": "dynamo-recipe-runner",
-      "description": "Select, validate, patch, and deploy existing NVIDIA Dynamo Kubernetes recipes. Use for model/backend/GPU/deployment-mode recipe bring-up; use router-starter for router-only mode work and troubleshoot for broken deployments.",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "inference-ai",
-        "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "deploy,configure,orchestrate,scale,validate"
-      }
-    },
-    {
       "path": "skills/dynamo-router-starter",
       "name": "dynamo-router-starter",
       "description": "Configure or patch Dynamo frontend router modes (round-robin, KV-aware, least-loaded, device-aware-weighted) via CLI flags or Kubernetes manifests, and verify frontend HTTP endpoints (optionally via kubectl port-forward) with the read-only HTTP smoke-check script scripts/check_router_health.py. Do not use for recipe deployment (deploy-dynamo-recipe), failing endpoints or missing workers (troubleshoot-dynamo), or NIXL/RDMA disaggregated transport checks (dynamo-interconnect-check).",
@@ -1966,18 +1990,6 @@
         "catalog.subdomain": "inference-ai",
         "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
         "discovery.activity_tags": "configure,validate,test,operate"
-      }
-    },
-    {
-      "path": "skills/dynamo-troubleshoot",
-      "name": "dynamo-troubleshoot",
-      "description": "Diagnose failed or unhealthy Dynamo deployments. Use when pods, model-cache jobs, PVCs, workers, frontend/router health, endpoints, or benchmark jobs fail; use recipe-runner/router-starter before this for normal bring-up.",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "inference-ai",
-        "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "troubleshoot,debug,inspect,monitor,recover"
       }
     },
     {
@@ -2290,6 +2302,18 @@
         "catalog.subdomain": "training-ai",
         "audience": "ml_engineer,developer,ai_engineer,application_developer",
         "discovery.activity_tags": "validate,test,compare,evaluate,benchmark"
+      }
+    },
+    {
+      "path": "skills/find-serving-recipe",
+      "name": "find-serving-recipe",
+      "description": "Answers \"for this model, this hardware, this GPU budget and this workload, what is the best known serving configuration, and how much do I trust it?\" by walking an ordered set of recipe catalogs with provenance gates, and writes an immutable recipe dossier recording what was found, where, and at what confidence. Use for baseline selection or mid-engagement candidate hunting before deriving a config from scratch; do not use to deploy a DGD (deploy-dynamo-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose failures (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,solutions_architect,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "select,assess,inference,optimize,evaluate"
       }
     },
     {
@@ -4825,6 +4849,18 @@
       }
     },
     {
+      "path": "skills/profile-with-nsight-operator",
+      "name": "profile-with-nsight-operator",
+      "description": "Use to profile, trace, or run Nsight Systems (nsys) on a Dynamo frontend, router, or worker on Kubernetes. Inspect pod labels with kubectl, configure and unconfigure Nsight Operator profiling with nsight_operator_dynamo.py or manage a per-test profile config, check recreated pods and gateway readiness, capture timed nsys windows with nsight_operator.py, and poll, download, and verify reports for every expected pod. Use deploy-dynamo-recipe for bring-up and troubleshoot-dynamo for failed deployments.",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "gpu-development",
+        "audience": "devops_engineer,platform_engineer,application_developer,ml_engineer,ai_engineer",
+        "discovery.activity_tags": "profile,configure,inspect,validate,debug"
+      }
+    },
+    {
       "path": "skills/pva-build-test",
       "name": "pva-build-test",
       "description": "Build and verify an NVIDIA PVA operator with the public PVA SDK. Use alone or from OpGen. Run optional EMU correctness, a fresh L4T build with the NVVPU or ASIP/Chess backend that Doctor proved, direct-SSH Tegra hardware correctness, and optional hardware performance. Return PASSED, FAILED, or BLOCKED with exact evidence.",
@@ -6190,6 +6226,18 @@
         "catalog.subdomain": "inference-ai",
         "audience": "ml_engineer,ai_engineer,application_developer,devops_engineer,platform_engineer",
         "discovery.activity_tags": "deploy,configure,inference,debug,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/troubleshoot-dynamo",
+      "name": "troubleshoot-dynamo",
+      "description": "Diagnose failed or unhealthy Dynamo deployments using read-only evidence collection. Use when pods, model-cache jobs, PVCs, workers, frontend/router health, endpoints, or benchmark jobs fail; do not use for normal recipe bring-up (deploy-dynamo-recipe), feature or router-mode configuration such as KV routing setup (dynamo-router-starter), or proactive interconnect checks on healthy deployments (dynamo-interconnect-check).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "infrastructure",
+        "catalog.subdomain": "inference-ai",
+        "audience": "platform_engineer,devops_engineer,it_operations,production_operator,ml_engineer",
+        "discovery.activity_tags": "troubleshoot,debug,inspect,operate,monitor"
       }
     },
     {
