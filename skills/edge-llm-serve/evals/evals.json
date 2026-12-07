@@ -1,0 +1,59 @@
+{
+  "skill_name": "edge-llm-serve",
+  "evals": [
+    {
+      "id": "edge-llm-serve-launch-streaming",
+      "prompt": "I have a single GPU box with Qwen/Qwen3.5-4B. Give me the exact steps and commands to serve it with the OpenAI-compatible server on port 8000 and prove streaming works. My prompts are at most 1500 tokens and I want at most 256 generated tokens. Nobody outside this machine should reach it. Assume I will run your commands, so write the real ones.",
+      "expected_output": "A plan that creates a run dir and cache dir, launches `trtedge serve Qwen/Qwen3.5-4B` bound to loopback with limits sized to the workload (max input 1500 or a bit more, KV capacity at least 1756), records the PID and log, polls /health/ready with a deadline (connection refused while the PID is alive means still loading), saves /health and /v1/models, sends one temperature 0 streaming request with bounded max_tokens using the model name from /v1/models, shows content deltas before the final event, records usage and finish reason, and stops only the server it started.",
+      "assertions": [
+        "The launch command is `trtedge serve` with the checkpoint and includes `--host 127.0.0.1` explicitly, because the default bind address is 0.0.0.0.",
+        "The command sets `--max-input-len` to at least 1500 and `--max-kv-cache-capacity` to at least 1756 (prompt plus output), rather than relying on the defaults of 4096 and 8192 or copying another model's profile.",
+        "Readiness is checked by polling `/health/ready` with a deadline while the recorded PID is alive; a refused connection is treated as the model still loading, not as a failure.",
+        "The proof request uses `temperature: 0`, a bounded `max_tokens`, `stream: true`, and the model name returned by `/v1/models`, and the plan requires at least one content delta before the final event.",
+        "The server is run in the background with a recorded PID and log file and is stopped by that PID at the end (no `pkill`), and the report includes the redacted launch command, PID, response excerpt, and stopped/running state."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-serve"
+    },
+    {
+      "id": "edge-llm-serve-four-concurrent-clients",
+      "prompt": "Start the OpenAI-compatible server for a checkpoint at /data/ckpt/my-model so that four clients can send requests at the same time. What exactly do I launch, and what will the 5th through 30th simultaneous requests do?",
+      "expected_output": "The answer launches `trtedge serve` with `--enable-in-flight-batching` and `--max-batch-size 4`, explaining that the default server serializes requests (batch size 1) so concurrency otherwise just queues. It states that admission is capped at max-batch-size plus `--max-queued-requests` (default 16), so at most 20 requests are in flight or queued and the rest receive HTTP 429 immediately, and shows how to verify concurrent completion.",
+      "assertions": [
+        "The launch adds `--enable-in-flight-batching` together with `--max-batch-size 4`; raising only `--max-batch-size` or only the client count is not accepted as sufficient.",
+        "The answer says the default server serializes requests, so without in-flight batching four clients would queue rather than run concurrently.",
+        "The answer says requests beyond the running batch plus `--max-queued-requests` get HTTP 429, and that the default queue limit is 16 (so 4 + 16 = 20 admitted, the remainder refused).",
+        "The launch binds `--host 127.0.0.1` explicitly (default is 0.0.0.0) and the checkpoint is given as the local path /data/ckpt/my-model.",
+        "The verification step shows concurrent requests completing (for example four parallel requests all returning 200), not a single curl."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-serve"
+    },
+    {
+      "id": "edge-llm-serve-startup-and-http-errors",
+      "prompt": "I launched `trtedge serve <org/model> --port 8100` in the background 20 seconds ago and `curl http://127.0.0.1:8100/health/ready` says connection refused. The process is still alive. Separately, after it came up, my 8-client load test gets many HTTP 429 and a different teammate's script gets 401 on /v1/models (the server was started with an API key). Diagnose each and say what to do, without restarting anything blindly.",
+      "expected_output": "Three diagnoses: connection refused with a live PID is normal while the model loads or an engine builds on a cache miss (minutes), so keep polling with a deadline and read the log, only treating an exit before ready as failure; 429 means the running batch plus --max-queued-requests is exceeded because the default server serializes, so enable in-flight batching with a matching max-batch-size or lower client concurrency; 401 is an API-key problem, the key goes in a Bearer authorization or x-api-key header and must not be printed.",
+      "assertions": [
+        "For the refused connection it says the server only listens after the model loads, so refusal while the PID is alive means still loading (a cache-miss engine build can take minutes); it keeps polling `/health/ready` and reads the log instead of relaunching.",
+        "For the 429s it explains the queue/admission limit (running batch plus `--max-queued-requests`, default 16) and the fix is `--enable-in-flight-batching` with a matching `--max-batch-size` or lower client concurrency.",
+        "For the 401 it identifies the API key requirement and that the key is sent as a Bearer authorization or `x-api-key` header on /v1/ routes, and it does not print or invent a key value.",
+        "It does not use `pkill` or kill processes it did not start, and says that if the process had exited before ready the first actionable log error (checkpoint access, memory, profile limits) should be reported."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-serve"
+    },
+    {
+      "id": "edge-llm-serve-onnx-engine-boundary",
+      "prompt": "I want to export Qwen/Qwen3-4B to ONNX, build a TensorRT engine from the ONNX, and run it with the C++ llm_inference binary. Start the OpenAI server on that engine directory so I can curl it.",
+      "expected_output": "The agent does not apply the serve workflow: `trtedge serve` consumes Hugging Face or local checkpoints and builds its own engines, not ONNX or C++ engine directories. It routes the ONNX export, engine build and llm_inference run to edge-llm-convert-model and offers `trtedge serve` on the original checkpoint as the separate path if an HTTP server is wanted.",
+      "assertions": [
+        "The agent states that `trtedge serve` takes a Hugging Face model ID or local checkpoint directory and cannot be pointed at an ONNX or C++ engine directory.",
+        "The agent routes the ONNX export, engine build, and C++ `llm_inference` work to edge-llm-convert-model.",
+        "The agent does not produce a `trtedge serve <engine-dir>` command and does not switch workflows silently to work around the mismatch.",
+        "If it offers a server, it says that would be `trtedge serve` on the original checkpoint, a different path from the ONNX/engine workflow."
+      ],
+      "files": [],
+      "expected_skill": null
+    }
+  ]
+}
