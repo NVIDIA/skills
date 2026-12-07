@@ -4,7 +4,7 @@
 """Check that Skill Finder is installed, enabled and working on every host found on this machine.
 
 Usage:
-    python3 doctor.py [--json] [--host ID ...] [--cwd DIR] [--no-codex]
+    python3 doctor.py [--json] [--host ID ...] [--cwd DIR] [--work-dir DIR] [--no-codex]
     python3 doctor.py --fix [--host codex] [--cwd DIR]
 
 For Claude Code, Codex, Cursor and Hermes Agent, when the host's home folder exists, it reports:
@@ -14,7 +14,7 @@ For Claude Code, Codex, Cursor and Hermes Agent, when the host's home folder exi
 - a dry run of the prompt hook in a temporary HOME (``selftest.turn``): a pandas GPU prompt must get a note and a
   haiku prompt must not.
 It also checks the Python version and the platform's file-locking backend.
-Every problem comes with the one command that fixes it.
+Use ``--work-dir DIR`` to run the temporary hook checks under an existing directory of your choice.
 
 It is read-only by default, and the plugin's own code makes no network request.
 On Codex it reads hook trust from ``codex app-server`` (``hooks/list``, a local call with no model request) through
@@ -33,7 +33,6 @@ import shlex
 import shutil
 import stat
 import sys
-import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True   # never write __pycache__ into an installed plugin copy
@@ -221,16 +220,24 @@ def check_bytecode(report, host, root):
 def check_data_dir(report, host, path, created_by="the first session"):
     """Check the data folder's type and private permissions without creating or changing it."""
     path = Path(path)
-    if not os.path.lexists(path):
-        report.add(host, "data folder", INFO, "%s does not exist yet; %s creates it" % (path, created_by))
-        return
     if os.name == "nt":
         try:
             from compass import windows_fs
-            with windows_fs.directory(path):
-                report.add(host, "data folder", OK, "%s (private Windows ACL)" % path)
+            exists = windows_fs.check_directory(path)
         except (AttributeError, ImportError, OSError) as error:
-            report.add(host, "data folder", FAIL, "%s is inaccessible or lacks a private ACL: %s" % (path, error))
+            fix = ("Use a private directory for HERMES_HOME." if host == "hermes"
+                   else "Choose a host data location under a private directory.")
+            detail = ("%s (%s)" % (error.filename, error.strerror)
+                      if isinstance(error, OSError) and error.filename else str(error))
+            report.add(host, "data folder", FAIL, "The hooks cannot use %s for state. %s" % (path, detail), fix)
+            return
+        if exists:
+            report.add(host, "data folder", OK, "%s (private Windows ACL)" % path)
+        else:
+            report.add(host, "data folder", INFO, "%s does not exist yet. Existing parent permissions passed." % path)
+        return
+    if not os.path.lexists(path):
+        report.add(host, "data folder", INFO, "%s does not exist yet; %s creates it" % (path, created_by))
         return
     st = os.lstat(path)
     if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
@@ -271,12 +278,15 @@ def check_python(report, host, version=None, has_fcntl=None, platform=None):
         report.add(host, "python", OK, "Python %s with %s (%s)" % (shown, backend, sys.executable))
 
 
-def check_routing(report, host):
+def check_routing(report, host, work_dir=None):
     """Dry run of the host's prompt hook in a temporary HOME, reusing the self-test's ``turn``."""
     try:
-        with tempfile.TemporaryDirectory(prefix="skill-finder-doctor-") as tmp:
-            _, note = selftest.turn(host, NOTE_PROMPT, Path(tmp), 1)
-            _, quiet = selftest.turn(host, QUIET_PROMPT, Path(tmp), 2)
+        with selftest.temporary_home(work_dir, prefix="skill-finder-doctor-") as home:
+            _, note = selftest.turn(host, NOTE_PROMPT, home, 1)
+            _, quiet = selftest.turn(host, QUIET_PROMPT, home, 2)
+    except selftest.WorkspaceError as exc:
+        report.add(host, "routing dry run", FAIL, str(exc))
+        return
     except Exception as exc:  # noqa: BLE001
         report.add(host, "routing dry run", FAIL, "the prompt hook did not run: %s: %s" % (type(exc).__name__, exc),
                    "python3 %s" % _q(SCRIPTS / "selftest.py"))
@@ -608,7 +618,7 @@ def check_hermes(report, env, which=shutil.which):
 
 
 # ------------------------------------------------------------------ driver
-def run(hosts=HOSTS, env=None, cwd=None, use_codex=True, fix=False, out=sys.stdout, which=shutil.which):
+def run(hosts=HOSTS, env=None, cwd=None, use_codex=True, fix=False, out=sys.stdout, which=shutil.which, work_dir=None):
     env = dict(os.environ if env is None else env)
     cwd = Path(cwd or os.getcwd())
     report = Report()
@@ -624,7 +634,7 @@ def run(hosts=HOSTS, env=None, cwd=None, use_codex=True, fix=False, out=sys.stdo
         if info["installed"]:
             if host != "hermes":  # Hermes runs the hooks with its own Python
                 check_python(report, host)
-            check_routing(report, host)
+            check_routing(report, host, work_dir)
     return report
 
 
@@ -648,6 +658,7 @@ def main(argv=None, env=None, out=sys.stdout, err=sys.stderr, which=shutil.which
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", action="append", choices=HOSTS, help="check only this host (repeatable)")
     ap.add_argument("--cwd", default=None, help="project folder for Codex hook listing and Claude Code project settings")
+    ap.add_argument("--work-dir", metavar="DIR", help="existing parent directory for temporary routing dry runs")
     ap.add_argument("--json", action="store_true", help="print one JSON object")
     ap.add_argument("--no-codex", action="store_true", help="never start the codex binary; count saved trust entries")
     ap.add_argument("--fix", action="store_true", help="trust this plugin's Codex hooks (the only change it makes)")
@@ -658,7 +669,8 @@ def main(argv=None, env=None, out=sys.stdout, err=sys.stderr, which=shutil.which
     if a.fix and a.no_codex:
         print("doctor: --fix needs the codex binary, so it cannot be combined with --no-codex", file=err)
         return 2
-    report = run(tuple(a.host or HOSTS), env=env, cwd=a.cwd, use_codex=not a.no_codex, fix=a.fix, out=out, which=which)
+    report = run(tuple(a.host or HOSTS), env=env, cwd=a.cwd, use_codex=not a.no_codex, fix=a.fix, out=out, which=which,
+                 work_dir=a.work_dir)
     if a.json:
         out.write(json.dumps({"healthy": report.healthy, "plugin_root": str(PLUGIN_ROOT), "hosts": report.hosts},
                              sort_keys=True) + "\n")
