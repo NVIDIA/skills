@@ -4,6 +4,7 @@
 """Exercise the diagnostic CLIs under private and inherited-writable Windows paths."""
 
 import csv
+import importlib.util
 import json
 import os
 import shutil
@@ -12,6 +13,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 
 PLUGIN = Path(__file__).resolve().parents[3] / "plugins" / "nvidia-skills"
@@ -93,6 +96,35 @@ class DiagnosticCliTest(unittest.TestCase):
                 else:
                     self.assert_refusal(route["detail"])
         self.assertEqual(set(self.root.rglob("*")), self.before)
+
+    def test_registered_hermes_callback_uses_private_state_and_refuses_shared_state(self):
+        private = self.work / "Hermes"
+        shutil.copytree(self.hermes, private)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(self.root)
+        for home in (private, self.hermes):
+            with self.subTest(hermes_home=home):
+                installed = home / "plugins/nvidia-skills"
+                spec = importlib.util.spec_from_file_location("skill_finder_test_hermes", installed / "__init__.py",
+                                                             submodule_search_locations=[str(installed)])
+                plugin = importlib.util.module_from_spec(spec)
+                env = dict(self.env, HERMES_HOME=str(home))
+                if home == private:
+                    for name in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "TMPDIR", "TMP", "TEMP"):
+                        env[name] = str(self.work)
+                callbacks = {}
+                with patch.dict(sys.modules, {spec.name: plugin}), patch.dict(os.environ, env, clear=True), \
+                        patch.object(sys, "dont_write_bytecode", True):
+                    spec.loader.exec_module(plugin)
+                    plugin.register(SimpleNamespace(register_hook=callbacks.__setitem__))
+                    result = callbacks["pre_llm_call"](session_id="diagnostic-proof", turn_id="one", user_message=PROMPT)
+                data = home / "plugin-data/nvidia-skills"
+                if home == private:
+                    self.assertIn(CUDF, (result or {}).get("context", ""))
+                    self.assertTrue((data / "sessions/diagnostic-proof/suggested.json").is_file())
+                else:
+                    self.assertIsNone(result)
+                    self.assertFalse(data.exists())
 
 
 if __name__ == "__main__":
