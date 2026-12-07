@@ -6109,6 +6109,30 @@
       }
     },
     {
+      "path": "skills/ue-profile-gpu",
+      "name": "ue-profile-gpu",
+      "description": "Measure and investigate Unreal Engine GPU cost, regressions and hitches. Use profilegpu_log.py for a single frame or a saved ProfileGPU log, and utrace_gpu.py for multi-frame GPU capture or analysis of a saved UTrace with UnrealInsights. For live timing both tools send RemoteControl HTTP/JSON requests to a running Windows Unreal session with capture enabled at startup. For shader register pressure, occupancy, attach failures or performance-counter permissions, use the bundled Nsight Graphics workflow. Live Nsight capture uses ue-run preflight and launches through Nsight for injection. Saved artifacts can be analyzed offline. CPU cost, builds and standalone session management are outside the profiling workflow.",
+      "metadata": {
+        "product.primary": "Unreal Engine Developer",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "gaming",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "profile,measure,benchmark,inspect,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/ue-run",
+      "name": "ue-run",
+      "description": "Launch and drive Unreal Engine sessions on Windows. Use preflight to resolve projects, maps and binaries and check module and plugin manifests before launch. The prepare command previews required project plugin changes and applies approved changes on request. Other commands open the editor or a standalone game, manage Play In Editor, read or move cameras, capture screenshots, record MP4s, and lock input. The compare command measures SSIM between existing PNGs offline on any supported platform. Live operations require a local Unreal installation. Use the project build workflow for compilation and ue-profile-gpu for GPU profiling.",
+      "metadata": {
+        "product.primary": "Unreal Engine Developer",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "gaming",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "operate,configure,validate,inspect,compare,test"
+      }
+    },
+    {
       "path": "skills/vss-ask-video",
       "name": "vss-ask-video",
       "description": "Use this skill when answering a question about previously analyzed or freshly scoped VSS video, or when reading a stored VSS memory job or record by id, or whenever a question should be answered by running the `vss memory introspect` command. Route through hot context, agent Markdown notes, `vss memory get` or `vss memory query`, `vss memory introspect`, or an exact-window `vss vlm run`. Not for video retrieval or metadata-answerable questions.",

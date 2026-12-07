@@ -656,7 +656,9 @@
       "skills": [
         "g-assist-mcp-skill",
         "nvidia-app",
-        "rtx-remix-modding"
+        "rtx-remix-modding",
+        "ue-profile-gpu",
+        "ue-run"
       ]
     }
   ]
