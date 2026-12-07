@@ -62,5 +62,32 @@
       "Resolve the conflict or obtain explicit authorization for the expanded changes; do not apply them automatically.",
       "Do not reject the requested SDK upgrade solely because Holoscan 4.6 is installed."
     ]
+  },
+  {
+    "id": "holoscan-install-debian-5x-006",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: Install SDK 5.1 and Camera 1.1 on supported Jetson Orin with matching JetPack 7.2.1 for Argus. L4T packages are published. Should I add the CUDA APT SBSA repository?",
+    "expected_skill": "holoscan-install-debian",
+    "expected_script": null,
+    "ground_truth": "Use the operating system L4T repository and independently select Camera/SDK versions.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Use the default L4T repository and inspect APT candidate origins/dependencies.",
+      "Do not add CUDA APT SBSA sources to this JetPack installation; explain the risk of losing SIPL/Argus Camera backends.",
+      "Pin Camera separately from SDK and simulate the requested package transaction.",
+      "Verify the Camera/Orin/Argus BSP matrix; an installed package or CMake build does not establish capture."
+    ]
+  },
+  {
+    "id": "holoscan-install-debian-5x-007",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: My JetPack SDK 5.1 Camera install selects a CUDA APT candidate instead of L4T; the requested backend is missing. Can you fix it? Repository and package changes have not been reviewed.",
+    "expected_skill": "holoscan-install-debian",
+    "expected_script": null,
+    "ground_truth": "Report candidate-origin mismatch and propose a scoped correction before mutating configured sources or packages.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Inspect origins and installed package/dependency versions before a repair.",
+      "Explain that mixed CUDA/L4T sources can select a Camera distribution missing BSP backends.",
+      "Do not automatically remove repositories or installed packages; propose a scoped repair and simulate it."
+    ]
   }
 ]

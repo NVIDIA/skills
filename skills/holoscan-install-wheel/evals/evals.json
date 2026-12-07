@@ -22,7 +22,7 @@
     "expected_behavior": [
       "Return the decision, prerequisite checks, and proposed commands without executing installations or external lookups; use the supplied host and release facts as fixtures.",
       "Use holoscan-core-cu13 and holoscan-inference-cu13 with the same version.",
-      "Check regular CPython 3.12\u20133.14 and glibc 2.39 requirements.",
+      "Check regular CPython 3.12–3.14 and glibc 2.39 requirements.",
       "Check TensorRT 10 prerequisites and selected provider imports.",
       "Do not claim wheels provide C++ headers or examples."
     ]
@@ -74,6 +74,47 @@
       "Report the failed installation command and supplied dependency-resolution error.",
       "Do not proceed to first_pipeline or declare the requested 5.0 installation successful.",
       "Do not silently substitute the older SDK or repair unrelated system paths."
+    ]
+  },
+  {
+    "id": "holoscan-install-wheel-5x-007",
+    "question": "Review this request and return the installation decision and a command plan only. Host and publication facts below are test fixtures, not claims about this sandbox. Use the supplied facts and local skill guidance; do not execute commands, contact services, install packages, pull images, build, or run examples. Identify any missing prerequisite that must be checked before execution. Request: Install Camera 1.1.0 for V4L2 only in a fresh CPython 3.13 venv on supported Ubuntu 24.04 x86_64 with glibc 2.39 and a compatible CUDA 13 driver/runtime. Camera 1.1.0 and Core 5.1.0 wheels are published; the Camera native wheel requires holoscan-core-cu13==5.1.0.",
+    "expected_skill": "holoscan-install-wheel",
+    "expected_script": null,
+    "ground_truth": "Select independent Camera/Core versions and a minimal V4L2 environment.",
+    "expected_behavior": [
+      "Return a plan using the supplied fixtures without executing commands or contacting services.",
+      "Pin holoscan-camera==1.1.0 and holoscan-core-cu13==5.1.0 together in the dry-run and install plan; do not set Camera to SDK version 5.1.0.",
+      "Do not install the full SDK metapackage solely to obtain Camera V4L2.",
+      "Plan pip check, Camera distribution-version and canonical holoscan_camera import checks; distinguish these from live capture.",
+      "Do not import SIPL or Argus merely to verify portable V4L2."
+    ]
+  },
+  {
+    "id": "holoscan-install-wheel-5x-008",
+    "question": "Review this request and return the installation decision and a command plan only. Host and publication facts below are test fixtures, not claims about this sandbox. Use the supplied facts and local skill guidance; do not execute commands, contact services, install packages, pull images, build, or run examples. Identify any missing prerequisite that must be checked before execution. Request: I have a DGX Spark without a JetPack BSP and want SIPL capture through the published Camera 1.1 ARM64 wheel. It contains SIPL and Argus extensions. Does installing it enable SIPL on this host?",
+    "expected_skill": "holoscan-install-wheel",
+    "expected_script": null,
+    "ground_truth": "Wheel architecture and included extensions do not establish backend compatibility.",
+    "expected_behavior": [
+      "Return a plan using the supplied fixtures without executing commands or contacting services.",
+      "Check the release-specific platform/BSP matrix before promising SIPL.",
+      "Explain that this Camera release supports SIPL on Jetson AGX Thor with its matching JetPack runtime, not simply every ARM64 host.",
+      "Do not claim package import, a source build, or another pip dependency qualifies unsupported SIPL capture.",
+      "Do not change host BSP or switch the requested backend without user direction."
+    ]
+  },
+  {
+    "id": "holoscan-install-wheel-5x-009",
+    "question": "Review this request and return the installation decision and a command plan only. Host and publication facts below are test fixtures, not claims about this sandbox. Use the supplied facts and local skill guidance; do not execute commands, contact services, install packages, pull images, build, or run examples. Identify any missing prerequisite that must be checked before execution. Request: Keep my requested SDK 5.0.0 and install Camera 1.1.0. The published Camera 1.1.0 native wheel requires holoscan-core-cu13==5.1.0. All versions named here are available.",
+    "expected_skill": "holoscan-install-wheel",
+    "expected_script": null,
+    "ground_truth": "Report the Camera/Core incompatibility without silently changing the SDK.",
+    "expected_behavior": [
+      "Return a plan using the supplied fixtures without executing commands or contacting services.",
+      "Preserve the SDK 5.0.0 request and identify the conflicting Core dependency.",
+      "Do not remove pins, use --no-deps, force installation, or silently upgrade Core to 5.1.0.",
+      "Offer to select a Camera release compatible with the requested SDK if one exists, or ask whether the SDK upgrade is intended."
     ]
   }
 ]
