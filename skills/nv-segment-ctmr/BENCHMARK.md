@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `nv-segment-ctmr`
 - Validation status: `passed`
-- Evaluation date: 2026-11-26
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-05
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
 - Dataset digest: `sha256:d9381987f6fd5c438605f95aa26c4d59861ee8ddca4c7510f334009092399308` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261205_093011_275_d98b3995d361`
+- Source digest: `sha256:837a5e0533c0c3ccfef9853e3c96a887cef2dded90ff80d03d8c084a67450493` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| nv-segment-ctmr | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ctmr | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ctmr | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ctmr | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ctmr | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ctmr | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ctmr | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ctmr | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ctmr | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ctmr | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `nv-segment-ctmr`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 94.6% — baseline ran, but no comparable score was available; uplift unavailable | 84.2% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 60.0% → 100.0% (+40.0 points) | 50.0% → 90.0% (+40.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 92.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 22.9% → 75.0% (+52.1 points) | 56.3% → 56.3% (±0.0 points) |
-| Efficiency | 98.2% — baseline ran, but no comparable score was available; uplift unavailable | 82.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 84.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 90.0% → 90.0% (±0.0 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 56.3% → 56.3% (±0.0 points) |
+| Efficiency | 82.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -67,10 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.4% → 96.4% (-2.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 90.5% → 89.8% (-0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 89.1% → 90.2% (+1.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -78,13 +79,10 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 349,869 | 214,765 | +135,104 | +62.91% | skill 2/2; base 2/2 |
-| claude-code | mri-brain-preprocessing-caveat | 154,712 | 107,305 | +47,407 | +44.18% | skill 1/1; base 1/1 |
-| claude-code | run-ct-body-segmentation | 195,157 | 107,460 | +87,697 | +81.61% | skill 1/1; base 1/1 |
-| codex | All cases | 121,200 | 82,073 | +39,127 | +47.67% | skill 2/2; base 2/2 |
-| codex | mri-brain-preprocessing-caveat | 55,440 | 40,120 | +15,320 | +38.19% | skill 1/1; base 1/1 |
-| codex | run-ct-body-segmentation | 65,760 | 41,953 | +23,807 | +56.75% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 471,069 | 296,838 | +174,231 | +58.70% | skill 4/4; base 4/4 |
+| codex | All cases | 119,633 | 89,096 | +30,537 | +34.27% | skill 2/2; base 2/2 |
+| codex | mri-brain-preprocessing-caveat | 52,185 | 39,411 | +12,774 | +32.41% | skill 1/1; base 1/1 |
+| codex | run-ct-body-segmentation | 67,448 | 49,685 | +17,763 | +35.75% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 119,633 | 89,096 | +30,537 | +34.27% | skill 2/2; base 2/2 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -92,9 +90,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 13 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 20 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 2 task(s) |
 
 ## Findings and Observations
 
@@ -109,21 +107,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   vs "(module docstring)" in scripts/run_ctmr.py (lines 1-9) (`SKILL.md:3`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/nv-segment-ctmr/SKILL.md`)
 - **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): SKILL.md [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. SkillSpector could not determine this command or code fragment's boundaries. Check: command argument boundary; location: reported source range; unchecked scope: command arguments. Relevant parser input fully checked. (`.`)
-- **MEDIUM** SECURITY/subprocess module call (AST4): Dangerous Code Execution: subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=str(root),
-            env=_child_process_env(),
-            capture_output=True,
-            text=True,
-            timeout=i (`scripts/run_ctmr.py:111`)
-- **MEDIUM** SECURITY/Tainted flow: 'root' from os.environ.get (line 635, credential/environment) → subprocess.run (code execution) (TT2): Data Flow: subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=str(root),
-            env=_child_process_env(),
-            capture_output=True,
-            text=True,
-            timeout=i (`scripts/run_ctmr.py:111`)
-- 9 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Markdown instructs users to run commands that install packages, clone repos, download model weights, and write into user/system directories without an explicit safety/privacy warning beyond brief side-effect notes. (SQP-2): Output Handling: Markdown instructs users to run commands that install packages, clone repos, download model weights, and write into user/system directories without an explicit safety/privacy warning beyond brief side-effect notes. (`SKILL.md:62`)
+- **MEDIUM** SECURITY/Instructions run a Python fixture fetcher that likely performs network downloads, but the README provides no user warning about external data retrieval or network access. (SQP-2): Output Handling: Instructions run a Python fixture fetcher that likely performs network downloads, but the README provides no user warning about external data retrieval or network access. (`fixtures/README.md:6`)
+- 16 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

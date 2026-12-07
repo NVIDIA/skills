@@ -40,7 +40,8 @@ Architecture, backend plugin API, C++ style, Python API, telemetry, and tracing.
 - [NIXL Code Style](../../docs/CodeStyle.md): C++20, STL/Abseil, naming, class layout, formatting, error handling, logging, Doxygen, and Python docstrings.
 - [NIXL Doxygen Overview](../../docs/doxygen/nixl_doxygen.md): Doxygen architecture overview of agents, memory sections, backends, metadata exchange, etcd, and Redis.
 - [NIXL Architecture](../../docs/nixl.md): Architecture, agents, memory sections, backends, metadata exchange with etcd and Redis, and TOML configuration.
-- [NIXL Python API](../../docs/python_api.md): Python API features, installation, backend parameters via get_plugin_params, QueryMem, UCX, and GDS.
+- [NIXL Store Overview](../../docs/nixl_store.md): Distributed key-value storage over NIXL, including namespaces, placement, visibility and reclamation.
+- [NIXL Python API](../../docs/python_api.md): Python API features, installation, backend parameters and capabilities, QueryMem, UCX, and GDS.
 - [NIXL Telemetry System](../../docs/telemetry.md): Telemetry events, metrics, shared-memory buffer, Prometheus, prometheus_mp, DOCA exporters, and readers.
 - [NIXL Tracing System](../../docs/tracing.md): Span tracing with NVTX, Nsight Systems, sampling, backend plugins, and correlation.
 - [NIXL Usage Examples](../../docs/uses.md): Designs and frameworks that use NIXL to move model weights during RL post-training.
@@ -71,6 +72,9 @@ Transfer backends, etcd metadata exchange, telemetry events and exporters, NIXLB
 - [Metadata Exchange with etcd](../../fern/docs/pages/user-guide/etcd-metadata-exchange.md): Configure etcd-based distributed metadata exchange for NIXL agents -- key prefix scheme, watcher lifecycle, and Prometheus integration.
 - [Telemetry Guide](../../fern/docs/pages/user-guide/telemetry.md): Understanding NIXL's telemetry system -- event types, metrics, configuration, and monitoring with Prometheus.
 - [Logging Guide](../../fern/docs/pages/user-guide/logging.md): Configuring NIXL's logging -- verbosity, per-process log files, filename templates, size limits, and failure behavior.
+- [NIXL Store](../../fern/docs/pages/user-guide/nixl-store/index.md): NIXL Store is a distributed key-value store that uses NIXL to move data between applications.
+- [NIXL Store Architecture](../../fern/docs/pages/user-guide/nixl-store/architecture.md): How NIXL Store components coordinate placement, transfers and object lifetimes.
+- [NIXL Store Quick Start](../../fern/docs/pages/user-guide/nixl-store/quick-start.md): Start the services and store and read a value through the Python bindings.
 - [NIXLBench](../../fern/docs/pages/user-guide/benchmarking/nixlbench/index.md): A benchmarking tool for measuring NIXL data transfer performance across network and storage backends.
 - [Building NIXLBench](../../fern/docs/pages/user-guide/benchmarking/nixlbench/build.md): Build NIXLBench using Docker or natively from source with Meson.
 - [Using NIXLBench](../../fern/docs/pages/user-guide/benchmarking/nixlbench/usage.md): How to run NIXLBench benchmarks and troubleshoot common issues.
@@ -85,6 +89,7 @@ C++, Python, Rust, and Docker source builds, plus contribution guidance.
 - [NIXL C++ (Meson)](../../fern/docs/pages/user-guide/building-nixl/nixl-cpp.md): Build the NIXL C++ library from source using the Meson build system.
 - [Python Bindings](../../fern/docs/pages/user-guide/building-nixl/python-bindings.md): Build and install NIXL Python bindings from source.
 - [Rust Bindings](../../fern/docs/pages/user-guide/building-nixl/rust-bindings.md): Build NIXL Rust bindings from source using Meson or Cargo.
+- [NIXL Store Developer Guide](../../fern/docs/pages/development/nixl-store.md): Build, test and extend NIXL Store from source.
 - [Contribution Guide](../../fern/docs/pages/development/contribution-guide.md): How to contribute to the NIXL project -- development setup, code style guidelines, testing requirements, and the contribution process.
 
 ## Resources (Fern)
@@ -179,9 +184,9 @@ Public C++ headers and Python modules for agents, descriptors, backends, telemet
 - [nixlAgent (nixl.h)](../../src/api/cpp/nixl.h): Declares nixlAgent for backends, memory registration, transfers, memory views, notifications, and peer and etcd metadata.
 - [Descriptors (nixl_descriptors.h)](../../src/api/cpp/nixl_descriptors.h): Declares nixlBasicDesc, nixlStrideDesc, nixlBlobDesc, nixlRemoteDesc, nixlDescList, and descriptor-list aliases.
 - [nixlAgentConfig (nixl_params.h)](../../src/api/cpp/nixl_params.h): Declares nixlAgentConfig for progress and listener threads, synchronization, telemetry, and etcd.
-- [Core types (nixl_types.h)](../../src/api/cpp/nixl_types.h): Declares nixl_mem_t, nixl_xfer_op_t, nixl_status_t, nixl_thread_sync_t, nixlAgentOptionalArgs, nixlMemViewH, and nixlXferTelemetry.
+- [Core types (nixl_types.h)](../../src/api/cpp/nixl_types.h): Declares nixl_mem_t, nixl_xfer_op_t, nixl_status_t, nixl_thread_sync_t, nixl_backend_capability_t, nixlAgentOptionalArgs, nixlMemViewH, and nixlXferTelemetry.
 - [Backend auxiliary types (backend_aux.h)](../../src/api/cpp/backend/backend_aux.h): Declares nixlBackendInitParams, nixlBackendOptionalArgs, nixlBackendReqH, nixlBackendMD, nixlMetaDesc, and nixlMetaStrideDescList.
-- [nixlBackendEngine (backend_engine.h)](../../src/api/cpp/backend/backend_engine.h): Declares nixlBackendEngine and its capability flags for registration, connections, transfers, notifications, queryMem, and telemetry events.
+- [nixlBackendEngine (backend_engine.h)](../../src/api/cpp/backend/backend_engine.h): Declares nixlBackendEngine for capabilities, registration, connections, transfers, notifications, queryMem, and telemetry events.
 - [nixlBackendPlugin (backend_plugin.h)](../../src/api/cpp/backend/backend_plugin.h): Declares nixlBackendPlugin, creator template, plugin API, and dynamic loading entry points.
 - [nixlTelemetryExporter (telemetry_exporter.h)](../../src/api/cpp/telemetry/telemetry_exporter.h): Declares nixlTelemetryExporter, exporter initialization, batch hooks, and bind-failure handling.
 - [nixlTelemetryPlugin (telemetry_plugin.h)](../../src/api/cpp/telemetry/telemetry_plugin.h): Declares nixlTelemetryPlugin, exporter creator, plugin API, and dynamic loading entry points.
