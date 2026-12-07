@@ -2403,19 +2403,19 @@
     {
       "path": "skills/holoscan-install-source",
       "name": "holoscan-install-source",
-      "description": "Build and verify Holoscan SDK 5.x from an explicit source ref with the repository run wrapper; use for Early Access or SDK development.",
+      "description": "Build Holoscan SDK 5.x or compatible Camera and Multimedia companion modules from explicit source refs using each repository's build instructions.",
       "metadata": {
         "product.primary": "Holoscan",
         "classification.category.primary": "physical_ai",
-        "catalog.subdomain": "infrastructure",
+        "catalog.subdomain": "physical-ai",
         "audience": "developer,application_developer,platform_engineer",
-        "discovery.activity_tags": "configure,validate,debug,troubleshoot"
+        "discovery.activity_tags": "configure,validate,test,debug"
       }
     },
     {
       "path": "skills/holoscan-install-wheel",
       "name": "holoscan-install-wheel",
-      "description": "Install Holoscan SDK 5.x CUDA 13 Python wheels in an isolated environment, choosing the full stack or version-matched components.",
+      "description": "Install Holoscan SDK 5.x or compatible Holoscan Camera CUDA 13 Python wheels in an isolated environment, selecting published versions and supported backends.",
       "metadata": {
         "product.primary": "Holoscan",
         "classification.category.primary": "physical_ai",
