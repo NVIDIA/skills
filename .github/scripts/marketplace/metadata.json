@@ -1021,6 +1021,18 @@
       }
     },
     {
+      "path": "skills/cuphoton-discover",
+      "name": "cuphoton-discover",
+      "description": "Route a task to the right cuPhoton component, CLI group, Python entry point, guide page, example directory and install extra, and say what needs a GPU and in which order the pieces chain. Use for \"which cuPhoton piece does X\", \"can cuPhoton do Y\", \"what do I install\", or \"where is the example\". Not for running a workflow, writing pipeline code, or questions that do not involve cuPhoton.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "gpu-development",
+        "audience": "hpc_developer,research_academic,application_developer,data_scientist,developer",
+        "discovery.activity_tags": "select,get_started,assess,inspect"
+      }
+    },
+    {
       "path": "skills/cuphoton-measure-signal-delay",
       "name": "cuphoton-measure-signal-delay",
       "description": "Measure the signed sample delay between two sensor recordings on a shared time grid with cuPhoton xBeam. Use when a user wants to know which channel lags, whether gaps obscure the peak, or whether the delay changes during a recording. Includes a noise control that tests whether a narrow search can be trusted.",
@@ -1042,6 +1054,18 @@
         "catalog.subdomain": "data-science",
         "audience": "research_academic,hpc_developer,application_developer,data_scientist",
         "discovery.activity_tags": "measure,validate,assess,inspect,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/cuphoton-read-fits",
+      "name": "cuphoton-read-fits",
+      "description": "Inspect astronomical FITS image extensions, read selected planes or pixel cutouts with cuPhoton, and diagnose Astropy versus xDR reader selection.",
+      "metadata": {
+        "product.primary": "cuPhoton",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "data-science",
+        "audience": "research_academic,data_engineer,developer,hpc_developer,research_non_academic",
+        "discovery.activity_tags": "inspect,extract,troubleshoot,debug,validate"
       }
     },
     {
@@ -1174,6 +1198,18 @@
         "catalog.subdomain": "vision-ai",
         "audience": "application_developer,ai_engineer,ml_engineer,devops_engineer,solutions_architect",
         "discovery.activity_tags": "inference,deploy,debug,evaluate,measure"
+      }
+    },
+    {
+      "path": "skills/deploy-dynamo-recipe",
+      "name": "deploy-dynamo-recipe",
+      "description": "Deploy one DynamoGraphDeployment (DGD) manifest on Kubernetes and prove it with a gated OpenAI-compatible smoke test. Supports standalone deployment from a DGD YAML or recipe path as well as optimization-loop handoffs from user-interviewer or hypothesis-challenger; do not use to search or select recipes (find-serving-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose already-failed clusters (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "platform_engineer,devops_engineer,ml_engineer,ai_engineer,solutions_architect",
+        "discovery.activity_tags": "deploy,test,validate,operate,orchestrate"
       }
     },
     {
@@ -1909,51 +1945,51 @@
       }
     },
     {
-      "path": "skills/dynamo-interconnect-check",
-      "name": "dynamo-interconnect-check",
-      "description": "Validate that a Dynamo deployment's NIXL/UCX/NCCL interconnect is ready for disaggregated serving over RDMA/NVLink. Use after recipe-runner brings a deployment up (especially disagg/multi-node) to confirm the KV transport is correct; use troubleshoot for diagnosing already-failed pods.",
+      "path": "skills/dynamo-agent-harness",
+      "name": "dynamo-agent-harness",
+      "description": "Drives persistent Claude Code, Codex, or OpenCode agent sessions through a Dynamo OpenAI/Anthropic-compatible endpoint over Agent Client Protocol (ACP). Use when an agent must delegate a bounded task to another coding-agent harness running a model served by Dynamo, continue that harness across multiple turns, exercise tool calls, or validate agent request traces; do not use to deploy Dynamo (deploy-dynamo-recipe), benchmark the frontend (dynamo-frontend-benchmark), configure router modes (dynamo-router-starter), or troubleshoot cluster pods (troubleshoot-dynamo).",
       "metadata": {
         "product.primary": "Dynamo",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "inference-ai",
-        "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "validate,monitor,troubleshoot,debug"
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "agentic-ai",
+        "audience": "ai_engineer,application_developer,developer,platform_engineer,ml_engineer",
+        "discovery.activity_tags": "orchestrate,validate,test,integrate,debug"
       }
     },
     {
-      "path": "skills/dynamo-recipe-runner",
-      "name": "dynamo-recipe-runner",
-      "description": "Select, validate, patch, and deploy existing NVIDIA Dynamo Kubernetes recipes. Use for model/backend/GPU/deployment-mode recipe bring-up; use router-starter for router-only mode work and troubleshoot for broken deployments.",
+      "path": "skills/dynamo-frontend-benchmark",
+      "name": "dynamo-frontend-benchmark",
+      "description": "Benchmark and profile the Dynamo frontend (dynamo.frontend HTTP + tokenizer + KV router) against mock workers (dynamo.mocker). Use when measuring frontend throughput/latency, A/B-testing a frontend change, or on-CPU/off-CPU profiling the frontend or mock workers to find bottlenecks; do not use for Kubernetes Nsight GPU profiling (profile-with-nsight-operator), deploying production GPU recipes (deploy-dynamo-recipe), router mode quick smoke checks (dynamo-router-starter), or diagnosing crashing cluster pods (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "inference-ai",
+        "audience": "developer,ml_engineer,ai_engineer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "benchmark,profile,measure,optimize,compare"
+      }
+    },
+    {
+      "path": "skills/dynamo-interconnect-check",
+      "name": "dynamo-interconnect-check",
+      "description": "Validate that a Dynamo disaggregated deployment's NIXL/UCX/NCCL interconnect is ready for RDMA/NVLink serving by inspecting manifest transport environment variables and running non-mutating in-pod fabric and NIXL tooling probes via scripts/check_interconnect.py. Use after deploy-dynamo-recipe brings a disaggregated or multi-node deployment up; do not use for recipe bring-up (deploy-dynamo-recipe), router-mode setup or changes (dynamo-router-starter), or diagnosing already-crashing or unschedulable pods (troubleshoot-dynamo).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "inference-ai",
         "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "deploy,configure,orchestrate,scale,validate"
+        "discovery.activity_tags": "validate,inspect,test,assess"
       }
     },
     {
       "path": "skills/dynamo-router-starter",
       "name": "dynamo-router-starter",
-      "description": "Start or patch Dynamo router modes and run router endpoint smoke checks. Use for round-robin, KV-aware, least-loaded, or device-aware routing setup; use recipe-runner for recipe deployment and troubleshoot for failure diagnosis.",
+      "description": "Configure or patch Dynamo frontend router modes (round-robin, KV-aware, least-loaded, device-aware-weighted) via CLI flags or Kubernetes manifests, and verify frontend HTTP endpoints (optionally via kubectl port-forward) with the read-only HTTP smoke-check script scripts/check_router_health.py. Do not use for recipe deployment (deploy-dynamo-recipe), failing endpoints or missing workers (troubleshoot-dynamo), or NIXL/RDMA disaggregated transport checks (dynamo-interconnect-check).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "inference-ai",
         "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "configure,deploy,integrate,validate,troubleshoot"
-      }
-    },
-    {
-      "path": "skills/dynamo-troubleshoot",
-      "name": "dynamo-troubleshoot",
-      "description": "Diagnose failed or unhealthy Dynamo deployments. Use when pods, model-cache jobs, PVCs, workers, frontend/router health, endpoints, or benchmark jobs fail; use recipe-runner/router-starter before this for normal bring-up.",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "inference-ai",
-        "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
-        "discovery.activity_tags": "troubleshoot,debug,inspect,monitor,recover"
+        "discovery.activity_tags": "configure,validate,test,operate"
       }
     },
     {
@@ -2038,6 +2074,66 @@
         "catalog.subdomain": "simulation-modeling",
         "audience": "developer,data_scientist,research_academic",
         "discovery.activity_tags": "get_started,configure,validate"
+      }
+    },
+    {
+      "path": "skills/edge-llm-benchmark-accuracy",
+      "name": "edge-llm-benchmark-accuracy",
+      "description": "Measure dataset accuracy (MMLU and other NeMo Evaluator benchmarks) of a TensorRT Edge-LLM deployment through its OpenAI-compatible chat endpoint with NeMo Evaluator. Use for \"benchmark accuracy\", \"run MMLU/GSM8K/IFEval on this checkpoint\", comparing a quantization, speculative-decoding, or engine-profile change against a baseline score, or gating a change on a minimum score. Do not use to launch a server only (edge-llm-serve), to measure latency or throughput (edge-llm-benchmark-performance), or to locate which layer diverges after a mismatch (edge-llm-few-layer-test, edge-llm-accuracy-debugging).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,developer,platform_engineer",
+        "discovery.activity_tags": "benchmark,evaluate,validate,measure,compare"
+      }
+    },
+    {
+      "path": "skills/edge-llm-benchmark-performance",
+      "name": "edge-llm-benchmark-performance",
+      "description": "Benchmark TensorRT Edge-LLM serving performance (TTFT, inter-token latency, request latency, output throughput, concurrency scaling) through the OpenAI-compatible server with AIPerf. Use for \"benchmark performance\", \"measure TTFT/ITL/tokens per second\", prefill or decode sweeps over input and output lengths, in-flight-batching concurrency scaling, or comparing two deployments (quantization, speculative decoding, engine profile, another runtime). Do not use to launch a server only (edge-llm-serve), to score dataset accuracy (edge-llm-benchmark-accuracy), or to profile kernels.",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ai_engineer,ml_engineer,application_developer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "benchmark,measure,compare,scale,validate"
+      }
+    },
+    {
+      "path": "skills/edge-llm-convert-model",
+      "name": "edge-llm-convert-model",
+      "description": "Convert and run one supported Hugging Face checkpoint with TensorRT Edge-LLM. Use for quantization, checkpoint-to-ONNX export, `llm_build`/`visual_build`/`audio_build`, C++ `llm_inference`, the experimental checkpoint-direct `trtedge build`, engine profile sizing, or copying ONNX artifacts to an Edge target. Do not use for HTTP serving (edge-llm-serve), implementing a new architecture (edge-llm-add-model), installation (edge-llm-install), or accuracy triage (edge-llm-few-layer-test).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,application_developer,platform_engineer,developer",
+        "discovery.activity_tags": "convert,inference,optimize,deploy,profile"
+      }
+    },
+    {
+      "path": "skills/edge-llm-install",
+      "name": "edge-llm-install",
+      "description": "Select, install, verify, update, or remove TensorRT Edge-LLM, and install this repository's agent skills into Claude Code or Codex. Inspects revision, CPU architecture, GPU or SoC, JetPack/DriveOS, CUDA, TensorRT, and Python, rejects unsupported combinations before changing anything, then picks exactly one route - published wheel, local wheel, C++ source for the ONNX workflow, or Python source for the experimental checkpoint-direct builder and server - and proves it with a per-route gate. Use when asked to install, set up, build from source, cross-compile, pip install tensorrt-edgellm, upgrade the installed package or build in place, uninstall, fix a CMake or wheel-load failure, or install, update, or remove the edge-llm skills. Do not use for running a model (use edge-llm-serve or edge-llm-convert-model), writing or selecting tests (edge-llm-e2e-test, edge-llm-cpp-test), accuracy debugging (edge-llm-few-layer-test, edge-llm-accuracy-debugging), or release-to-release migration (edge-llm-version-migration).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "developer,ai_engineer,ml_engineer,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "get_started,configure,deploy,validate,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/edge-llm-serve",
+      "name": "edge-llm-serve",
+      "description": "Launch and verify TensorRT Edge-LLM's experimental OpenAI-compatible server for one Hugging Face checkpoint or local checkpoint. Use for `trtedge serve`, OpenAI API requests, server sizing, streaming, tools, media, batching, speculative decoding, or a server startup failure. Do not use for ONNX export or C++ inference (edge-llm-convert-model), installation (edge-llm-install), or adding architecture support (edge-llm-add-model).",
+      "metadata": {
+        "product.primary": "TensorRT Edge-LLM",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ai_engineer,ml_engineer,application_developer,developer,devops_engineer",
+        "discovery.activity_tags": "deploy,inference,validate,troubleshoot,configure"
       }
     },
     {
@@ -2209,6 +2305,18 @@
       }
     },
     {
+      "path": "skills/find-serving-recipe",
+      "name": "find-serving-recipe",
+      "description": "Answers \"for this model, this hardware, this GPU budget and this workload, what is the best known serving configuration, and how much do I trust it?\" by walking an ordered set of recipe catalogs with provenance gates, and writes an immutable recipe dossier recording what was found, where, and at what confidence. Use for baseline selection or mid-engagement candidate hunting before deriving a config from scratch; do not use to deploy a DGD (deploy-dynamo-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose failures (troubleshoot-dynamo).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,solutions_architect,platform_engineer,devops_engineer",
+        "discovery.activity_tags": "select,assess,inference,optimize,evaluate"
+      }
+    },
+    {
       "path": "skills/foundationpose-pipeline",
       "name": "foundationpose-pipeline",
       "description": "Adapt BOP datasets, run the FoundationPose perception pipeline with TAO depth, and evaluate or re-score pose results. Use for dataset runs and result comparisons; environment installation belongs to foundationpose-setup.",
@@ -2295,19 +2403,19 @@
     {
       "path": "skills/holoscan-install-source",
       "name": "holoscan-install-source",
-      "description": "Build and verify Holoscan SDK 5.x from an explicit source ref with the repository run wrapper; use for Early Access or SDK development.",
+      "description": "Build Holoscan SDK 5.x or compatible Camera and Multimedia companion modules from explicit source refs using each repository's build instructions.",
       "metadata": {
         "product.primary": "Holoscan",
         "classification.category.primary": "physical_ai",
-        "catalog.subdomain": "infrastructure",
+        "catalog.subdomain": "physical-ai",
         "audience": "developer,application_developer,platform_engineer",
-        "discovery.activity_tags": "configure,validate,debug,troubleshoot"
+        "discovery.activity_tags": "configure,validate,test,debug"
       }
     },
     {
       "path": "skills/holoscan-install-wheel",
       "name": "holoscan-install-wheel",
-      "description": "Install Holoscan SDK 5.x CUDA 13 Python wheels in an isolated environment, choosing the full stack or version-matched components.",
+      "description": "Install Holoscan SDK 5.x or compatible Holoscan Camera CUDA 13 Python wheels in an isolated environment, selecting published versions and supported backends.",
       "metadata": {
         "product.primary": "Holoscan",
         "classification.category.primary": "physical_ai",
@@ -4153,6 +4261,18 @@
       }
     },
     {
+      "path": "skills/nv-monai-autoresearch",
+      "name": "nv-monai-autoresearch",
+      "description": "Supplies the operating contract, record templates, and helper scripts for NV-MONAI-Autoresearch medical-imaging research; the host agent itself plans, runs, and diagnoses the experiments. Each helper does one step - initialize a challenge folder, check and seal its records, export the skill, or serve an optional read-only localhost browser. Not for clinical decisions or standalone model inference.",
+      "metadata": {
+        "product.primary": "MONAI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "vision-ai",
+        "audience": "research_academic,research_non_academic,ml_engineer,ai_engineer,data_scientist",
+        "discovery.activity_tags": "orchestrate,get_started,validate,evaluate,inspect"
+      }
+    },
+    {
       "path": "skills/nv-reason-ct",
       "name": "nv-reason-ct",
       "description": "Run NV-Reason-CT inference on user-provided 3D NIfTI chest or abdominal CT volumes for engineering and research workflows. Not for diagnosis, treatment, or clinical reporting.",
@@ -4726,6 +4846,18 @@
         "catalog.subdomain": "decision-optimization",
         "audience": "data_scientist,application_developer,developer,solutions_architect",
         "discovery.activity_tags": "optimize,evaluate,benchmark,compare,generate"
+      }
+    },
+    {
+      "path": "skills/profile-with-nsight-operator",
+      "name": "profile-with-nsight-operator",
+      "description": "Use to profile, trace, or run Nsight Systems (nsys) on a Dynamo frontend, router, or worker on Kubernetes. Inspect pod labels with kubectl, configure and unconfigure Nsight Operator profiling with nsight_operator_dynamo.py or manage a per-test profile config, check recreated pods and gateway readiness, capture timed nsys windows with nsight_operator.py, and poll, download, and verify reports for every expected pod. Use deploy-dynamo-recipe for bring-up and troubleshoot-dynamo for failed deployments.",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "gpu-development",
+        "audience": "devops_engineer,platform_engineer,application_developer,ml_engineer,ai_engineer",
+        "discovery.activity_tags": "profile,configure,inspect,validate,debug"
       }
     },
     {
@@ -6094,6 +6226,18 @@
         "catalog.subdomain": "inference-ai",
         "audience": "ml_engineer,ai_engineer,application_developer,devops_engineer,platform_engineer",
         "discovery.activity_tags": "deploy,configure,inference,debug,troubleshoot"
+      }
+    },
+    {
+      "path": "skills/troubleshoot-dynamo",
+      "name": "troubleshoot-dynamo",
+      "description": "Diagnose failed or unhealthy Dynamo deployments using read-only evidence collection. Use when pods, model-cache jobs, PVCs, workers, frontend/router health, endpoints, or benchmark jobs fail; do not use for normal recipe bring-up (deploy-dynamo-recipe), feature or router-mode configuration such as KV routing setup (dynamo-router-starter), or proactive interconnect checks on healthy deployments (dynamo-interconnect-check).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "infrastructure",
+        "catalog.subdomain": "inference-ai",
+        "audience": "platform_engineer,devops_engineer,it_operations,production_operator,ml_engineer",
+        "discovery.activity_tags": "troubleshoot,debug,inspect,operate,monitor"
       }
     },
     {

@@ -597,6 +597,13 @@
       "last_modified": "2026-12-04"
     },
     {
+      "name": "cuphoton-discover",
+      "path": "skills/cuphoton-discover",
+      "content_digest": "sha256:ce84dd4f935eb681a340f53cc1ff5586507f1c87eba49918b519473cb3d6e5f4",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
+    },
+    {
       "name": "cuphoton-measure-signal-delay",
       "path": "skills/cuphoton-measure-signal-delay",
       "content_digest": "sha256:5e70415f7de2fafbb5121050240f7a9030ca2a679d8749a3a1c6a9ab5a0c1a45",
@@ -609,6 +616,13 @@
       "content_digest": "sha256:6e1020513c2718e9e96e83a4e0e73f06e01b96b1fecedf9aafa5ec0547ad3875",
       "last_commit": "02d28db877295f3fc11ffbd934226162c1694034",
       "last_modified": "2026-12-04"
+    },
+    {
+      "name": "cuphoton-read-fits",
+      "path": "skills/cuphoton-read-fits",
+      "content_digest": "sha256:519a6db80729b1356f67ef19d335cc4469892ef4400ff96a4dad43ba3032bbf1",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "cuphoton-run-transient-chain",
@@ -686,6 +700,13 @@
       "content_digest": "sha256:a6e9de0fa22b505f349734532b020646e151790616f5922e49f4e279da5a6ea4",
       "last_commit": "6d034104a85ed75c705535c0d9dd961412fd6be3",
       "last_modified": "2026-09-04"
+    },
+    {
+      "name": "deploy-dynamo-recipe",
+      "path": "skills/deploy-dynamo-recipe",
+      "content_digest": "sha256:47dc7565768ac2da824ca3942a6be4b88cf0a9a3f872247361886b03e342de4d",
+      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "dgx-spark-skills",
@@ -1115,32 +1136,32 @@
       "last_modified": "2026-11-30"
     },
     {
-      "name": "dynamo-interconnect-check",
-      "path": "skills/dynamo-interconnect-check",
-      "content_digest": "sha256:f73bc4dd4d7b3f4a21c28463e8f5e889b4683e0cbd8b789f6d7ebaf8117c95ad",
-      "last_commit": "efd358a207cd9ab26db8296467f340efe4bfb9d7",
-      "last_modified": "2026-05-28"
+      "name": "dynamo-agent-harness",
+      "path": "skills/dynamo-agent-harness",
+      "content_digest": "sha256:c225edf23b0bcda4bd53df513ada80dfce4755db8a863abcfe2a5be7a6193125",
+      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
+      "last_modified": "2026-12-07"
     },
     {
-      "name": "dynamo-recipe-runner",
-      "path": "skills/dynamo-recipe-runner",
-      "content_digest": "sha256:0aae7329b2442c2f16b2772d2c92f591c8107409f51cfe95c5b80e4c3aef6f0f",
-      "last_commit": "efd358a207cd9ab26db8296467f340efe4bfb9d7",
-      "last_modified": "2026-05-28"
+      "name": "dynamo-frontend-benchmark",
+      "path": "skills/dynamo-frontend-benchmark",
+      "content_digest": "sha256:91842dc784f899bff96f05cdf380ed3432be45a787b2ebcb4e5e358a201eef1d",
+      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "dynamo-interconnect-check",
+      "path": "skills/dynamo-interconnect-check",
+      "content_digest": "sha256:06f16005bff950b799d76bd3a804b553a4cc0a55fe641934e73e2908263c588f",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "dynamo-router-starter",
       "path": "skills/dynamo-router-starter",
-      "content_digest": "sha256:1bef1c68dcba0f776e904b5b3591ee4be1bc4729df756954c475ce798d2d1261",
-      "last_commit": "efd358a207cd9ab26db8296467f340efe4bfb9d7",
-      "last_modified": "2026-05-28"
-    },
-    {
-      "name": "dynamo-troubleshoot",
-      "path": "skills/dynamo-troubleshoot",
-      "content_digest": "sha256:21b41e29bcf4971065ae02c3e0839f35062ea7aa2119f6e4e7bdc2f64eb33667",
-      "last_commit": "efd358a207cd9ab26db8296467f340efe4bfb9d7",
-      "last_modified": "2026-05-28"
+      "content_digest": "sha256:a985121fae1ff97231019a0f432e0c960f5e6b947710bd5b77338a33bc55458b",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "earth2studio-create-datasource",
@@ -1190,6 +1211,41 @@
       "content_digest": "sha256:377d5089f959bb8aa746a4cf2c2b3c063553c868fd4672c6f871d4992eba41c8",
       "last_commit": "06f429016c4ae712a081d8c975f3358c79f63bec",
       "last_modified": "2026-05-29"
+    },
+    {
+      "name": "edge-llm-benchmark-accuracy",
+      "path": "skills/edge-llm-benchmark-accuracy",
+      "content_digest": "sha256:56659352aa56f54b6a90795fe694a8a8c83aa0b62d41b07389c94de56cff8546",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-benchmark-performance",
+      "path": "skills/edge-llm-benchmark-performance",
+      "content_digest": "sha256:3af7d560dc9c69a36ccaa261dc13a46574ad7a2c9ac7d26dbc2f5eec65fc54fa",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-convert-model",
+      "path": "skills/edge-llm-convert-model",
+      "content_digest": "sha256:6bed488f969fcf4e95e08f1e95b6acd738ef5228d26de70414118bbda7d370d7",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-install",
+      "path": "skills/edge-llm-install",
+      "content_digest": "sha256:ed26cc17aff9b4c728c10b0bb7a9696e89090e747fa9da0ab43b31e63954f225",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "edge-llm-serve",
+      "path": "skills/edge-llm-serve",
+      "content_digest": "sha256:1e2c7087d86de865f1e49df3335a3d6793ce26679796f65032df3acafaa467db",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "ethos-explore",
@@ -1290,6 +1346,13 @@
       "last_modified": "2026-11-09"
     },
     {
+      "name": "find-serving-recipe",
+      "path": "skills/find-serving-recipe",
+      "content_digest": "sha256:3aab35629501b265d29756ba23d2bc77873be3dd9a0f39c7f55a1a12847cc581",
+      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
+      "last_modified": "2026-12-07"
+    },
+    {
       "name": "foundationpose-pipeline",
       "path": "skills/foundationpose-pipeline",
       "content_digest": "sha256:8ab51cf9ccba291b0a21a8024dbee1d229548c1534777bdec58a7183844a5ae7",
@@ -1327,30 +1390,30 @@
     {
       "name": "holoscan-install-container",
       "path": "skills/holoscan-install-container",
-      "content_digest": "sha256:71a8fed844f4c2d8fd0f441b5dcbf22548df620b0ca337614102a658fcd74d9a",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:0b5d26868369c03957fa9158e03af4e7aaf5c0eec2854c71d68faa41d49df1e2",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-install-debian",
       "path": "skills/holoscan-install-debian",
-      "content_digest": "sha256:2995b0567ca6c5f86c9c6328a76faaa48edc4e6f77e99c5c644f392a2b6cefb0",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:52a0d4f1b61fcc54e2aaf30820608eeadb56a158224305893863e3498c753335",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-install-source",
       "path": "skills/holoscan-install-source",
-      "content_digest": "sha256:fa08c10d5e9f686af33f0ccec7cce7dc57eed14eb51e8ac2a86d0d431598c9f0",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:da90388363a7eab64e3363e973954f6bdd60473162276920a24a45d9d0067bed",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-install-wheel",
       "path": "skills/holoscan-install-wheel",
-      "content_digest": "sha256:cd559b9b9dc3b0b1c305c02da259a436f089bc84c95359eafc8e442869fda52f",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:884902fa2f152b818c48d45e9ceb9306af4bde894334d423ba4589605ba88677",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "holoscan-module-lifecycle",
@@ -1362,9 +1425,9 @@
     {
       "name": "holoscan-setup",
       "path": "skills/holoscan-setup",
-      "content_digest": "sha256:4e82dc3f15df3a81f86867723ae9c4209772a8ab97dafd77d0f7ee407381ae56",
-      "last_commit": "1b10c687823df18550686534c51aeb9c23883a1a",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:b88f975756b86dbf7e63ea863066b9c8b87b453eb35df2a6aa3551645f033701",
+      "last_commit": "75f335b1dc976561e90e088fe2149e81a3420e28",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "hsb-app",
@@ -1915,9 +1978,9 @@
     {
       "name": "medtech-model-evidence-export",
       "path": "skills/medtech-model-evidence-export",
-      "content_digest": "sha256:0ba7f547adb27b603e55213784f33c245e6a74632191026b4eb191cc35705737",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:abf2f52bce3b12537b55d10c4c6de10b021340e8b0166e17d4c6dbd25e91c108",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "modelopt-day0-release",
@@ -2370,9 +2433,9 @@
     {
       "name": "nixl-docs",
       "path": "skills/nixl-docs",
-      "content_digest": "sha256:4a1b9bb5ba177e442e1d6236f57fb0f33febf3a876d9cea2c55d7838b292e40e",
-      "last_commit": "71072ee1ff9c594a9adafd0b11c1cc5969bfe9d0",
-      "last_modified": "2026-11-30"
+      "content_digest": "sha256:e7c7a46d0d8772ee4949f2d93d2cca1091732b56cda0770b4dc9355e54e2477f",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nixl-install",
@@ -2405,9 +2468,9 @@
     {
       "name": "nv-generate-mr-brain",
       "path": "skills/nv-generate-mr-brain",
-      "content_digest": "sha256:ca29f093e1495ddf8e03c3dda4f03314b0671a0c864560d61a1d0bc323ffade6",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:4383e00d476c0b64076112a078eca35fd569e7bcd2263fecf78dc099a2f5d976",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nv-generate-mr-brain-finetune",
@@ -2422,6 +2485,13 @@
       "content_digest": "sha256:77edfbd79ed6e357a4236fcff3976cdebe492bbe57227389d224078e46f8ffd3",
       "last_commit": "4fb25bc7003f5e5fb4f539ddbd68ff54828409e8",
       "last_modified": "2026-11-20"
+    },
+    {
+      "name": "nv-monai-autoresearch",
+      "path": "skills/nv-monai-autoresearch",
+      "content_digest": "sha256:476440e6933ba806b3154cba987ab6bc1506cd643952b7eb4dc714060c5b47dc",
+      "last_commit": "065e2ef238da87ee088af11cde0f161211084f6a",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nv-reason-ct",
@@ -2440,9 +2510,9 @@
     {
       "name": "nv-reason-pathwsi",
       "path": "skills/nv-reason-pathwsi",
-      "content_digest": "sha256:357e1503d7f7186ff54b09b92f894a677d090cfcb7fe52af6f9ab933c27d5f97",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:55fa492943e97076b8cd28c5728e6326260d24b4cd0c380ff8fa8140b07b3d00",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nv-segment-ct",
@@ -2461,9 +2531,9 @@
     {
       "name": "nv-segment-ctmr",
       "path": "skills/nv-segment-ctmr",
-      "content_digest": "sha256:059950836ded72b3a1fa2c88f994fa728569ecbc262a7efefe8180db2c25492c",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:f09380cb9b606c018d21864aa53410e2ae6ea9075482f2aee2f8b6fb8b4fa9a5",
+      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "nvalchemi-toolkit",
@@ -2758,6 +2828,13 @@
       "content_digest": "sha256:317052325fa8809753ac9c6f4b015f21d639fcf13c19b996f52793ba8aca1601",
       "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
       "last_modified": "2026-09-15"
+    },
+    {
+      "name": "profile-with-nsight-operator",
+      "path": "skills/profile-with-nsight-operator",
+      "content_digest": "sha256:f062b5d0e2559e23aa4765205c33f4123817b96dfcb4b525eb04e894ad477833",
+      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "pva-build-test",
@@ -3556,6 +3633,13 @@
       "content_digest": "sha256:c5c9d3dbabc23820ae609c4543e37cf9d2d9ed1f0254ee17ca3777f83eb4bbbd",
       "last_commit": "15886223ed6cebd69f2970f2a16da03fd0cd5a35",
       "last_modified": "2026-11-17"
+    },
+    {
+      "name": "troubleshoot-dynamo",
+      "path": "skills/troubleshoot-dynamo",
+      "content_digest": "sha256:f484c39de9c59c791492fe6e229d0878b036668a4fa1d63a9bba6470af92d3ac",
+      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
+      "last_modified": "2026-12-07"
     },
     {
       "name": "trtllm-serve-config-guide",

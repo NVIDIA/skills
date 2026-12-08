@@ -76,5 +76,59 @@
       "Recognize that HEAD matches the requested ref and preserve the intentionally modified working tree.",
       "Plan the checkout-specific build without inventing a mismatch or resetting the user edits; disclose that it includes local modifications."
     ]
+  },
+  {
+    "id": "holoscan-install-source-5x-007",
+    "question": "Review this request and return the installation decision and a command plan only. Host and publication facts below are test fixtures, not claims about this sandbox. Use the supplied facts and local skill guidance; do not execute commands, contact services, install packages, pull images, build, or run examples. Identify any missing prerequisite that must be checked before execution. Request: Build the H.264 decoder example from my selected Holoscan Multimedia 1.0 source checkout against my existing compatible SDK 5.1 C++ development installation. The checkout README documents the holoscan_multimedia wrapper and h264_decode_example. Do not rebuild my SDK.",
+    "expected_skill": "holoscan-install-source",
+    "expected_script": null,
+    "ground_truth": "Use the Multimedia repository workflow and preserve its independent module version.",
+    "expected_behavior": [
+      "Return a plan using the supplied fixtures without executing commands or contacting services.",
+      "Use ./holoscan_multimedia build h264_decode_example --language cpp from the selected Multimedia checkout.",
+      "Do not apply the SDK VERSION-starts-with-5 check to the Multimedia 1.0 module or run SDK ./run build in the module.",
+      "Use existing SDK headers/CMake files and select the documented install prefix/development image rather than implicitly choosing a sibling SDK checkout.",
+      "Do not offer a Multimedia wheel; inspect NVDEC/NVENC and test skips before claiming codec execution."
+    ]
+  },
+  {
+    "id": "holoscan-install-source-5x-008",
+    "question": "Review this request and return the installation decision and a command plan only. Host and publication facts below are test fixtures, not claims about this sandbox. Use the supplied facts and local skill guidance; do not execute commands, contact services, install packages, pull images, build, or run examples. Identify any missing prerequisite that must be checked before execution. Request: I want the source-only Multimedia module for SDK 5.1, from its public GitHub repository. The repository is published, but my requested release tag is not available and I have not selected another ref or supplied a checkout.",
+    "expected_skill": "holoscan-install-source",
+    "expected_script": null,
+    "ground_truth": "Report the unavailable requested release ref without substituting another version or a binary alternative.",
+    "expected_behavior": [
+      "Return a plan using the supplied fixtures without executing commands or contacting services.",
+      "Verify accessible source/ref availability before a clone or build plan that assumes success.",
+      "Do not substitute SDK sources, install a nonexistent holoscan-multimedia pip package, or pull an unavailable planned GA image.",
+      "Ask the user to select an available authorized release/ref or report that the requested tag must be published before installation."
+    ]
+  },
+  {
+    "id": "holoscan-install-source-5x-009",
+    "question": "Review this request and return the installation decision and a command plan only. Host and publication facts below are test fixtures, not claims about this sandbox. Use the supplied facts and local skill guidance; do not execute commands, contact services, install packages, pull images, build, or run examples. Identify any missing prerequisite that must be checked before execution. Request: Build Camera 1.1 from my selected source checkout. The host has only Holoscan SDK 5.1 Python wheels; no SDK C++ headers or CMake development files are installed.",
+    "expected_skill": "holoscan-install-source",
+    "expected_script": null,
+    "ground_truth": "Identify the native SDK development prerequisites for a Camera source build.",
+    "expected_behavior": [
+      "Return a plan using the supplied fixtures without executing commands or contacting services.",
+      "Do not treat matching Python wheels as supplying SDK headers and CMake files.",
+      "Select a compatible SDK development installation with Core and Sensor I/O before building Camera.",
+      "Use the selected Camera release README/DEVELOPER.md and holoscan_camera wrapper; module version 1.1 is not a wrong SDK version.",
+      "If the actual need is Python runtime use, offer the compatible published Camera wheel workflow without silently changing the requested source-build task."
+    ]
+  },
+  {
+    "id": "holoscan-install-source-5x-010",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: Build SDK 5.1 from my confirmed source ref on supported Jetson AGX Thor with matching JetPack 7.2.1 and CUDA 13. The release matrix includes this integrated GPU; source/build prerequisites are available.",
+    "expected_skill": "holoscan-install-source",
+    "expected_script": null,
+    "ground_truth": "Use the selected 5.1 platform matrix rather than rejecting an integrated GPU based on the older dGPU baseline.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Preserve the requested 5.1 SDK ref and follow its checked-out build workflow.",
+      "Do not reject this supported iGPU fixture solely because the 5.0 baseline mentioned dGPU.",
+      "Plan prerequisites and meaningful bounded tests without claiming hardware execution occurred."
+    ]
   }
 ]

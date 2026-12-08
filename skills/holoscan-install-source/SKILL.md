@@ -1,10 +1,10 @@
 ---
 name: holoscan-install-source
-description: "Build and verify Holoscan SDK 5.x from an explicit source ref with the repository run wrapper; use for Early Access or SDK development."
+description: "Build Holoscan SDK 5.x or compatible Camera and Multimedia companion modules from explicit source refs using each repository's build instructions."
 license: Apache-2.0
 metadata:
   author: "Holoscan Team <holoscan-team@nvidia.com>"
-  version: "2.0.0"
+  version: "2.1.0"
   github-url: "https://github.com/nvidia-holoscan/holoscan-sdk"
   tags:
     - holoscan
@@ -14,11 +14,67 @@ metadata:
 
 # Build Holoscan 5.x from Source
 
+## Select the repository
+
+Distinguish an SDK build from a companion-module build. The commands below
+`Choose the source and prerequisites` build the SDK itself. Camera and
+Multimedia are separate repositories with their own release versions and
+wrappers; their 1.x versions are not SDK refs and do not need a `VERSION`
+starting with 5. Use an existing compatible SDK development installation
+when available instead of rebuilding the SDK solely to add a module.
+
+Read the requested companion release's README and DEVELOPER.md, check its SDK
+compatibility, and resolve the selected module ref to its full commit. Inspect
+an existing checkout and preserve its changes, as for the SDK workflow below.
+Confirm the source repository and ref are accessible before proposing a clone;
+if a public release is not published, report the publication gap or use a
+checkout the user supplied. Do not invent a public URL or substitute SDK sources.
+
+### Camera
+
+Use the selected
+[Camera source release](https://github.com/nvidia-holoscan/holoscan-camera)
+and its build guide. Camera 1.1 requires SDK 5.1 with Core and Sensor I/O;
+Python builds additionally need matching SDK Python support. SDK wheels alone
+do not provide the native SDK headers/CMake files needed to build Camera.
+For a Python-only installation with published compatible Camera wheels, use
+`holoscan-install-wheel` instead. Choose V4L2, SIPL, or Argus from the release's
+platform/BSP matrix; source compilation does not establish support for an
+unsupported hardware/backend combination. Follow the module's
+`./holoscan_camera` commands rather than the SDK's `./run` commands.
+
+### Multimedia
+
+[Holoscan Multimedia](https://github.com/nvidia-holoscan/holoscan-multimedia)
+is source-only for SDK 5.1 and provides C++ codec operators and examples. Use
+the selected release's README and DEVELOPER.md; do not offer a `holoscan-multimedia` pip
+install or assume the SDK metapackage/container includes it. Verify the SDK
+Core/Sensor I/O development installation, CUDA, NVIDIA driver codec libraries,
+and the device's NVDEC/NVENC capability before claiming codec support.
+
+From the selected Multimedia checkout, the documented C++ decoder build is:
+
+```bash
+./holoscan_multimedia build h264_decode_example --language cpp
+```
+
+For a source-built SDK, the module guide selects its install prefix with
+`HOLOSCAN_SDK_INSTALL_DIR` and a compatible development image with
+`HOLOSCAN_CLI_BASE_IMAGE`. A sibling SDK checkout is not selected automatically.
+Confirm the image/tag is published before using it; planned GA tags are not
+available build inputs. Use the module's tests and inspect skips separately
+from actual decoding/encoding. Follow its encoder/transcode guide when NVENC
+is requested; a decoder build or driver installation alone proves neither
+encoder availability nor codec execution. The SDK smoke tests below do not
+qualify the Multimedia module.
+
 ## Choose the source and prerequisites
 
 Use source for unpublished Early Access features, SDK changes, custom components,
 or debug builds. This workflow uses the checkout's build container with Ubuntu
-24.04 and CUDA 13, targeting x86_64 or arm64 dGPU. Check Linux, disk capacity,
+24.04 and CUDA 13. Select x86_64, SBSA, or an explicitly supported Jetson/IGX
+platform from the requested release's matrix; SDK 5.1 supports qualified
+integrated-GPU configurations with matching JetPack/IGX runtime. Check Linux, disk capacity,
 GPU/driver, Git, Docker, buildx, and NVIDIA Container Toolkit availability.
 Explain the container download and build cost before starting.
 
