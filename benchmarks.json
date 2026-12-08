@@ -10910,7 +10910,7 @@
     },
     {
       "skill": "ue-profile-gpu",
-      "evaluation_date": "2026-12-07",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:65253e189cd0e2b3847a57130209cd5ea45ebddde407c9ffa1860390e7bc5250",
@@ -10926,11 +10926,11 @@
       "catalog_dir": "ue-profile-gpu",
       "component": "Unreal Engine",
       "has_results": true,
-      "average_uplift_pct": 5.87
+      "average_uplift_pct": 8.0
     },
     {
       "skill": "ue-run",
-      "evaluation_date": "2026-12-07",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:a3f0946386cb6d4ec56ad25771b1d5234c996e00a179ce395abb0457e756133a",
@@ -10946,7 +10946,7 @@
       "catalog_dir": "ue-run",
       "component": "Unreal Engine",
       "has_results": true,
-      "average_uplift_pct": 21.93
+      "average_uplift_pct": 15.3
     },
     {
       "skill": "vss-ask-video",
@@ -55177,7 +55177,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 10.0
+      "uplift_pct": 6.7
     },
     {
       "catalog_dir": "ue-profile-gpu",
@@ -55185,7 +55185,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.3,
+      "score_pct": 94.5,
       "uplift_pct": null
     },
     {
@@ -55194,8 +55194,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 7.6
+      "score_pct": 95.8,
+      "uplift_pct": 17.3
     },
     {
       "catalog_dir": "ue-profile-gpu",
@@ -55203,7 +55203,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.7,
+      "score_pct": 80.1,
       "uplift_pct": null
     },
     {
@@ -55222,7 +55222,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 20.0
+      "uplift_pct": 16.7
     },
     {
       "catalog_dir": "ue-run",
@@ -55240,7 +55240,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 45.8
+      "uplift_pct": 29.2
     },
     {
       "catalog_dir": "ue-run",
