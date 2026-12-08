@@ -6568,7 +6568,6 @@
       "source": "components.d/tao-toolkit.yml",
       "description": "NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution.",
       "skills": [
-        "skills/paidf-cosmos-predict",
         "skills/tao-analyze-changenet-rca",
         "skills/tao-analyze-detection-kpi",
         "skills/tao-analyze-gaps-od-map",

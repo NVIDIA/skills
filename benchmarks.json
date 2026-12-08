@@ -2,7 +2,7 @@
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
   "skill_count": 533,
-  "result_row_count": 4994,
+  "result_row_count": 4989,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -486,9 +486,9 @@
     },
     {
       "skill": "cuequivariance-torch",
-      "evaluation_date": "2026-11-04",
+      "evaluation_date": "2026-12-07",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.7",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:c59a90389aabc4ce9d6756217b3f98021106bda2f5a6df42bb36c78c5a0135db",
       "validation_status": "passed",
       "tasks": 6,
@@ -496,14 +496,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "bionemo-cuequivariance-torch",
       "component": "BioNeMo Libraries",
       "has_results": true,
-      "average_uplift_pct": 1.93
+      "average_uplift_pct": 0.7
     },
     {
       "skill": "cupotential-benchmark",
@@ -2133,7 +2132,7 @@
       ],
       "evaluation_source": null,
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "has_results": true,
       "average_uplift_pct": 22.78
     },
@@ -4053,7 +4052,7 @@
       ],
       "evaluation_source": null,
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "has_results": true,
       "average_uplift_pct": 20.0
     },
@@ -8480,7 +8479,7 @@
       ],
       "evaluation_source": null,
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "has_results": true,
       "average_uplift_pct": 35.07
     },
@@ -10883,7 +10882,7 @@
       ],
       "evaluation_source": null,
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "has_results": true,
       "average_uplift_pct": 31.0
     },
@@ -13055,25 +13054,7 @@
       "component": "BioNeMo Libraries",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "bionemo-cuequivariance-torch",
-      "component": "BioNeMo Libraries",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "bionemo-cuequivariance-torch",
-      "component": "BioNeMo Libraries",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
       "score_pct": 100.0,
       "uplift_pct": 0.0
     },
@@ -13091,17 +13072,8 @@
       "component": "BioNeMo Libraries",
       "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "bionemo-cuequivariance-torch",
-      "component": "BioNeMo Libraries",
-      "dimension": "Discoverability",
-      "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
+      "score_pct": 83.0,
       "uplift_pct": null
     },
     {
@@ -13109,27 +13081,9 @@
       "component": "BioNeMo Libraries",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.7,
-      "uplift_pct": 8.1
-    },
-    {
-      "catalog_dir": "bionemo-cuequivariance-torch",
-      "component": "BioNeMo Libraries",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 92.3,
-      "uplift_pct": 3.5
-    },
-    {
-      "catalog_dir": "bionemo-cuequivariance-torch",
-      "component": "BioNeMo Libraries",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.9,
-      "uplift_pct": null
+      "score_pct": 100.0,
+      "uplift_pct": 2.1
     },
     {
       "catalog_dir": "bionemo-cuequivariance-torch",
@@ -13137,7 +13091,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 69.1,
+      "score_pct": 69.5,
       "uplift_pct": null
     },
     {
@@ -19757,7 +19711,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
@@ -19766,7 +19720,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "codex",
@@ -19775,7 +19729,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
@@ -19784,7 +19738,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
@@ -19793,7 +19747,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
@@ -19802,7 +19756,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
@@ -19811,7 +19765,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
@@ -19820,7 +19774,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
@@ -19829,7 +19783,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
@@ -19838,7 +19792,7 @@
     },
     {
       "catalog_dir": "deploy-dynamo-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
@@ -27452,7 +27406,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
@@ -27461,7 +27415,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "codex",
@@ -27470,7 +27424,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
@@ -27479,7 +27433,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
@@ -27488,7 +27442,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
@@ -27497,7 +27451,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
@@ -27506,7 +27460,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
@@ -27515,7 +27469,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
@@ -27524,7 +27478,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
@@ -27533,7 +27487,7 @@
     },
     {
       "catalog_dir": "find-serving-recipe",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
@@ -44957,7 +44911,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
@@ -44966,7 +44920,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "codex",
@@ -44975,7 +44929,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
@@ -44984,7 +44938,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
@@ -44993,7 +44947,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
@@ -45002,7 +44956,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
@@ -45011,7 +44965,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
@@ -45020,7 +44974,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
@@ -45029,7 +44983,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
@@ -45038,7 +44992,7 @@
     },
     {
       "catalog_dir": "profile-with-nsight-operator",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
@@ -54983,7 +54937,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
@@ -54992,7 +54946,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Security",
       "num": null,
       "agent": "codex",
@@ -55001,7 +54955,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
@@ -55010,7 +54964,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
@@ -55019,7 +54973,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
@@ -55028,7 +54982,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
@@ -55037,7 +54991,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
@@ -55046,7 +55000,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
@@ -55055,7 +55009,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
@@ -55064,7 +55018,7 @@
     },
     {
       "catalog_dir": "troubleshoot-dynamo",
-      "component": "Dynamo",
+      "component": null,
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
