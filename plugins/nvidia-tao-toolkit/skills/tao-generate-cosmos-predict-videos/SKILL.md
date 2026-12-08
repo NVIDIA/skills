@@ -1,5 +1,5 @@
 ---
-name: paidf-cosmos-predict
+name: tao-generate-cosmos-predict-videos
 description: >-
   Prepare and run PAIDF Cosmos Predict video generation for DEFT media samples.
 license: Apache-2.0 AND CC-BY-4.0
@@ -42,7 +42,7 @@ Use this skill when a DEFT workflow already has media samples and needs syntheti
 | Input JSONL | Yes | Path to the generic media JSONL. The user or upstream workflow must provide it. Each row must include string fields `id` and `media_path`; `id` values must be unique. |
 | Output directory | Yes | Host directory for prepared PAIDF config, generated videos, captions, metadata, logs, and final handoff. The user or upstream workflow must provide it. |
 | VLM captioning endpoint base URL | Yes | The user or upstream workflow must provide this OpenAI-compatible base URL, for example a URL ending in `/v1`. Do not include `/models`. Pass the exact same base URL to `verify_vlm_captioning_base_url.py` before any other step and to `prepare_paidf_config.py` when writing `config.yaml`. |
-| Generation settings | No | If the user provides a generation settings JSON, use it. Otherwise set `GENERATION_SETTINGS` to `skills/paidf-cosmos-predict/assets/default_generation_settings.json`. Always pass the resolved path to `prepare_paidf_config.py` with `--generation-settings`. |
+| Generation settings | No | If the user provides a generation settings JSON, use it. Otherwise set `GENERATION_SETTINGS` to `skills/tao-generate-cosmos-predict-videos/assets/default_generation_settings.json`. Always pass the resolved path to `prepare_paidf_config.py` with `--generation-settings`. |
 | PAIDF GPU count | Yes | Number of GPUs for PAIDF augmentation. Pass it to `prepare_paidf_config.py` with `--paidf-num-gpus N` and to Docker with `--gpus "$PAIDF_NUM_GPUS"`. |
 | Media directory | Yes | Host directory containing the input media referenced by `media_path`. Pass it as `--media-dir /path/to/media_dir` to `prepare_paidf_config.py` and mount it into Docker 1:1. |
 | VLM captioning prompt | Yes | Prompt text file for VLM captioning. Pass it to `prepare_paidf_config.py` with `--caption-prompt-file`; the script inlines the prompt into `config.yaml`. |
@@ -78,7 +78,7 @@ Before running, determine these runtime values from the user request or upstream
 - `INPUT_JSONL`: path to the media JSONL.
 - `OUTPUT_DIR`: path to the PAIDF output directory.
 - `VLM_CAPTIONING_ENDPOINT`: user-provided VLM captioning OpenAI-compatible base URL. Do not include `/models`.
-- `GENERATION_SETTINGS`: user-provided generation settings JSON, or `skills/paidf-cosmos-predict/assets/default_generation_settings.json` when the user did not provide one.
+- `GENERATION_SETTINGS`: user-provided generation settings JSON, or `skills/tao-generate-cosmos-predict-videos/assets/default_generation_settings.json` when the user did not provide one.
 - `PAIDF_NUM_GPUS`: PAIDF GPU count.
 - `MEDIA_DIR`: media directory to mount 1:1 into Docker.
 - `CAPTION_PROMPT_FILE`: VLM captioning prompt file.
@@ -91,7 +91,7 @@ Set the runtime values:
 INPUT_JSONL="<user-provided-input-jsonl>"
 OUTPUT_DIR="<user-provided-output-dir>"
 VLM_CAPTIONING_ENDPOINT="<user-provided-vlm-captioning-base-url>"
-GENERATION_SETTINGS="skills/paidf-cosmos-predict/assets/default_generation_settings.json"
+GENERATION_SETTINGS="skills/tao-generate-cosmos-predict-videos/assets/default_generation_settings.json"
 PAIDF_NUM_GPUS="<user-provided-paidf-gpu-count>"
 MEDIA_DIR="<user-provided-media-dir>"
 CAPTION_PROMPT_FILE="<user-provided-caption-prompt-file>"
@@ -102,7 +102,7 @@ If the user provides a generation settings JSON, replace `GENERATION_SETTINGS` w
 Check the VLM captioning base URL before preparing PAIDF inputs. This sends a preflight request to `<VLM_CAPTIONING_ENDPOINT>/models` only to verify that the base URL is reachable and OpenAI-compatible. PAIDF still receives `VLM_CAPTIONING_ENDPOINT` itself in `config.yaml`, not the derived `/models` URL.
 
 ```bash
-python skills/paidf-cosmos-predict/scripts/verify_vlm_captioning_base_url.py \
+python skills/tao-generate-cosmos-predict-videos/scripts/verify_vlm_captioning_base_url.py \
   --vlm-captioning-endpoint "$VLM_CAPTIONING_ENDPOINT"
 ```
 
@@ -111,7 +111,7 @@ If this fails, stop the PAIDF workflow and issue an error indicating that the us
 Prepare the PAIDF output directory:
 
 ```bash
-python skills/paidf-cosmos-predict/scripts/prepare_paidf_config.py \
+python skills/tao-generate-cosmos-predict-videos/scripts/prepare_paidf_config.py \
   --input-jsonl "$INPUT_JSONL" \
   --output-dir "$OUTPUT_DIR" \
   --vlm-captioning-endpoint "$VLM_CAPTIONING_ENDPOINT" \
@@ -165,7 +165,7 @@ The Docker command resolves the PAIDF image from `versions.yaml`, mounts `MEDIA_
 Create the handoff after PAIDF writes the generated videos:
 
 ```bash
-python skills/paidf-cosmos-predict/scripts/write_paidf_handoff.py \
+python skills/tao-generate-cosmos-predict-videos/scripts/write_paidf_handoff.py \
   --input-jsonl "$INPUT_JSONL" \
   --path-map "${OUTPUT_DIR}/path_map.jsonl" \
   --generated-jsonl "${OUTPUT_DIR}/generated_videos.jsonl" \

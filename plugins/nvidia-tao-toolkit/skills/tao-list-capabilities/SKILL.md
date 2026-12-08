@@ -38,8 +38,8 @@ this skill, the folder two levels above this skill's folder.
 For a general capabilities answer, run the packaged helper:
 
 ```bash
-${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/scripts/list_tao_capabilities.py \
-  --skill-bank ${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit} --format text
+"${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"/scripts/list_tao_capabilities.py \
+  --skill-bank "$TAO_SKILL_BANK_PATH" --format text
 ```
 
 Use the helper output as the source of truth for the answer instead of manually
@@ -63,8 +63,8 @@ run, use the packaged model-list script instead of manually scanning model
 folders:
 
 ```bash
-${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/scripts/list_tao_models.py \
-  --skill-bank ${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit} --scope all --format text
+"${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"/scripts/list_tao_models.py \
+  --skill-bank "$TAO_SKILL_BANK_PATH" --scope all --format text
 ```
 
 The model list comes from `catalog/schemas.manifest.json`.
@@ -75,13 +75,13 @@ When the user asks what models are capable with AutoML, use the same model-list
 script in AutoML mode, or the compatibility wrapper:
 
 ```bash
-${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/scripts/list_tao_models.py \
-  --skill-bank ${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit} --scope automl --format text
+"${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"/scripts/list_tao_models.py \
+  --skill-bank "$TAO_SKILL_BANK_PATH" --scope automl --format text
 ```
 
 ```bash
-${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/scripts/list_automl_support.py \
-  --skill-bank ${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit} --format text
+"${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"/scripts/list_automl_support.py \
+  --skill-bank "$TAO_SKILL_BANK_PATH" --format text
 ```
 
 Use `--action distill`, `--action prune`, or `--action quantize` when the user
