@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `ue-run`
 - Validation status: `passed`
-- Evaluation date: 2026-12-07
+- Evaluation date: 2026-12-08
 - Evaluator version: `1.6.15`
 - Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 6 evaluation tasks (4 positive, 2 negative)
@@ -19,7 +19,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261207_175758_625_fa7cbc6b280a`
+- Tier 3 run ID: `20261208_163756_580_ecf3c5e0bb8b`
 - Source digest: `sha256:1ecc3787d79b312018ff8a21aaf86417abdaca385ab6d9ba1ef8427b8e169d3f` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
@@ -55,9 +55,9 @@ The three-tier evaluation checks whether the skill:
 |---|---:|
 | Overall | 97.0% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 80.0% → 100.0% (+20.0 points) |
+| Correctness | 83.3% → 100.0% (+16.7 points) |
 | Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 54.2% → 100.0% (+45.8 points) |
+| Effectiveness | 70.8% → 100.0% (+29.2 points) |
 | Efficiency | 89.9% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
@@ -73,7 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.8% → 92.3% (+3.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 87.7% → 92.2% (+4.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -81,14 +81,14 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| codex | All cases | 204,321 | 228,895 | -24,574 | -10.74% | skill 6/6; base 6/6 |
-| codex | 12 | 13,397 | 13,259 | +138 | +1.04% | skill 1/1; base 1/1 |
-| codex | 13 | 13,438 | 13,309 | +129 | +0.97% | skill 1/1; base 1/1 |
-| codex | 17 | 65,486 | 21,982 | +43,504 | +197.91% | skill 1/1; base 1/1 |
-| codex | 18 | 29,761 | 59,005 | -29,244 | -49.56% | skill 1/1; base 1/1 |
-| codex | 19 | 48,118 | 99,359 | -51,241 | -51.57% | skill 1/1; base 1/1 |
-| codex | 7 | 34,121 | 21,981 | +12,140 | +55.23% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 204,321 | 228,895 | -24,574 | -10.74% | skill 6/6; base 6/6 |
+| codex | All cases | 204,934 | 274,243 | -69,309 | -25.27% | skill 6/6; base 6/6 |
+| codex | 12 | 13,379 | 13,259 | +120 | +0.91% | skill 1/1; base 1/1 |
+| codex | 13 | 13,452 | 13,310 | +142 | +1.07% | skill 1/1; base 1/1 |
+| codex | 17 | 66,096 | 17,742 | +48,354 | +272.54% | skill 1/1; base 1/1 |
+| codex | 18 | 29,777 | 59,163 | -29,386 | -49.67% | skill 1/1; base 1/1 |
+| codex | 19 | 47,983 | 148,660 | -100,677 | -67.72% | skill 1/1; base 1/1 |
+| codex | 7 | 34,247 | 22,109 | +12,138 | +54.90% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 204,934 | 274,243 | -69,309 | -25.27% | skill 6/6; base 6/6 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -96,7 +96,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 128 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 131 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 6 task(s) |
 
@@ -110,7 +110,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Instructions' (`skills/ue-run/SKILL.md`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/ue-run/SKILL.md`)
 - **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): assets/THIRD-PARTY-LICENSES.txt [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. SkillSpector could not determine this command or code fragment's boundaries. Check: expansion boundary; location: reported source range; unchecked scope: expression. Relevant parser input not fully checked. (`.`)
-- 123 additional finding(s) are available in the full evaluation artifacts.
+- 126 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 
