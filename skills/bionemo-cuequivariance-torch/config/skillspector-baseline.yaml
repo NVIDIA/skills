@@ -1,0 +1,5 @@
+version: 2
+rules:
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "False positive: TP4 judges each SKILL.md code block alone against the one-line description. The flagged blocks (environment probe, CPU venv setup, check.py run wrapper, example preamble) are the documented steps of this skill's workflow."
