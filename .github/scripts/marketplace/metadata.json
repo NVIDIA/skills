@@ -1201,18 +1201,6 @@
       }
     },
     {
-      "path": "skills/deploy-dynamo-recipe",
-      "name": "deploy-dynamo-recipe",
-      "description": "Deploy one DynamoGraphDeployment (DGD) manifest on Kubernetes and prove it with a gated OpenAI-compatible smoke test. Supports standalone deployment from a DGD YAML or recipe path as well as optimization-loop handoffs from user-interviewer or hypothesis-challenger; do not use to search or select recipes (find-serving-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose already-failed clusters (troubleshoot-dynamo).",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "inference-ai",
-        "audience": "platform_engineer,devops_engineer,ml_engineer,ai_engineer,solutions_architect",
-        "discovery.activity_tags": "deploy,test,validate,operate,orchestrate"
-      }
-    },
-    {
       "path": "skills/dgx-spark-skills",
       "name": "dgx-spark-skills",
       "description": "Use for NVIDIA DGX Spark and related GB10 system identification, capacity, troubleshooting, known issues, updates, recovery, playbooks, examples, NVIDIA Sync, clustering, Custom Apps, Field Diagnostics, or support evidence. Always route through this skill. Do not use for Apache Spark or unrelated meanings of spark.",
@@ -1947,7 +1935,7 @@
     {
       "path": "skills/dynamo-agent-harness",
       "name": "dynamo-agent-harness",
-      "description": "Drives persistent Claude Code, Codex, or OpenCode agent sessions through a Dynamo OpenAI/Anthropic-compatible endpoint over Agent Client Protocol (ACP). Use when an agent must delegate a bounded task to another coding-agent harness running a model served by Dynamo, continue that harness across multiple turns, exercise tool calls, or validate agent request traces; do not use to deploy Dynamo (deploy-dynamo-recipe), benchmark the frontend (dynamo-frontend-benchmark), configure router modes (dynamo-router-starter), or troubleshoot cluster pods (troubleshoot-dynamo).",
+      "description": "Drives persistent Claude Code, Codex, or OpenCode coding-agent CLI sessions through a Dynamo OpenAI/Anthropic-compatible endpoint over Agent Client Protocol (ACP) via scripts/drive_harness.py (default read-only verify mode; opt-in act mode with explicit --auto-approve for autonomous tool approval). Use when delegating a bounded task to a coding-agent harness served by Dynamo, continuing across multiple turns, exercising tool calls, or validating agent request traces; do not use to deploy Dynamo (dynamo-deploy-recipe), benchmark the frontend (dynamo-frontend-benchmark), configure router modes (dynamo-router-starter), or troubleshoot cluster pods (dynamo-troubleshoot).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "developer_tools",
@@ -1957,9 +1945,33 @@
       }
     },
     {
+      "path": "skills/dynamo-deploy-recipe",
+      "name": "dynamo-deploy-recipe",
+      "description": "Deploy one DynamoGraphDeployment (DGD) manifest on Kubernetes and prove it with a gated OpenAI-compatible smoke test. Supports standalone deployment from a DGD YAML or recipe path as well as optimization-loop handoffs from user-interviewer or hypothesis-challenger; do not use to search or select recipes (dynamo-find-serving-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose already-failed clusters (dynamo-troubleshoot).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "infrastructure",
+        "catalog.subdomain": "inference-ai",
+        "audience": "devops_engineer,platform_engineer,ml_engineer,ai_engineer,application_developer",
+        "discovery.activity_tags": "deploy,validate,test,configure,operate"
+      }
+    },
+    {
+      "path": "skills/dynamo-find-serving-recipe",
+      "name": "dynamo-find-serving-recipe",
+      "description": "Find serving recipes for a model, hardware, GPU budget, and workload through provenance-gated catalog scans that write a local immutable dossier under ./recipe-dossier/ or $EXP_ROOT/analysis/recipe-dossier/, or answer offline recipe-grading policy questions without tools or writes. Use for baseline selection or candidate hunting. Do not use to deploy a DGD (dynamo-deploy-recipe), configure router modes (dynamo-router-starter), check NIXL/RDMA transport (dynamo-interconnect-check), or diagnose CrashLoopBackOff, pod, PVC, or endpoint failures (dynamo-troubleshoot).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "inference-ai",
+        "audience": "ml_engineer,ai_engineer,platform_engineer,solutions_architect,developer",
+        "discovery.activity_tags": "select,inference,optimize,evaluate,compare"
+      }
+    },
+    {
       "path": "skills/dynamo-frontend-benchmark",
       "name": "dynamo-frontend-benchmark",
-      "description": "Benchmark and profile the Dynamo frontend (dynamo.frontend HTTP + tokenizer + KV router) against mock workers (dynamo.mocker). Use when measuring frontend throughput/latency, A/B-testing a frontend change, or on-CPU/off-CPU profiling the frontend or mock workers to find bottlenecks; do not use for Kubernetes Nsight GPU profiling (profile-with-nsight-operator), deploying production GPU recipes (deploy-dynamo-recipe), router mode quick smoke checks (dynamo-router-starter), or diagnosing crashing cluster pods (troubleshoot-dynamo).",
+      "description": "Benchmark and profile the local Dynamo frontend (dynamo.frontend HTTP + tokenizer + KV router) against mock workers (dynamo.mocker) - launch and tear down local topologies (start.sh, stop.sh) with pre-flight local endpoint checks (smoke.sh), drive aiperf load (run_aiperf.sh), post-process saved aiperf JSONL and folded perf/BCC stack artifacts offline (extract_throughput.py, analyze_folded.py), and optionally run privileged (sudo) host CPU/IRQ isolation (isolate.sh, unisolate.sh) or on-CPU/off-CPU kernel profiling (profile_oncpu.sh, capture_offcpu.sh). Use for frontend throughput/latency A/B tests and bottleneck profiling; do not use for Kubernetes Nsight GPU profiling (dynamo-profile-with-nsight-operator), deploying production GPU recipes (dynamo-deploy-recipe), configuring or comparing router modes (dynamo-router-starter), or diagnosing crashing cluster pods (dynamo-troubleshoot).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "developer_tools",
@@ -1971,7 +1983,7 @@
     {
       "path": "skills/dynamo-interconnect-check",
       "name": "dynamo-interconnect-check",
-      "description": "Validate that a Dynamo disaggregated deployment's NIXL/UCX/NCCL interconnect is ready for RDMA/NVLink serving by inspecting manifest transport environment variables and running non-mutating in-pod fabric and NIXL tooling probes via scripts/check_interconnect.py. Use after deploy-dynamo-recipe brings a disaggregated or multi-node deployment up; do not use for recipe bring-up (deploy-dynamo-recipe), router-mode setup or changes (dynamo-router-starter), or diagnosing already-crashing or unschedulable pods (troubleshoot-dynamo).",
+      "description": "Validate that a Dynamo disaggregated deployment's NIXL/UCX/NCCL interconnect is ready for RDMA/NVLink serving by inspecting manifest transport environment variables and running non-mutating in-pod fabric and NIXL tooling probes via scripts/check_interconnect.py. Use after dynamo-deploy-recipe brings a disaggregated or multi-node deployment up; do not use for recipe bring-up (dynamo-deploy-recipe), router-mode setup or changes (dynamo-router-starter), or diagnosing already-crashing or unschedulable pods (dynamo-troubleshoot).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "ai_and_machine_learning",
@@ -1981,15 +1993,39 @@
       }
     },
     {
+      "path": "skills/dynamo-profile-with-nsight-operator",
+      "name": "dynamo-profile-with-nsight-operator",
+      "description": "Use to profile, trace, or run Nsight Systems (nsys) on a Dynamo frontend, router, or worker on Kubernetes. Inspect pod labels with kubectl, configure and unconfigure Nsight Operator profiling with nsight_operator_dynamo.py or manage a per-test profile config, check recreated pods and gateway readiness, capture timed nsys windows with nsight_operator.py, and poll, download, and verify reports for every expected pod. Use dynamo-deploy-recipe for bring-up and dynamo-troubleshoot for failed deployments.",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "developer_tools",
+        "catalog.subdomain": "gpu-development",
+        "audience": "platform_engineer,devops_engineer,developer,ml_engineer,ai_engineer",
+        "discovery.activity_tags": "profile,configure,inspect,validate,debug"
+      }
+    },
+    {
       "path": "skills/dynamo-router-starter",
       "name": "dynamo-router-starter",
-      "description": "Configure or patch Dynamo frontend router modes (round-robin, KV-aware, least-loaded, device-aware-weighted) via CLI flags or Kubernetes manifests, and verify frontend HTTP endpoints (optionally via kubectl port-forward) with the read-only HTTP smoke-check script scripts/check_router_health.py. Do not use for recipe deployment (deploy-dynamo-recipe), failing endpoints or missing workers (troubleshoot-dynamo), or NIXL/RDMA disaggregated transport checks (dynamo-interconnect-check).",
+      "description": "Provides operator guidance for configuring or patching Dynamo frontend router modes (round-robin, KV-aware, least-loaded, device-aware-weighted) via CLI flags or Kubernetes manifests, and bundles the read-only HTTP smoke-check script scripts/check_router_health.py (which solely performs /v1/models and /v1/chat/completions checks against a running endpoint, optionally over kubectl port-forward, defaulting to loopback hosts). Do not use for recipe deployment (dynamo-deploy-recipe), failing endpoints or missing workers (dynamo-troubleshoot), or NIXL/RDMA disaggregated transport checks (dynamo-interconnect-check).",
       "metadata": {
         "product.primary": "Dynamo",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "inference-ai",
         "audience": "developer,devops_engineer,platform_engineer,ai_engineer",
         "discovery.activity_tags": "configure,validate,test,operate"
+      }
+    },
+    {
+      "path": "skills/dynamo-troubleshoot",
+      "name": "dynamo-troubleshoot",
+      "description": "Diagnose failed or unhealthy Dynamo deployments using read-only evidence collection. Use when pods, model-cache jobs, PVCs, workers, frontend/router health, endpoints, or benchmark jobs fail; do not use for normal recipe bring-up (dynamo-deploy-recipe), feature or router-mode configuration such as KV routing setup (dynamo-router-starter), or proactive interconnect checks on healthy deployments (dynamo-interconnect-check).",
+      "metadata": {
+        "product.primary": "Dynamo",
+        "classification.category.primary": "infrastructure",
+        "catalog.subdomain": "inference-ai",
+        "audience": "devops_engineer,platform_engineer,production_operator,solutions_architect,ai_engineer",
+        "discovery.activity_tags": "troubleshoot,debug,inspect,operate,recover"
       }
     },
     {
@@ -2302,18 +2338,6 @@
         "catalog.subdomain": "training-ai",
         "audience": "ml_engineer,developer,ai_engineer,application_developer",
         "discovery.activity_tags": "validate,test,compare,evaluate,benchmark"
-      }
-    },
-    {
-      "path": "skills/find-serving-recipe",
-      "name": "find-serving-recipe",
-      "description": "Answers \"for this model, this hardware, this GPU budget and this workload, what is the best known serving configuration, and how much do I trust it?\" by walking an ordered set of recipe catalogs with provenance gates, and writes an immutable recipe dossier recording what was found, where, and at what confidence. Use for baseline selection or mid-engagement candidate hunting before deriving a config from scratch; do not use to deploy a DGD (deploy-dynamo-recipe), configure router modes (dynamo-router-starter), validate NIXL/RDMA transport (dynamo-interconnect-check), or diagnose failures (troubleshoot-dynamo).",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "ai_and_machine_learning",
-        "catalog.subdomain": "inference-ai",
-        "audience": "ml_engineer,ai_engineer,solutions_architect,platform_engineer,devops_engineer",
-        "discovery.activity_tags": "select,assess,inference,optimize,evaluate"
       }
     },
     {
@@ -4729,6 +4753,30 @@
       }
     },
     {
+      "path": "skills/ovannotators-dataset-capture",
+      "name": "ovannotators-dataset-capture",
+      "description": "Plan and run an ovannotators capture that turns renderer output or the user's own arrays into a training dataset: choose the writer and profile, supply the render variables it needs, choose the storage destination, and verify the written dataset. Use when the user asks to \"capture a COCO, KITTI, YOLO, BOP, LeRobot, or Cosmos dataset\", \"write ovrtx render outputs to a dataset\", \"save labeled images from a USD scene\", \"export synthetic data to S3\", \"package a dataset as WebDataset shards\", or \"which render vars does writer X need\". For a first dataset that names no format, source, or destination, start with ovannotators-dataset-quickstart. Not for adding a format or a destination; for those, see the new-writer and new-backend skills in the ovannotators repository.\n",
+      "metadata": {
+        "product.primary": "Omniverse",
+        "classification.category.primary": "physical_ai",
+        "catalog.subdomain": "robotics-simulation",
+        "audience": "application_developer,simulation_engineer,robotics_developer,ml_engineer,data_engineer",
+        "discovery.activity_tags": "generate,configure,validate,package,convert"
+      }
+    },
+    {
+      "path": "skills/ovannotators-dataset-quickstart",
+      "name": "ovannotators-dataset-quickstart",
+      "description": "Produce a small labeled synthetic dataset with ovannotators in minutes, on CPU by default, then hand off to ovannotators-dataset-capture for the user's own scene, data, format, or storage. Use when the user is new to ovannotators or asks to \"generate a synthetic dataset\", \"get images with labels\", \"make a COCO dataset from synthetic data\", \"try ovannotators\", \"synthetic data generation (SDG) quickstart\", or \"render a USD scene into an annotated dataset\" and has not yet produced output. Not for adding a format or a storage destination; for those, see the new-writer and new-backend skills in the ovannotators repository.\n",
+      "metadata": {
+        "product.primary": "Omniverse",
+        "classification.category.primary": "physical_ai",
+        "catalog.subdomain": "simulation-modeling",
+        "audience": "application_developer,simulation_engineer,ai_engineer,ml_engineer,developer",
+        "discovery.activity_tags": "get_started,generate,synthesize,inspect,validate"
+      }
+    },
+    {
       "path": "skills/ovnewton-usage",
       "name": "using-ovnewton",
       "description": "Connect the Newton physics engine to an Omniverse simulation or ovstage with ovnewton. Use when importing a populated ovstage into Newton, stepping its physics, synchronizing stage edits, or publishing simulation state for Omniverse rendering.",
@@ -4846,18 +4894,6 @@
         "catalog.subdomain": "decision-optimization",
         "audience": "data_scientist,application_developer,developer,solutions_architect",
         "discovery.activity_tags": "optimize,evaluate,benchmark,compare,generate"
-      }
-    },
-    {
-      "path": "skills/profile-with-nsight-operator",
-      "name": "profile-with-nsight-operator",
-      "description": "Use to profile, trace, or run Nsight Systems (nsys) on a Dynamo frontend, router, or worker on Kubernetes. Inspect pod labels with kubectl, configure and unconfigure Nsight Operator profiling with nsight_operator_dynamo.py or manage a per-test profile config, check recreated pods and gateway readiness, capture timed nsys windows with nsight_operator.py, and poll, download, and verify reports for every expected pod. Use deploy-dynamo-recipe for bring-up and troubleshoot-dynamo for failed deployments.",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "developer_tools",
-        "catalog.subdomain": "gpu-development",
-        "audience": "devops_engineer,platform_engineer,application_developer,ml_engineer,ai_engineer",
-        "discovery.activity_tags": "profile,configure,inspect,validate,debug"
       }
     },
     {
@@ -6226,18 +6262,6 @@
         "catalog.subdomain": "inference-ai",
         "audience": "ml_engineer,ai_engineer,application_developer,devops_engineer,platform_engineer",
         "discovery.activity_tags": "deploy,configure,inference,debug,troubleshoot"
-      }
-    },
-    {
-      "path": "skills/troubleshoot-dynamo",
-      "name": "troubleshoot-dynamo",
-      "description": "Diagnose failed or unhealthy Dynamo deployments using read-only evidence collection. Use when pods, model-cache jobs, PVCs, workers, frontend/router health, endpoints, or benchmark jobs fail; do not use for normal recipe bring-up (deploy-dynamo-recipe), feature or router-mode configuration such as KV routing setup (dynamo-router-starter), or proactive interconnect checks on healthy deployments (dynamo-interconnect-check).",
-      "metadata": {
-        "product.primary": "Dynamo",
-        "classification.category.primary": "infrastructure",
-        "catalog.subdomain": "inference-ai",
-        "audience": "platform_engineer,devops_engineer,it_operations,production_operator,ml_engineer",
-        "discovery.activity_tags": "troubleshoot,debug,inspect,operate,monitor"
       }
     },
     {

@@ -702,13 +702,6 @@
       "last_modified": "2026-09-04"
     },
     {
-      "name": "deploy-dynamo-recipe",
-      "path": "skills/deploy-dynamo-recipe",
-      "content_digest": "sha256:47dc7565768ac2da824ca3942a6be4b88cf0a9a3f872247361886b03e342de4d",
-      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
-      "last_modified": "2026-12-07"
-    },
-    {
       "name": "dgx-spark-skills",
       "path": "skills/dgx-spark-skills",
       "content_digest": "sha256:bee81d2e8e371075df6a41ba462c20f4ecff8646500ef75dde98e534462dc72b",
@@ -1138,30 +1131,58 @@
     {
       "name": "dynamo-agent-harness",
       "path": "skills/dynamo-agent-harness",
-      "content_digest": "sha256:c225edf23b0bcda4bd53df513ada80dfce4755db8a863abcfe2a5be7a6193125",
-      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
-      "last_modified": "2026-12-07"
+      "content_digest": "sha256:b0706ea5654ffb4587d40d782494994e5486b7c44434d1a8a43a3d080988e051",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
+    },
+    {
+      "name": "dynamo-deploy-recipe",
+      "path": "skills/dynamo-deploy-recipe",
+      "content_digest": "sha256:e4f41b64b1f442e8b572d625567d3102a875815698e3cfb23871ef3f630c3452",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
+    },
+    {
+      "name": "dynamo-find-serving-recipe",
+      "path": "skills/dynamo-find-serving-recipe",
+      "content_digest": "sha256:1d5d355d7fffeff8ec3cb276af9e4f99886eb412677e16af7c7b58a525b1c960",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
     },
     {
       "name": "dynamo-frontend-benchmark",
       "path": "skills/dynamo-frontend-benchmark",
-      "content_digest": "sha256:91842dc784f899bff96f05cdf380ed3432be45a787b2ebcb4e5e358a201eef1d",
-      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
-      "last_modified": "2026-12-07"
+      "content_digest": "sha256:51aaf26c958b5bd0f4cb95eec003e7865ffd38738f8c9c850f2d1534b8f1b91c",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
     },
     {
       "name": "dynamo-interconnect-check",
       "path": "skills/dynamo-interconnect-check",
-      "content_digest": "sha256:06f16005bff950b799d76bd3a804b553a4cc0a55fe641934e73e2908263c588f",
-      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
-      "last_modified": "2026-12-07"
+      "content_digest": "sha256:81f27b98ae02ccbe10043f333208e75ff2fbd710027872c0dfcc4e3465da5e89",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
+    },
+    {
+      "name": "dynamo-profile-with-nsight-operator",
+      "path": "skills/dynamo-profile-with-nsight-operator",
+      "content_digest": "sha256:c33170e3de40de75ad6db8405a356f9827485c815c67bc1db777743c94709c66",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
     },
     {
       "name": "dynamo-router-starter",
       "path": "skills/dynamo-router-starter",
-      "content_digest": "sha256:a985121fae1ff97231019a0f432e0c960f5e6b947710bd5b77338a33bc55458b",
-      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
-      "last_modified": "2026-12-07"
+      "content_digest": "sha256:6197bea228bbe1351dd28a27002bfa3706b3493ade9e3fd3fdebc9f03e3a66d5",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
+    },
+    {
+      "name": "dynamo-troubleshoot",
+      "path": "skills/dynamo-troubleshoot",
+      "content_digest": "sha256:bec06119de19dfe712206df0d5c1b01c5e05198860d318c92263bdcfe57b6f5a",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
     },
     {
       "name": "earth2studio-create-datasource",
@@ -1344,13 +1365,6 @@
       "content_digest": "sha256:cbf7989a03aff4b22ad3fea83b22f631e969831b37e86112822caf6b9239168f",
       "last_commit": "4cafd6032a5c75730be1a94155ccf34b135f2931",
       "last_modified": "2026-11-09"
-    },
-    {
-      "name": "find-serving-recipe",
-      "path": "skills/find-serving-recipe",
-      "content_digest": "sha256:3aab35629501b265d29756ba23d2bc77873be3dd9a0f39c7f55a1a12847cc581",
-      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
-      "last_modified": "2026-12-07"
     },
     {
       "name": "foundationpose-pipeline",
@@ -2760,6 +2774,20 @@
       "last_modified": "2026-11-03"
     },
     {
+      "name": "ovannotators-dataset-capture",
+      "path": "skills/ovannotators-dataset-capture",
+      "content_digest": "sha256:553e1f6450f7044c8a17a79da09ddd2a14dfb87ad3f018d1676f819ab9fa92cf",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
+    },
+    {
+      "name": "ovannotators-dataset-quickstart",
+      "path": "skills/ovannotators-dataset-quickstart",
+      "content_digest": "sha256:2c3d326a429bfb4c1bb1240844669ac3afba26ac58365a5e5caafe76568ff725",
+      "last_commit": "7df065cd401b218546916baa4f1060aa6b11dd1d",
+      "last_modified": "2026-12-08"
+    },
+    {
       "name": "ovnewton-usage",
       "path": "skills/ovnewton-usage",
       "content_digest": "sha256:e91621cac2b9cfe769d2e6dedf727c60699d309ed65dabb2cbab5fe34659402d",
@@ -2828,13 +2856,6 @@
       "content_digest": "sha256:317052325fa8809753ac9c6f4b015f21d639fcf13c19b996f52793ba8aca1601",
       "last_commit": "2cd3507404ddb4c833e26fde979f1b0c20c4980d",
       "last_modified": "2026-09-15"
-    },
-    {
-      "name": "profile-with-nsight-operator",
-      "path": "skills/profile-with-nsight-operator",
-      "content_digest": "sha256:f062b5d0e2559e23aa4765205c33f4123817b96dfcb4b525eb04e894ad477833",
-      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
-      "last_modified": "2026-12-07"
     },
     {
       "name": "pva-build-test",
@@ -3633,13 +3654,6 @@
       "content_digest": "sha256:c5c9d3dbabc23820ae609c4543e37cf9d2d9ed1f0254ee17ca3777f83eb4bbbd",
       "last_commit": "15886223ed6cebd69f2970f2a16da03fd0cd5a35",
       "last_modified": "2026-11-17"
-    },
-    {
-      "name": "troubleshoot-dynamo",
-      "path": "skills/troubleshoot-dynamo",
-      "content_digest": "sha256:f484c39de9c59c791492fe6e229d0878b036668a4fa1d63a9bba6470af92d3ac",
-      "last_commit": "5d30797f94ba86b9f22102df3213ef95cb3e0af2",
-      "last_modified": "2026-12-07"
     },
     {
       "name": "trtllm-serve-config-guide",
