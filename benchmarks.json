@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 531,
-  "result_row_count": 4984,
+  "skill_count": 533,
+  "result_row_count": 4994,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -10907,6 +10907,46 @@
       "component": "TensorRT-LLM",
       "has_results": true,
       "average_uplift_pct": 9.32
+    },
+    {
+      "skill": "ue-profile-gpu",
+      "evaluation_date": "2026-12-07",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:65253e189cd0e2b3847a57130209cd5ea45ebddde407c9ffa1860390e7bc5250",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ue-profile-gpu",
+      "component": "Unreal Engine",
+      "has_results": true,
+      "average_uplift_pct": 5.87
+    },
+    {
+      "skill": "ue-run",
+      "evaluation_date": "2026-12-07",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:a3f0946386cb6d4ec56ad25771b1d5234c996e00a179ce395abb0457e756133a",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ue-run",
+      "component": "Unreal Engine",
+      "has_results": true,
+      "average_uplift_pct": 21.93
     },
     {
       "skill": "vss-ask-video",
@@ -55119,6 +55159,96 @@
       "num": null,
       "agent": "codex",
       "score_pct": 87.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ue-profile-gpu",
+      "component": "Unreal Engine",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ue-profile-gpu",
+      "component": "Unreal Engine",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "ue-profile-gpu",
+      "component": "Unreal Engine",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ue-profile-gpu",
+      "component": "Unreal Engine",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 7.6
+    },
+    {
+      "catalog_dir": "ue-profile-gpu",
+      "component": "Unreal Engine",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 80.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ue-run",
+      "component": "Unreal Engine",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ue-run",
+      "component": "Unreal Engine",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "ue-run",
+      "component": "Unreal Engine",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ue-run",
+      "component": "Unreal Engine",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 45.8
+    },
+    {
+      "catalog_dir": "ue-run",
+      "component": "Unreal Engine",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.9,
       "uplift_pct": null
     },
     {
