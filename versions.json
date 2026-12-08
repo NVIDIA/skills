@@ -3649,6 +3649,20 @@
       "last_modified": "2026-11-23"
     },
     {
+      "name": "ue-profile-gpu",
+      "path": "skills/ue-profile-gpu",
+      "content_digest": "sha256:9868e0f010da53aee370b459c27c3b8e5e216f6f29cb979ca3fa53a30d0775a3",
+      "last_commit": "cb4658cf89a27e50925d2f15619b098ac543a5b9",
+      "last_modified": "2026-12-07"
+    },
+    {
+      "name": "ue-run",
+      "path": "skills/ue-run",
+      "content_digest": "sha256:93c7887793903e8c86eaf5afe8b5824aca49cb0ba396dd6f44339fcbec22430b",
+      "last_commit": "cb4658cf89a27e50925d2f15619b098ac543a5b9",
+      "last_modified": "2026-12-07"
+    },
+    {
       "name": "vss-ask-video",
       "path": "skills/vss-ask-video",
       "content_digest": "sha256:e1e2040b69a06708e81dae5da3becc22c3f436fd6c800477a761d0a702e0724e",
