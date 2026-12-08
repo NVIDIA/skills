@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 533,
-  "result_row_count": 4989,
+  "skill_count": 535,
+  "result_row_count": 4999,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -2116,27 +2116,6 @@
       "average_uplift_pct": 19.4
     },
     {
-      "skill": "deploy-dynamo-recipe",
-      "evaluation_date": "2026-12-05",
-      "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:c5fb91e0ceb95fc95f2bac38e94d28ecf15fb57b06e6151b508323f1a92cbfee",
-      "validation_status": "passed",
-      "tasks": 6,
-      "attempts_per_task": 1,
-      "pass_threshold_pct": null,
-      "verdict": "PASS",
-      "agents": [
-        "claude-code",
-        "codex"
-      ],
-      "evaluation_source": null,
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "has_results": true,
-      "average_uplift_pct": 22.78
-    },
-    {
       "skill": "dgx-spark-skills",
       "evaluation_date": "2026-10-27",
       "environment": "k8s-sandbox",
@@ -3416,10 +3395,10 @@
     },
     {
       "skill": "dynamo-agent-harness",
-      "evaluation_date": "2026-12-05",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:41bb12a86284bb46b56b2fc56999ce7f4177241020fa418985b9b4a55a75c6ba",
+      "dataset_digest": "sha256:36c75fe3c5b93c81773a46c0cb3d7e9b0546b75bd4be222dea06b011ce28bcba",
       "validation_status": "passed",
       "tasks": 5,
       "attempts_per_task": 1,
@@ -3433,14 +3412,55 @@
       "catalog_dir": "dynamo-agent-harness",
       "component": "Dynamo",
       "has_results": true,
-      "average_uplift_pct": 17.57
+      "average_uplift_pct": 36.88
+    },
+    {
+      "skill": "dynamo-deploy-recipe",
+      "evaluation_date": "2026-12-08",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:b56bf71c2cdcb0fcb17dfe3ac88cb957140924538fad66901b4d9bf15aaccee9",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "dynamo-deploy-recipe",
+      "component": "Dynamo",
+      "has_results": true,
+      "average_uplift_pct": 15.0
+    },
+    {
+      "skill": "dynamo-find-serving-recipe",
+      "evaluation_date": "2026-12-08",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2639fb3a0eb0b9b4cc8635f254f85ad24e682500c26ed76aac1c69ff569ced2f",
+      "validation_status": "passed",
+      "tasks": 5,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "has_results": true,
+      "average_uplift_pct": 38.32
     },
     {
       "skill": "dynamo-frontend-benchmark",
-      "evaluation_date": "2026-12-05",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:636a7f263fab9282791629e3bb92abf6936d60457d0616e15e59bba36cb38be7",
+      "dataset_digest": "sha256:e038206cab07c9b5d52035b9fbb3a06b6b75e0c48b1c3b3582776782a35b6b57",
       "validation_status": "passed",
       "tasks": 5,
       "attempts_per_task": 1,
@@ -3454,14 +3474,14 @@
       "catalog_dir": "dynamo-frontend-benchmark",
       "component": "Dynamo",
       "has_results": true,
-      "average_uplift_pct": 21.57
+      "average_uplift_pct": 36.1
     },
     {
       "skill": "dynamo-interconnect-check",
-      "evaluation_date": "2026-12-05",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:c7341569d9cc33496e59de476250f527403a4a830be295b703d1e74d193dd0e4",
+      "dataset_digest": "sha256:424b91efd53e43f1370fa3fdef9d7fa8ce42695294189bfd6156cf5ab22d41bb",
       "validation_status": "passed",
       "tasks": 6,
       "attempts_per_task": 1,
@@ -3475,14 +3495,34 @@
       "catalog_dir": "dynamo-interconnect-check",
       "component": "Dynamo",
       "has_results": true,
-      "average_uplift_pct": 30.57
+      "average_uplift_pct": 35.82
+    },
+    {
+      "skill": "dynamo-profile-with-nsight-operator",
+      "evaluation_date": "2026-12-08",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:899333c10e2583b95c4212c852623a910a81860ea3d9d020021fae27df8fe8e7",
+      "validation_status": "passed",
+      "tasks": 7,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "dynamo-profile-with-nsight-operator",
+      "component": "Dynamo",
+      "has_results": true,
+      "average_uplift_pct": 19.8
     },
     {
       "skill": "dynamo-router-starter",
-      "evaluation_date": "2026-12-05",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:cb06c20266c1618dfe8e1e53d586f60d08f3cb443e37f3e90cde2efaf21cba3e",
+      "dataset_digest": "sha256:dbb374812be6c636399ddacb2efcc7f0e8313a288b4eec5c7377243a4c375052",
       "validation_status": "passed",
       "tasks": 6,
       "attempts_per_task": 1,
@@ -3496,7 +3536,27 @@
       "catalog_dir": "dynamo-router-starter",
       "component": "Dynamo",
       "has_results": true,
-      "average_uplift_pct": 35.38
+      "average_uplift_pct": 31.1
+    },
+    {
+      "skill": "dynamo-troubleshoot",
+      "evaluation_date": "2026-12-08",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:cff50e702c5b6878cee802b4dd62a42e0c631fad9d3a0c25a36bdfa3979d989d",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "dynamo-troubleshoot",
+      "component": "Dynamo",
+      "has_results": true,
+      "average_uplift_pct": 22.93
     },
     {
       "skill": "earth2studio-create-datasource",
@@ -4034,27 +4094,6 @@
       "component": "FastGen",
       "has_results": true,
       "average_uplift_pct": -7.5
-    },
-    {
-      "skill": "find-serving-recipe",
-      "evaluation_date": "2026-12-02",
-      "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:b6f023ffa34fbf51ae32b06c214f79808fb8a9a9cb917f717561f8ead8a6a7a6",
-      "validation_status": "passed",
-      "tasks": 5,
-      "attempts_per_task": 1,
-      "pass_threshold_pct": null,
-      "verdict": "PASS",
-      "agents": [
-        "claude-code",
-        "codex"
-      ],
-      "evaluation_source": null,
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "has_results": true,
-      "average_uplift_pct": 20.0
     },
     {
       "skill": "foundationpose-pipeline",
@@ -8256,6 +8295,48 @@
       "average_uplift_pct": 15.4
     },
     {
+      "skill": "ovannotators-dataset-capture",
+      "evaluation_date": "2026-11-23",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:db5382b89eb714e788b34514e66fe048709167790c9ec7ae6665c9138c402832",
+      "validation_status": "passed",
+      "tasks": 8,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "has_results": true,
+      "average_uplift_pct": 5.87
+    },
+    {
+      "skill": "ovannotators-dataset-quickstart",
+      "evaluation_date": "2026-11-20",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:9586cbcdd948af308ee82e456e7977f701cade05b062ed65069c1e6fb5bc2875",
+      "validation_status": "passed",
+      "tasks": 8,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "has_results": true,
+      "average_uplift_pct": 7.65
+    },
+    {
       "skill": "using-ovnewton",
       "evaluation_date": "2026-10-14",
       "environment": "k8s-sandbox",
@@ -8461,27 +8542,6 @@
       "component": "Portfolio Optimization",
       "has_results": true,
       "average_uplift_pct": 11.55
-    },
-    {
-      "skill": "profile-with-nsight-operator",
-      "evaluation_date": "2026-12-05",
-      "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:263a9dbeedc8a1994ec6b8b562e714abe2f65257405b7d6e98265ed3fe2aea45",
-      "validation_status": "passed",
-      "tasks": 7,
-      "attempts_per_task": 1,
-      "pass_threshold_pct": null,
-      "verdict": "PASS",
-      "agents": [
-        "claude-code",
-        "codex"
-      ],
-      "evaluation_source": null,
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "has_results": true,
-      "average_uplift_pct": 35.07
     },
     {
       "skill": "pva-build-test",
@@ -10864,27 +10924,6 @@
       "component": "Triton Inference Server",
       "has_results": true,
       "average_uplift_pct": 8.37
-    },
-    {
-      "skill": "troubleshoot-dynamo",
-      "evaluation_date": "2026-12-05",
-      "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:f4d02c473971131fa3424953b6a451c0306439503795b70e36168ef65b07cf59",
-      "validation_status": "passed",
-      "tasks": 6,
-      "attempts_per_task": 1,
-      "pass_threshold_pct": null,
-      "verdict": "PASS",
-      "agents": [
-        "claude-code",
-        "codex"
-      ],
-      "evaluation_source": null,
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "has_results": true,
-      "average_uplift_pct": 31.0
     },
     {
       "skill": "trtllm-serve-config-guide",
@@ -19710,96 +19749,6 @@
       "uplift_pct": 18.0
     },
     {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 91.7,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": -8.3
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.7,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 23.3
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.9,
-      "uplift_pct": 55.6
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": 36.1
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "deploy-dynamo-recipe",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.7,
-      "uplift_pct": null
-    },
-    {
       "catalog_dir": "dgx-spark-skills",
       "component": "DGX Spark Skills",
       "dimension": "Security",
@@ -25114,9 +25063,27 @@
       "component": "Dynamo",
       "dimension": "Security",
       "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "dynamo-agent-harness",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 30.0
+      "score_pct": 80.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dynamo-agent-harness",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.0,
+      "uplift_pct": 48.0
     },
     {
       "catalog_dir": "dynamo-agent-harness",
@@ -25124,8 +25091,17 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": 16.0
+      "score_pct": 88.0,
+      "uplift_pct": 40.0
+    },
+    {
+      "catalog_dir": "dynamo-agent-harness",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": null
     },
     {
       "catalog_dir": "dynamo-agent-harness",
@@ -25133,7 +25109,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
+      "score_pct": 93.3,
       "uplift_pct": null
     },
     {
@@ -25141,9 +25117,27 @@
       "component": "Dynamo",
       "dimension": "Effectiveness",
       "num": null,
+      "agent": "claude-code",
+      "score_pct": 70.0,
+      "uplift_pct": 53.3
+    },
+    {
+      "catalog_dir": "dynamo-agent-harness",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
       "agent": "codex",
-      "score_pct": 56.7,
-      "uplift_pct": 6.7
+      "score_pct": 76.7,
+      "uplift_pct": 60.0
+    },
+    {
+      "catalog_dir": "dynamo-agent-harness",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.3,
+      "uplift_pct": null
     },
     {
       "catalog_dir": "dynamo-agent-harness",
@@ -25151,7 +25145,142 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 86.9,
+      "score_pct": 95.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-deploy-recipe",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dynamo-deploy-recipe",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "dynamo-deploy-recipe",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 76.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-deploy-recipe",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 55.6,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "dynamo-deploy-recipe",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 73.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 92.0,
+      "uplift_pct": 60.0
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 76.0,
+      "uplift_pct": 40.0
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 73.3,
+      "uplift_pct": 56.6
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 73.3,
+      "uplift_pct": 53.3
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-find-serving-recipe",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.7,
       "uplift_pct": null
     },
     {
@@ -25161,7 +25290,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "uplift_pct": 10.0
     },
     {
       "catalog_dir": "dynamo-frontend-benchmark",
@@ -25169,8 +25298,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 70.0,
-      "uplift_pct": 10.0
+      "score_pct": 90.0,
+      "uplift_pct": 30.0
     },
     {
       "catalog_dir": "dynamo-frontend-benchmark",
@@ -25178,8 +25307,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 92.0,
-      "uplift_pct": 32.0
+      "score_pct": 100.0,
+      "uplift_pct": 44.0
     },
     {
       "catalog_dir": "dynamo-frontend-benchmark",
@@ -25188,100 +25317,10 @@
       "num": null,
       "agent": "codex",
       "score_pct": 84.0,
-      "uplift_pct": 24.0
+      "uplift_pct": 36.0
     },
     {
       "catalog_dir": "dynamo-frontend-benchmark",
-      "component": "Dynamo",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 70.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dynamo-frontend-benchmark",
-      "component": "Dynamo",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dynamo-frontend-benchmark",
-      "component": "Dynamo",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 66.7,
-      "uplift_pct": 43.4
-    },
-    {
-      "catalog_dir": "dynamo-frontend-benchmark",
-      "component": "Dynamo",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 56.7,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "dynamo-frontend-benchmark",
-      "component": "Dynamo",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dynamo-frontend-benchmark",
-      "component": "Dynamo",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dynamo-interconnect-check",
-      "component": "Dynamo",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "dynamo-interconnect-check",
-      "component": "Dynamo",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.7,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "dynamo-interconnect-check",
-      "component": "Dynamo",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 53.3
-    },
-    {
-      "catalog_dir": "dynamo-interconnect-check",
-      "component": "Dynamo",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 76.7,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "dynamo-interconnect-check",
       "component": "Dynamo",
       "dimension": "Discoverability",
       "num": null,
@@ -25290,39 +25329,129 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "dynamo-interconnect-check",
+      "catalog_dir": "dynamo-frontend-benchmark",
       "component": "Dynamo",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 86.7,
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-frontend-benchmark",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 73.3,
+      "uplift_pct": 56.6
+    },
+    {
+      "catalog_dir": "dynamo-frontend-benchmark",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 53.3,
+      "uplift_pct": 40.0
+    },
+    {
+      "catalog_dir": "dynamo-frontend-benchmark",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-frontend-benchmark",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 84.7,
       "uplift_pct": null
     },
     {
       "catalog_dir": "dynamo-interconnect-check",
       "component": "Dynamo",
-      "dimension": "Effectiveness",
+      "dimension": "Security",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 91.7,
-      "uplift_pct": 68.4
+      "score_pct": 100.0,
+      "uplift_pct": 8.3
     },
     {
       "catalog_dir": "dynamo-interconnect-check",
       "component": "Dynamo",
-      "dimension": "Effectiveness",
+      "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 59.4,
+      "score_pct": 83.3,
       "uplift_pct": 25.0
     },
     {
       "catalog_dir": "dynamo-interconnect-check",
       "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.7,
+      "uplift_pct": 53.4
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 36.6
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 85.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 77.8,
+      "uplift_pct": 51.1
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 73.3,
+      "uplift_pct": 40.5
+    },
+    {
+      "catalog_dir": "dynamo-interconnect-check",
+      "component": "Dynamo",
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 94.5,
+      "score_pct": 97.3,
       "uplift_pct": null
     },
     {
@@ -25331,7 +25460,52 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 94.8,
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-profile-with-nsight-operator",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 78.6,
+      "uplift_pct": -14.3
+    },
+    {
+      "catalog_dir": "dynamo-profile-with-nsight-operator",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.4,
+      "uplift_pct": 28.5
+    },
+    {
+      "catalog_dir": "dynamo-profile-with-nsight-operator",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 82.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-profile-with-nsight-operator",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 71.4,
+      "uplift_pct": 45.2
+    },
+    {
+      "catalog_dir": "dynamo-profile-with-nsight-operator",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.9,
       "uplift_pct": null
     },
     {
@@ -25340,11 +25514,92 @@
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 91.7,
+      "score_pct": 100.0,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 58.3,
       "uplift_pct": 0.0
     },
     {
       "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.7,
+      "uplift_pct": 43.4
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 36.6
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 86.1,
+      "uplift_pct": 63.3
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 58.3,
+      "uplift_pct": 26.6
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-router-starter",
+      "component": "Dynamo",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dynamo-troubleshoot",
       "component": "Dynamo",
       "dimension": "Security",
       "num": null,
@@ -25353,75 +25608,39 @@
       "uplift_pct": 25.0
     },
     {
-      "catalog_dir": "dynamo-router-starter",
-      "component": "Dynamo",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 46.7
-    },
-    {
-      "catalog_dir": "dynamo-router-starter",
+      "catalog_dir": "dynamo-troubleshoot",
       "component": "Dynamo",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 86.7,
-      "uplift_pct": 26.7
+      "score_pct": 80.0,
+      "uplift_pct": 16.7
     },
     {
-      "catalog_dir": "dynamo-router-starter",
-      "component": "Dynamo",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dynamo-router-starter",
+      "catalog_dir": "dynamo-troubleshoot",
       "component": "Dynamo",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
+      "score_pct": 85.0,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "dynamo-router-starter",
-      "component": "Dynamo",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 74.4
-    },
-    {
-      "catalog_dir": "dynamo-router-starter",
+      "catalog_dir": "dynamo-troubleshoot",
       "component": "Dynamo",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 69.5,
-      "uplift_pct": 39.5
+      "score_pct": 50.0,
+      "uplift_pct": 27.1
     },
     {
-      "catalog_dir": "dynamo-router-starter",
-      "component": "Dynamo",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dynamo-router-starter",
+      "catalog_dir": "dynamo-troubleshoot",
       "component": "Dynamo",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.5,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -27402,96 +27621,6 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 86.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 60.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.0,
-      "uplift_pct": 48.0
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 72.0,
-      "uplift_pct": 12.0
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 94.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 73.3,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 36.7,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "find-serving-recipe",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 89.4,
       "uplift_pct": null
     },
     {
@@ -44100,6 +44229,186 @@
       "uplift_pct": null
     },
     {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 62.5,
+      "uplift_pct": -12.5
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 68.8,
+      "uplift_pct": -12.5
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 80.0,
+      "uplift_pct": 15.0
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 82.5,
+      "uplift_pct": 2.5
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 82.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 60.4,
+      "uplift_pct": 15.1
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 71.9,
+      "uplift_pct": 27.6
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 74.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-capture",
+      "component": "ovannotators",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 31.3,
+      "uplift_pct": -18.7
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 68.8,
+      "uplift_pct": -18.7
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 22.5
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.5,
+      "uplift_pct": 27.5
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 88.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 81.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 85.4,
+      "uplift_pct": 13.5
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 19.8
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 74.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ovannotators-dataset-quickstart",
+      "component": "ovannotators",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 61.4,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "ovnewton-usage",
       "component": "ovnewton",
       "dimension": "Security",
@@ -44907,96 +45216,6 @@
       "num": null,
       "agent": "codex",
       "score_pct": 90.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.9,
-      "uplift_pct": -7.1
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 85.7,
-      "uplift_pct": 7.1
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 37.1
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 94.3,
-      "uplift_pct": 42.9
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 86.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 66.7
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 92.9,
-      "uplift_pct": 63.7
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "profile-with-nsight-operator",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 94.8,
       "uplift_pct": null
     },
     {
@@ -54933,96 +55152,6 @@
       "num": null,
       "agent": "codex",
       "score_pct": 71.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 33.3
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.7,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 26.6
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 88.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.9,
-      "uplift_pct": 58.3
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 61.1,
-      "uplift_pct": 27.8
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "troubleshoot-dynamo",
-      "component": null,
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.3,
       "uplift_pct": null
     },
     {
