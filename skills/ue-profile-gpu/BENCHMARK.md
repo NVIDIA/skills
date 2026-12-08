@@ -10,7 +10,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `ue-profile-gpu`
 - Validation status: `passed`
-- Evaluation date: 2026-12-07
+- Evaluation date: 2026-12-08
 - Evaluator version: `1.6.15`
 - Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 6 evaluation tasks (4 positive, 2 negative)
@@ -19,7 +19,7 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261207_175533_399_5b707d0b8441`
+- Tier 3 run ID: `20261208_163512_351_e4620695e7f6`
 - Source digest: `sha256:36b80431b4bc5c0cfbeda0a4e8eeef21aacc82a5cded79809aa268cdad3a4ef8` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
@@ -53,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Codex (Baseline → Skill Uplift) |
 |---|---:|
-| Overall | 91.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 94.1% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 90.0% → 100.0% (+10.0 points) |
-| Discoverability | 93.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 75.7% → 83.3% (+7.6 points) |
-| Efficiency | 80.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 93.3% → 100.0% (+6.7 points) |
+| Discoverability | 94.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 78.5% → 95.8% (+17.3 points) |
+| Efficiency | 80.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -73,7 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 89.7% → 89.9% (+0.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 90.5% → 90.2% (-0.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -81,14 +81,14 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| codex | All cases | 390,498 | 139,216 | +251,282 | +180.50% | skill 6/6; base 6/6 |
-| codex | 12 | 33,945 | 17,660 | +16,285 | +92.21% | skill 1/1; base 1/1 |
-| codex | 13 | 29,728 | 13,287 | +16,441 | +123.74% | skill 1/1; base 1/1 |
-| codex | 2 | 152,837 | 30,542 | +122,295 | +400.42% | skill 1/1; base 1/1 |
-| codex | 4 | 51,573 | 22,214 | +29,359 | +132.16% | skill 1/1; base 1/1 |
-| codex | 5 | 69,102 | 24,466 | +44,636 | +182.44% | skill 1/1; base 1/1 |
-| codex | 7 | 53,313 | 31,047 | +22,266 | +71.72% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 390,498 | 139,216 | +251,282 | +180.50% | skill 6/6; base 6/6 |
+| codex | All cases | 335,423 | 127,905 | +207,518 | +162.24% | skill 6/6; base 6/6 |
+| codex | 12 | 33,914 | 17,609 | +16,305 | +92.59% | skill 1/1; base 1/1 |
+| codex | 13 | 13,522 | 13,339 | +183 | +1.37% | skill 1/1; base 1/1 |
+| codex | 2 | 114,307 | 38,770 | +75,537 | +194.83% | skill 1/1; base 1/1 |
+| codex | 4 | 51,576 | 17,898 | +33,678 | +188.17% | skill 1/1; base 1/1 |
+| codex | 5 | 68,793 | 22,053 | +46,740 | +211.94% | skill 1/1; base 1/1 |
+| codex | 7 | 53,311 | 18,236 | +35,075 | +192.34% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 335,423 | 127,905 | +207,518 | +162.24% | skill 6/6; base 6/6 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -96,7 +96,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 33 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 35 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 6 task(s) |
 
@@ -110,7 +110,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - **MEDIUM** QUALITY/quality_reliability: MCP skill lacks connection/error guidance (`skills/ue-profile-gpu/SKILL.md`)
 - **MEDIUM** QUALITY/quality_efficiency: Deeply nested references in nsight-cli.md (`skills/ue-profile-gpu/SKILL.md`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Instructions' (`skills/ue-profile-gpu/SKILL.md`)
-- 28 additional finding(s) are available in the full evaluation artifacts.
+- 30 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 
