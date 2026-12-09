@@ -126,6 +126,26 @@ class ClaudeHooksTest(unittest.TestCase):
         self.assertIn("\n1. " + CUDF + ":", prompt["additionalContext"])
         self.assertEqual(json.loads((session / "suggested.json").read_text(encoding="utf-8"))["notes"][0][0], CUDF)
 
+    def test_codex_windows_commands_use_the_native_dispatcher(self):
+        config = json.loads((self.plugin / "hooks/codex-hooks.json").read_text(encoding="utf-8"))
+        for event, entry in (("SessionStart", "session_start"), ("UserPromptSubmit", "prompt")):
+            hook = config["hooks"][event][0]["hooks"][0]
+            self.assertEqual(hook["commandWindows"],
+                             r'cmd.exe /d /v:on /s /c ""!PLUGIN_ROOT!\scripts\run-hook.cmd" codex ' + entry + '"')
+            self.assertEqual(hook["timeout"], 5)
+        if os.name == "nt":
+            self.install_interpreter()
+            hook = config["hooks"]["UserPromptSubmit"][0]["hooks"][0]
+            event = dict(EVENTS["UserPromptSubmit"], hook_event_name="UserPromptSubmit",
+                         session_id="codex-hook", cwd=str(self.work))
+            system32 = Path(os.environ["SystemRoot"]) / "System32"
+            env = dict(self.env, PATH=os.pathsep.join((str(self.bin), str(system32))),
+                       PLUGIN_ROOT=str(self.plugin), PLUGIN_DATA=str(self.data))
+            run = subprocess.run(hook["commandWindows"], shell=True, cwd=self.work, env=env,
+                                 input=json.dumps(event).encode(), capture_output=True, timeout=hook["timeout"])
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn(CUDF, json.loads(run.stdout)["hookSpecificOutput"]["additionalContext"])
+
     def test_no_registered_hook_intercepts_edits(self):
         for name in ("hooks", "codex-hooks", "cursor-hooks"):
             hooks = json.loads((self.plugin / "hooks" / (name + ".json")).read_text(encoding="utf-8"))["hooks"]
