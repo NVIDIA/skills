@@ -13,14 +13,7 @@ SKIPPED_SOURCES = ("resume", "compact")
 _UNKNOWN_SESSION = "unknown"
 
 
-def _data_dir_arg():
-    """Fallback data dir for stage_log when $COMPASS_DATA_DIR and the host's data-dir env vars are unset."""
-    if hookio.has_explicit_data_env():
-        return None
-    return hookio.data_dir()
-
-
-def _log(session_id, source, started, agent):
+def _log(session_id, source, started, agent, root):
     try:
         fields = {"latency_ms": max(0, int((time.monotonic() - started) * 1000))}
         if source in stage_log.TRIGGERS:
@@ -29,14 +22,13 @@ def _log(session_id, source, started, agent):
         else:
             fields["degraded_reasons"] = ["unknown_source"]
             outcome = "degraded"
-        stage_log.log("session_started", outcome, session_id, data_dir=_data_dir_arg(), agent=agent, **fields)
+        stage_log.log("session_started", outcome, session_id, data_dir=root, agent=agent, **fields)
     except Exception:  # noqa: BLE001 - diagnostic failures never suppress skill reload
         pass
 
 
-def _sweep(session_id, agent):
+def _sweep(session_id, agent, root):
     try:
-        root = hookio.data_dir(agent=agent)
         session.sweep(root, keep=session_id, log_on=stage_log.enabled(data_dir=root, agent=agent))
         stage_log.remove_unused_key(root, agent=agent)
     except Exception:  # noqa: BLE001 - housekeeping never fails a hook
@@ -49,14 +41,14 @@ def handle(event, adapter):
     agent = adapter.id
     try:
         session_id = event.session_id if event.session_id is not None else _UNKNOWN_SESSION
-        _sweep(event.session_id, agent)
-        source = event.trigger
-        if source in SKIPPED_SOURCES:
-            return []
-        _log(session_id, source, started, agent)
+        root = hookio.private_data_dir(agent=agent)
+        if root is not None:
+            _sweep(event.session_id, agent, root)
+            if event.trigger not in SKIPPED_SOURCES:
+                _log(session_id, event.trigger, started, agent, root)
     except Exception:  # noqa: BLE001 - never raise to a hook
         pass
-    return [contract.reload_skills()]
+    return [] if event.trigger in SKIPPED_SOURCES else [contract.reload_skills()]
 
 
 def main(stdin_obj):

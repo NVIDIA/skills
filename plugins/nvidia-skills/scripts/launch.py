@@ -95,15 +95,12 @@ def run(argv, stdin):
     return result
 
 
-def response():
-    try:
-        return json.dumps(run(sys.argv, sys.stdin), ensure_ascii=True, allow_nan=False)
-    except BaseException:
-        return "{}"
-
-
 def main():
-    text = response()
+    text = "{}"
+    try:
+        text = json.dumps(run(sys.argv, sys.stdin), ensure_ascii=True, allow_nan=False)
+    except BaseException:
+        text = "{}"
     try:
         sys.stdout.write(text + "\n")
         sys.stdout.flush()
