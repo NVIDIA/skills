@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "/bin/sh \"${PLUGIN_ROOT}/scripts/run-hook.cmd\" codex session_start",
-            "timeout": 5,
+            "timeout": 8,
             "commandWindows": "cmd.exe /d /v:on /s /c \"\"!PLUGIN_ROOT!\\scripts\\run-hook.cmd\" codex session_start\""
           }
         ]
@@ -19,7 +19,7 @@
           {
             "type": "command",
             "command": "/bin/sh \"${PLUGIN_ROOT}/scripts/run-hook.cmd\" codex prompt",
-            "timeout": 5,
+            "timeout": 8,
             "commandWindows": "cmd.exe /d /v:on /s /c \"\"!PLUGIN_ROOT!\\scripts\\run-hook.cmd\" codex prompt\""
           }
         ]
