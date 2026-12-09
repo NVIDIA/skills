@@ -3,6 +3,7 @@
 """Check the public hook contract across package manifests, adapters and diagnostics."""
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -24,11 +25,21 @@ class ReleaseHooksTest(unittest.TestCase):
                 hooks = json.loads((PLUGIN / manifest).read_text(encoding="utf-8"))["hooks"]
                 self.assertEqual(set(hooks), set(expected))
                 self.assertFalse({"PreToolUse", "preToolUse"}.intersection(hooks))
+                names = {"SessionStart": "session_start", "sessionStart": "session_start",
+                         "UserPromptSubmit": "prompt", "beforeSubmitPrompt": "prompt",
+                         "postToolUse": "post_tool", "postToolUseFailure": "post_tool"}
+                adapter = adapters.get(host)
+                for event, groups in hooks.items():
+                    for group in groups:
+                        for hook in group.get("hooks", [group]):
+                            self.assertEqual(hook["timeout"], adapter.capabilities.timeout_s[names[event]])
+                self.assertEqual(set(adapter.capabilities.timeout_s), {names[event] for event in hooks})
                 report = doctor.Report()
                 report.host(host, True)["installed"] = True
                 doctor.check_hooks_file(report, host, PLUGIN, fix="reinstall")
                 self.assertTrue(report.healthy, report.hosts)
 
+        self.assertEqual(adapters.get("hermes").capabilities.timeout_s, {"session_start": 5, "prompt": 5})
         for manifest in ("plugin.yaml", "hermes/plugin.yaml"):
             text = (PLUGIN / manifest).read_text(encoding="utf-8").split("provides_hooks:\n", 1)[1]
             self.assertEqual([s.strip()[2:] for s in text.splitlines() if s.strip().startswith("- ")],
@@ -49,7 +60,8 @@ class ReleaseHooksTest(unittest.TestCase):
             self.assertIn("unexpected PreToolUse", report.hosts["claude-code"]["checks"][0]["detail"])
 
     def test_session_start_preserves_cleanup_and_reload_without_probing_the_gpu(self):
-        with patch.object(entry_session_start, "_sweep") as sweep, patch.object(entry_session_start, "_log"), \
+        with patch.object(entry_session_start.hookio, "private_data_dir", return_value=Path("private")), \
+                patch.object(entry_session_start, "_sweep") as sweep, patch.object(entry_session_start, "_log"), \
                 patch.object(gpu_probe, "probe_session") as probe, patch.object(gpu_probe, "read_session") as read:
             for trigger in ("startup", "clear", "resume", "compact"):
                 with self.subTest(trigger=trigger):
@@ -60,10 +72,31 @@ class ReleaseHooksTest(unittest.TestCase):
                         self.assertTrue(result["hookSpecificOutput"]["reloadSkills"])
                     else:
                         self.assertEqual(result, {})
-                    sweep.assert_called_with("smoke", "claude-code")
+                    sweep.assert_called_with("smoke", "claude-code", Path("private"))
             self.assertEqual(sweep.call_count, 4)
             probe.assert_not_called()
             read.assert_not_called()
+
+    @unittest.skipIf(os.name == "nt", "Windows inherited permissions have a dedicated native test")
+    def test_session_start_leaves_files_under_a_refused_link_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            refused = root / "refused"
+            target = root / "target"
+            target.mkdir()
+            refused.symlink_to(target, target_is_directory=True)
+            sentinel = target / "digest.key"
+            sentinel.write_bytes(b"must survive housekeeping")
+            for logging in ("0", "1"):
+                with patch.dict(os.environ, COMPASS_DATA_DIR=str(refused), COMPASS_STAGE_LOG=logging):
+                    for trigger in ("startup", "clear", "resume", "compact"):
+                        with self.subTest(logging=logging, trigger=trigger):
+                            result = adapters.dispatch(adapters.get("claude-code"), "session_start",
+                                                       {"session_id": "safe", "source": trigger},
+                                                       entry_session_start.handle)
+                            self.assertEqual(bool(result), trigger in ("startup", "clear"))
+                            self.assertEqual(list(target.iterdir()), [sentinel])
+                            self.assertEqual(sentinel.read_bytes(), b"must survive housekeeping")
 
     def test_hermes_native_yaml_with_later_settings(self):
         for items in ("    - nvidia-skills", "  - nvidia-skills"):

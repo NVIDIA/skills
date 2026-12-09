@@ -42,7 +42,7 @@ TIMEOUT_S = 30
 def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
     """Start `codex app-server`, initialize, send one request and return its result (raises on error)."""
     proc = subprocess.Popen([codex, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.DEVNULL, text=True, cwd=cwd, env=env)
+                            stderr=subprocess.DEVNULL, encoding="utf-8", cwd=cwd, env=env)
     responses = queue.Queue()
 
     def read_responses():

@@ -55,7 +55,7 @@ class CursorAdapter(Adapter):
         prompt_channel=POST_RESULT,
         # sessionStart output has no skill-rescan field; Cursor scans .cursor/skills itself.
         can_reload_skills=False,
-        timeout_s={"session_start": 5, "prompt": 5, "guard": 3, "post_tool": 10},
+        timeout_s={"session_start": 5, "prompt": 5, "post_tool": 10},
         tested_versions=("3.29.15",),
     )
     tool_kinds = dict(CLAUDE_TOOL_KINDS, Shell=contract.SHELL, StrReplace=contract.EDIT)

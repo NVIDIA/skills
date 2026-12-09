@@ -37,7 +37,7 @@ PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 LAUNCH = PLUGIN_ROOT / "scripts" / "launch.py"
 HOST = "hermes"
 SCHEMA = "1"
-# Per-entry budgets in seconds; equal to HermesAdapter.capabilities.timeout_s.
+# Budgets for the two registered callbacks and the dormant guard entry, in seconds.
 BUDGET_S = {"session_start": 5.0, "prompt": 5.0, "guard": 3.0}
 HERMES_TIMEOUT_SHARE = 0.8     # a child may use at most this share of plugins.hook_callback_timeout
 HERMES_DEFAULT_TIMEOUT_S = 30.0

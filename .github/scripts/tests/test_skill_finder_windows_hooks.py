@@ -160,12 +160,23 @@ class ClaudeHooksTest(unittest.TestCase):
                     self.launch.write_text(script, encoding="utf-8")
                 self.assertEqual(self.run_hook("UserPromptSubmit"), {})
 
-    def test_missing_dispatcher_and_bootstrap_return_one_neutral_response(self):
+    def test_missing_dispatcher_returns_one_neutral_response(self):
         self.install_interpreter()
-        for name in ("run_hook.py", "run-hook.cmd"):
-            with self.subTest(name=name):
-                (self.launch.parent / name).unlink()
-                self.assertEqual(self.run_hook("UserPromptSubmit"), {})
+        (self.launch.parent / "run-hook.cmd").unlink()
+        self.assertEqual(self.run_hook("UserPromptSubmit"), {})
+
+    @unittest.skipIf(os.name == "nt", "native launcher process tracing runs in Windows release validation")
+    def test_failed_interpreter_output_is_discarded(self):
+        shim = self.bin / "python3"
+        shim.write_text("#!/bin/sh\nprintf 'incomplete output\\n'\nexit 2\n", encoding="utf-8")
+        shim.chmod(0o700)
+        self.assertEqual(self.run_hook("UserPromptSubmit"), {})
+
+    def test_long_json_survives_the_windows_command_line_limit(self):
+        self.install_interpreter()
+        expected = "a" * 12000
+        self.launch.write_text("import json\nprint(json.dumps({'message': 'a' * 12000}))\n", encoding="utf-8")
+        self.assertEqual(self.run_hook("UserPromptSubmit"), {"message": expected})
 
     def test_unsupported_python_returns_before_reading_the_event(self):
         run = runpy.run_path(str(self.launch))["run"]

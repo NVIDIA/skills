@@ -180,7 +180,7 @@ def check_hooks_file(report, host, root, fix=None):
     """The plugin copy at ``root`` carries the host's hooks file, with every event calling the host launcher.
 
     ``fix`` replaces the host's install command as the suggested fix."""
-    fix = fix or INSTALL[host]
+    fix = fix or INSTALL.get(host)
     rel, events = EXPECTED_EVENTS[host]
     data = _read_json(Path(root) / rel)
     hooks = data.get("hooks") if isinstance(data, dict) else None
@@ -196,22 +196,30 @@ def check_hooks_file(report, host, root, fix=None):
         report.add(host, "hooks registered", FAIL, "%s: %s" % (rel, "; ".join(changes)), fix)
         return
 
+    scripts = Path(root) / "scripts"
+    for filename in ("run-hook.cmd", "launch.py"):
+        if not (scripts / filename).is_file():
+            report.add(host, "hooks registered", FAIL, "missing %s in %s" % (filename, scripts), fix)
+            return
+
     for event in events:
-        entries = hooks[event]
-        if host != "cursor" and isinstance(entries, list):
-            entries = [hook for group in entries if isinstance(group, dict)
-                       for hook in (group.get("hooks") or [])]
-        script = "run-hook.cmd"
+        groups = hooks[event]
+        entries = []
+        if isinstance(groups, list):
+            for group in groups:
+                commands = group.get("hooks") if isinstance(group, dict) and host != "cursor" else [group]
+                if not isinstance(commands, list) or not commands:
+                    entries = []
+                    break
+                entries.extend(commands)
+        launcher = "run-hook.cmd"
         if host == "claude-code":
-            script = "claude-session-start.cmd" if event == "SessionStart" else "claude-prompt.cmd"
-        target = "scripts/" + script
+            launcher = "claude-session-start.cmd" if event == "SessionStart" else "claude-prompt.cmd"
         keys = ("command", "commandWindows") if host == "codex" else ("command",)
-        if (not isinstance(entries, list) or not entries or not (Path(root) / target).is_file()
-                or not all((Path(root) / "scripts" / path).is_file()
-                           for path in ("run-hook.cmd", "run_hook.py", "launch.py"))
-                or any(not isinstance(entry, dict) or
-                       any(target not in str(entry.get(key, "")).replace("\\", "/") for key in keys)
-                       for entry in entries)):
+        valid = entries and all(isinstance(entry, dict) and all(
+            "scripts/" + launcher in str(entry.get(key, "")).replace("\\", "/") for key in keys)
+            for entry in entries)
+        if not valid or not (scripts / launcher).is_file():
             report.add(host, "hooks registered", FAIL, "%s lacks a working launcher for %s" % (rel, event), fix)
             return
     report.add(host, "hooks registered", OK, "%d hooks in %s (%s)" % (len(events), rel, ", ".join(events)))
@@ -570,7 +578,7 @@ def hermes_enabled(config_text):
         indent = len(raw) - len(raw.lstrip())
         line = raw.strip()
         if indent == 0:
-            in_plugins, in_list = line == "plugins:", False
+            in_plugins, in_list = line.partition("#")[0].rstrip() == "plugins:", False
             saw_plugins |= in_plugins
             continue
         if not in_plugins:
@@ -627,7 +635,7 @@ def check_hermes(report, env, which=shutil.which):
     provided = (target / "plugin.yaml").read_text(encoding="utf-8", errors="replace")
     # Both bundled manifests declare a top-level block list of callback names.
     block = re.search(r"(?m)^provides_hooks:[ \t]*\n((?:[ \t]*-[ \t]+[^\n]+\n?)+)", provided)
-    hooks = [line.strip().removeprefix("- ").strip() for line in block.group(1).splitlines()] if block else []
+    hooks = [line.lstrip()[1:].strip() for line in block.group(1).splitlines()] if block else []
     matches = sorted(hooks) == sorted(HERMES_HOOKS)
     report.add("hermes", "hooks registered", OK if matches else FAIL,
                "plugin.yaml provides %s" % (", ".join(hooks) or "no callbacks") +
