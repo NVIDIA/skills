@@ -4,7 +4,9 @@ Release notes for `nvidia-skills` (NVIDIA Skill Finder), newest first.
 
 ## 2.0.2
 
-- Claude Code hooks can run on native Windows with the `py -3` launcher and use Windows file locks for local session state. A hook startup failure allows the tool call to proceed.
+- Skill Finder registers session and prompt hooks on all four hosts. Cursor also uses tool-result hooks to deliver a queued recommendation. File edits and shell commands stay under the host's normal permission rules.
+- Claude Code, Codex, and Cursor use a shared launcher that can find Python 3.9+ through `py -3` on Windows. Session startup keeps its housekeeping and skips the GPU probe.
+- Claude Code, Codex, and Hermes can rank skills even if the data folder has unsafe permissions. Cursor delivers a note once when it has a private writable queue. The bundled Finder skill is also available directly on hosts that load it.
 
 ## 2.0.1
 
