@@ -4801,18 +4801,6 @@
       }
     },
     {
-      "path": "skills/paidf-cosmos-predict",
-      "name": "paidf-cosmos-predict",
-      "description": "Prepare and run PAIDF Cosmos Predict video generation for DEFT media samples.",
-      "metadata": {
-        "product.primary": "TAO Toolkit",
-        "classification.category.primary": "physical_ai",
-        "catalog.subdomain": "physical-ai",
-        "audience": "ai_engineer,ml_engineer,data_scientist,developer",
-        "discovery.activity_tags": "generate,configure,inference,synthesize,transform"
-      }
-    },
-    {
       "path": "skills/physical-ai-defect-image-generation",
       "name": "physical-ai-defect-image-generation",
       "description": "Use when the user wants to orchestrate defect image generation with NVIDIA Cosmos AnomalyGen (Cosmos-Predict2-derived) on OSMO for PCBA, metal surface, and glass inspection. The Day 0 path handles cold-start with USD-to-ROI, image-edit augmentation, and AnomalyGen to create initial PCBA datasets. The Day 1 path performs inference and labeling on real images. This skill helps with first-time asset setup, creation of finetuning checkpoints, and configuring deployment.\nTrigger keywords: defect image generation, dig workflow, dig pipeline, defect image detection workflow, aoi pipeline, aoi anomalygen, usd2roi anomalygen, day 0 pcba, day 1 pcba, day 1 real-photo alignment, day 1 manual roi, metal surface anomaly, glass defect, anomalygen finetune, setup_pcb, setup_metal, setup_glass, setup_pretrained, dig setup, dig datasets, dig pretrained checkpoint, dig image-edit endpoint, cosmos defect generation, cosmos-predict2 defect, cosmos-anomalygen, cosmos predict2 finetune.",
@@ -5343,7 +5331,7 @@
     {
       "path": "skills/tao-finetune-huggingface-model",
       "name": "tao-finetune-huggingface-model",
-      "description": "Fine-tune any HuggingFace CV / VLM / LLM model on local NVIDIA GPUs inside an NGC PyTorch container when no dedicated TAO model skill matches. Use when the user wants to fine-tune a HuggingFace model (full or LoRA), train a vision / VLM / LLM model end-to-end, generate a reproducible HF training pipeline, smoke-test a HuggingFace model locally before scale-up, push a fine-tuned model to the HF Hub with a model card, or emit a self-contained rerun skill for an existing HuggingFace finetune. Supports image classification, object detection, semantic / instance / panoptic segmentation, depth estimation, image-text-to-text VLM (SFT / LoRA), and LLM SFT / DPO / GRPO. Six-step workflow: inspect and qualify, hardware and NGC image, research, generate and smoke, train + eval + infer, push and emit rerun skill. Do not use for any Hugging Face model ID claimed by a dedicated `skills/models/*` skill; the model skill and its declared execution environment take precedence.\n",
+      "description": "Fine-tune any HuggingFace CV / VLM / LLM model on local NVIDIA GPUs inside an NGC PyTorch container when no dedicated TAO model skill matches. Use when the user wants to fine-tune a HuggingFace model (full or LoRA), train a vision / VLM / LLM model end-to-end, generate a reproducible HF training pipeline, smoke-test a HuggingFace model locally before scale-up, push a fine-tuned model to the HF Hub with a model card, or emit a self-contained rerun skill for an existing HuggingFace finetune. Supports image classification, object detection, semantic / instance / panoptic segmentation, depth estimation, image-text-to-text VLM (SFT / LoRA), and LLM SFT / DPO / GRPO. Six-step workflow: inspect and qualify, hardware and NGC image, research, generate and smoke, train + eval + infer, push and emit rerun skill. Do not use for any Hugging Face model ID claimed by a dedicated model skill; the model skill and its declared execution environment take precedence.\n",
       "metadata": {
         "product.primary": "TAO Toolkit",
         "classification.category.primary": "ai_and_machine_learning",
@@ -5398,6 +5386,18 @@
         "catalog.subdomain": "vision-ai",
         "audience": "ml_engineer,ai_engineer,data_scientist,application_developer",
         "discovery.activity_tags": "fine_tune,generate,evaluate,optimize,train"
+      }
+    },
+    {
+      "path": "skills/tao-generate-cosmos-predict-videos",
+      "name": "tao-generate-cosmos-predict-videos",
+      "description": "Prepare and run PAIDF Cosmos Predict video generation for DEFT media samples.",
+      "metadata": {
+        "product.primary": "TAO Toolkit",
+        "classification.category.primary": "physical_ai",
+        "catalog.subdomain": "physical-ai",
+        "audience": "ai_engineer,ml_engineer,developer,data_scientist",
+        "discovery.activity_tags": "generate,configure,inference,transform,operate"
       }
     },
     {
@@ -5739,7 +5739,7 @@
     {
       "path": "skills/tao-setup",
       "name": "tao-setup",
-      "description": "One-time session setup and orchestration map for the TAO skill bank. Run this first when the TAO skills were installed individually (e.g. from a public skills catalog) so the session gets the cross-skill discovery flow, credential checks, and host preflight that the bundled plugin hook would otherwise inject automatically. Trigger phrases include \"set up TAO skills\", \"TAO session setup\", \"prepare TAO environment\", \"TAO getting started\".",
+      "description": "One-time session setup and orchestration map for the TAO skill bank. Run this first, whether the TAO skills were installed as the plugin or individually (e.g. from a public skills catalog), so the session gets the cross-skill discovery flow, credential checks, and host preflight. Trigger phrases include \"set up TAO skills\", \"TAO session setup\", \"prepare TAO environment\", \"TAO getting started\".",
       "metadata": {
         "product.primary": "TAO Toolkit",
         "classification.category.primary": "ai_and_machine_learning",
@@ -6621,6 +6621,7 @@
         "skills/tao-finetune-kumo-forecast",
         "skills/tao-finetune-video-clip",
         "skills/tao-generate-anomalies",
+        "skills/tao-generate-cosmos-predict-videos",
         "skills/tao-generate-image-embeddings",
         "skills/tao-generate-image-grounding",
         "skills/tao-generate-od-defects",

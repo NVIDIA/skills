@@ -83,11 +83,11 @@
         "jetson-set-target",
         "jetson-video-capability",
         "omniverse-cad-to-simready",
-        "paidf-cosmos-predict",
         "physical-ai-defect-image-generation",
         "physical-ai-infrastructure-setup-and-resilient-scaling",
         "physical-ai-neural-reconstruction",
-        "physical-ai-video-data-augmentation"
+        "physical-ai-video-data-augmentation",
+        "tao-generate-cosmos-predict-videos"
       ]
     },
     {

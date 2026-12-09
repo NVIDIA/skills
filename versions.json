@@ -2802,13 +2802,6 @@
       "last_modified": "2026-11-18"
     },
     {
-      "name": "paidf-cosmos-predict",
-      "path": "skills/paidf-cosmos-predict",
-      "content_digest": "sha256:695ce48a8e997ef8dad9a8b66171f77456cd4a5e08b2564a51513ba24628311b",
-      "last_commit": "7a90aad14dae821f704abd315bd4c5ca1dd7c107",
-      "last_modified": "2026-09-29"
-    },
-    {
       "name": "physical-ai-defect-image-generation",
       "path": "skills/physical-ai-defect-image-generation",
       "content_digest": "sha256:bef6d9992cb1b5ada7f16f5e6a5beb03ea0456fe4b8b337c15caea76e2cd28f1",
@@ -3035,569 +3028,576 @@
     {
       "name": "tao-analyze-changenet-rca",
       "path": "skills/tao-analyze-changenet-rca",
-      "content_digest": "sha256:02842a943366a51f2039558c069d5103cd157c0bd8a1128f3b0ee80a60ee560d",
-      "last_commit": "fe018b7a8f32b1a366aab85f00792380ea5b8377",
-      "last_modified": "2026-11-24"
+      "content_digest": "sha256:e5bd787364538e0713eba65ad2d09970f94deadca18a142badfa5042e0355a07",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-analyze-detection-kpi",
       "path": "skills/tao-analyze-detection-kpi",
-      "content_digest": "sha256:083c7b4176678ad2ab5690462d5a869e5fe5f2386be0accc860644dee81f117c",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:393ba6d30bb0829f00ed38bb46b7e2c781c9f4477c9db71c6ce7fb9089da7411",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-analyze-gaps-od-map",
       "path": "skills/tao-analyze-gaps-od-map",
-      "content_digest": "sha256:eaae7ace3106dbc997f26bc42d16a6c3bd8d49578c956525d4beba04e1c2008a",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:4b2436c7abd40ea56e95ca14b31cc98d2611489eed23bd25303b0e42f68a61ec",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-analyze-gaps-visual-changenet",
       "path": "skills/tao-analyze-gaps-visual-changenet",
-      "content_digest": "sha256:981287a4a97cf6d9373ca5f15eed671da369aa9870705034397168032706a3d3",
-      "last_commit": "fe018b7a8f32b1a366aab85f00792380ea5b8377",
-      "last_modified": "2026-11-24"
+      "content_digest": "sha256:5644effd76e1a54c28b73f9a64a0a8f24e0565a5189d53b9231c7dda6e1726dd",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-analyze-gaps-vlm-bcq",
       "path": "skills/tao-analyze-gaps-vlm-bcq",
-      "content_digest": "sha256:2fb8a164178d946dfac2900343f9f49183b01b86fa8f6d07b80f02205b9d75ef",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:9fa6410f59af92afccbc437bbe35757b59d495d4229987f784e5cebd8048973c",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-artifacts",
       "path": "skills/tao-artifacts",
-      "content_digest": "sha256:334af3da713d1e8e0a3e96e336b6644ff47b713468c37f9bfa70b0babe0101eb",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:acd7ae09d44e6c3cdd341d2279e8eb7d041b2649c25fe309c6ce53c24de1676b",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-convert-dataset-format",
       "path": "skills/tao-convert-dataset-format",
-      "content_digest": "sha256:0228c2d07e090e302e83906278390ed1bce64c1210a5cfd8d2b5de52db0e14fa",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:e03c658693702bf7349c120fd67e71ab6ff47951ef5369d4a0453119547bbe2a",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-data-io",
       "path": "skills/tao-data-io",
-      "content_digest": "sha256:64cff0cd0d29b0ce54cd8ee344eb7631e9946ecda3abf3f789bfa2b7cb1c7ea3",
-      "last_commit": "3fc0fa1daa32f6a87bfb2dbd99c47b540602dfea",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:3d44f3766a61a31318e57dd3062f1dc6f6bef6b28e7566a129ac71ee41c8b688",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-anomalygennext",
       "path": "skills/tao-finetune-anomalygennext",
-      "content_digest": "sha256:2271c1b4a1476a1f9cee0d331427dfb0222ca8ab6abd09a2ad5c632f7a296c34",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:d198ff676a2ed66f8fd0ae5c90a62085673db69b71542f36f9932076218af6af",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-clip",
       "path": "skills/tao-finetune-clip",
-      "content_digest": "sha256:e33e79fdc13a4709787f63749d9829d8875633b2783de37d5b19f15ab615ec93",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:ef77867c3197cef57c57c20ff7faef2edb73fe65bbe1f39e46a886f1346abeca",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-cosmos-embed",
       "path": "skills/tao-finetune-cosmos-embed",
-      "content_digest": "sha256:db881f55630c7069c42bf9c705b94a63809cebb9f1fe3a7ffd4b227f366a569e",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:7697b9e33250768db46e18053f76c8efa1ee9f1ee37522ba09ae63d28ccb47c9",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-cosmos-reason",
       "path": "skills/tao-finetune-cosmos-reason",
-      "content_digest": "sha256:c9b25c641e82fc4945cb85c4fafd34e23333631b16b534cc55d2b9da77c5640b",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:0f797502cd2b5868904e5928f6444b7243b1292490d1c4d04aeaea9d22a1dde0",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-huggingface-model",
       "path": "skills/tao-finetune-huggingface-model",
-      "content_digest": "sha256:a99b4004f953879752921f5f2a93377ed022f4e17016f3f5e4dcb4c127263bd9",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:04b0bf7c419c61c6e3a6c5c061c4c4e3dda024b5db1a54c95177ab4f16171a28",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-kumo-anomaly",
       "path": "skills/tao-finetune-kumo-anomaly",
-      "content_digest": "sha256:16212ce011bdc0199c1ed63074186efbc06250176d1ae4171b9fd022c459b323",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:68121a1f5918c33b122ecf95549040d3e8d33e434122d131b88b158047c0d78b",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-kumo-forecast",
       "path": "skills/tao-finetune-kumo-forecast",
-      "content_digest": "sha256:303063dc248c38c279d542a9e319be232efe9e8599cbea1d9d0306f9f69e4467",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:f421c4606bc00694d1146cc02cd0c6c3342c469933aef5fb99d09331053a2441",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-finetune-video-clip",
       "path": "skills/tao-finetune-video-clip",
-      "content_digest": "sha256:e010dcc6b8bf1a4377bd2ecf93579f7cfb7cc37ab1ef92d17c03f375221ec6d4",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:4ecc8772a2780e634840a755622c6287d529b3a5fe2d111aa164b4f2a5eb9202",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-generate-anomalies",
       "path": "skills/tao-generate-anomalies",
-      "content_digest": "sha256:ab72037c4291a27182047152e009606169e5c3ec65330ed9c82421d4c4731e1c",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:7c045237ea4c899b197e7ab00514c4d894b49dfbe7aa9c08607bc74ade9b02b5",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
+    },
+    {
+      "name": "tao-generate-cosmos-predict-videos",
+      "path": "skills/tao-generate-cosmos-predict-videos",
+      "content_digest": "sha256:1e5e1096936fe50fe482896494ac4d21556c316e07e7ae35047dba0f0db549df",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-generate-image-embeddings",
       "path": "skills/tao-generate-image-embeddings",
-      "content_digest": "sha256:1a0c1444376112d1d2dc812eab0cc4d0a03217bf4b30dbaf6208c6800cafeb77",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:abf64a078adce81396d9f98549ad75f4354a348db365d00440a7b4b7d0b96a64",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-generate-image-grounding",
       "path": "skills/tao-generate-image-grounding",
-      "content_digest": "sha256:93a286275b9b08215f3bdd8fc46e951bf4ab89d86d68ea3e883f3a01a75aae9e",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:5f5fc36cdc8f7d75387758880b0064eb50b7fdb8ad18c53b0841cd257857dcf2",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-generate-od-defects",
       "path": "skills/tao-generate-od-defects",
-      "content_digest": "sha256:877f8011ae8347c43e7a2ea1c304fffcefcb045830bd9b68244825d692601962",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:a4c9359dd7293d16164bf3e2cf1b1b92c182449dd2643369e1e7e7513e8316c8",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-generate-referring-expressions",
       "path": "skills/tao-generate-referring-expressions",
-      "content_digest": "sha256:e606b208be20409f0889bf03cf26605fd91df87395bf7a15b3cf6d08c0c487d5",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:e2900bfd497f19bed6a9b74bf47c382f82af4361e0747c9281bb958b91f29e36",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-generate-video-reasoning-annotations",
       "path": "skills/tao-generate-video-reasoning-annotations",
-      "content_digest": "sha256:ecabd2f2485ecbe1e7ae6e6794a8dec17bb0d077683745d3fd1b46c5fac168b4",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:b9212f0a177a917880ffc270bc098293c680c3e5034153db0fa58dc5e5c096d3",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-launch-workflow",
       "path": "skills/tao-launch-workflow",
-      "content_digest": "sha256:e08bf79712ba36864387af90d26c5f60a1b4268cb8dd517729b3a8dd34f672b7",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:fcd9f6dd69bc40fb5627d3ad7a1284d8c3924db4c4c8f000293f299419837518",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-list-capabilities",
       "path": "skills/tao-list-capabilities",
-      "content_digest": "sha256:0ec47fbe905da3463a3bdc16235b2e4ae1650f7dcf17842d40d5d0ff3bb05b69",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:a38afe1389b7788c751b26c6d32938281d975940f8d6e680f409ec5f4df17402",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-mine-aoi-images",
       "path": "skills/tao-mine-aoi-images",
-      "content_digest": "sha256:f1ec6de13091c8c1cde73c7ae8f88058663e2b3c72fc9ee379225fe25e2d0e50",
-      "last_commit": "fe018b7a8f32b1a366aab85f00792380ea5b8377",
-      "last_modified": "2026-11-24"
+      "content_digest": "sha256:dfc78b694c9772fd5787b5bc40a4cbd792cf22d2d4a1571b4bb41ad1e5b28687",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-mine-nearest-neighbors",
       "path": "skills/tao-mine-nearest-neighbors",
-      "content_digest": "sha256:3ff10d14951caf385387b246ff7890cc2c11ae3b1d93cad7cf43e0381cdd9a73",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:c315b7aab3706b105f37e2b40874d91517841c248a29b44c30effbc993354d5b",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-mine-od-images",
       "path": "skills/tao-mine-od-images",
-      "content_digest": "sha256:25cab4958f1a21e286358ce0a5051fdeffd8bcb3580900df201438a0b0fd400d",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:8cfec04b20694bba2b5fd37ed50c1102a4f46cffc01b75a5bea956dd197651ad",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-port-huggingface-model",
       "path": "skills/tao-port-huggingface-model",
-      "content_digest": "sha256:a5da42d4ddb77256f29b51b12ef4d601f782b9737cd4a244abe8d067d215a2e2",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:0fcd6a6b008bc8d0a9b90171d64d216b89fc2c91ca83f34f3584e3ae6597e73e",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-prepare-anomalygennext-inputs",
       "path": "skills/tao-prepare-anomalygennext-inputs",
-      "content_digest": "sha256:414b9108820c3a0d192243f78f382c7f847d9bb658a0f6d439be5854924c4092",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:455a8845f147ed3e1ee95a0db726ec0ba35320e375aeb5e1d0ed3aff94415fdc",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-route-visual-changenet-samples",
       "path": "skills/tao-route-visual-changenet-samples",
-      "content_digest": "sha256:45bc6b1538725b1cae041c3a3ece34e7f557ab8e0124fe73a893ad001202ea2f",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:2b78ce6035e25dbe931dfe4cbdd9a20791e15ee34f6c35c5b9923eb3f5daae5f",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-automl",
       "path": "skills/tao-run-automl",
-      "content_digest": "sha256:cd7c82855d780d0f23cb5a574de62f62f9df4cfad7a14591051f4f1a08857925",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:6e8c4403e3afaefe87afac7a97166bf9b22d011addebf1ab23393279ae62f1d9",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-automl-deft-pipeline",
       "path": "skills/tao-run-automl-deft-pipeline",
-      "content_digest": "sha256:42ed16334a23bc7726feeb54cb56fb08a67b55156410bcbbe0333ad9bdc0ccb1",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:7603436bd47722a3e2d1c35fd4311cfee72d57a52b62c0f16fb07426f7af3bde",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-deft-aoi",
       "path": "skills/tao-run-deft-aoi",
-      "content_digest": "sha256:4ecde96a545785e1e01c0eade913bfa8dfbbd3c1b28bcb6aff798a490f6baa1c",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:e1f4f1d2916749cadf2e4c6e03608bc1ec135f79e37c19a52c28d36024fac288",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-deft-aoi-cosmos3",
       "path": "skills/tao-run-deft-aoi-cosmos3",
-      "content_digest": "sha256:3614ca4d2c73ee1a953b27f0d286712d1718f8f5778b975fd3c90a2419aeba54",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:806d738d1117d99faf1ac3a0d2c6c5eca016dca0cdd0e56e18d77d8300dec48f",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-deft-cr-its-mining",
       "path": "skills/tao-run-deft-cr-its-mining",
-      "content_digest": "sha256:5369836584d3cecfc23121f66354a906ffad0ac2ff8625cddc6a7f8359b1722a",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:18e26f7e5f3ad032c7a1452bb11976c8670cb6eeabdea975a5e5c3999df52b28",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-deft-object-detection",
       "path": "skills/tao-run-deft-object-detection",
-      "content_digest": "sha256:899d1460784782a2eee35c3579905555b0bcc02d3a75efcd91a84052f740ef70",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:e699ae5c58e4387e34b40b82420dba4c118f90a608cd3970a4135bc3bae789bb",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-deft-od-aoi",
       "path": "skills/tao-run-deft-od-aoi",
-      "content_digest": "sha256:c82cb02703a2c39e0da2ab3f6d6ce8f587400fa0d76c9f8ec48dfc78bb4d1777",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:7a084d7a9971c66308122a2ce53b5daf858e00c0cbb1cdd83f4d17afd895fec7",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-deft-pas",
       "path": "skills/tao-run-deft-pas",
-      "content_digest": "sha256:dac0cd44f6265edb295e43a52b33e0d21dc18851f21c9427548f5e1eb7c5fc1b",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:fa5099836123c63e7ae28c51e895e35d03b1c6d98da38c7610d5ab5aa4ecd2c7",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-dinov3-ssl-deft",
       "path": "skills/tao-run-dinov3-ssl-deft",
-      "content_digest": "sha256:33217824a1cd76f739528c8ee61f733b978e7b260da82003c9ccdcc95a6f65ee",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:68cd7c109d43599a2583979a7db0f3b225488a14d86b3a6d51787ba84bd90da0",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-inference-service",
       "path": "skills/tao-run-inference-service",
-      "content_digest": "sha256:982b2540bdf161f1f3f60d454d45086850ed67465da625d52c3a288cd5122fd7",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:983c12adda22667ba2d7489356b7628cee9bf7bd30e2107f9c23110dc34ab33f",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-on-brev",
       "path": "skills/tao-run-on-brev",
-      "content_digest": "sha256:633ee3ab7a8c0a48bc997f65fbb2a1a884b102c7f57048020f1a3205e118eacc",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:be217459390a426b56c45b985169c109601bf1b77f7e4fa3ef55080cd76fe34c",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-on-docker",
       "path": "skills/tao-run-on-docker",
-      "content_digest": "sha256:ad3b427b884a3aa8dd6977c2a804f84577d33013d1784d66523f87db52aa3085",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:9bdd7e23e9bbfbe83aec2191d8ac34d11e7aab984756b12428105e344b74efe0",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-on-kubernetes",
       "path": "skills/tao-run-on-kubernetes",
-      "content_digest": "sha256:d1d91e7e4b4d0b01d19684cf711deeb85468e3c23614a117c13465574643b9b1",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:d699b1c416da567955467b9240a58f60bc0def55ebec2b68e07e4b47e608bbd8",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-on-slurm",
       "path": "skills/tao-run-on-slurm",
-      "content_digest": "sha256:b8f7d097a3b75dde3797d9b0dfdf17dde259549602138eda083ae5ca8e2356dd",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:f6289b32637ace8542f85a37446356bec8655afa997c2407fd9e2ac7c764d1e3",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-run-on-virtualenv",
       "path": "skills/tao-run-on-virtualenv",
-      "content_digest": "sha256:9506f20caad75e542ce27564c9a19a458f9e834633c85b3906c4c01a495b9467",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:1c950375239fe46a1753e0ea30311e239b50e92ea87218dccd8b6f480408dca6",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-setup",
       "path": "skills/tao-setup",
-      "content_digest": "sha256:68fd2ce01a1ad4e640aea81bf7206964cbb4cf7395f99b547672ec387844f4dc",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:451f1ae97c577880e9e321bd58f2f4e49292843e7825e0b38125d9febff19580",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-setup-nvidia-gpu-host",
       "path": "skills/tao-setup-nvidia-gpu-host",
-      "content_digest": "sha256:68fd2700673c83f5213e2589657a6d82f742c820f570d8c369b52855750493f4",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:e4bcb10afef0bb67fac2448369aa70d3c5b858a13f9a2a111c06222c44d513c2",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-token-efficient-execution",
       "path": "skills/tao-token-efficient-execution",
-      "content_digest": "sha256:974ede17cfd07d6ea69723dd863c3bdf231bdff66b6d4c41f22feb3f56ee87f4",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:aab58cb1156fc44f220830bb676f3b063eae2a10adeb16a0aa82533d156a375b",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-action-recognition",
       "path": "skills/tao-train-action-recognition",
-      "content_digest": "sha256:972c0ae5407944926a530606e4280003884550cabdb9c3da812bdd1413e321ac",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:8418a6d8e4f9ad0b28baea4dc008b52d086d3278e1ed37a45aeae63d363a9b09",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-bevfusion",
       "path": "skills/tao-train-bevfusion",
-      "content_digest": "sha256:7f50c7ae49f570621d751beebfe26477c6c5210fc52fc286e32c4fa86078a017",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:1d6069cbdf997aee8c2de6edddf5e2e59571b3577521a837ac8bb4bf3f5439e3",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-centerpose",
       "path": "skills/tao-train-centerpose",
-      "content_digest": "sha256:1ef8271257d77c156debc42ae2377a65f41292f7c2e811bac014f91c53ba8a74",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:0267c304f339be4bba6b871a025d4db3698ff74e0bf36cf2f3c57b0e8c51eb86",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-codetr",
       "path": "skills/tao-train-codetr",
-      "content_digest": "sha256:819b333395d82dd585ad94e2615ebfebb1271a8c9d90ab587f882556ee901657",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:610c6df7cfab6ca6a6a101eb0f7dc9184ae251223bbf2fb42720d1a2f706d459",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-deformable-detr",
       "path": "skills/tao-train-deformable-detr",
-      "content_digest": "sha256:ac49e1f4dc604e4a61b163d943121483a2d80ed1030525e98c197da2687da1bb",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:575f038037616e6102ffc544658edd511865d97cd23be1bd574840637ee88e08",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-depth-anything-v2",
       "path": "skills/tao-train-depth-anything-v2",
-      "content_digest": "sha256:97d4103db2b5de0a1659b25cb74456ebe48f2254ab414e11e24174781ee52330",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:2bb1d86e99b85f447280efc52a5bc587c1cd26a4549d0fc8b49590b434441ce7",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-dino",
       "path": "skills/tao-train-dino",
-      "content_digest": "sha256:8d63724f796d4be30aecd5d0ff540662ede8a5a6b335a446cec943de836c7da9",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:2753d181e5b7390b42cad5ae75a0e3e4402e53494d3dfdd19db6c07cf0910d1c",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-dinov3",
       "path": "skills/tao-train-dinov3",
-      "content_digest": "sha256:8e37e601546705c7afb45e62c846e9d606c57438a05947b80d24187ccecd8d60",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:f919acde6d7df3b1421fa1b939a63b06e74df4dc404f32ef41b6ee9efc0fb586",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-fast-foundation-stereo",
       "path": "skills/tao-train-fast-foundation-stereo",
-      "content_digest": "sha256:6d6b075c3ad989ab95394814dd5143e3d3af383170676c8faa55f1d4b26b4f8a",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:b59e4545c86849e2a1430fc3f07beb67259fdd9e1fe293fb303233e8a2fe9cf9",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-foundation-stereo",
       "path": "skills/tao-train-foundation-stereo",
-      "content_digest": "sha256:a449396890d8de06d24e3f64a46aac46d8fa91303fd85aa6b9ff6a11b0bbe03a",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:c3d7dd5180bd4636e427c74dd454ec97d0923f141cf55768e5d998d721f06c15",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-grounding-dino",
       "path": "skills/tao-train-grounding-dino",
-      "content_digest": "sha256:3e6b49443459031e2ef3985697f7568a7f789a35bbac1cf2247575019f61aa18",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:19b146d543bdbbcd1e48bbf9198a6692ffcfb42b504fc25d7e0e24db68852bbd",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-image-classification",
       "path": "skills/tao-train-image-classification",
-      "content_digest": "sha256:d71d45baab883e4c1937d7ea0b14343cfa9bf901ad3ca41890e323a3f8687ee7",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:f6f611ef020e2c8607b6c824d9d1be0cf16c1624f20df9df8c4cfda148283788",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-mask-auto-encoder",
       "path": "skills/tao-train-mask-auto-encoder",
-      "content_digest": "sha256:6c7094eb6a6fd24a12959090731cc95e50eb67ff81289014d080ea5408c32b36",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:788893006b9b89902e4e1bde05d14ec3a0af24f51a1fa8d26195af5583c8ab68",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-mask-auto-label",
       "path": "skills/tao-train-mask-auto-label",
-      "content_digest": "sha256:40f76815b9116231c653955935479ec7c7962c13ac7f14f86c0e98be57d43554",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:ddf98026104f3cc36c37958c79dea72758e76289e9a6621dbff795264f6e8040",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-mask-grounding-dino",
       "path": "skills/tao-train-mask-grounding-dino",
-      "content_digest": "sha256:456265b667ef3691a443cf6243d92bb7e082ab1c32989ccc7b83f5d005bf38a3",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:653444db2de515a8aff5dd6e72c664b8841b1266fdaeee429e59625d93da5c2f",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-mask2former",
       "path": "skills/tao-train-mask2former",
-      "content_digest": "sha256:57973bd12da053e410effd8520b283cf1e965fde1fd908f39fe22461108d7198",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:b9ea289f901d18c2d33fa5f89d8ed40c338a21697401debff10fabc40f9eccfe",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-metric-learning-recognition",
       "path": "skills/tao-train-metric-learning-recognition",
-      "content_digest": "sha256:156e53c71e304101ea8ff4fa78376eac37a2443f1d08fac24bcc5cc51a53ce8d",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:b490f1be22757040a0f4cede8e8a4499735245545d21c2a52cb48b2f9f7e4159",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-nvdinov2",
       "path": "skills/tao-train-nvdinov2",
-      "content_digest": "sha256:9d121593a329be6ccf46ec39d2c06235116a043379100afbe35f9d3ead84cecf",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:b2b9eb5a0629e969ad15ac0d270b9df82e5a6a277bd048207f2b28c4ffa937e7",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-nvpanoptix3d",
       "path": "skills/tao-train-nvpanoptix3d",
-      "content_digest": "sha256:4d275ba681e1f3ac90e7d6243f244d592407f7058209c65c71d406b690a3a4b9",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:eb2ef35414b5bbc06778fa961ee0e14af27de339609649ff9a1077eb9430130d",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-ocdnet",
       "path": "skills/tao-train-ocdnet",
-      "content_digest": "sha256:c87a3f03c0b6d12b933838cd2354f5007f678790d3c6d59eea604f6749062ca7",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:b874556ac05569072f41416fb826e4788a43c67a81be16e46ad4d1985d03c547",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-ocrnet",
       "path": "skills/tao-train-ocrnet",
-      "content_digest": "sha256:05d86c568090bc4469630b4dfc8fefa0ee47b484f48fec1aae3c0c2bb4aa50f9",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:654e5614aaa32995dba30d159be8f7bef6eca2bdd85598b0c54ce24b456ca60b",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-oneformer",
       "path": "skills/tao-train-oneformer",
-      "content_digest": "sha256:47e41956309f6244dea65e7765ff10a36a15bbd38076b4b43913a168f1e76243",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:8de9a69f4a7b00d2a6c9b2dac4209f1c7ae778cfc52c82609fead860bfe08b99",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-optical-inspection",
       "path": "skills/tao-train-optical-inspection",
-      "content_digest": "sha256:0f9ee38fa5811dbe98559133606e3ead12a35378266880b5caf65f7a424b1044",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:522d2569e09e9e6087557a23c42a0e54238b3a0f8393d0c82fa8829fa2ab0e96",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-pointpillars",
       "path": "skills/tao-train-pointpillars",
-      "content_digest": "sha256:87bce22a718fa0c19ebe615bf9579193da37998ff37de6dc0bedbaead0dd6901",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:98c098ee79dbb30ed8ac2359132d12b92a73d50e3b6411214df10f13524e11e5",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-pose-classification",
       "path": "skills/tao-train-pose-classification",
-      "content_digest": "sha256:b9c8d7a4fcf0f979eec27e19282d5a888082dc48a5925f6c8b386949d8f97771",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:d5a0246cf675c3c93c20e9971d5134b68f9e631764c112daf723329244d34c25",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-reid",
       "path": "skills/tao-train-reid",
-      "content_digest": "sha256:8e061a21d6416c9bf9aa8ae2ed44a29b285bc6a45bf71003aa26002c9f3c206e",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:aa58c4e62f014205a00ada723cf700aad9e62d19bd7c328df3d5c8f04d0b85eb",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-rtdetr",
       "path": "skills/tao-train-rtdetr",
-      "content_digest": "sha256:bd34840459137f4f2056d1284b975f5318f5578f9a1a9e248acbf236f955fab2",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:68311a726d1012d5a5d9194d82c2c0b1c2493745688a1cbb27f7da703ee62132",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-segformer",
       "path": "skills/tao-train-segformer",
-      "content_digest": "sha256:f631349fd36a8f1c9db8cddebe16e51efa4a9b5cb14fa039ab19eb6efd9191f9",
-      "last_commit": "12a4695275bbb8e57e401f54a91bed6176c047df",
-      "last_modified": "2026-10-16"
+      "content_digest": "sha256:683417b0552c9603206d2ca354ebfe008c77545fa9ed8ca33f82e6e11d23713b",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-single-step",
       "path": "skills/tao-train-single-step",
-      "content_digest": "sha256:d1fd7cce65604d94f77b5f3769096dd6bd445b53a0621390f78350f16a529736",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:0787382543695ed6ab1bd8c246deb5fbfd636599d2db451a54113192c820d72e",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-sparse4d",
       "path": "skills/tao-train-sparse4d",
-      "content_digest": "sha256:5af9bb6ea5aaedb49f0b8a0e2bf90dbc5c69825ea070d31cb515b42d10f732e7",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:124f0a4985f7533e978671d72234f0b1599b09510f1f0c2a96160b71c55518db",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-train-visual-changenet",
       "path": "skills/tao-train-visual-changenet",
-      "content_digest": "sha256:b259317a2dc0d5cf57fb602dc77886d3aff132112671d738e670cae1426f5991",
-      "last_commit": "252ba53487b73eaafbfcccf3e750c7b350b93db9",
-      "last_modified": "2026-11-23"
+      "content_digest": "sha256:5263e6cb999e809fe82632c94cc5a74bdfaee7145e3c606b3ce6ff86c48a3d73",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-validate-dataset-format",
       "path": "skills/tao-validate-dataset-format",
-      "content_digest": "sha256:96b0fe6e29c366372596a72fa65bfbc56a203fb4fc1a52bcaf59da72ee5afee4",
-      "last_commit": "da7046cfa5130affbf300132c8ce53fd46b4dfac",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:dec56f53a040b1dfcc491b781ed43ba139283b6918d998faf4139cd34fbb0f55",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tao-validate-recipe-transfer",
       "path": "skills/tao-validate-recipe-transfer",
-      "content_digest": "sha256:95a2358064242fa93a29342823319e1bd1bb2334f65c684836a089be5df7cfd9",
-      "last_commit": "3fc0fa1daa32f6a87bfb2dbd99c47b540602dfea",
-      "last_modified": "2026-09-22"
+      "content_digest": "sha256:2a6f13c6f133a180177abdc5330ecbe7d8e6d8aeca96616b09729a6211e56a2d",
+      "last_commit": "533c199cfd7f7507a534d5a8c5804c2e99e4230e",
+      "last_modified": "2026-12-09"
     },
     {
       "name": "tilegym-adding-cutile-kernel",
