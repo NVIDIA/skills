@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import stat
@@ -57,9 +58,9 @@ NOTE_PROMPT = "speed up this pandas groupby on my GPU"
 NOTE_SKILL = "accelerated-computing-cudf"
 QUIET_PROMPT = "write a haiku about autumn"
 EXPECTED_EVENTS = {
-    "claude-code": ("hooks/hooks.json", ("SessionStart", "UserPromptSubmit", "PreToolUse")),
-    "codex": ("hooks/codex-hooks.json", ("SessionStart", "UserPromptSubmit", "PreToolUse")),
-    "cursor": ("hooks/cursor-hooks.json", ("sessionStart", "beforeSubmitPrompt", "postToolUse")),
+    "claude-code": ("hooks/hooks.json", ("SessionStart", "UserPromptSubmit")),
+    "codex": ("hooks/codex-hooks.json", ("SessionStart", "UserPromptSubmit")),
+    "cursor": ("hooks/cursor-hooks.json", ("sessionStart", "beforeSubmitPrompt", "postToolUse", "postToolUseFailure")),
 }
 
 # One-line commands the report prints; the install and use guide (docs/install.md) shows the same ones.
@@ -69,7 +70,7 @@ INSTALL = {
     "hermes": "hermes plugins install NVIDIA/skills/plugins/nvidia-skills --enable",
 }
 
-HERMES_HOOKS = ("on_session_start", "pre_llm_call", "pre_tool_call")
+HERMES_HOOKS = ("on_session_start", "pre_llm_call")
 
 OK, WARN, FAIL, INFO = "ok", "warn", "fail", "info"
 
@@ -182,27 +183,37 @@ def check_hooks_file(report, host, root, fix=None):
     fix = fix or INSTALL[host]
     rel, events = EXPECTED_EVENTS[host]
     data = _read_json(Path(root) / rel)
-    hooks = (data or {}).get("hooks")
+    hooks = data.get("hooks") if isinstance(data, dict) else None
     if not isinstance(hooks, dict):
         report.add(host, "hooks registered", FAIL, "%s is missing or unreadable in %s" % (rel, root), fix)
         return
-    def registered(event):
-        # Normalize the escaped Windows separators in the serialized command.
-        commands = json.dumps(hooks.get(event)).replace("\\\\", "/")
-        if host == "claude-code":
-            if "scripts/claude-hook.ps1" in commands:
-                return (Path(root) / "scripts/claude-hook.ps1").is_file()
-            if "scripts/claude-hook.sh" in commands and "scripts/claude-hook.cmd" in commands:
-                return True
-            if os.name == "nt":
-                return False
-        return "scripts/launch.py" in commands  # includes the earlier Unix Claude registration
-
-    missing = [event for event in events if not registered(event)]
-    if missing:
-        report.add(host, "hooks registered", FAIL, "%s lacks a working launcher for %s" % (rel, ", ".join(missing)),
-                   fix)
+    unexpected = sorted(hooks.keys() - set(events))
+    missing = [event for event in events if event not in hooks]
+    if missing or unexpected:
+        changes = (["missing " + ", ".join(missing)] if missing else [])
+        if unexpected:
+            changes.append("unexpected " + ", ".join(unexpected))
+        report.add(host, "hooks registered", FAIL, "%s: %s" % (rel, "; ".join(changes)), fix)
         return
+
+    for event in events:
+        entries = hooks[event]
+        if host != "cursor" and isinstance(entries, list):
+            entries = [hook for group in entries if isinstance(group, dict)
+                       for hook in (group.get("hooks") or [])]
+        script = "run-hook.cmd"
+        if host == "claude-code":
+            script = "claude-session-start.cmd" if event == "SessionStart" else "claude-prompt.cmd"
+        target = "scripts/" + script
+        keys = ("command", "commandWindows") if host == "codex" else ("command",)
+        if (not isinstance(entries, list) or not entries or not (Path(root) / target).is_file()
+                or not all((Path(root) / "scripts" / path).is_file()
+                           for path in ("run-hook.cmd", "run_hook.py", "launch.py"))
+                or any(not isinstance(entry, dict) or
+                       any(target not in str(entry.get(key, "")).replace("\\", "/") for key in keys)
+                       for entry in entries)):
+            report.add(host, "hooks registered", FAIL, "%s lacks a working launcher for %s" % (rel, event), fix)
+            return
     report.add(host, "hooks registered", OK, "%d hooks in %s (%s)" % (len(events), rel, ", ".join(events)))
 
 
@@ -460,10 +471,14 @@ def check_codex_trust(report, env, cwd, pid, config, text, use_codex=True, fix=F
         hooks = codex_hook_trust.list_hooks(codex, str(cwd), pid, env=child_env)
     except Exception as exc:  # noqa: BLE001
         report.add("codex", "hook trust", FAIL, "codex app-server hooks/list failed: %s: %s" % (type(exc).__name__, exc),
-                   "codex  # then choose Review hooks and trust the three from %s" % PLUGIN)
+                   "codex  # then choose Review hooks and trust the hooks from %s" % PLUGIN)
         return
     trusted = [h for h in hooks if h.get("trustStatus") == "trusted"]
-    if hooks and len(trusted) == len(hooks):
+    if len(hooks) != expected:
+        report.add("codex", "hook trust", FAIL, "Codex lists %d hooks for %s; expected %d" % (len(hooks), pid, expected),
+                   INSTALL["codex"])
+        return
+    if len(trusted) == len(hooks):
         report.add("codex", "hook trust", OK, "%d of %d hooks trusted" % (len(trusted), len(hooks)))
         return
     detail = "%d of %d hooks trusted; Codex skips the others" % (len(trusted), len(hooks)) if hooks \
@@ -547,7 +562,7 @@ def check_cursor(report, env):
 # ------------------------------------------------------------------ Hermes
 def hermes_enabled(config_text):
     """True, False or None (unknown) for this plugin in Hermes's config.yaml ``plugins.enabled`` list."""
-    in_plugins = in_list = False
+    in_plugins = in_list = saw_plugins = False
     listed = []
     for raw in config_text.splitlines():
         if not raw.strip() or raw.lstrip().startswith("#"):
@@ -555,7 +570,8 @@ def hermes_enabled(config_text):
         indent = len(raw) - len(raw.lstrip())
         line = raw.strip()
         if indent == 0:
-            in_plugins, in_list = line.startswith("plugins:"), False
+            in_plugins, in_list = line == "plugins:", False
+            saw_plugins |= in_plugins
             continue
         if not in_plugins:
             continue
@@ -570,7 +586,7 @@ def hermes_enabled(config_text):
             listed.append(line[2:].strip().strip("'\""))
         elif in_list and not line.startswith("-"):
             in_list = False
-    return PLUGIN in listed if in_plugins else None
+    return PLUGIN in listed if saw_plugins else None
 
 
 def check_hermes(report, env, which=shutil.which):
@@ -609,11 +625,14 @@ def check_hermes(report, env, which=shutil.which):
         report.add("hermes", "enabled", FAIL, "%s is not in plugins.enabled in %s" % (PLUGIN, config),
                    "hermes plugins enable %s" % PLUGIN)
     provided = (target / "plugin.yaml").read_text(encoding="utf-8", errors="replace")
-    missing = [h for h in HERMES_HOOKS if h not in provided]
-    report.add("hermes", "hooks registered", FAIL if missing else OK,
-               "plugin.yaml lacks %s" % ", ".join(missing) if missing
-               else "plugin.yaml provides %s" % ", ".join(HERMES_HOOKS),
-               INSTALL["hermes"] + " --force" if missing else None)
+    # Both bundled manifests declare a top-level block list of callback names.
+    block = re.search(r"(?m)^provides_hooks:[ \t]*\n((?:[ \t]*-[ \t]+[^\n]+\n?)+)", provided)
+    hooks = [line.strip().removeprefix("- ").strip() for line in block.group(1).splitlines()] if block else []
+    matches = sorted(hooks) == sorted(HERMES_HOOKS)
+    report.add("hermes", "hooks registered", OK if matches else FAIL,
+               "plugin.yaml provides %s" % (", ".join(hooks) or "no callbacks") +
+               ("" if matches else "; expected " + ", ".join(HERMES_HOOKS)),
+               None if matches else INSTALL["hermes"] + " --force")
     check_data_dir(report, "hermes", base / "plugin-data" / names.DATA_FOLDER)
 
 

@@ -17,10 +17,8 @@ this file only moves data and enforces fail-open.
 Hermes serves several profiles from one gateway process.
 Running each hook in a child process lets it resolve paths and options from that profile's environment.
 
-Fail open: Hermes blocks the tool when a ``pre_tool_call`` callback raises or outlives
-``plugins.hook_callback_timeout``. Every callback here therefore catches every exception and returns None (no
-effect), and every child runs under a deadline shorter than both the adapter's per-entry budget and 80 % of the
-Hermes hook timeout, after which the child is killed and the callback returns None.
+Only session and prompt callbacks are registered. Each child has a deadline bounded by its per-entry budget
+and 80 % of the Hermes hook timeout. A failed child contributes no context.
 
 The child gets ``PATH``, ``HOME``, locale, ``TMPDIR``, the stage-log opt-in ``COMPASS_STAGE_LOG``, and
 ``HERMES_HOME`` set to the active Hermes profile. On Windows it also gets the system root and the variables
@@ -145,6 +143,8 @@ def run_entry(entry, payload, *, timeout_s, env, launch=LAUNCH, python=sys.execu
                               cwd=cwd if isinstance(cwd, str) and os.path.isdir(cwd) else None)
     except subprocess.TimeoutExpired:
         return {}
+    if proc.returncode != 0:
+        return {}
     out = json.loads(proc.stdout.strip() or "{}")
     return out if isinstance(out, dict) else {}
 
@@ -194,7 +194,7 @@ def pre_tool_call(**kwargs):
 
 # No transform_tool_result: advice reaches the model only through pre_llm_call context and is never
 # appended to a tool result. No post_tool_call either: nothing runs after a tool call.
-HOOKS = {"on_session_start": on_session_start, "pre_llm_call": pre_llm_call, "pre_tool_call": pre_tool_call}
+HOOKS = {"on_session_start": on_session_start, "pre_llm_call": pre_llm_call}
 
 
 def register(ctx):

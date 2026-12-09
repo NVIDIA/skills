@@ -3,7 +3,6 @@
 """Fail-open launcher for every Skill Finder hook.
 
 Usage: python3 launch.py [--host <id> --schema 1] <entry>, with the hook event JSON on stdin.
-The Claude bootstrap uses ``claude_event`` to select the entry from Claude's ``hook_event_name``.
 
 With ``--host``, the launcher hands the event to that host's adapter (scripts/lib/compass/adapters/<host>.py, found
 by file name in the adapters registry, never by importing a name built from argv): the adapter turns it into a
@@ -61,6 +60,8 @@ def parse_args(argv):
 
 
 def run(argv, stdin):
+    if sys.version_info < (3, 9):
+        return {}
     parsed = parse_args(argv)
     if parsed is None:
         return {}
@@ -94,12 +95,15 @@ def run(argv, stdin):
     return result
 
 
-def main():
-    text = "{}"
+def response():
     try:
-        text = json.dumps(run(sys.argv, sys.stdin), ensure_ascii=True, allow_nan=False)
+        return json.dumps(run(sys.argv, sys.stdin), ensure_ascii=True, allow_nan=False)
     except BaseException:
-        text = "{}"
+        return "{}"
+
+
+def main():
+    text = response()
     try:
         sys.stdout.write(text + "\n")
         sys.stdout.flush()

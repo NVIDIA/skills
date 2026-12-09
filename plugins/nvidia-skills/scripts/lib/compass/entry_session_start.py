@@ -1,39 +1,13 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
-"""SessionStart plumbing hook.
+"""Sweep expired session data on each session start.
 
-After housekeeping, a resumed or compacted session runs a GPU probe if its session ID has no stored result.
-The hook returns an empty response for these events.
-
-The hook uses the plugin's data folder for state and runs without downloads.
-
-Every source first runs ``session.sweep`` on the plugin's own data folder: session folders nothing changed in for
-24 hours are removed (never the starting session's), so the skill names a session suggested do not outlive it, and a
-legacy ``prompt_claims`` map is dropped from every remaining ``state.json``.  While the stage log is off, the sweep
-also deletes ``pick.json`` and ``picks.jsonl`` from every remaining folder, the starting session's included, and a
-leftover ``digest.key`` is deleted unless a ``stage-log.jsonl`` is still in the data folder
-(``stage_log.remove_unused_key``).  No host's hooks file registers a session-end event in this release, so this
-age-based sweep is how a finished session's folder goes away.
-
-Steps for the other sources, each guarded on its own so one failure never skips the others:
-    1. GPU probe for this session (gpu_probe.probe_session: nvidia-smi once with a 2 s timeout, stored in
-       <data>/sessions/<id>/gpu-probe.json; not stored when the host sent no session id).  A timeout or
-       a failed query adds ``gpu_probe_timeout`` or ``gpu_probe_failed`` and is stored as unknown.
-    2. Exactly one stage-log record (only when the stage log is turned on, ``stage_log.enabled``) (``agent`` from hookio.agent_of, so Codex sessions record ``codex``): stage `session_started`, `trigger` = source (omitted when the
-       source is not a schema value, which adds `unknown_source`), `gpu` when a GPU was found,
-       `latency_ms`, and `degraded_reasons` with outcome `degraded` when any step failed.
-
-Output: one ``reload_skills`` effect, which the Claude Code adapter renders as
-    {"hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": true}}
-with no additionalContext; the Codex adapter renders it as {} and Cursor as {}.
-
-Public API:
-    main(stdin_obj) -> dict              never raises.
-    handle(event, adapter) -> [Effect]   the host-neutral step ``compass.adapters.dispatch`` calls.
+Startup and clear also record the trigger when stage logging is enabled and request
+a skill reload on hosts that support it. Resume and compact only run housekeeping.
 """
 import time
 
-from . import adapters, contract, gpu_probe, hookio, session, stage_log
+from . import adapters, contract, hookio, session, stage_log
 
 SKIPPED_SOURCES = ("resume", "compact")
 _UNKNOWN_SESSION = "unknown"
@@ -46,34 +20,17 @@ def _data_dir_arg():
     return hookio.data_dir()
 
 
-def _probe(session_id, reasons):
-    try:
-        result = gpu_probe.probe_session(session_id)
-        if not isinstance(result, dict):
-            reasons.append("gpu_probe_failed")
-            return None
-        if gpu_probe.status(result) == gpu_probe.UNKNOWN:
-            reasons.append("gpu_probe_" + ("timeout" if result.get("error") == "timeout" else "failed"))
-        return gpu_probe.gpu_object(result)
-    except Exception:  # noqa: BLE001 - one step must not stop the others
-        reasons.append("gpu_probe_failed")
-        return None
-
-
-def _log(session_id, source, gpu, reasons, started, agent):
+def _log(session_id, source, started, agent):
     try:
         fields = {"latency_ms": max(0, int((time.monotonic() - started) * 1000))}
         if source in stage_log.TRIGGERS:
             fields["trigger"] = source
+            outcome = "ok"
         else:
-            reasons.append("unknown_source")
-        if gpu:
-            fields["gpu"] = gpu
-        if reasons:
-            fields["degraded_reasons"] = list(reasons)
-        stage_log.log("session_started", "degraded" if reasons else "ok", session_id,
-                      data_dir=_data_dir_arg(), agent=agent, **fields)
-    except Exception:  # noqa: BLE001
+            fields["degraded_reasons"] = ["unknown_source"]
+            outcome = "degraded"
+        stage_log.log("session_started", outcome, session_id, data_dir=_data_dir_arg(), agent=agent, **fields)
+    except Exception:  # noqa: BLE001 - diagnostic failures never suppress skill reload
         pass
 
 
@@ -95,12 +52,8 @@ def handle(event, adapter):
         _sweep(event.session_id, agent)
         source = event.trigger
         if source in SKIPPED_SOURCES:
-            if event.session_id is not None and gpu_probe.read_session(event.session_id) is None:
-                gpu_probe.probe_session(event.session_id)
             return []
-        reasons = []
-        gpu = _probe(event.session_id, reasons)
-        _log(session_id, source, gpu, reasons, started, agent)
+        _log(session_id, source, started, agent)
     except Exception:  # noqa: BLE001 - never raise to a hook
         pass
     return [contract.reload_skills()]
