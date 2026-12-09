@@ -576,6 +576,13 @@
       "last_modified": "2026-11-05"
     },
     {
+      "name": "cuopt",
+      "path": "skills/cuopt",
+      "content_digest": "sha256:384904e9075a876ae08cf54572354de5b678f0cdc948976b9f8a474f2d7a7c83",
+      "last_commit": "506c82413bc353c275d04dd4688d7f9ea2c242a4",
+      "last_modified": "2026-12-08"
+    },
+    {
       "name": "cuopt-mip-algorithm-discovery",
       "path": "skills/cuopt-mip-algorithm-discovery",
       "content_digest": "sha256:7279f1eedbef463342465f683866b04e66346b81cd4a31dd403661a49a2fc38a",

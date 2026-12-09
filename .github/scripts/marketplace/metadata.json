@@ -985,6 +985,18 @@
       }
     },
     {
+      "path": "skills/cuopt",
+      "name": "cuopt",
+      "description": "Entry point for cuOpt — routing, LP, MILP and QP, from Python, C, Java, the CLI or the REST and gRPC server. Where to find settings and API details, plus gotchas. Use when writing or debugging code that calls cuOpt.",
+      "metadata": {
+        "product.primary": "cuOpt",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "decision-optimization",
+        "audience": "application_developer,developer,data_scientist,solutions_architect",
+        "discovery.activity_tags": "integrate,debug,optimize,configure,troubleshoot"
+      }
+    },
+    {
       "path": "skills/cuopt-mip-algorithm-discovery",
       "name": "cuopt-mip-algorithm-discovery",
       "description": "Run an autonomous research loop to find the best cuOpt solve strategy for MIP instances from the same family, improving feasible solution quality and reducing optimality gaps.",

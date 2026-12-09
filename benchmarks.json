@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 535,
-  "result_row_count": 4999,
+  "skill_count": 536,
+  "result_row_count": 5004,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -1742,6 +1742,26 @@
       "component": "cuML",
       "has_results": true,
       "average_uplift_pct": 7.9
+    },
+    {
+      "skill": "cuopt",
+      "evaluation_date": "2026-12-08",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:52a012878e1cc385ff9a5b18526da9166b6fe3ff911a592211cddaaa30544bf1",
+      "validation_status": "passed",
+      "tasks": 6,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "cuopt",
+      "component": "cuOpt",
+      "has_results": true,
+      "average_uplift_pct": 8.77
     },
     {
       "skill": "cuopt-mip-algorithm-discovery",
@@ -18396,6 +18416,51 @@
       "num": null,
       "agent": "codex",
       "score_pct": 56.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuopt",
+      "component": "cuOpt",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": -8.3
+    },
+    {
+      "catalog_dir": "cuopt",
+      "component": "cuOpt",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "cuopt",
+      "component": "cuOpt",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "cuopt",
+      "component": "cuOpt",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 52.1,
+      "uplift_pct": 14.6
+    },
+    {
+      "catalog_dir": "cuopt",
+      "component": "cuOpt",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 60.0,
       "uplift_pct": null
     },
     {
