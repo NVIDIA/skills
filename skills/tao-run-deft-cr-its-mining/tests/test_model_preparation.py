@@ -367,12 +367,25 @@ class ModelPreparationTests(unittest.TestCase):
 
     def test_resolves_mutable_hugging_face_revision_to_commit(self) -> None:
         response = io.BytesIO(json.dumps({"sha": ARCHITECTURE_REVISION}).encode("utf-8"))
-        with mock.patch.object(prepare_model.urllib.request, "urlopen", return_value=response):
+        opener = mock.Mock()
+        opener.open.return_value = response
+        # The script opens the request through its own opener, whose redirect
+        # handler keeps the token on its origin, so the opener is what is replaced.
+        with mock.patch.object(
+            prepare_model.urllib.request,
+            "build_opener",
+            return_value=opener,
+        ) as build_opener:
             resolved = prepare_model.resolve_architecture_revision(
                 prepare_model.DEFAULT_ARCHITECTURE_MODEL,
                 "main",
             )
         self.assertEqual(resolved, ARCHITECTURE_REVISION)
+        (handler,) = build_opener.call_args.args
+        self.assertTrue(
+            issubclass(handler, prepare_model.urllib.request.HTTPRedirectHandler)
+        )
+        opener.open.assert_called_once()
 
     def test_runtime_digest_must_match_inspected_image(self) -> None:
         inspected = json.dumps([{"Id": RUNTIME_DIGEST, "RepoDigests": []}])

@@ -1,7 +1,7 @@
 ---
 name: tao-token-efficient-execution
 description: Token-efficient execution kit for repeated TAO agentic workflows. Compiles a skill into stage cards once (with a strong model), then executes them forever in fresh, small headless sessions coordinated by a bash driver — measured 74-91% token reduction and 4-5x lower peak context vs one long conversation. Use when a TAO workflow will be run repeatedly, when token cost matters, when the target model has a small context window, or on trigger phrases like "token efficient", "reduce token cost", "card pack", "stage cards", "run this workflow on a small model", "compile this skill into cards".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires bash, jq, Python 3.10+, and a headless agent harness with tool interception (see adapters/ for supported versions). The shipped card packs additionally need the Pi harness (their drivers call `pi`), docker, and the prerequisites of their application skill.
 metadata:
   author: NVIDIA Corporation
@@ -45,8 +45,8 @@ current step needs ~3k. Cards make each step's 3k explicit and drop the rest.
    instead of re-derive.
 3. **Card packs (per application skill)** — compiled cards living next to the
    skill they were authored from, e.g.
-   `skills/applications/tao-run-deft-aoi/cards/` and
-   `skills/applications/tao-run-automl/cards/`. Each pack ships its own
+   `skills/tao-run-deft-aoi/cards/` and
+   `skills/tao-run-automl/cards/`. Each pack ships its own
    `driver.sh` and `README.md` (version pin, required env, how to run).
 
 Cards shrink the model's job; they don't remove it. The driver owns routing
@@ -59,12 +59,12 @@ the driver or a helper script.
 ## Quick start — run a shipped card pack
 
 ```bash
-# plugin installs export TAO_SKILL_BANK_PATH automatically; standalone users set it first:
-export TAO_SKILL_BANK_PATH=/path/to/tao-skill-bank
+# No host exports TAO_SKILL_BANK_PATH. Set it first to the nvidia-tao-toolkit plugin folder, two levels above this skill's folder:
+export TAO_SKILL_BANK_PATH=/path/to/nvidia-tao-toolkit
 
 # one-time: scaffold ~/.tao-kit/kit.env and check harness prerequisites
 # (the shipped pack drivers run on Pi; claude alone only supports templates/driver.template.sh)
-bash "$TAO_SKILL_BANK_PATH/skills/core/tao-token-efficient-execution/scripts/install.sh"
+bash "$TAO_SKILL_BANK_PATH/skills/tao-token-efficient-execution/scripts/install.sh"
 
 # edit ~/.tao-kit/kit.env: set WS and MODEL (plus VENV for the AutoML pack and
 # DS_IMG for the DEFT AOI pack); export your provider's API key in your shell —
@@ -74,7 +74,7 @@ bash "$TAO_SKILL_BANK_PATH/skills/core/tao-token-efficient-execution/scripts/ins
 # (MODEL=nim/<model-id>:off with PI_KIT_NIM_BASE_URL; it has no default
 # endpoint), or a local vLLM/NIM/Ollama provider in ~/.pi/agent/models.json.
 # then launch a pack driver detached (leave stderr attached: config errors print immediately):
-nohup bash "$TAO_SKILL_BANK_PATH/skills/applications/tao-run-automl/cards/driver.sh" > /dev/null &
+nohup bash "$TAO_SKILL_BANK_PATH/skills/tao-run-automl/cards/driver.sh" > /dev/null &
 
 # monitor
 tail -f ~/.tao-kit/automl/driver.log
@@ -104,7 +104,7 @@ One authoring session with a **strong** model compiles the skill into cards
 2. Fill in run parameters — everything concrete for the target machine.
    Whatever you leave out, execution sessions will burn tokens rediscovering.
 3. The authoring session reads the skill + inspects the workspace + writes
-   cards into `skills/applications/<skill>/cards/`. It must NOT run the
+   cards into `skills/<skill>/cards/`. It must NOT run the
    workflow.
 4. Copy a shipped pack's `driver.sh` and edit its three config points: the
    stage→card routing table, the `working()` predicate, and the paths block.

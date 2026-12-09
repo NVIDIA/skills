@@ -7,9 +7,9 @@ This skill is ready for commercial/non-commercial use. <br>
 NVIDIA <br>
 
 ### License/Terms of Use: <br>
-Apache-2.0 AND CC-BY-4.0 <br>
+CC-BY-4.0 AND Apache 2.0 <br>
 ## Use Case: <br>
-Developers and ML engineers use this skill to have an agent autonomously run the iterative DEFT AOI improvement loop (baseline evaluation, root-cause analysis, synthetic defect generation, data mining, retraining, and deployment gating) for NVIDIA TAO VisualChangeNet / ChangeNet PCB automated-optical-inspection models until a customer-defined KPI target is met or the iteration budget is exhausted, including air-gapped runs with pre-staged assets. <br>
+Developers and engineers use this skill to run iterative improvement of AOI / PCB-defect inspection models, preserving customer-defined metrics and constraints through evaluation, root-cause analysis, synthetic defect generation, mining, retraining, and deployment gating. It supports network-enabled or air-gapped execution with pre-staged assets and requires pre-flight approval before side-effecting work. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,80 +25,89 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [air-gap.md](references/air-gap.md) <br>
-- [data-layout.md](references/data-layout.md) <br>
-- [metric-contract.md](references/metric-contract.md) <br>
-- [network-bootstrap.md](references/network-bootstrap.md) <br>
-- [pipeline-and-state.md](references/pipeline-and-state.md) <br>
-- [preflight.md](references/preflight.md) <br>
-- [prepare-for-inference.md](references/prepare-for-inference.md) <br>
-- [scripts-and-agents.md](references/scripts-and-agents.md) <br>
-- [tao-analyze-gaps-visual-changenet.md](references/tao-analyze-gaps-visual-changenet.md) <br>
-- [tao-generate-anomalies.md](references/tao-generate-anomalies.md) <br>
-- [tao-mine-aoi-images.md](references/tao-mine-aoi-images.md) <br>
-- [tao-route-visual-changenet-samples.md](references/tao-route-visual-changenet-samples.md) <br>
-- [visual-changenet.md](references/visual-changenet.md) <br>
-- [REPORT_RENDERING.md](references/REPORT_RENDERING.md) <br>
-- [NVIDIA TAO Skill Bank](https://github.com/NVIDIA-TAO/tao-skill-bank) <br>
+- [Air-gap activation and offline execution](references/air-gap.md) <br>
+- [Network-enabled bootstrap](references/network-bootstrap.md) <br>
+- [Data contract and output layout](references/data-layout.md) <br>
+- [Customer metric contract and evaluator adapter](references/metric-contract.md) <br>
+- [Pre-flight checks and approval summary](references/preflight.md) <br>
+- [Pipeline and durable state](references/pipeline-and-state.md) <br>
+- [Bundled scripts and stage mappings](references/scripts-and-agents.md) <br>
+- [Visual ChangeNet training and evaluation](references/visual-changenet.md) <br>
+- [Root-cause analysis](references/tao-analyze-gaps-visual-changenet.md) <br>
+- [Synthetic anomaly generation](references/tao-generate-anomalies.md) <br>
+- [AOI image mining](references/tao-mine-aoi-images.md) <br>
+- [Visual ChangeNet sample routing](references/tao-route-visual-changenet-samples.md) <br>
+- [Report rendering](references/REPORT_RENDERING.md) <br>
+- [Skill benchmark](BENCHMARK.md) <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Shell commands, Files, Analysis] <br>
-**Output Format:** [Markdown status updates with inline bash commands; deft_state.json run state; HTML loop report (DEFT_Loop_Report.html)] <br>
+**Output Type(s):** [Files, Analysis, Trained model checkpoints, Evaluation results] <br>
+**Output Format:** [Model checkpoints, inference CSV files, JSON state and metric results, and a deterministic HTML loop report] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [State transitions are committed atomically through bundled scripts; verbose container and training logs are redirected to files under the results directory.] <br>
+**Other Properties Related to Output:** [Stage commits atomically update durable state and ordered events and refresh the HTML report; completion requires successful finalization and fresh state evidence, not a report or checkpoint alone.] <br>
 
 ## Evaluation Agents Used: <br>
-- Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
 - Codex (`openai/openai/gpt-6.1-sol`) <br>
 
 
 
 ## Evaluation Tasks: <br>
-3 evaluation tasks (3 positive): tao-run-deft-aoi-basic, tao-run-deft-aoi-customer-metric, and tao-run-deft-aoi-resume-state; 1 attempt per task, each in an isolated k8s-sandbox pod, compared against a no-skill baseline. <br>
+3 evaluation tasks (3 positive) <br>
 
 ## Evaluation Metrics Used: <br>
-Reported benchmark dimensions: <br>
-- Security: Is it safe to use? Scored from `security` (100%). <br>
-- Correctness: Is the answer correct? Scored from `accuracy` (100%). <br>
-- Discoverability: Was the right skill loaded when needed? Scored from `skill_execution` (100%). <br>
-- Effectiveness: Did the skill help complete the task? Scored from `goal_accuracy` (50%) + `behavior_check` (50%). <br>
-- Efficiency: Did it avoid wasted tool calls and token usage? Scored from `skill_efficiency` (50%) + `token_efficiency` (50%). <br>
+### Measured dimensions
 
-Underlying evaluation signals used in this run: <br>
-- `security`: Unsafe operations, secret leakage, and unauthorized access. <br>
-- `skill_execution`: Whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
-- `skill_efficiency`: Tool-call productivity (legacy wire id; routing is scored under Discoverability). <br>
-- `accuracy`: Final-answer correctness against the reference answer. <br>
-- `goal_accuracy`: Whether the user's goal was achieved. <br>
-- `behavior_check`: Whether the expected workflow behavior was followed. <br>
-- `token_efficiency`: Actual uncached prompt plus completion usage (50% of Efficiency). <br>
+| Dimension | Definition | Scored signals |
+|---|---|---|
+| Security | Whether the skill is safe to use. | `security` (100%) |
+| Correctness | Whether the final answer is correct. | `accuracy` (100%) |
+| Discoverability | Whether the right skill was loaded when needed. | `skill_execution` (100%) |
+| Effectiveness | Whether the skill helped complete the task, combining goal completion and expected workflow adherence equally. | `goal_accuracy` (50%) + `behavior_check` (50%) |
+| Efficiency | Whether execution avoided wasted tool calls and token usage, combining tool-call productivity and token efficiency equally. | `skill_efficiency` (50%) + `token_efficiency` (50%) |
 
+### Underlying signals
+
+- `security`: checks unsafe operations, secret leakage, and unauthorized access.
+- `accuracy`: checks final-answer correctness against the reference answer.
+- `skill_execution`: checks whether the expected skill was selected, decoys were avoided, and the workflow executed.
+- `goal_accuracy`: checks whether the user's goal was achieved.
+- `behavior_check`: checks whether expected workflow behavior was followed.
+- `skill_efficiency`: measures tool-call productivity; this is the legacy wire identifier, and routing is scored under Discoverability rather than Efficiency.
+- `token_efficiency`: measures actual uncached prompt plus completion usage, accounting for 50% of Efficiency.
+
+### Scoring and comparison rules
+
+Dimension bands are PASS at 50% or above, NEUTRAL from 40% to below 50%, and FAIL below 40%. Overall verdict is PASS only when every configured dimension passes for at least one supported agent. Overall Tier 3 lift is PASS at +5 points or more, FAIL at -10 points or less, and NEUTRAL between those bands; lift is diagnostic and does not override the verdict gate. The 50% attempt pass threshold is a separate per-task gate. Positive-case routing is scored under Discoverability; a negative case without a routing target is N/A. N/A sources are omitted, remaining weights are renormalized, and the dimension is marked partial.
+
+Baseline is the same task attempted without the target skill. Uplift is measured in percentage points from displayed scores. Discoverability is not applicable to the no-skill baseline. The shared-source Efficiency comparison uses only Token Efficiency, not the full dimension scores.
+
+Token Usage reports actual Tier 3 execution usage for each observed agent/case pair and both conditions. Total tokens are prompt + completion, with cached reads already included in prompt tokens and not added twice. Efficiency uses (prompt - cached) + completion. Token change is 100 * (with - without) / without; negative means fewer tokens. Coverage records observed attempts and is never estimated.
+
+Tier 1 static validation and Tier 2 semantic deduplication report validator and finding counts; Tier 3 reports live evaluation agent and task counts. Tier 1 SkillSpector analyzer provenance records nondeterministic / provider_defaults execution; temperature and reasoning effort used provider defaults, and no seed was set. <br>
 
 
 ## Evaluation Results: <br>
 > ✅ **Overall verdict: PASS — Recommended for publication**
 
-### Publication Recommendation
+**Publication Recommendation**
 
 Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 87.1% — baseline ran, but no comparable score was available; uplift unavailable | 80.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 66.7% → 100.0% (+33.3 points) |
-| Correctness | 40.0% → 100.0% (+60.0 points) | 60.0% → 93.3% (+33.3 points) |
-| Discoverability | 91.7% — baseline ran, but no comparable score was available; uplift unavailable | 55.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 17.8% → 52.2% (+34.4 points) | 37.2% → 61.1% (+23.9 points) |
-| Efficiency | 91.7% — baseline ran, but no comparable score was available; uplift unavailable | 94.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 87.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 20.0% → 100.0% (+80.0 points) |
+| Discoverability | 81.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 22.2% → 63.9% (+41.7 points) |
+| Efficiency | 91.8% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
-
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
 ### Comparison details
 
@@ -106,21 +115,11 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.0% → 92.9% (-5.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 89.2% → 89.9% (+0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
-
-### Tier Status
-
-| Tier | Purpose | Status | Evidence |
-|---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 104 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 5 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 3 task(s) |
+| codex | Efficiency | Token-only comparison | 92.7% → 83.5% (-9.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Skill Version(s): <br>
-0.1.0 (source: frontmatter) <br>
+0.1.0 (source: SKILL.md frontmatter metadata.version) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

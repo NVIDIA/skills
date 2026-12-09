@@ -1,5 +1,5 @@
 ## Description: <br>
-Deformable DETR for 2D object detection, using deformable attention for efficient multi-scale feature processing that is lighter than DINO with competitive accuracy. <br>
+Deformable DETR for 2D object detection. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -7,9 +7,9 @@ This skill is ready for commercial/non-commercial use. <br>
 NVIDIA <br>
 
 ### License/Terms of Use: <br>
-Apache 2.0 <br>
+CC-BY-4.0 AND Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers use this skill to train, evaluate, export, quantize, generate TensorRT engines for, and run inference on Deformable DETR 2D object detection models with NVIDIA TAO Toolkit containers. <br>
+Developers and engineers use this skill to train, evaluate, export, quantize, and run inference for NVIDIA TAO Deformable DETR object detectors, including AutoML training and TensorRT engine generation through TAO Deploy. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,57 +25,91 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [tao-deploy-deformable-detr.md](references/tao-deploy-deformable-detr.md) <br>
-- [skill_info.yaml](references/skill_info.yaml) <br>
-- [NVIDIA TAO Skill Bank](https://github.com/NVIDIA-TAO/tao-skill-bank) <br>
+- [Model action and AutoML metadata](references/skill_info.yaml) <br>
+- [Training specification template](references/spec_template_train.yaml) <br>
+- [Evaluation specification template](references/spec_template_evaluate.yaml) <br>
+- [Export specification template](references/spec_template_export.yaml) <br>
+- [Inference specification template](references/spec_template_inference.yaml) <br>
+- [Quantization specification template](references/spec_template_quantize.yaml) <br>
+- [TAO Deploy Deformable DETR](references/tao-deploy-deformable-detr.md) <br>
+- [Deploy TensorRT engine generation template](references/spec_template_deploy_gen_trt_engine.yaml) <br>
+- [Skill benchmark](BENCHMARK.md) <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Shell commands, Configuration instructions, Files] <br>
-**Output Format:** [Markdown with inline bash code blocks and YAML spec files] <br>
+**Output Type(s):** [Configuration instructions, Shell commands, Files, Analysis] <br>
+**Output Format:** [Action-specific YAML specifications and configuration overrides, training checkpoints (.pth), exported ONNX models, TensorRT engines, and evaluation or inference results] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [None] <br>
+**Other Properties Related to Output:** [Dependent actions preserve architecture and dataset overrides and use the selected exact checkpoint path unless latest is explicitly requested; TensorRT engine generation runs in the TAO Deploy container.] <br>
 
 ## Evaluation Agents Used: <br>
-- Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`) <br>
-- Codex (`openai/openai/gpt-5.5`) <br>
+- Codex (`openai/openai/gpt-6.1-sol`) <br>
 
 
 
 ## Evaluation Tasks: <br>
-1 evaluation task (1 positive) from skill-evaluator-dataset-snapshot/1, with 1 attempt per task, each run in an isolated sandbox pod. <br>
+1 evaluation tasks (1 positive) <br>
 
 ## Evaluation Metrics Used: <br>
-Reported benchmark dimensions: <br>
-- Security: Checks whether the skill is safe to use. <br>
-- Correctness: Checks whether the answer produced is correct. <br>
-- Discoverability: Checks whether the right skill was loaded when needed. <br>
-- Effectiveness: Checks whether the skill helped complete the user's goal and expected workflow. <br>
-- Efficiency: Checks whether the skill avoided wasted tool calls and token usage. <br>
+### Benchmark dimensions
 
-Underlying evaluation signals used in this run: <br>
-- `security`: Unsafe operations, secret leakage, and unauthorized access. <br>
-- `skill_execution`: Whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
-- `skill_efficiency`: Tool-call productivity. <br>
-- `accuracy`: Final-answer correctness against the reference answer. <br>
-- `goal_accuracy`: Whether the user's goal was achieved. <br>
-- `behavior_check`: Whether the expected workflow behavior was followed. <br>
-- `token_efficiency`: Actual uncached prompt plus completion token usage. <br>
+- **Overall:** The benchmark's aggregate measure; the overall verdict is PASS only when every configured dimension passes for at least one supported agent. Lift is diagnostic and does not override this gate.
+- **Security:** Whether the skill is safe to use; scored from `security` (100%).
+- **Correctness:** Whether the answer is correct; scored from `accuracy` (100%).
+- **Discoverability:** Whether the right skill was loaded when needed; scored from `skill_execution` (100%). It is not applicable to the no-skill baseline.
+- **Effectiveness:** Whether the skill helped complete the task; equal-weight mean of `goal_accuracy` (50%) and `behavior_check` (50%).
+- **Efficiency:** Whether tool calls and token usage were productive; `skill_efficiency` (50%) plus `token_efficiency` (50%). N/A sources are omitted, remaining weights are renormalized, and the dimension is marked partial. Positive-case routing is scored under Discoverability, not Efficiency.
 
+### Underlying signals
+
+- `security`: Checks unsafe operations, secret leakage, and unauthorized access.
+- `accuracy`: Checks final-answer correctness against the reference answer.
+- `skill_execution`: Checks whether the expected skill was selected, decoys were avoided, and the workflow executed.
+- `goal_accuracy`: Checks whether the user's goal was achieved.
+- `behavior_check`: Checks whether expected workflow behavior was followed.
+- `skill_efficiency`: Tool-call productivity; this legacy wire ID does not score routing.
+- `token_efficiency`: Actual uncached prompt plus completion usage, accounting for 50% of Efficiency.
+
+### Thresholds and comparison signals
+
+Dimension bands are PASS at 50% or above, NEUTRAL from 40% to below 50%, and FAIL below 40%. Overall Tier 3 lift is PASS at +5 points or more, FAIL at -10 points or less, and otherwise NEUTRAL. The 50% attempt pass threshold is a separate per-task gate. Baseline means the same task attempted without the target skill. Uplift is the difference between displayed scores in percentage points. Shared-source comparisons use the same signals and weights in both conditions and do not replace full dimension scores or change the publication verdict.
+
+Token Usage reports prompt plus completion tokens, including cached reads without counting them twice. Efficiency instead uses `(prompt - cached) + completion`. Token delta is with-skill minus without-skill usage; change is `100 * (with - without) / without`, with negative values indicating fewer tokens. Coverage records observed runs and is never estimated. <br>
 
 
 ## Evaluation Results: <br>
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 94.4% — baseline ran, but no comparable score was available; uplift unavailable | 76.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 0.0% → 100.0% (+100.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 0.0% → 100.0% (+100.0 points) | 36.7% → 85.0% (+48.3 points) |
-| Efficiency | 72.0% — baseline ran, but no comparable score was available; uplift unavailable | 99.5% → 98.5% (-1.0 points) |
+> ✅ **Overall verdict: PASS — Recommended for publication**
+
+**Publication Recommendation**
+
+Recommended for publication based on the completed evaluation evidence in this report.
+
+### Results at a Glance
+
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 94.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 40.0% → 100.0% (+60.0 points) |
+| Discoverability | 80.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 16.7% → 100.0% (+83.3 points) |
+| Efficiency | 92.8% — baseline ran, but no comparable score was available; uplift unavailable |
+
+**How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
+
+Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
+
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.2% → 85.5% (-6.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Skill Version(s): <br>
-0.1.0 (source: frontmatter) <br>
+0.1.0 (source: SKILL.md frontmatter metadata.version) <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

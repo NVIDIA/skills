@@ -27,13 +27,13 @@ contract and its pinned action image, show the exact image to the user, and ask
 whether to use it or override with `image=<override>`. Do not read the shared
 top-level image instead of the selected backend contract; the two pins match
 only to preserve compatibility with legacy skill consumers. This skill does
-not package a `skills/models/tao-finetune-cosmos-reason/config.json` file.
+not package a `skills/tao-finetune-cosmos-reason/config.json` file.
 
 The same metadata declares model-level GPU host minimums. They override the
 TAO-wide platform defaults for Cosmos-RL. On a self-managed Docker host, run:
 
 ```bash
-bash skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh \
+bash skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh \
   --backend docker --check-only \
   --min-driver-version 580 \
   --min-cuda-version 13.0 \
@@ -164,10 +164,11 @@ as your base spec via `yaml.safe_load(...)` and apply user overrides on top.
 Don't rebuild from scratch.
 
 ```python
+import os
 import yaml
 from pathlib import Path
 
-skill = Path.home() / "tao-sdk/tao-skill-bank/skills/models/tao-finetune-cosmos-reason"
+skill = Path(os.environ["TAO_SKILL_BANK_PATH"]) / "skills/tao-finetune-cosmos-reason"
 action = "train"  # train, evaluate, inference, or quantize
 specs = yaml.safe_load((skill / f"references/spec_template_{action}.yaml").read_text())
 # Now apply your overrides on top of `specs` (next section).

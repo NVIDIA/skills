@@ -22,3 +22,10 @@ rules:
   - id: "SQP-2"
     path: "templates/driver.template.sh"
     reason: "Reviewed (#67): the driver intentionally launches headless Claude Code batch sessions with --permission-mode auto for unattended execution, as the skill documents; operator opt-in. Flagged to the skill owner as a design review item; not hidden behaviour."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is a kit that compiles a TAO workflow into stage cards and replays them in small headless agent sessions driven by a bash script. Each finding judges one supporting file alone (the command recorder and guard hooks, the model-provider adapter, the key-presence preflight, the token-usage analyzer, the adapter smoke test, and the documented quick-start and measurement commands); all of them are listed in the SKILL.md layers and Files table and in the adapter README, write only under the kit's own directory or the run directory, call only the model endpoint the user names, and only test that the provider key variable is set without printing or storing it."
+  - id: "SDI-2"
+    path: "scripts/smoke_test.sh"
+    reason: "Reviewed: The smoke test starts a short headless agent session with a shell tool because that is what this skill exists to run: it verifies that the bundled guard blocks a bad command and that the recorder logs a good one, using two fixed echo prompts. The user must name the model explicitly, the guard removes provider keys from the shell environment, and the skill documents that the test calls a real model API and that the guards are not a sandbox, so an isolated worker should be used."
+# Flat layout: this skill sits at skills/tao-token-efficient-execution/.

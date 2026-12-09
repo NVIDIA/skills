@@ -10,7 +10,7 @@ description: >
   "mine and retrain my detection model", "improve OD mAP with gap analysis and mining", "prep the
   source pool", or "pseudo-label my unlabeled images for mining"; do not use for standalone TAO
   training, one-off inference, or gap analysis alone.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit and one or more CUDA GPUs. Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation
@@ -135,7 +135,7 @@ Full detail in `references/pipeline-and-state.md`.
 5. **Stop** when `max_iterations` is reached or a hard-stop gate fires. mAP is reported, not gated — the loop does not early-exit on a metric target.
 6. **The report renders itself.** `results/DEFT_Loop_Report.md` is written by `init_deft_state.py` and re-rendered by every accepted `commit_stage.py` call. Do not spawn a subagent for it and do not compose it by hand; to refresh it out of band, run `scripts/render_report.py --results-dir "${RESULTS_DIR}"`.
 
-All stages run inline in the parent context. Prefer invoking the underlying `tao-skill-bank:*` skills via the Skill tool, layering loop conventions on top via the matching `references/*.md` overlay.
+All stages run inline in the parent context. Prefer invoking the underlying `nvidia-tao-toolkit:*` skills via the Skill tool, layering loop conventions on top via the matching `references/*.md` overlay.
 
 ### Using Bundled Scripts
 
@@ -149,17 +149,17 @@ The overlays are written against two loop variables that Pre-Flight sets and eve
 
 If an *overlay* is missing, stop and ask the user to reinstall the plugin — the loop cannot run a stage whose settings it does not have. If a mapped *skill* is unavailable, do not stop and do not improvise: fall back to the overlay's documented `docker run` as described in `references/scripts-and-agents.md`, and commit that stage with `--execution-path direct-container` instead of the documented `skill`. The overlay carries everything the invocation needs, so the fallback produces the same artifacts.
 
-On a runtime without a Skill tool (Codex, for example), the mapped skills are still on disk under the plugin root: read `skills/<layer>/<name>/SKILL.md` there for the invocation contract, then run it through the direct-container fallback above, committing the stage with `--execution-path direct-container`. On such a runtime that fallback is the expected route for every stage, not an exception.
+On a runtime without a Skill tool (Codex, for example), the mapped skills are still on disk under the plugin root: read `skills/<name>/SKILL.md` there for the invocation contract, then run it through the direct-container fallback above, committing the stage with `--execution-path direct-container`. On such a runtime that fallback is the expected route for every stage, not an exception.
 
 | Stage | Overlay | Underlying skill |
 |---|---|---|
-| `prep` (once) | `references/prep-source-pool.md` | `tao-skill-bank:tao-train-codetr` + `tao-generate-image-embeddings` (+ bundled glue) |
-| `gap_analysis` | `references/tao-analyze-gaps-od-map.md` | `tao-skill-bank:tao-analyze-gaps-od-map` |
-| `embed` | `references/tao-generate-image-embeddings.md` | `tao-skill-bank:tao-generate-image-embeddings` |
-| `mine` | `references/tao-mine-od-images.md` | `tao-skill-bank:tao-mine-od-images` |
+| `prep` (once) | `references/prep-source-pool.md` | `nvidia-tao-toolkit:tao-train-codetr` + `tao-generate-image-embeddings` (+ bundled glue) |
+| `gap_analysis` | `references/tao-analyze-gaps-od-map.md` | `nvidia-tao-toolkit:tao-analyze-gaps-od-map` |
+| `embed` | `references/tao-generate-image-embeddings.md` | `nvidia-tao-toolkit:tao-generate-image-embeddings` |
+| `mine` | `references/tao-mine-od-images.md` | `nvidia-tao-toolkit:tao-mine-od-images` |
 | `stage` | `references/stage-mined-data.md` | *(bundled glue — no leaf skill)* |
-| `train`, `inference` | `references/grounding-dino.md` | `tao-skill-bank:tao-train-grounding-dino` |
-| `kpi_analyze` | `references/tao-analyze-detection-kpi.md` | `tao-skill-bank:tao-analyze-detection-kpi` |
+| `train`, `inference` | `references/grounding-dino.md` | `nvidia-tao-toolkit:tao-train-grounding-dino` |
+| `kpi_analyze` | `references/tao-analyze-detection-kpi.md` | `nvidia-tao-toolkit:tao-analyze-detection-kpi` |
 
 **Path rule (invariant).** Record absolute host paths under `${RESULTS_DIR}`. Mount `"$WORKSPACE:$WORKSPACE"` with identical host and container paths. TAO's `update_results_dir` **appends the task name** to `results_dir`, so passing `results_dir=X` to train writes `X/train/` and to inference writes `X/inference/`. Never append the subdirectory yourself.
 

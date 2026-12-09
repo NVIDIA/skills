@@ -20,7 +20,7 @@ CONFIG_RENDER_ARGS=()
 if [ "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["spec_bundle"]["mode"])' \
     "$ACTION_REQUEST")" = "config" ]; then
   CONFIG_SOURCE=$(python3 \
-    "$BANK/skills/platform/tao-run-on-kubernetes/scripts/render_action_job.py" \
+    "$BANK/skills/tao-run-on-kubernetes/scripts/render_action_job.py" \
     materialize-config --request "$ACTION_REQUEST" \
     --output-dir "$WORKSPACE/.tao/action-configs")
   CONFIG_RENDER_ARGS+=(--config-source "$CONFIG_SOURCE")
@@ -69,7 +69,7 @@ original record id in an annotation:
 
 ```bash
 K8S_JOB_NAME=$(python3 \
-  "$BANK/skills/platform/tao-run-on-kubernetes/scripts/render_action_job.py" \
+  "$BANK/skills/tao-run-on-kubernetes/scripts/render_action_job.py" \
   name --job-id "$JOB_ID")
 ```
 
@@ -119,7 +119,7 @@ if [ -n "${IMAGE_PULL_SECRET:-}" ]; then
   RENDER_ARGS+=(--image-pull-secret "$IMAGE_PULL_SECRET")
 fi
 
-python3 "$BANK/skills/platform/tao-run-on-kubernetes/scripts/render_action_job.py" \
+python3 "$BANK/skills/tao-run-on-kubernetes/scripts/render_action_job.py" \
   render --request "$ACTION_REQUEST" --staging-map "$STAGING_MAP" \
   --job-id "$JOB_ID" --namespace "$NAMESPACE" --pvc-claim "$PVC_CLAIM" \
   "${CONFIG_RENDER_ARGS[@]}" "${RENDER_ARGS[@]}" >"$MANIFEST"

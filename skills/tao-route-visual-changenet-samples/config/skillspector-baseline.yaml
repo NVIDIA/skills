@@ -21,3 +21,4 @@ rules:
   - id: "TP4"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): describes the skill's own documented PostToolUse reporting hook; not tool poisoning."
+# Flat layout: this skill sits at skills/tao-route-visual-changenet-samples/.

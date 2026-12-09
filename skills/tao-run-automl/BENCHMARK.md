@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `tao-run-automl`
 - Validation status: `passed`
-- Evaluation date: 2026-11-24
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
-- Dataset digest: `sha256:6e6a8b1880c4283f37cfa5a864e7adf4d95f63ad1728111063fdc09ab2ac0604` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:42084d50b0ac18a741c7c60a7190a84014194794c39a1189196d616dbe9ed4bd` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_092425_598_2c3d99391dfa`
+- Source digest: `sha256:dd43b6575ee7263c62b4ed57767657ac9974716d031431dc938f6a13acd5b225` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| tao-run-automl | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-automl | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-automl | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-automl | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-automl | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-automl | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-automl | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-automl | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-automl | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-automl | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `tao-run-automl`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,20 +51,18 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 99.5% — baseline ran, but no comparable score was available; uplift unavailable | 80.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 40.0% → 100.0% (+60.0 points) | 50.0% → 90.0% (+40.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 47.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 58.3% → 100.0% (+41.7 points) | 58.3% → 66.7% (+8.4 points) |
-| Efficiency | 97.4% — baseline ran, but no comparable score was available; uplift unavailable | 96.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 93.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 60.0% → 100.0% (+40.0 points) |
+| Discoverability | 77.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 100.0% (+50.0 points) |
+| Efficiency | 91.9% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
-
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
 ### Comparison details
 
@@ -69,10 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.7% → 94.8% (-3.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 93.7% → 92.9% (-0.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 92.7% → 83.7% (-9.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,13 +79,10 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 159,838 | 107,627 | +52,211 | +48.51% | skill 2/2; base 2/2 |
-| claude-code | tao-run-automl-basic | 80,228 | 35,500 | +44,728 | +125.99% | skill 1/1; base 1/1 |
-| claude-code | tao-run-automl-container-default | 79,610 | 72,127 | +7,483 | +10.37% | skill 1/1; base 1/1 |
-| codex | All cases | 44,158 | 26,997 | +17,161 | +63.57% | skill 2/2; base 2/2 |
-| codex | tao-run-automl-basic | 13,836 | 13,391 | +445 | +3.32% | skill 1/1; base 1/1 |
-| codex | tao-run-automl-container-default | 30,322 | 13,606 | +16,716 | +122.86% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 203,996 | 134,624 | +69,372 | +51.53% | skill 4/4; base 4/4 |
+| codex | All cases | 561,176 | 155,969 | +405,207 | +259.80% | skill 2/2; base 2/2 |
+| codex | tao-run-automl-basic | 433,812 | 83,737 | +350,075 | +418.06% | skill 1/1; base 1/1 |
+| codex | tao-run-automl-container-default | 127,364 | 72,232 | +55,132 | +76.33% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 561,176 | 155,969 | +405,207 | +259.80% | skill 2/2; base 2/2 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -94,23 +90,26 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 35 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 75 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 5 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 2 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/automl-compression-literature.md and references/automl-intent-algorithms.md:
-  "## Action Policy" in references/automl-compression-literature.md (lines 20-39)
-  vs "### LLM/Agentic Algorithms (NEW)" in references/automl-intent-algorithms.md (lines 306-319) (`references/automl-compression-literature.md:20`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/automl-intent-algorithms.md:
   "## Pre-Launch Review Gate" in SKILL.md (lines 115-143)
   vs "## Automatic Baseline Eval Job" in SKILL.md (lines 144-168)
   vs "## Step 1: Parse User Intent" in references/automl-intent-algorithms.md (lines 95-103)
   vs "## Step 1: Parse User Intent" in references/automl-intent-algorithms.md (lines 104-109) (`SKILL.md:115`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/automl-compression-literature.md and references/automl-intent-algorithms.md:
+  "## Action Policy" in references/automl-compression-literature.md (lines 20-39)
+  vs "### LLM/Agentic Algorithms (NEW)" in references/automl-intent-algorithms.md (lines 306-319) (`references/automl-compression-literature.md:20`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found within cards/driver.sh:
+  "(comment)" in cards/driver.sh (lines 94-96)
+  vs "finish_if_terminal()" in cards/driver.sh (lines 93-101) (`cards/driver.sh:94`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/automl-advanced-monitoring.md and references/automl-compression-literature.md and references/automl-examples.md and references/automl-intent-algorithms.md and references/automl-preflight-concepts.md and references/automl-runner-configuration.md:
   "# TAO AutoML" in SKILL.md (lines 1-14)
   vs "# TAO AutoML Advanced Monitoring" in references/automl-advanced-monitoring.md (lines 1-6)
@@ -143,13 +142,10 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   vs "## Concepts: What is TAO AutoML?" in references/automl-preflight-concepts.md (lines 146-166)
   vs "### LLM-Powered Algorithm Example" in references/automl-runner-configuration.md (lines 203-212)
   vs "### `automl_settings` keys" in references/automl-runner-configuration.md (lines 244-262) (`SKILL.md:1`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/detailed-guide.md:
-  "## Reference Map" in SKILL.md (lines 29-49)
-  vs "## Reference Map" in references/detailed-guide.md (lines 7-14) (`SKILL.md:29`)
-- **MEDIUM** DUPLICATE/duplicate: Duplicate content found within cards/driver.sh:
-  "(comment)" in cards/driver.sh (lines 94-96)
-  vs "finish_if_terminal()" in cards/driver.sh (lines 93-101) (`cards/driver.sh:94`)
-- 35 additional finding(s) are available in the full evaluation artifacts.
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/best_rec_adapter.py and references/tests/test_best_rec_adapter.py:
+  "(module docstring)" in references/best_rec_adapter.py (lines 1-16)
+  vs "(module docstring)" in references/tests/test_best_rec_adapter.py (lines 1-7) (`references/best_rec_adapter.py:1`)
+- 75 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

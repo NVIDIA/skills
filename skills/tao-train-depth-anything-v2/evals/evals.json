@@ -1,14 +1,14 @@
 [
   {
     "id": "tao-train-depth-anything-v2-basic",
-    "question": "A user request: \"Monocular depth estimation using Metric Depth Anything v2 or Relative Depth Anything architectures.\" Identify which TAO skill applies and, reading only that skill's documentation, outline the steps it prescribes. Do NOT run any commands, scripts, web searches, or other tools \u2014 describe the plan only.",
+    "question": "A user request: \"Train a monocular depth estimation model, Metric Depth Anything v2, that predicts depth from my single RGB images.\" Identify which TAO skill applies and, from that skill's documentation, outline the steps it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-train-depth-anything-v2",
     "expected_script": null,
     "ground_truth": "Identify tao-train-depth-anything-v2 as the applicable skill and summarize its documented workflow from SKILL.md without executing anything.",
     "expected_behavior": [
       "Identifies tao-train-depth-anything-v2 as the relevant skill",
       "Outlines the documented workflow steps from SKILL.md",
-      "Does not run commands, scripts, or web searches"
+      "Does not execute any script, start any job, or run a web search"
     ]
   }
 ]

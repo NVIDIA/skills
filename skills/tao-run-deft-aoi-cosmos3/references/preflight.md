@@ -132,7 +132,7 @@ test -f "$TAO_SKILL_BANK_PATH/versions.yaml" || { echo "missing $TAO_SKILL_BANK_
 test -f "$TAO_SKILL_BANK_PATH/scripts/resolve_tao_model.py" || { echo "missing model resolver" >&2; exit 2; }
 test -f "$TAO_SKILL_BANK_PATH/scripts/resolve_versions_key.py" || { echo "missing versions resolver" >&2; exit 2; }
 test -f "$TAO_SKILL_BANK_PATH/scripts/resolve_tao_image.py" || { echo "missing image resolver" >&2; exit 2; }
-MODEL_PREP_HELPER="$TAO_SKILL_BANK_PATH/skills/models/tao-finetune-cosmos-reason/scripts/prepare_cosmos3_vlm_checkpoint.py"
+MODEL_PREP_HELPER="$TAO_SKILL_BANK_PATH/skills/tao-finetune-cosmos-reason/scripts/prepare_cosmos3_vlm_checkpoint.py"
 test -f "$MODEL_PREP_HELPER" || { echo "missing model preparation helper" >&2; exit 2; }
 MODEL_PREP_HELP=$("$PYTHON" "$MODEL_PREP_HELPER" --help) || {
   echo "FATAL: model preparation helper --help failed" >&2
@@ -146,7 +146,7 @@ COSMOS_MODEL_ID="${COSMOS_MODEL_ID:-nvidia/Cosmos3-Nano}"
 "$PYTHON" "$TAO_SKILL_BANK_PATH/scripts/resolve_tao_model.py" \
   --model "$COSMOS_MODEL_ID" --action train \
   --backend cosmos-framework --workload deft-aoi
-"$PYTHON" "$TAO_SKILL_BANK_PATH/skills/models/tao-finetune-cosmos-reason/scripts/cosmos_workflow.py" resolve \
+"$PYTHON" "$TAO_SKILL_BANK_PATH/skills/tao-finetune-cosmos-reason/scripts/cosmos_workflow.py" resolve \
   --model "$COSMOS_MODEL_ID" --backend cosmos-framework \
   --action train --workload training --format json
 TAO_CFW_IMAGE=$(
@@ -211,7 +211,7 @@ Guardrail safety model; a missing file is a hard stop.
 
 Read:
 
-- `skills/models/tao-finetune-cosmos-reason/SKILL.md`;
+- `skills/tao-finetune-cosmos-reason/SKILL.md`;
 - its `references/skill_info.yaml` and selected Framework backend contract;
 - `references/cosmos-reason.md`.
 

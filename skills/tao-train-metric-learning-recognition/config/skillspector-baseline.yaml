@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description says the skill guides training, evaluating, exporting and running inference for a metric-learning recognition model; the skill ships only instructions, spec templates and schemas (no scripts or hooks). The single finding points at the one-line placeholder constant `S3_TRAIN = \"s3://bucket/data/train\"` in the documented spec-override examples of SKILL.md, which names where the user's own dataset archives are read from; the skill itself transfers no data and handles no credentials, and credential setup is delegated to the documented setup skill. Reviewer note, outside the findings: SKILL.md lines 136-141 document setting `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` only for checkpoints from the same trusted run and warn against using it for untrusted checkpoints, and the generated spec templates keep the toolkit default `wandb.enable: true`, documented in the shared setup skill as optional and driven by the user's own key."
+# Flat layout: this skill sits at skills/tao-train-metric-learning-recognition/.

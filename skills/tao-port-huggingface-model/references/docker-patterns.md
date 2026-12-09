@@ -1,17 +1,6 @@
 <!--
-Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: CC-BY-4.0 AND Apache-2.0
 -->
 
 # Docker & Container Patterns Reference
@@ -48,9 +37,9 @@ Concrete patterns extracted from the TAO repos for running tests in containers, 
 > **Authority for generic flags:** the `--gpus`, `--shm-size=8g` / `--shm-size`,
 > `-v host:container`, `-e VAR` passthrough, container-name reuse, and
 > `docker inspect` / `docker logs` patterns are owned by
-> [`tao-skill-bank:tao-run-on-docker`](../../../platform/tao-run-on-docker/SKILL.md). The host GPU
+> [`nvidia-tao-toolkit:tao-run-on-docker`](../../tao-run-on-docker/SKILL.md). The host GPU
 > runtime (driver 580 / CUDA 13.0 / NVIDIA Container Toolkit 1.19.0) is owned
-> by [`tao-skill-bank:tao-setup-nvidia-gpu-host`](../../../platform/tao-setup-nvidia-gpu-host/SKILL.md).
+> by [`nvidia-tao-toolkit:tao-setup-nvidia-gpu-host`](../../tao-setup-nvidia-gpu-host/SKILL.md).
 > Patterns in this file only layer on the TAO-Toolkit-specific bits — image
 > preparation, `pip install /workspace/tao-core`, `setup.py develop`, the
 > per-repo `pytest` / lint / wheel invocations.

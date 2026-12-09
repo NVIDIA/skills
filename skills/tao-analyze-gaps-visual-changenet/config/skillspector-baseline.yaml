@@ -40,3 +40,7 @@ rules:
   - id: "SDI-2"
     path: "hooks/rca-package.sh"
     reason: "Reviewed (#67): the RCA packaging hook copies config and transcript into the user's own workspace output directory for reproducibility; there is no network egress. Raised with the skill owner to drop settings.local.json from the bundle."
+  - id: "SDI-4"
+    path: "hooks/rca-package.sh"
+    reason: "Reviewed: The hook packages the skill's own report: the gap-analysis report it triggers on is the deliverable this skill requires, so there is no mismatch with the stated purpose. It copies the session log and the project's agent skill configuration into the user's own results folder for reproducibility, as the skill's execution steps state; nothing is sent over the network, and the hook runs only when the user registers it."
+# Flat layout: this skill sits at skills/tao-analyze-gaps-visual-changenet/.

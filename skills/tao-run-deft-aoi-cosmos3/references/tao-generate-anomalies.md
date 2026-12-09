@@ -1,14 +1,14 @@
 # Cosmos AnomalyGen — Cosmos3 DEFT AOI Reference
 
 Read this when the loop runs the `anomalygen` stage. The underlying skill
-`tao-skill-bank:tao-generate-anomalies` owns the standalone pipeline, the parameter
+`nvidia-tao-toolkit:tao-generate-anomalies` owns the standalone pipeline, the parameter
 reference, the invariants that gate a run, and the AMP no-ROI failure mode —
 **read it before invoking**. This file is the Cosmos3 overlay: how synthetic
 defects become bare OK/NG records, when the stage is skipped, and what is
 committed.
 
 The generation mechanics are identical to the VCN loop; only the consumer
-differs. `skills/applications/tao-run-deft-aoi/references/tao-generate-anomalies.md`
+differs. `skills/tao-run-deft-aoi/references/tao-generate-anomalies.md`
 holds the shared shell setup, the container-owned one-time post-gate bootstrap,
 and the per-iteration `docker run` pair. Its download command explicitly
 requests Text2Image 2B for both loops. Do not duplicate them here — read that

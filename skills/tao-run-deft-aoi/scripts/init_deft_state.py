@@ -66,8 +66,8 @@ def _absolute_executable(path: pathlib.Path | str) -> pathlib.Path:
 def _resolve_image_from_versions_yaml(*path: str) -> str | None:
     """Return a resolved image URI from versions.yaml at the given key path.
 
-    Looks at TAO_SKILL_BANK_PATH (exported by the plugin's session_start
-    hook). Returns None if the env var is unset, the file is missing, the
+    Looks at TAO_SKILL_BANK_PATH (the plugin folder; the plugin does not
+    export it). Returns None if the env var is unset, the file is missing, the
     key path is absent, or PyYAML is unavailable. In that case the caller
     must pass the corresponding CLI flag explicitly; the script intentionally
     has no hardcoded fallback tag so versions.yaml remains the single source
