@@ -13,7 +13,7 @@ Use this guide to install NVIDIA Skill Finder in a local project, check that you
 
 - On macOS and Linux, install Python 3.9 or later on the path your agent gives its hooks.
   Hermes Agent uses its own Python.
-- For native Windows, use Claude Code 2.1.295 or later with Python 3.9 or later. In PowerShell, run `py -3 --version` to check the Windows Python launcher. The hooks can also use a Python installation that provides `python.exe` on PATH. A Microsoft Store shortcut alone cannot run them. Git Bash is optional.
+- For native Windows, use Claude Code 2.1.295 or later with Python 3.9 or later. In PowerShell, run `py -3 --version` to check the Windows Python launcher. The hooks can also use a Python installation that provides `python.exe` on PATH. A Microsoft Store shortcut alone cannot run them. The native launcher uses the Windows PowerShell included with Windows to collect the hook’s response. If policy blocks that executable, the agent can still continue. Git Bash is optional.
 - The examples use the default configuration folders and the 2.0.2 cache path.
   If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the configured folder where the examples show `~/.claude` or `~/.codex`.
   Use the version reported by your host if it differs from the example.
