@@ -4,173 +4,173 @@ ref: release/latest
 description: NVIDIA TAO Toolkit - fine-tune and optimize 100+ pretrained vision AI models with your own data using low-code microservices, then export production-ready models for edge or cloud deployment.
 skills:
   # applications
-  - path: skills/applications/tao-analyze-changenet-rca/
+  - path: skills/tao-analyze-changenet-rca/
     catalog_dir: tao-analyze-changenet-rca
-  - path: skills/applications/tao-finetune-huggingface-model/
+  - path: skills/tao-finetune-huggingface-model/
     catalog_dir: tao-finetune-huggingface-model
-  - path: skills/applications/tao-port-huggingface-model/
+  - path: skills/tao-port-huggingface-model/
     catalog_dir: tao-port-huggingface-model
-  - path: skills/applications/tao-run-automl/
+  - path: skills/tao-run-automl/
     catalog_dir: tao-run-automl
-  - path: skills/applications/tao-run-automl-deft-pipeline/
+  - path: skills/tao-run-automl-deft-pipeline/
     catalog_dir: tao-run-automl-deft-pipeline
-  - path: skills/applications/tao-run-deft-aoi/
+  - path: skills/tao-run-deft-aoi/
     catalog_dir: tao-run-deft-aoi
-  - path: skills/applications/tao-run-deft-aoi-cosmos3/
+  - path: skills/tao-run-deft-aoi-cosmos3/
     catalog_dir: tao-run-deft-aoi-cosmos3
-  - path: skills/applications/tao-run-deft-cr-its-mining/
+  - path: skills/tao-run-deft-cr-its-mining/
     catalog_dir: tao-run-deft-cr-its-mining
-  - path: skills/applications/tao-run-deft-object-detection/
+  - path: skills/tao-run-deft-object-detection/
     catalog_dir: tao-run-deft-object-detection
-  - path: skills/applications/tao-run-deft-od-aoi/
+  - path: skills/tao-run-deft-od-aoi/
     catalog_dir: tao-run-deft-od-aoi
-  - path: skills/applications/tao-run-deft-pas/
+  - path: skills/tao-run-deft-pas/
     catalog_dir: tao-run-deft-pas
-  - path: skills/applications/tao-run-dinov3-ssl-deft/
+  - path: skills/tao-run-dinov3-ssl-deft/
     catalog_dir: tao-run-dinov3-ssl-deft
-  - path: skills/applications/tao-run-inference-service/
+  - path: skills/tao-run-inference-service/
     catalog_dir: tao-run-inference-service
-  - path: skills/applications/tao-train-single-step/
+  - path: skills/tao-train-single-step/
     catalog_dir: tao-train-single-step
-  - path: skills/applications/tao-validate-recipe-transfer/
+  - path: skills/tao-validate-recipe-transfer/
     catalog_dir: tao-validate-recipe-transfer
   # data
-  - path: skills/data/paidf-cosmos-predict/
-    catalog_dir: paidf-cosmos-predict
-  - path: skills/data/tao-analyze-detection-kpi/
+  - path: skills/tao-generate-cosmos-predict-videos/
+    catalog_dir: tao-generate-cosmos-predict-videos
+  - path: skills/tao-analyze-detection-kpi/
     catalog_dir: tao-analyze-detection-kpi
-  - path: skills/data/tao-analyze-gaps-od-map/
+  - path: skills/tao-analyze-gaps-od-map/
     catalog_dir: tao-analyze-gaps-od-map
-  - path: skills/data/tao-analyze-gaps-visual-changenet/
+  - path: skills/tao-analyze-gaps-visual-changenet/
     catalog_dir: tao-analyze-gaps-visual-changenet
-  - path: skills/data/tao-analyze-gaps-vlm-bcq/
+  - path: skills/tao-analyze-gaps-vlm-bcq/
     catalog_dir: tao-analyze-gaps-vlm-bcq
-  - path: skills/data/tao-convert-dataset-format/
+  - path: skills/tao-convert-dataset-format/
     catalog_dir: tao-convert-dataset-format
-  - path: skills/data/tao-finetune-anomalygennext/
+  - path: skills/tao-finetune-anomalygennext/
     catalog_dir: tao-finetune-anomalygennext
-  - path: skills/data/tao-generate-anomalies/
+  - path: skills/tao-generate-anomalies/
     catalog_dir: tao-generate-anomalies
-  - path: skills/data/tao-generate-image-embeddings/
+  - path: skills/tao-generate-image-embeddings/
     catalog_dir: tao-generate-image-embeddings
-  - path: skills/data/tao-generate-image-grounding/
+  - path: skills/tao-generate-image-grounding/
     catalog_dir: tao-generate-image-grounding
-  - path: skills/data/tao-generate-od-defects/
+  - path: skills/tao-generate-od-defects/
     catalog_dir: tao-generate-od-defects
-  - path: skills/data/tao-generate-referring-expressions/
+  - path: skills/tao-generate-referring-expressions/
     catalog_dir: tao-generate-referring-expressions
-  - path: skills/data/tao-generate-video-reasoning-annotations/
+  - path: skills/tao-generate-video-reasoning-annotations/
     catalog_dir: tao-generate-video-reasoning-annotations
-  - path: skills/data/tao-mine-aoi-images/
+  - path: skills/tao-mine-aoi-images/
     catalog_dir: tao-mine-aoi-images
-  - path: skills/data/tao-mine-nearest-neighbors/
+  - path: skills/tao-mine-nearest-neighbors/
     catalog_dir: tao-mine-nearest-neighbors
-  - path: skills/data/tao-mine-od-images/
+  - path: skills/tao-mine-od-images/
     catalog_dir: tao-mine-od-images
-  - path: skills/data/tao-prepare-anomalygennext-inputs/
+  - path: skills/tao-prepare-anomalygennext-inputs/
     catalog_dir: tao-prepare-anomalygennext-inputs
-  - path: skills/data/tao-route-visual-changenet-samples/
+  - path: skills/tao-route-visual-changenet-samples/
     catalog_dir: tao-route-visual-changenet-samples
-  - path: skills/data/tao-validate-dataset-format/
+  - path: skills/tao-validate-dataset-format/
     catalog_dir: tao-validate-dataset-format
   # models
-  - path: skills/models/tao-finetune-clip/
+  - path: skills/tao-finetune-clip/
     catalog_dir: tao-finetune-clip
-  - path: skills/models/tao-finetune-cosmos-embed/
+  - path: skills/tao-finetune-cosmos-embed/
     catalog_dir: tao-finetune-cosmos-embed
-  - path: skills/models/tao-finetune-cosmos-reason/
+  - path: skills/tao-finetune-cosmos-reason/
     catalog_dir: tao-finetune-cosmos-reason
-  - path: skills/models/tao-finetune-kumo-anomaly/
+  - path: skills/tao-finetune-kumo-anomaly/
     catalog_dir: tao-finetune-kumo-anomaly
-  - path: skills/models/tao-finetune-kumo-forecast/
+  - path: skills/tao-finetune-kumo-forecast/
     catalog_dir: tao-finetune-kumo-forecast
-  - path: skills/models/tao-finetune-video-clip/
+  - path: skills/tao-finetune-video-clip/
     catalog_dir: tao-finetune-video-clip
-  - path: skills/models/tao-train-action-recognition/
+  - path: skills/tao-train-action-recognition/
     catalog_dir: tao-train-action-recognition
-  - path: skills/models/tao-train-bevfusion/
+  - path: skills/tao-train-bevfusion/
     catalog_dir: tao-train-bevfusion
-  - path: skills/models/tao-train-centerpose/
+  - path: skills/tao-train-centerpose/
     catalog_dir: tao-train-centerpose
-  - path: skills/models/tao-train-codetr/
+  - path: skills/tao-train-codetr/
     catalog_dir: tao-train-codetr
-  - path: skills/models/tao-train-deformable-detr/
+  - path: skills/tao-train-deformable-detr/
     catalog_dir: tao-train-deformable-detr
-  - path: skills/models/tao-train-depth-anything-v2/
+  - path: skills/tao-train-depth-anything-v2/
     catalog_dir: tao-train-depth-anything-v2
-  - path: skills/models/tao-train-dino/
+  - path: skills/tao-train-dino/
     catalog_dir: tao-train-dino
-  - path: skills/models/tao-train-dinov3/
+  - path: skills/tao-train-dinov3/
     catalog_dir: tao-train-dinov3
-  - path: skills/models/tao-train-fast-foundation-stereo/
+  - path: skills/tao-train-fast-foundation-stereo/
     catalog_dir: tao-train-fast-foundation-stereo
-  - path: skills/models/tao-train-foundation-stereo/
+  - path: skills/tao-train-foundation-stereo/
     catalog_dir: tao-train-foundation-stereo
-  - path: skills/models/tao-train-grounding-dino/
+  - path: skills/tao-train-grounding-dino/
     catalog_dir: tao-train-grounding-dino
-  - path: skills/models/tao-train-image-classification/
+  - path: skills/tao-train-image-classification/
     catalog_dir: tao-train-image-classification
-  - path: skills/models/tao-train-mask-auto-encoder/
+  - path: skills/tao-train-mask-auto-encoder/
     catalog_dir: tao-train-mask-auto-encoder
-  - path: skills/models/tao-train-mask-auto-label/
+  - path: skills/tao-train-mask-auto-label/
     catalog_dir: tao-train-mask-auto-label
-  - path: skills/models/tao-train-mask-grounding-dino/
+  - path: skills/tao-train-mask-grounding-dino/
     catalog_dir: tao-train-mask-grounding-dino
-  - path: skills/models/tao-train-mask2former/
+  - path: skills/tao-train-mask2former/
     catalog_dir: tao-train-mask2former
-  - path: skills/models/tao-train-metric-learning-recognition/
+  - path: skills/tao-train-metric-learning-recognition/
     catalog_dir: tao-train-metric-learning-recognition
-  - path: skills/models/tao-train-nvdinov2/
+  - path: skills/tao-train-nvdinov2/
     catalog_dir: tao-train-nvdinov2
-  - path: skills/models/tao-train-nvpanoptix3d/
+  - path: skills/tao-train-nvpanoptix3d/
     catalog_dir: tao-train-nvpanoptix3d
-  - path: skills/models/tao-train-ocdnet/
+  - path: skills/tao-train-ocdnet/
     catalog_dir: tao-train-ocdnet
-  - path: skills/models/tao-train-ocrnet/
+  - path: skills/tao-train-ocrnet/
     catalog_dir: tao-train-ocrnet
-  - path: skills/models/tao-train-oneformer/
+  - path: skills/tao-train-oneformer/
     catalog_dir: tao-train-oneformer
-  - path: skills/models/tao-train-optical-inspection/
+  - path: skills/tao-train-optical-inspection/
     catalog_dir: tao-train-optical-inspection
-  - path: skills/models/tao-train-pointpillars/
+  - path: skills/tao-train-pointpillars/
     catalog_dir: tao-train-pointpillars
-  - path: skills/models/tao-train-pose-classification/
+  - path: skills/tao-train-pose-classification/
     catalog_dir: tao-train-pose-classification
-  - path: skills/models/tao-train-reid/
+  - path: skills/tao-train-reid/
     catalog_dir: tao-train-reid
-  - path: skills/models/tao-train-rtdetr/
+  - path: skills/tao-train-rtdetr/
     catalog_dir: tao-train-rtdetr
-  - path: skills/models/tao-train-segformer/
+  - path: skills/tao-train-segformer/
     catalog_dir: tao-train-segformer
-  - path: skills/models/tao-train-sparse4d/
+  - path: skills/tao-train-sparse4d/
     catalog_dir: tao-train-sparse4d
-  - path: skills/models/tao-train-visual-changenet/
+  - path: skills/tao-train-visual-changenet/
     catalog_dir: tao-train-visual-changenet
   # platform
-  - path: skills/platform/tao-data-io/
+  - path: skills/tao-data-io/
     catalog_dir: tao-data-io
-  - path: skills/platform/tao-run-on-brev/
+  - path: skills/tao-run-on-brev/
     catalog_dir: tao-run-on-brev
-  - path: skills/platform/tao-run-on-docker/
+  - path: skills/tao-run-on-docker/
     catalog_dir: tao-run-on-docker
-  - path: skills/platform/tao-run-on-kubernetes/
+  - path: skills/tao-run-on-kubernetes/
     catalog_dir: tao-run-on-kubernetes
-  - path: skills/platform/tao-run-on-slurm/
+  - path: skills/tao-run-on-slurm/
     catalog_dir: tao-run-on-slurm
-  - path: skills/platform/tao-run-on-virtualenv/
+  - path: skills/tao-run-on-virtualenv/
     catalog_dir: tao-run-on-virtualenv
-  - path: skills/platform/tao-setup-nvidia-gpu-host/
+  - path: skills/tao-setup-nvidia-gpu-host/
     catalog_dir: tao-setup-nvidia-gpu-host
   # core
-  - path: skills/core/tao-artifacts/
+  - path: skills/tao-artifacts/
     catalog_dir: tao-artifacts
-  - path: skills/core/tao-launch-workflow/
+  - path: skills/tao-launch-workflow/
     catalog_dir: tao-launch-workflow
-  - path: skills/core/tao-list-capabilities/
+  - path: skills/tao-list-capabilities/
     catalog_dir: tao-list-capabilities
-  - path: skills/core/tao-setup/
+  - path: skills/tao-setup/
     catalog_dir: tao-setup
-  - path: skills/core/tao-token-efficient-execution/
+  - path: skills/tao-token-efficient-execution/
     catalog_dir: tao-token-efficient-execution
 plugins:
   - path: plugins/nvidia-tao-toolkit/
