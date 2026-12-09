@@ -108,7 +108,8 @@ class Options:
     reads_config_file: bool          # also read <data>/config.json
 
 
-_HOOK_TIMEOUTS = {"session_start": 5, "prompt": 5}
+# A cold Windows PowerShell process can take several seconds to start the command hook.
+_HOOK_TIMEOUTS = {"session_start": 8, "prompt": 8}
 _CLAUDE_SKILL_ROOTS_CWD = ((".claude", "skills"), (".agents", "skills"))
 _CLAUDE_SKILL_ROOTS_HOME = ((".claude", "skills"),)
 

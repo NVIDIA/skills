@@ -4,13 +4,13 @@
     "sessionStart": [
       {
         "command": "./scripts/run-hook.cmd cursor session_start",
-        "timeout": 5
+        "timeout": 8
       }
     ],
     "beforeSubmitPrompt": [
       {
         "command": "./scripts/run-hook.cmd cursor prompt",
-        "timeout": 5
+        "timeout": 8
       }
     ],
     "postToolUse": [

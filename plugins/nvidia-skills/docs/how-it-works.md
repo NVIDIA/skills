@@ -85,8 +85,8 @@ Each hook starts Python with `-B "<plugin root>/scripts/launch.py" --host <id> -
 
 | Claude Code and Codex event | Cursor event | Hermes hook | Entry | What it does | Timeout |
 |---|---|---|---|---|---|
-| `SessionStart` (`startup\|clear\|resume\|compact`) | `sessionStart` | `on_session_start` | `session_start` | Sweeps expired session data. Claude Code also reloads skills at startup and clear | 5 s |
-| `UserPromptSubmit` | `beforeSubmitPrompt` | `pre_llm_call` | `prompt` | Routes the prompt and returns the note or `{}` | 5 s |
+| `SessionStart` (`startup\|clear\|resume\|compact`) | `sessionStart` | `on_session_start` | `session_start` | Sweeps expired session data. Claude Code also reloads skills at startup and clear | 8 s (Hermes 5 s) |
+| `UserPromptSubmit` | `beforeSubmitPrompt` | `pre_llm_call` | `prompt` | Routes the prompt and returns the note or `{}` | 8 s (Hermes 5 s) |
 | none | `postToolUse`, `postToolUseFailure` | none | `post_tool` | Cursor only: delivers the queued note | 10 s |
 
 The files are [`hooks/hooks.json`](../hooks/hooks.json) (Claude Code), [`hooks/codex-hooks.json`](../hooks/codex-hooks.json), [`hooks/cursor-hooks.json`](../hooks/cursor-hooks.json) and [`hermes/plugin.yaml`](../hermes/plugin.yaml).

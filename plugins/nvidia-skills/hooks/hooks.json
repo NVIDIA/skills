@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-session-start.cmd\"); exit 0",
-            "timeout": 5
+            "timeout": 8
           }
         ]
       }
@@ -18,7 +18,7 @@
           {
             "type": "command",
             "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-prompt.cmd\"); exit 0",
-            "timeout": 5
+            "timeout": 8
           }
         ]
       }
