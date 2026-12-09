@@ -1,7 +1,7 @@
 {
   "name": "nvidia-tao-toolkit",
   "displayName": "NVIDIA TAO Toolkit",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "icon": "./.claude-plugin/icon.png",
   "description": "NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution.",
   "author": {
