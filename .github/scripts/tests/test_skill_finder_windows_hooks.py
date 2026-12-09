@@ -132,7 +132,7 @@ class ClaudeHooksTest(unittest.TestCase):
             hook = config["hooks"][event][0]["hooks"][0]
             self.assertEqual(hook["commandWindows"],
                              r'cmd.exe /d /v:on /s /c ""!PLUGIN_ROOT!\scripts\run-hook.cmd" codex ' + entry + '"')
-            self.assertEqual(hook["timeout"], 5)
+            self.assertEqual(hook["timeout"], 8)
         if os.name == "nt":
             self.install_interpreter()
             hook = config["hooks"]["UserPromptSubmit"][0]["hooks"][0]
@@ -141,7 +141,7 @@ class ClaudeHooksTest(unittest.TestCase):
             system32 = Path(os.environ["SystemRoot"]) / "System32"
             env = dict(self.env, PATH=os.pathsep.join((str(self.bin), str(system32))),
                        PLUGIN_ROOT=str(self.plugin), PLUGIN_DATA=str(self.data))
-            run = subprocess.run(hook["commandWindows"], shell=True, cwd=self.work, env=env,
+            run = subprocess.run(hook["commandWindows"], executable=str(system32 / "cmd.exe"), cwd=self.work, env=env,
                                  input=json.dumps(event).encode(), capture_output=True, timeout=hook["timeout"])
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertIn(CUDF, json.loads(run.stdout)["hookSpecificOutput"]["additionalContext"])

@@ -18,8 +18,8 @@
         "2.1.325"
       ],
       "timeout_s": {
-        "prompt": 5,
-        "session_start": 5
+        "prompt": 8,
+        "session_start": 8
       }
     },
     "hooks_file": "hooks.json",
@@ -70,8 +70,8 @@
         "0.167.0-alpha.4.1"
       ],
       "timeout_s": {
-        "prompt": 5,
-        "session_start": 5
+        "prompt": 8,
+        "session_start": 8
       }
     },
     "hooks_file": "codex-hooks.json",
@@ -122,8 +122,8 @@
       ],
       "timeout_s": {
         "post_tool": 10,
-        "prompt": 5,
-        "session_start": 5
+        "prompt": 8,
+        "session_start": 8
       }
     },
     "hooks_file": "cursor-hooks.json",
