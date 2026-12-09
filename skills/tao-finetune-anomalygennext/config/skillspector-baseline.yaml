@@ -16,3 +16,13 @@ rules:
   - id: "TT1"
     path: "scripts/tests/test_prepare_finetune_recipe.py"
     reason: "Reviewed FP (#67): unit test rewrites its own temporary fixture file to exercise a truncated-input path; no untrusted data flow."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description names input validation, freezing the validation set and preparing the canonical recipe; the SKILL.md body and references also document the remaining steps of the same fine-tune: converting the base checkpoint with the converter in the pinned image, launching training after the launch review, and publishing the best adapter only when the NN score improves. The flagged files are those documented helpers and their unit tests; they read the inputs the user supplies and write only to the output and results directories the user names, refusing to overwrite, so the gap is that the one-line description leads with preparation and does not name the training step, not hidden behaviour."
+  - id: "SDI-1"
+    path: "scripts/validate_nn_improvement.py"
+    reason: "Reviewed: The script is the acceptance gate of the fine-tuning step the skill describes under \"Train and accept\": it checks that the validation score improved over the baseline and, only then, copies the best checkpoint and the recipe into the results folder the user chose, refusing to overwrite existing files. Everything stays on the local filesystem; no model or data is uploaded anywhere."
+  - id: "SDI-1"
+    path: "scripts/finetune_anomalygennext.sh"
+    reason: "Reviewed: the script is the skill's train action. It runs the upstream trainer in the pinned container, one GPU by default. The SKILL.md section \"Train and accept\" documents the command, the GPU flag, the outputs and the user-confirmed launch review before submission; preparation is a separate script that never trains. Recorded for the skill owner to fix: the one-line description names only validation and recipe preparation."
+# Flat layout: this skill sits at skills/tao-finetune-anomalygennext/.

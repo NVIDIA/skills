@@ -13,3 +13,7 @@ rules:
   - id: "AR2"
     path: "references/adapter-contracts.md"
     reason: "Reviewed FP (#67): anti-refusal keyword match on preflight documentation wording (the text instructs the agent to run checks, not to bypass safeguards)."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description declares an iterative DINOv3 data-selection and retraining loop from an unlabelled pool. The skill ships instructions and schemas, no code, and the loop itself runs inside one TAO Data Services container; the four flagged passages (references/tao-container-integration.md lines 37-40, 48-51, 88-93, 105-108) are the documented Docker steps for that container: resolve the image from the bank, pull it and pin its digest, start the controller after approval, and read status and logs. They are how the described loop is launched and monitored, not a second purpose."
+# Flat layout: this skill sits at skills/tao-run-dinov3-ssl-deft/.

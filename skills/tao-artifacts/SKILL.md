@@ -1,7 +1,7 @@
 ---
 name: tao-artifacts
 description: The contract home for TAO's SDK-free execution pipeline — authoritative JSON Schemas for the four typed artifacts (spec-bundle, job-record, results_dir layout, best_rec) plus the fixed job-status vocabulary and the nested-not-dotted spec rule. Use when authoring or validating a spec-bundle before submit, writing or reading a .tao/jobs job-record, resolving where results land, or consuming AutoML's best_rec.json. Trigger phrases include "validate the spec bundle", "job record schema", "status vocabulary", "results_dir layout", "best_rec schema".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Python 3.10+ with jsonschema for validation. No nvidia-tao-sdk.
 metadata:
   author: NVIDIA Corporation
@@ -29,7 +29,7 @@ both validate against this skill's `references/`.
 ```bash
 python - <<'PY'
 import json, yaml, jsonschema, pathlib
-ref = pathlib.Path("${TAO_SKILL_BANK_PATH:?}/skills/core/tao-artifacts/references")
+ref = pathlib.Path("${TAO_SKILL_BANK_PATH:?}/skills/tao-artifacts/references")
 schema = json.loads((ref / "spec_bundle.schema.json").read_text())
 bundle = yaml.safe_load(open("/path/to/bundle.yaml"))   # or a dict built in-context
 jsonschema.validate(bundle, schema)                      # raises on violation

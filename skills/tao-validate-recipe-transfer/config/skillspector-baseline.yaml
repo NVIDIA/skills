@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description offers a methodology for porting a published computer-vision paper's code and training recipe onto a customer dataset and for diagnosing failed transfers; the skill states it has no container of its own, and what it bundles is four local checkers (domain-gap report, split-leakage check, preprocessing-parity check, status-page renderer) plus short reference snippets (commit pinning, a search for native extensions, a checkpoint-load assertion, parameter-count and gradient-flow checks), each named in SKILL.md under its phase and in the Scripts list. The helpers read only the files the user points them at, write only the report path the user gives, make no network calls and handle no credentials, and the single network step, cloning the paper's repository, is the stated purpose and is pinned to a commit hash; the scanner compared each helper alone with the whole workflow."
+# Flat layout: this skill sits at skills/tao-validate-recipe-transfer/.

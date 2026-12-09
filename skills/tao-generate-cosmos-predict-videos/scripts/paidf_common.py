@@ -19,7 +19,7 @@ from typing import Any
 
 
 SKILL_DIR = Path(__file__).resolve().parents[1]
-REPO_ROOT = Path(__file__).resolve().parents[4]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_GENERATION_SETTINGS = SKILL_DIR / "assets" / "default_generation_settings.json"
 REQUIRED_INPUT_FIELDS = ("id", "media_path")
 WRITE_PROBE_PREFIX = ".paidf_write_probe"

@@ -32,16 +32,16 @@ Extract these fields for a default run:
 | Field | Required | Example | How to get it |
 |---|---|---|---|
 | `requested_model` | Yes | `"cosmos-rl"` or `"tao-finetune-cosmos-reason"` | User states the model, model family, or network alias. |
-| `model_skill` | Yes | `"tao-finetune-cosmos-reason"` | Resolve `requested_model` to a packaged directory under `skills/models/` by using model metadata. Do not assume `network_arch` is the directory name. |
+| `model_skill` | Yes | `"tao-finetune-cosmos-reason"` | Resolve `requested_model` to a packaged directory under `skills/` by using model metadata. Do not assume `network_arch` is the directory name. |
 | `network_arch` | Yes | `"cosmos-rl"` | Read from `<skill_dir>/references/skill_info.yaml` after resolving `model_skill`. |
 | `action` | Yes | `"train"`, `"distill"`, `"prune"`, `"quantize"` | Default to `train` only for train-stage requests. For compression requests, use the named action. |
-| `platform` | Yes | `"brev"`, `"slurm"`, `"local-docker"`, `"kubernetes"` | After the user confirms they want AutoML, discover the execution platforms from the installed platform skills (tao-run-on-docker / -slurm / -kubernetes / -brev, plus any external one); on a runtime that surfaces only the core router skills, read `skills/platform/tao-run-on-*/SKILL.md` frontmatter. Ask them to choose from those platforms. |
+| `platform` | Yes | `"brev"`, `"slurm"`, `"local-docker"`, `"kubernetes"` | After the user confirms they want AutoML, discover the execution platforms from the installed platform skills (tao-run-on-docker / -slurm / -kubernetes / -brev, plus any external one); on a runtime that surfaces only the core router skills, read `skills/tao-run-on-*/SKILL.md` frontmatter. Ask them to choose from those platforms. |
 | action dataset/checkpoint inputs | Yes | `"s3://bucket/data/subset"`, `"/lustre/<project>/datasets/<model>/train"`, `prune.checkpoint=/...`, or `quantize.model_path=/...` | User provides a root URI/path, exact spec-key paths, or parent job IDs. No skill ships a default dataset: when none is given, follow the model skill's rule for a missing dataset and ask; never substitute one. |
 | `eval_dataset_uri` or direct eval spec paths | Model-dependent | `"s3://bucket/data/eval"`, `"/lustre/<project>/datasets/<model>/eval"`, or `custom.val_dataset.media_path=/...` | Ask only if the model skill's Per-Action Dataset Requirements require an eval/validation source. |
 | `image` | Yes | `"nvcr.io/..."` | Resolve the default with `scripts/resolve_tao_image.py --model <requested_model> --action <action>`, show it to the user, and require confirmation or `image=<override>` before creating the AutoML runner. |
 | `metric` | No | `"<metric_name>"` | Use the model skill recommendation or ask if unclear. Do not choose model-specific metrics from this AutoML skill. |
 | `direction` | No | `"minimize"` or `"maximize"` | **Only needed if your metric name doesn't contain `"loss"` AND you want to minimize, or contains `"loss"` AND you want to maximize.** Otherwise the implicit "contains 'loss' → minimize, else maximize" rule applies. |
-| `skill_dir` | Yes | `"<bank-root>/skills/models/tao-train-dino"` | Absolute path to the resolved model skill directory in the skill bank. Passed explicitly to `AutoMLRunner(skill_dir=...)` — no env-var fallback. |
+| `skill_dir` | Yes | `"<bank-root>/skills/tao-train-dino"` | Absolute path to the resolved model skill directory in the skill bank. Passed explicitly to `AutoMLRunner(skill_dir=...)` — no env-var fallback. |
 | `long_running_enabled` | Yes | `true` | Ask during launch intake. If enabled, keep the agent attached and emit status until completion. Default: enabled. |
 | `status_interval_minutes` | Yes | `5` | Ask during launch intake. Default: 5 minutes. |
 | required credentials | Platform/model-dependent | `SLURM_USER`, `SLURM_HOSTNAME`, `SSH_KEY_PATH` or `SSH_AUTH_SOCK`, `HF_TOKEN` | First read the chosen platform skill's `## Credentials` section and `references/skill_info.yaml` (required_credentials / credential_groups), satisfy required credential groups, then add selected-model credentials. Do not ask for unrelated platform credentials. |
@@ -142,8 +142,8 @@ Customization-only fields:
 
 For the selected model/action, read:
 
-- `${TAO_SKILL_BANK_PATH:-~/tao-skill-bank}/skills/models/<model_skill>/schemas/<action>.schema.json`
-- `${TAO_SKILL_BANK_PATH:-~/tao-skill-bank}/skills/models/<model_skill>/schemas/manifest.json`
+- `$TAO_SKILL_BANK_PATH/skills/<model_skill>/schemas/<action>.schema.json`
+- `$TAO_SKILL_BANK_PATH/skills/<model_skill>/schemas/manifest.json`
 
 AutoML is enabled by the model skill, but it can run only when
 `schemas/<action>.schema.json` is packaged with the plugin and valid for the
@@ -209,7 +209,7 @@ If the runner does not receive valid LLM settings, the LLM brain may silently fa
 
 **MANDATORY: Read the model skill before generating the script.**
 
-AutoML runs the selected TAO action. Before generating any AutoML script, read `<bank-root>/skills/models/<model_skill>/SKILL.md` (where `<bank-root>` is wherever the agent loaded this SKILL.md from). The model skill contains all model-specific knowledge:
+AutoML runs the selected TAO action. Before generating any AutoML script, read `<bank-root>/skills/<model_skill>/SKILL.md` (where `<bank-root>` is wherever the agent loaded this SKILL.md from). The model skill contains all model-specific knowledge:
 
 - **Training Requirements** — dataset type, formats, monitoring metric, required dataset URIs to prompt for, required user prompts (data format, num_classes, etc.), and mandatory `spec_overrides`. Prompt the user for every required field. Apply mandatory spec_overrides exactly.
 - **Per-Action Dataset Requirements** — table mapping each action to its spec keys, data source, expected files, and whether the field is a list. Use this table to construct the correct data source `spec_overrides` for the requested action. If the model's Typical Spec Overrides mark data sources as "mandatory", construct them from this table and the user's dataset URIs.
@@ -221,7 +221,7 @@ Do NOT hardcode model-specific knowledge in the AutoML script without reading th
 
 **MANDATORY: No model-specific constants in this AutoML skill.**
 
-The AutoML skill must not define model-specific hyperparameter names, ranges, defaults, metric names, dataset layouts, archive names, class-count rules, spec override keys, container images, checkpoint quirks, or custom metric regexes. Hyperparameter metadata belongs in `<bank-root>/skills/models/<model_skill>/schemas/<action>.schema.json`; model-specific runtime guidance belongs in the model skill's **Training Requirements**, **Typical Spec Overrides**, **AutoML / HPO Notes**, and **Error Patterns** sections. This skill may describe how to read and apply those sources, but not the concrete per-model values.
+The AutoML skill must not define model-specific hyperparameter names, ranges, defaults, metric names, dataset layouts, archive names, class-count rules, spec override keys, container images, checkpoint quirks, or custom metric regexes. Hyperparameter metadata belongs in `<bank-root>/skills/<model_skill>/schemas/<action>.schema.json`; model-specific runtime guidance belongs in the model skill's **Training Requirements**, **Typical Spec Overrides**, **AutoML / HPO Notes**, and **Error Patterns** sections. This skill may describe how to read and apply those sources, but not the concrete per-model values.
 
 **MANDATORY: Timestamped workspace folders.**
 

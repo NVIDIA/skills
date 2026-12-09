@@ -16,3 +16,7 @@ rules:
   - id: "TM2"
     path: "scripts/paidf_common.py"
     reason: "Reviewed FP (#67): scoped maintenance command operating on the skill's own workspace or eval fixture; not tool misuse."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is preparing and running Cosmos Predict video generation, and SKILL.md documents its four steps: endpoint check, configuration, the container run and the hand-off files. The four findings point at the endpoint check (one GET to the user-supplied captioning URL plus /models, with no credentials or data sent) and the hand-off writer (reads the path map and writes two JSONL files in the user's output directory), which are documented steps of that workflow."
+# Flat layout: this skill sits at skills/tao-generate-cosmos-predict-videos/.

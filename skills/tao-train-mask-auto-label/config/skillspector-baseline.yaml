@@ -10,3 +10,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers training, evaluation and inference for a TAO Mask Auto-Label segmentation model, and the skill ships only instructions, spec templates and schemas. The findings point at snippets in SKILL.md: placeholder dataset URIs in the user's own storage, per-action spec overrides, and the Docker quick-start settings that mount data and specs read-only and write results to the user's run folder; these are the documented way to launch the described actions."
+# Flat layout: this skill sits at skills/tao-train-mask-auto-label/.

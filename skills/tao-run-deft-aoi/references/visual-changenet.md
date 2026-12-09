@@ -1,7 +1,7 @@
 # Visual ChangeNet — DEFT Loop Reference
 
 Read this when the parent runs the `train`, `inference`, or `evaluate` stage. The
-underlying skill `tao-skill-bank:tao-train-visual-changenet` (`skills/models/tao-train-visual-changenet/SKILL.md`)
+underlying skill `nvidia-tao-toolkit:tao-train-visual-changenet` (`skills/tao-train-visual-changenet/SKILL.md`)
 owns the docker invocation, spec format, CSV format, lighting conventions, and error
 patterns — its `## Local Docker Invocation` section has the exact docker run command
 (including `--shm-size=8g`, backbone file mount, and how to override
@@ -39,7 +39,7 @@ probe="$RESULTS_DIR/.tao-write-probe.$$"
 VCN_IDENTITY_ARGS=(
   --user "$(id -u):$(id -g)"
   -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro
+  -v /etc/group:/etc/group:ro
 )
 ```
 

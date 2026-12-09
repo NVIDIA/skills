@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `tao-run-deft-cr-its-mining`
 - Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (4 positive)
-- Dataset digest: `sha256:e2415bd85ab17e2af8a9afff1301e63b0145eceba60a95906283869558f70186` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:6a7c726ee6fe47ab6d6f409bac7574a9d30e7ebeb6c96681b6cbdd015f1df086` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_092254_484_58860dcfccec`
+- Source digest: `sha256:58cd9a93f36c70bfb5de9a31bc6d57578ea8366f24f04343898350fec59df415` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| tao-run-deft-cr-its-mining | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-cr-its-mining | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-cr-its-mining | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-cr-its-mining | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-cr-its-mining | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-cr-its-mining | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-cr-its-mining | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-cr-its-mining | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-cr-its-mining | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-cr-its-mining | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `tao-run-deft-cr-its-mining`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,20 +51,18 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 88.5% — baseline ran, but no comparable score was available; uplift unavailable | 46.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 0.0% → 90.0% (+90.0 points) | 30.0% → 25.0% (-5.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 11.5% → 71.9% (+60.4 points) | 24.0% → 14.6% (-9.4 points) |
-| Efficiency | 80.7% — baseline ran, but no comparable score was available; uplift unavailable | 92.1% → 93.6% (+1.5 points) |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 86.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 25.0% → 100.0% (+75.0 points) |
+| Discoverability | 76.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 10.4% → 62.5% (+52.1 points) |
+| Efficiency | 92.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
-
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
 ### Comparison details
 
@@ -69,9 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.7% → 89.0% (-9.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.3% → 85.3% (-7.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -79,17 +79,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 982,109 | 461,747 | +520,362 | +112.69% | skill 4/4; base 4/4 |
-| claude-code | tao-run-deft-cr-its-mining-basic | 80,335 | 35,489 | +44,846 | +126.37% | skill 1/1; base 1/1 |
-| claude-code | tao-run-deft-cr-its-mining-multi-question | 357,870 | 106,489 | +251,381 | +236.06% | skill 1/1; base 1/1 |
-| claude-code | tao-run-deft-cr-its-mining-plugin-paths | 415,938 | 212,915 | +203,023 | +95.35% | skill 1/1; base 1/1 |
-| claude-code | tao-run-deft-cr-its-mining-resume | 127,966 | 106,854 | +21,112 | +19.76% | skill 1/1; base 1/1 |
-| codex | All cases | 54,370 | 68,991 | -14,621 | -21.19% | skill 4/4; base 4/4 |
-| codex | tao-run-deft-cr-its-mining-basic | 13,548 | 13,320 | +228 | +1.71% | skill 1/1; base 1/1 |
-| codex | tao-run-deft-cr-its-mining-multi-question | 13,535 | 13,400 | +135 | +1.01% | skill 1/1; base 1/1 |
-| codex | tao-run-deft-cr-its-mining-plugin-paths | 13,548 | 28,777 | -15,229 | -52.92% | skill 1/1; base 1/1 |
-| codex | tao-run-deft-cr-its-mining-resume | 13,739 | 13,494 | +245 | +1.82% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,036,479 | 530,738 | +505,741 | +95.29% | skill 8/8; base 8/8 |
+| codex | All cases | 865,066 | 351,924 | +513,142 | +145.81% | skill 4/4; base 4/4 |
+| codex | tao-run-deft-cr-its-mining-basic | 215,037 | 89,905 | +125,132 | +139.18% | skill 1/1; base 1/1 |
+| codex | tao-run-deft-cr-its-mining-multi-question | 213,805 | 70,383 | +143,422 | +203.77% | skill 1/1; base 1/1 |
+| codex | tao-run-deft-cr-its-mining-plugin-paths | 214,655 | 91,929 | +122,726 | +133.50% | skill 1/1; base 1/1 |
+| codex | tao-run-deft-cr-its-mining-resume | 221,569 | 99,707 | +121,862 | +122.22% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 865,066 | 351,924 | +513,142 | +145.81% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -97,15 +92,21 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 59 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 112 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 7 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across scripts/cosmos_embed_outputs_to_parquet.py and scripts/validate_cosmos_embed_output.py:
+  "npy_path()" in scripts/cosmos_embed_outputs_to_parquet.py (lines 30-38)
+  vs "referenced_npy_path()" in scripts/validate_cosmos_embed_output.py (lines 93-97) (`scripts/cosmos_embed_outputs_to_parquet.py:30`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/mining-loop.md:
+  "## Completion Criteria" in SKILL.md (lines 177-197)
+  vs "## Completion Criteria" in references/mining-loop.md (lines 404-423) (`SKILL.md:177`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across scripts/restore_docker_mount_permissions.py and scripts/workflow_common.py:
   "absolute_path()" in scripts/restore_docker_mount_permissions.py (lines 17-19)
   vs "absolute_path()" in scripts/workflow_common.py (lines 35-37) (`scripts/restore_docker_mount_permissions.py:17`)
@@ -114,18 +115,12 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   vs "## Mining Embeddings" in references/mining-loop.md (lines 168-173)
   vs "## Iteration Loop" in references/mining-loop.md (lines 315-321)
   vs "## Iteration Loop" in references/mining-loop.md (lines 332-338) (`SKILL.md:144`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/mining-loop.md:
-  "## Completion Criteria" in SKILL.md (lines 177-197)
-  vs "## Completion Criteria" in references/mining-loop.md (lines 404-423) (`SKILL.md:177`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across scripts/cosmos_embed_outputs_to_parquet.py and scripts/validate_cosmos_embed_output.py:
-  "npy_path()" in scripts/cosmos_embed_outputs_to_parquet.py (lines 30-38)
-  vs "referenced_npy_path()" in scripts/validate_cosmos_embed_output.py (lines 93-97) (`scripts/cosmos_embed_outputs_to_parquet.py:30`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across scripts/prepare_cosmos_embed_inference.py and scripts/prepare_gap_analysis_predictions.py and scripts/verify_workflow_yaml.py:
   "llava_video_path()" in scripts/prepare_cosmos_embed_inference.py (lines 107-112)
   vs "resolve_media_path()" in scripts/prepare_cosmos_embed_inference.py (lines 150-154)
   vs "resolve_media_path()" in scripts/prepare_gap_analysis_predictions.py (lines 28-33)
   vs "resolve_llava_media_path()" in scripts/verify_workflow_yaml.py (lines 94-98) (`scripts/prepare_cosmos_embed_inference.py:107`)
-- 61 additional finding(s) are available in the full evaluation artifacts.
+- 114 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

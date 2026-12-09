@@ -54,7 +54,7 @@ TIMESTAMP = datetime.now().strftime("%Y%m%d_%H%M%S")
 sdk = BrevSDK()                                  # reads platform credentials from env
 runner = AutoMLRunner(
     sdk=sdk,
-    skill_dir=SKILL_BANK / "skills" / "models" / model_skill, # resolved skill dir
+    skill_dir=SKILL_BANK / "skills" / model_skill, # resolved skill dir
     action=action,                                            # train, evaluate, inference, distill, prune, quantize, ...
 )
 result = runner.run(

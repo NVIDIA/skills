@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description promises a three-phase pipeline (AutoML baseline, DEFT loop, AutoML refinement), and SKILL.md states that the skill re-implements neither and owns only the hand-offs between them. The three flagged snippets are exactly those documented hand-offs in references/phase-handoffs.md (copy the merged spec, pre-seed the DEFT state file, pick the warm-start checkpoint), all inside the user's workspace; the skill bundles no scripts."
+# Flat layout: this skill sits at skills/tao-run-automl-deft-pipeline/.

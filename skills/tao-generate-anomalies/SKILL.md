@@ -1,14 +1,14 @@
 ---
 name: tao-generate-anomalies
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit and a CUDA GPU. Pulls the `metropolis_sdg.paidf_anomalygen` image declared in `versions.yaml` at the skill bank root.
 metadata:
-  tags:
-  - tao
-  - data
   author: NVIDIA Corporation
   version: "1.0.1"
 allowed-tools: Read Bash
+tags:
+- tao
+- data
 description: >-
   Full PAIDF AnomalyGen pipeline — fine-tune on a new anomaly dataset, generate
   synthetic anomaly images (SDG), evaluate quality (nn_score), and search per-sample
@@ -92,11 +92,11 @@ anomalygen`, `uid=10000`), independent of your host uid. Docker does not remap
 uids on bind mounts, so a host directory owned by your uid is not writable by
 uid 10000 and the container fails the instant it tries to create a file there.
 Run with the full host identity: `--user "$(id -u):$(id -g)"`, matching
-`USER`/`LOGNAME`, `HOME=/tmp`, and read-only `/etc/passwd`+`/etc/group`
-mounts, plus the cache redirects. Run the fail-fast write preflight before
+`USER`/`LOGNAME`, `HOME=/tmp`, and a read-only `/etc/group`
+mount, plus the cache redirects. Run the fail-fast write preflight before
 Phase 0. See `references/docker.md` for the full `docker run` command, the
 load-bearing-flag table, the preflight snippet, and the uid-10000
-`chown`/`chmod` fallback.
+`chown` fallback.
 
 ## Reference files — read before executing phases
 

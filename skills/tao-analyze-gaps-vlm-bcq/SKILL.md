@@ -3,7 +3,7 @@ name: tao-analyze-gaps-vlm-bcq
 description: Extract false-positive and false-negative gaps from VLM binary-classification-question (BCQ, yes/no) predictions.
   Use when the user asks to "analyze VLM BCQ gaps", "extract VLM false positives and false negatives", or identify failure
   cases from a predictions JSON for DEFT root-cause analysis on a binary-classification VLM workflow.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires Docker, NVIDIA Container Toolkit, and one visible GPU.
 metadata:
   author: NVIDIA Corporation
@@ -33,7 +33,7 @@ After running a VLM on a binary yes/no evaluation task, the predictions need to 
 Generate a `vlm_bcq_spec.yaml` with the bundled helper:
 
 ```bash
-python3 skills/data/tao-analyze-gaps-vlm-bcq/scripts/prepare_vlm_bcq_spec.py \
+python3 skills/tao-analyze-gaps-vlm-bcq/scripts/prepare_vlm_bcq_spec.py \
   --predictions-json /path/to/results.json \
   --videos-dir /path/to/videos/root \
   --results-dir /path/to/output/gaps \

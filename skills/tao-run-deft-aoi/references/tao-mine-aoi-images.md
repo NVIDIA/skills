@@ -1,7 +1,7 @@
 # DEFT AOI Mining — DEFT Loop Reference
 
 Read this when the parent runs the `data_mining` stage (embed-then-mine workflow).
-The underlying skill `tao-skill-bank:tao-mine-aoi-images` (`skills/data/tao-mine-aoi-images/SKILL.md`)
+The underlying skill `nvidia-tao-toolkit:tao-mine-aoi-images` (`skills/tao-mine-aoi-images/SKILL.md`)
 owns the full docker invocation (three calls into the pinned TAO data-services
 image), encoder consistency requirement,
 output schema, and common pitfalls. This file only covers the DEFT-loop-specific
@@ -70,7 +70,7 @@ This is a warning, not a hard stop — k-NN by embedding can still pull rows of 
    number and `state.config.mining_filter.top_k_per_target`; use `--resume`
    only when the ledger already contains this exact iteration.
 
-The first three steps use the pinned TAO data-services image (set as `$DS_IMAGE` at the top of the run — see `skills/data/tao-mine-aoi-images/SKILL.md` § Setup); Step 4 runs on the host. Mount the workspace root at an identical path inside the container (`-v $WORKSPACE:$WORKSPACE`) so absolute paths in parquet args resolve the same on both sides.
+The first three steps use the pinned TAO data-services image (set as `$DS_IMAGE` at the top of the run — see `skills/tao-mine-aoi-images/SKILL.md` § Setup); Step 4 runs on the host. Mount the workspace root at an identical path inside the container (`-v $WORKSPACE:$WORKSPACE`) so absolute paths in parquet args resolve the same on both sides.
 
 Capture each invocation's complete stdout/stderr in a separate immutable log:
 `target_embeddings.log`, `source_embeddings.log`, and `nearest_neighbors.log`.
@@ -136,7 +136,7 @@ Run the history filter after cosine retention:
 ```bash
 PYTHON=$(bash <skill_root>/scripts/deft_python.sh)
 "$PYTHON" \
-  <bank_root>/skills/data/tao-mine-aoi-images/scripts/filter_mined_history.py \
+  <bank_root>/skills/tao-mine-aoi-images/scripts/filter_mined_history.py \
   --candidate-parquet <abs>/mined_candidates.parquet \
   --output-parquet <abs>/mined.parquet \
   --history-file "${RESULTS_DIR}/mining_history.json" \

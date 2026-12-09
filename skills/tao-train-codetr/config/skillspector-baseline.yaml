@@ -10,3 +10,7 @@ rules:
   - id: "YR4"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): YARA keyword match on documentation text describing Hydra schema behaviour; not executable content."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed: the scanner compares the description with one bundled file at a time, and most of what it names is documented in the skill. Accepted for this release and raised with the skill owner: the pretrained checkpoint is a third-party file downloaded without a pinned revision or checksum and inspected with weights_only=False."
+# Flat layout: this skill sits at skills/tao-train-codetr/.

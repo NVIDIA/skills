@@ -10,3 +10,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description says the skill guides training, evaluating, exporting and running inference for NVPanoptix3D; the skill ships only instructions, spec templates and schemas (no scripts or hooks). The four findings point at documented SKILL.md examples: the placeholder `s3://bucket/...` constants and the train and evaluate override dictionaries that name where the user's own dataset is read from, and the quick-start container settings (version-pinned image, data and spec folders mounted read-only, results written under the run folder, no privileged or host-network flags); the skill itself moves no data and handles no credentials, and storage credentials are set up through the documented setup skill. Reviewer note, outside the findings: the baseline has no TP4 rule yet (it has one for the container ulimit flags), and the generated spec templates keep the toolkit default `wandb.enable: true`, documented in the shared setup skill as optional and driven by the user's own key."
+# Flat layout: this skill sits at skills/tao-train-nvpanoptix3d/.

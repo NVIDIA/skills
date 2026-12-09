@@ -19,3 +19,10 @@ rules:
   - id: "E2"
     path: "references/virtualenv_group_supervisor.py"
     reason: "Reviewed FP (#67): os.environ copy used to build a child-process environment inside the skill's own scripts; the environment stays in-process and is not transmitted."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description declares running a Python script in an existing virtualenv through a vendored runner that implements submit, status, logs and cancel with durable on-disk state and process-group cleanup. The six flagged passages are the preflight check, the verb invocations, the job-record update, and the process-group supervisor that the runner uses for cancel and post-exit cleanup. The runner starts only the user's script with the virtualenv's interpreter, signals only that job's own process group, and makes no network call, so each passage is one documented part of the declared runner."
+  - id: "SQP-2"
+    path: "references/virtualenv_group_supervisor.py"
+    reason: "Reviewed: the supervisor implements the documented cancel verb and post-exit cleanup. It signals only members of the job's own process group, through pidfds, after verifying the recorded guardian identity, and refuses to signal where it cannot verify; SKILL.md documents the SIGTERM-to-SIGKILL sequence."
+# Flat layout: this skill sits at skills/tao-run-on-virtualenv/.

@@ -32,7 +32,7 @@ its in-container mount. When the full skill bank is installed, the DEFT helper
 can stage any supported profile and reads `HF_TOKEN` only on the host:
 
 ```bash
-python3 skills/applications/tao-run-deft-aoi/scripts/stage_backbone.py \
+python3 skills/tao-run-deft-aoi/scripts/stage_backbone.py \
   --workspace <workspace> --backbone-type vit_base_dinov3
 # -> <workspace>/augmentation/backbone/vit_base_dinov3.safetensors
 ```

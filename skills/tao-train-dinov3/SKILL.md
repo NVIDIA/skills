@@ -5,7 +5,7 @@ description: DINOv3 continual self-supervised pre-training. Domain-adapts public
   and converts the EMA teacher into a timm-format backbone for downstream tasks. Trigger phrases include
   "train DINOv3", "DINOv3 SSL", "domain-adapt a foundation backbone", "continual pretraining", "self-supervised
   finetune DINOv3".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit.
 metadata:
   version: "0.1.0"
@@ -81,7 +81,7 @@ references, and keep every in-container path consistent across actions.
 
 Use `schemas/<action>.schema.json` for supported fields, defaults, ranges, and options. Start from the matching `references/spec_template_<action>.yaml`.
 
-Training is AutoML-enabled. Read `references/skill_info.yaml` and resolve an explicit `automl_policy` or user request before training. Default to `automl_policy: on`; requests such as "disable AutoML", "no HPO", or "plain training" mean `off` for that run. When it is on and the train schema and template are packaged, route training through `tao-skill-bank:tao-run-automl`. Use direct training only when the policy is off or those files are missing, and report the missing-file limitation. Non-train actions remain in this skill.
+Training is AutoML-enabled. Read `references/skill_info.yaml` and resolve an explicit `automl_policy` or user request before training. Default to `automl_policy: on`; requests such as "disable AutoML", "no HPO", or "plain training" mean `off` for that run. When it is on and the train schema and template are packaged, route training through `nvidia-tao-toolkit:tao-run-automl`. Use direct training only when the policy is off or those files are missing, and report the missing-file limitation. Non-train actions remain in this skill.
 
 Treat `train_loss` as an optimization signal; use downstream evaluation when selecting a checkpoint for deployment.
 

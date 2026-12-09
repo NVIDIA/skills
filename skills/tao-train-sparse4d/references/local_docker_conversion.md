@@ -3,7 +3,7 @@
 Set `TAO_SKILL_BANK_PATH` to the installed bank root. For local-docker runs, keep Sparse4D conversion rooted at `/data/aicity_root` and train/eval data roots at the converted split folder, for example `/data/aicity_root/train`. Mount the same host directory at `/data/aicity_root` for dataset_convert, train, evaluate, and inference; the converter extracts RGB frames there and writes those absolute frame paths into the pickle files. The annotations converter writes absolute RGB paths under the conversion root and relative depth paths under the split, so both mounts must stay stable across conversion and training. For a legacy labeled conversion with directory-valued `depth_map_path` tuples, inspect the trusted PKLs and use the helper below only if the files actually live under `depth_maps/`. Already-correct `.h5` paths are left unchanged. Current annotation-free conversion has no depth paths. Run a dry check first, then omit `--dry-run` to apply the verified changes:
 
 ```bash
-python3 "${TAO_SKILL_BANK_PATH}/skills/models/tao-train-sparse4d/scripts/normalize_depth_paths.py" \
+python3 "${TAO_SKILL_BANK_PATH}/skills/tao-train-sparse4d/scripts/normalize_depth_paths.py" \
   --dry-run \
   --data-root /path/to/aicity_root/train \
   "/path/to/results/${dataset_convert_job_id}/results_dir/train"
