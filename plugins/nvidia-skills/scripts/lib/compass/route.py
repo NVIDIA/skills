@@ -34,7 +34,7 @@ and ``background_call``; ``timeout`` for ``over_budget``; ``failed`` for an exce
 Public API:
     RouteResult(context_text, pick_record, reason, latency_ms)
     route(prompt, cwd, session_id, *, agent="claude-code", data_dir=None, now=None,
-          index_path=INDEX_PATH, config=None, gate_config=None) -> RouteResult
+          index_path=INDEX_PATH, config=None, gate_config=None, live_shortlist=False) -> RouteResult
     gate(prompt, min_tokens) -> str | None        the gate reason, or None when the prompt passes.
     load_config(path=CONFIG_PATH) -> dict
     CONFIG_PATH, CORPUS_PATH, INDEX_PATH, LEVEL
@@ -153,7 +153,7 @@ def gate(prompt, min_tokens: int):
 class _Call:
     """State of one route() call: timing, paths and the two records every exit writes."""
 
-    def __init__(self, prompt, cwd, session_id, agent, root, now, cfg):
+    def __init__(self, prompt, cwd, session_id, agent, root, now, cfg, logging):
         self.prompt = prompt
         self.cwd = cwd
         self.session_id = str(session_id)
@@ -164,7 +164,7 @@ class _Call:
         self.budget_start = self.start
         self.cfg = cfg
         self.router_version = cfg.get("router_version", _UNKNOWN_VERSION) if cfg else _UNKNOWN_VERSION
-        self.session = session.Session(session_id, root=root)
+        self.session = session.Session(session_id, root=root) if root is not None else None
         self.turn = None
         self.catalog_digest = None
         self.candidates = []
@@ -173,7 +173,7 @@ class _Call:
         self.degraded = []
         self.gate_fields = {}
         self.note_fields = {}
-        self.logging = stage_log.enabled(data_dir=root, agent=agent)
+        self.logging = root is not None and logging
 
     def elapsed_ms(self) -> int:
         return max(0, int((self.now() - self.start) * 1000))
@@ -183,6 +183,8 @@ class _Call:
         return max(0, int((self.now() - self.budget_start) * 1000)) > float(self.cfg["budget_ms"])
 
     def _log(self, stage, outcome, **fields):
+        if not self.logging:
+            return
         base = {"level": LEVEL, "router_version": self.router_version, "latency_ms": self.elapsed_ms(),
                 "process_ms": process_elapsed_ms()}
         if self.turn is not None:
@@ -219,39 +221,38 @@ class _Call:
         self._log("abstained", outcome, **fields)
         return RouteResult(None, None, reason, self.elapsed_ms())
 
-def _data_root(data_dir, agent=None) -> Path:
-    root = stage_log.resolve_data_dir(data_dir, agent=agent)
-    return root if root is not None else hookio.data_dir(agent=agent)
-
 
 def route(prompt, cwd, session_id, *, agent="claude-code", data_dir=None, now=None,
-          index_path=INDEX_PATH, config=None, gate_config=None) -> RouteResult:
+          index_path=INDEX_PATH, config=None, gate_config=None, live_shortlist=False) -> RouteResult:
     """Decide whether ``prompt`` gets the Skill Finder note and record the decision. Never raises.
 
     ``cwd`` is the agent workspace, read only for the ``[installed]`` mark. ``now`` is a monotonic clock in seconds
     (default ``time.monotonic``), injectable for tests. ``index_path``, ``config`` and ``gate_config`` default to
-    the plugin's own files.
+    the plugin's own files. A live shortlist may skip the BM25-only diagnostic on an unlogged abstention.
     A ``hint_style`` that is not a note style (the removed ``pointer`` and ``inline``, or anything unknown) never
     installs: the call renders the default note and logs ``hint_style_unsupported:<style>``.
     """
     now = now or time.monotonic
-    root = _data_root(data_dir, agent=agent)
+    path = stage_log.resolve_data_dir(data_dir, agent=agent) or hookio._data_path(agent)
+    enabled = hookio.option("per_prompt_pick", True, data_dir=path, agent=agent)
+    logging = stage_log.enabled(data_dir=path, agent=agent)
+    root = hookio.private_data_dir(path)
     try:
         cfg = config if config is not None else load_config()
     except (OSError, ValueError, KeyError, TypeError):
         cfg = None
-    call = _Call(prompt, cwd, session_id, agent, root, now, cfg or {"budget_ms": 1000})
+    call = _Call(prompt, cwd, session_id, agent, root, now, cfg or {"budget_ms": 1000}, logging)
     if cfg is None:
         call.degraded.append("router_config_unreadable")
         return call.abstain("config_error")
     try:
-        style = directive.effective_style(cfg, data_dir=root, agent=agent)
+        style = directive.effective_style(cfg, data_dir=path, agent=agent)
         if style not in directive.STYLES:
             call.degraded.append("hint_style_unsupported:" + str(style)[:40])
             style = directive.SHORTLIST_TOP3
         if style != cfg.get("hint_style"):
             call.cfg = cfg = dict(cfg, hint_style=style)  # userConfig option, alias normalised, or legacy replaced
-        return _route_v1(call, index_path, gate_config)
+        return _route_v1(call, index_path, gate_config, enabled, live_shortlist and not logging)
     except Exception as exc:  # noqa: BLE001 - a hook never fails the prompt
         call.degraded.append(type(exc).__name__)
         return call.abstain("exception")
@@ -267,7 +268,7 @@ def is_background_prompt(prompt) -> bool:
     return isinstance(prompt, str) and prompt.lstrip().lower().startswith(BACKGROUND_PREFIXES)
 
 
-def _route_v1(call: _Call, index_path, gate_config) -> RouteResult:
+def _route_v1(call: _Call, index_path, gate_config, enabled, live_shortlist) -> RouteResult:
     """Compass v1: the relevance gate decides whether to fire; the note recommends and never installs.
 
     Steps: ``disabled``, ``background_call`` (task notifications), ``gate_skip``, the gate
@@ -278,9 +279,13 @@ def _route_v1(call: _Call, index_path, gate_config) -> RouteResult:
     """
     cfg = call.cfg
     style = cfg["hint_style"]
-    call.turn = call.session.next_turn() if call.logging else None   # a turn index is kept only for the log
+    if call.logging:
+        try:
+            call.turn = call.session.next_turn()
+        except OSError:
+            call.logging = False
     call.budget_start = call.now()  # measure routing compute, not state.json fsync latency
-    if not hookio.option("per_prompt_pick", True, data_dir=call.root, agent=call.agent):
+    if not enabled:
         return call.abstain("disabled")
     if is_background_prompt(call.prompt):
         return call.abstain("background_call")
@@ -293,7 +298,7 @@ def _route_v1(call: _Call, index_path, gate_config) -> RouteResult:
         call.degraded.append("gate_config_unreadable")
         return call.abstain("config_error")
     res = relevance_gate.decide(call.prompt, gcfg, data_dir=call.root, index_path=index_path,
-                                need_v2_skills=True, now=call.now)
+                                need_v2_skills=True, shortlist_only=live_shortlist, now=call.now)
     call.degraded.extend(res.degraded)
     call.candidates = list(res.v2_skills)
     scores = {
@@ -322,7 +327,8 @@ def _route_v1(call: _Call, index_path, gate_config) -> RouteResult:
         return call.abstain("over_budget")
     record = _v1_pick(call, note.listed, res.signals)
     try:
-        call.session.record_suggested(note.listed)
+        if call.session is not None:
+            call.session.record_suggested(note.listed)
         if call.logging:
             call.session.write_pick(record)
     except (OSError, TypeError, ValueError):

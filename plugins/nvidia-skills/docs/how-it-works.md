@@ -77,7 +77,7 @@ Hermes scans the skill, asks you to confirm, and installs the catalog's current 
 | Hermes | `pre_llm_call` | `context`, added to the user message for that call | no context |
 
 Cursor's `beforeSubmitPrompt` output cannot carry context, which is why the note waits for the first tool result.
-A Cursor turn with no tool call shows no note, and Cursor CLI builds that do not run plugin `beforeSubmitPrompt` hooks show none either.
+Delivery requires a generation ID and a private, writable queue. A Cursor turn with no tool call shows no note, and Cursor CLI builds that do not run plugin `beforeSubmitPrompt` hooks show none either.
 
 ## Hooks
 
@@ -85,20 +85,13 @@ Each hook starts Python with `-B "<plugin root>/scripts/launch.py" --host <id> -
 
 | Claude Code and Codex event | Cursor event | Hermes hook | Entry | What it does | Timeout |
 |---|---|---|---|---|---|
-| `SessionStart` (`startup\|clear\|resume\|compact`) | `sessionStart` | `on_session_start` | `session_start` | Runs `nvidia-smi` once per new session, locally, with a 2 s limit and no network request, even when the guard is off, and stores the result for the optional guard | 5 s |
+| `SessionStart` (`startup\|clear\|resume\|compact`) | `sessionStart` | `on_session_start` | `session_start` | Sweeps expired session data. Claude Code also reloads skills at startup and clear | 5 s |
 | `UserPromptSubmit` | `beforeSubmitPrompt` | `pre_llm_call` | `prompt` | Routes the prompt and returns the note or `{}` | 5 s |
-| `PreToolUse` (`Bash\|Write\|Edit`) | `preToolUse` (`Shell\|Bash\|Write\|Edit\|StrReplace`) | `pre_tool_call` | `guard` | Optional GPU guard; `off` by default, so it returns `{}` | 3 s |
 | none | `postToolUse`, `postToolUseFailure` | none | `post_tool` | Cursor only: delivers the queued note | 10 s |
 
 The files are [`hooks/hooks.json`](../hooks/hooks.json) (Claude Code), [`hooks/codex-hooks.json`](../hooks/codex-hooks.json), [`hooks/cursor-hooks.json`](../hooks/cursor-hooks.json) and [`hermes/plugin.yaml`](../hermes/plugin.yaml).
 Cursor also gets two commands from [`cursor/commands/`](../cursor/commands/): `/compass-last` shows the most recent decision and `/compass-config` shows or changes options.
-Claude Code and Codex register three hooks and no `PostToolUse` hook; Hermes registers `on_session_start`, `pre_llm_call` and `pre_tool_call`.
-On Claude Code, Codex and Cursor, no `PreToolUse` hook matches file reads.
-Cursor's `postToolUse` and `postToolUseFailure` hooks run after every tool call, only to deliver the queued note, and Hermes's `pre_tool_call` runs before every tool call for the optional guard.
-No hook returns `permissionDecision: "allow"`, so the host's own permission rules decide every tool call.
-
-Each hook starts one short Python process.
-On an Apple M4 Pro Mac with Python 3.12 on Nov 25, 2026, the median of 10 runs of `launch.py --host claude-code` was 132 ms for a matching prompt and 66 ms for a `PreToolUse` guard call with the guard off.
+Each host retains its own tool permissions. Skill Finder registers no pre-tool callback in 2.0.2. Cursor's two post-tool hooks consume the queued note on the first result for that turn.
 
 ## Options
 
@@ -106,21 +99,19 @@ On an Apple M4 Pro Mac with Python 3.12 on Nov 25, 2026, the median of 10 runs o
 |---|---|---|
 | `per_prompt_pick` | `true` | `false` turns the note off while leaving the plugin installed |
 | `stage_log` | `false` | `true` writes the local decision log `stage-log.jsonl`; `COMPASS_STAGE_LOG=1` does the same |
-| `gpu_guard_mode` | `off` | `advise` adds a hint when a shell or edit call uses a CPU library that the top listed GPU skill replaces; `refuse` can deny a narrow set of such calls |
+| `gpu_guard_mode` | `off` | Saved for compatibility. The GPU guard is inactive in 2.0.2. |
 | `hint_style` | `config` | `config` uses `scripts/data/router-config.json` (`shortlist-top3`); `ask-finder` and `shortlist-top3` render the same note; `compass_ctl.py` refuses the unsupported styles `pointer` and `inline`, and a `router-config.json` that still names one gets the note and logs `hint_style_unsupported` |
 
 Each host sets the options in its own way.
 
 - **Claude Code** reads `CLAUDE_PLUGIN_OPTION_<KEY>` from the environment first, then `<plugin data>/config.json`.
-  Write `<plugin data>/config.json` with `python3 scripts/compass_ctl.py config set gpu_guard_mode=advise --data-dir "${CLAUDE_PLUGIN_DATA:?set CLAUDE_PLUGIN_DATA or pass the plugin data path}"`, or pass `CLAUDE_PLUGIN_OPTION_GPU_GUARD_MODE=advise` in the environment when starting Claude Code.
-- **Codex** reads `CLAUDE_PLUGIN_OPTION_<KEY>` from the environment Codex starts with, then `<plugin data>/config.json`, for example `CLAUDE_PLUGIN_OPTION_GPU_GUARD_MODE=advise codex`.
-- **Cursor** reads `CURSOR_PLUGIN_OPTION_<KEY>`, then `<plugin data>/config.json`; `python3 scripts/compass_ctl.py config set gpu_guard_mode=advise` writes that file.
-- **Hermes** reads only `$HERMES_HOME/plugin-data/nvidia-skills/config.json`, for example `{"gpu_guard_mode": "advise"}`.
-  Hermes drops the guard's advice, so on Hermes only `refuse` changes what the guard does.
+  Write `<plugin data>/config.json` with `python3 scripts/compass_ctl.py config set per_prompt_pick=false --data-dir "${CLAUDE_PLUGIN_DATA:?set CLAUDE_PLUGIN_DATA or pass the plugin data path}"`, or pass `CLAUDE_PLUGIN_OPTION_PER_PROMPT_PICK=false` in the environment when starting Claude Code.
+- **Codex** reads `CLAUDE_PLUGIN_OPTION_<KEY>` from the environment Codex starts with, then `<plugin data>/config.json`, for example `CLAUDE_PLUGIN_OPTION_PER_PROMPT_PICK=false codex`.
+- **Cursor** reads `CURSOR_PLUGIN_OPTION_<KEY>`, then `<plugin data>/config.json`; `python3 scripts/compass_ctl.py config set per_prompt_pick=false` writes that file.
+- **Hermes** reads only `$HERMES_HOME/plugin-data/nvidia-skills/config.json`, for example `{"per_prompt_pick": false}`.
 
 ## Files it keeps
 
-![What it touches on your machine: the hook reads the current prompt, the skill index shipped in the plugin and one local nvidia-smi check per session; it gives the agent a short note or nothing and writes only its own data folder.](figures/skill-finder-boundary.png)
 
 The data folder holds `config.json`, session state and, if enabled, `stage-log.jsonl`.
 The Claude Code and Codex paths below are for the `nvidia-official` marketplace, with plugin id `nvidia-skills`.
@@ -136,17 +127,9 @@ The Claude Code and Codex paths below are for the `nvidia-official` marketplace,
 When set in the Python hook's environment, `COMPASS_DATA_DIR` takes precedence over the adapter paths above.
 `compass_ctl.py` defaults to the Cursor data folder; pass `--data-dir` when reading or writing settings for another host.
 
-- `sessions/<session id>/` holds the session's GPU probe result and `suggested.json`, the names of the skills each note listed (at most 50, oldest dropped first), which the optional guard reads.
-  Skill Finder keeps only the names of the skills it suggested in the current session, for the optional GPU guard; it never stores the prompt or a digest of it.
-  At each session start the plugin removes the folder of any session in which nothing changed for 24 hours; no host's hooks file registers a session-end event in this release.
-  Hermes fires session start only on the first turn of a new session, so there the sweep runs at the next new session.
-  A session left idle for more than 24 hours loses its suggested names and GPU probe when another session starts, so the GPU guard treats its next prompt as a fresh session.
-  Full pick records (`pick.json`, `picks.jsonl`) exist only while the stage log is on; while it is off, session start deletes them from every remaining session folder.
-- `sessions/<session id>/state.json` holds small per-session counters and flags: the next turn number, which libraries the guard already advised on or refused and how often, Cursor turns already handled, a Cursor note or guard advice waiting for its tool result (removed once delivered), and a count of prompts that ran over the time budget.
-  It holds no prompt text.
-- The hooks hold a file lock on `sessions/<session id>/.session.lock` while updating that session's files. Concurrent hooks in one session take turns writing.
-- `sessions/<session id>/gpu-probe.json` holds the result of the one `nvidia-smi` run at session start.
-  The probe runs at every new session start even when the GPU guard is off; it runs locally and makes no network request.
+- `sessions/<session id>/suggested.json` records up to 50 suggested skill names. Session start removes expired session folders after 24 hours of inactivity. With stage logging off, it also removes old full pick records.
+- `sessions/<session id>/state.json` holds session counters and, on Cursor, the note queued for the matching tool result. Session writes are serialized with `.session.lock`.
+- Before using stored settings or session files, the hooks check that the data folder is safe. Claude Code, Codex, and Hermes can return a shortlist using the bundled indexes when that check fails. Trusted environment opt-outs still apply. Cursor requires a writable queue to deliver its note.
 - No keyword index is kept here: the gate reads the prebuilt `scripts/data/gate-index.json.gz` from the plugin folder.
   An `index-<catalog digest>.json` left by an earlier version holds only catalog text and is not read; you can delete it.
 - `config.json` holds options saved through `compass_ctl.py`.

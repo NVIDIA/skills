@@ -1,5 +1,7 @@
 # nvidia-skills Plugin
 
+This card records version 2.0.0. The [changelog](CHANGELOG.md) and [install guide](docs/install.md) describe the hooks in 2.0.2.
+
 ## Description:
 NVIDIA Skills recommends relevant NVIDIA skills through local prompt matching and live catalog discovery, with optional GPU-library guidance and human-confirmed skill installation.
 
@@ -175,7 +177,7 @@ Two with-plugin attempts had runtime errors; one additional attempt completed ex
 **Version:** 2.0.0
 **Signing Identifier:** Not recorded for this generated card.
 **Content Digest:** N/A
-**Signature / Provenance:** Whole-plugin signature file: [plugin.oms.sig](./plugin.oms.sig).
+**Signature / Provenance:** See the signature in the corresponding released package.
 
 ## Reference(s):
 - [Plugin](./)

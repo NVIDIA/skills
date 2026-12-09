@@ -6,14 +6,16 @@
 import base64
 import json
 import os
+import runpy
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
-from fnmatch import fnmatchcase
 from pathlib import Path
+from unittest.mock import patch
 
 
 PLUGIN = Path(__file__).resolve().parents[3] / "plugins" / "nvidia-skills"
@@ -22,13 +24,12 @@ EVENTS = {
     "SessionStart": {"source": "startup"},
     "UserPromptSubmit": {
         "prompt": "Speed up my pandas groupby and merge on a 20 GB parquet dataset using the GPU with cuDF"},
-    "PreToolUse": {"tool_name": "Write", "tool_input": {"file_path": "etl.py", "content": "import pandas as pd"}},
 }
 
 
 class ClaudeHooksTest(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(prefix="Skill Finder hooks ")
+        temp = tempfile.TemporaryDirectory(prefix="Skill Finder hooks ", dir=Path.home() if os.name == "nt" else None)
         self.addCleanup(temp.cleanup)
         self.work = Path(temp.name)
         self.bin = self.work / "bin"
@@ -53,19 +54,17 @@ class ClaudeHooksTest(unittest.TestCase):
         self.assertEqual(len(commands), 1, event)
         hook = commands[0]
         self.assertEqual(hook["type"], "command")
-        if event == "PreToolUse":
-            self.assertEqual(hook.get("onFailure"), "continue")
         return hook
 
     def invoke_hook(self, event):
         hook = self.registered_hook(event)
         payload = dict(EVENTS[event], hook_event_name=event, session_id="hook-test", cwd=str(self.work))
         if os.name == "nt":
-            # Claude rewrites plugin placeholders and runs native PowerShell with a process-scoped Bypass.
+            # Claude rewrites plugin placeholders before invoking native PowerShell.
             shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
             command = hook["command"].replace("${CLAUDE_PLUGIN_ROOT}", "${env:CLAUDE_PLUGIN_ROOT}")
             encoded = base64.b64encode(command.encode("utf-16-le")).decode("ascii")
-            argv = [str(shell), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded]
+            argv = [str(shell), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Restricted", "-EncodedCommand", encoded]
         else:
             argv = ["/bin/sh", "-c", hook["command"]]
         return subprocess.run(argv, input=json.dumps(payload).encode(), capture_output=True,
@@ -100,7 +99,7 @@ class ClaudeHooksTest(unittest.TestCase):
         return self.plugin / path
 
     def test_manifest_uses_literal_plugin_paths_and_lf_scripts(self):
-        scripts = set(self.plugin.glob("scripts/claude-hook.*"))
+        scripts = set(self.plugin.glob("scripts/*.cmd"))
         hooks = (hook for groups in self.hooks.values() for group in groups for hook in group["hooks"])
         for hook in hooks:
             scripts.add(self.registered_script(hook))
@@ -108,16 +107,11 @@ class ClaudeHooksTest(unittest.TestCase):
                 self.assertRegex(argument, r"^(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?[\w./-]+\Z")
         for path in scripts:
             self.assertNotIn(b"\r\n", path.read_bytes(), path.name)
-            attributes = path.parent / ".gitattributes"
-            if attributes.is_file():
-                for line in attributes.read_text(encoding="utf-8").splitlines():
-                    fields = line.split()
-                    if fields and fnmatchcase(path.name, fields[0]):
-                        self.assertNotIn("eol=crlf", fields[1:], path.name)
+            self.assertIn("*.cmd text eol=lf", (path.parent / ".gitattributes").read_text().splitlines())
 
-    def test_missing_registered_script_keeps_guard_nonblocking(self):
-        self.registered_script(self.registered_hook("PreToolUse")).unlink()
-        run = self.invoke_hook("PreToolUse")
+    def test_missing_registered_script_keeps_prompt_nonblocking(self):
+        self.registered_script(self.registered_hook("UserPromptSubmit")).unlink()
+        run = self.invoke_hook("UserPromptSubmit")
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn(run.stdout.strip(), (b"", b"{}"))
 
@@ -126,26 +120,29 @@ class ClaudeHooksTest(unittest.TestCase):
         self.assertEqual(self.run_hook("SessionStart"), {
             "hookSpecificOutput": {"hookEventName": "SessionStart", "reloadSkills": True}})
         session = self.data / "sessions/hook-test"
-        probe_path = session / "gpu-probe.json"
-        probe = json.loads(probe_path.read_text(encoding="utf-8"))
-        self.assertIn(probe["status"], ("present", "absent", "unknown"))
+        self.assertFalse((session / "gpu-probe.json").exists())
         prompt = self.run_hook("UserPromptSubmit")["hookSpecificOutput"]
         self.assertEqual(prompt["hookEventName"], "UserPromptSubmit")
         self.assertIn("\n1. " + CUDF + ":", prompt["additionalContext"])
         self.assertEqual(json.loads((session / "suggested.json").read_text(encoding="utf-8"))["notes"][0][0], CUDF)
-        guard = self.run_hook("PreToolUse")["hookSpecificOutput"]
-        self.assertEqual(guard["hookEventName"], "PreToolUse")
-        self.assertIn("cudf.pandas", guard["additionalContext"])
 
-        # The same Write must still receive a structured denial when all guard conditions hold.
-        probe.update(status="present", present=True, gpu={"name": "test GPU"}, summary="local GPU: test GPU")
-        probe_path.write_text(json.dumps(probe), encoding="utf-8")
-        self.env["CLAUDE_PLUGIN_OPTION_GPU_GUARD_MODE"] = "refuse"
-        guard = self.run_hook("PreToolUse")["hookSpecificOutput"]
-        self.assertEqual(guard["permissionDecision"], "deny")
-        self.assertIn("cudf.pandas", guard["permissionDecisionReason"])
+    def test_no_registered_hook_intercepts_edits(self):
+        for name in ("hooks", "codex-hooks", "cursor-hooks"):
+            hooks = json.loads((self.plugin / "hooks" / (name + ".json")).read_text(encoding="utf-8"))["hooks"]
+            self.assertNotIn("pretooluse", {event.lower() for event in hooks}, name)
 
-    def test_launcher_failures_allow_the_tool(self):
+    @unittest.skipIf(os.name == "nt", "native launcher process tracing runs in Windows release validation")
+    def test_matching_prompt_starts_python_once(self):
+        marker = self.work / "python invocations"
+        shim = self.bin / "python3"
+        shim.write_text("#!/bin/sh\nprintf 'start\\n' >> " + shlex.quote(str(marker))
+                        + "\nexec " + shlex.quote(sys.executable) + ' "$@"\n', encoding="utf-8")
+        shim.chmod(0o700)
+        prompt = self.run_hook("UserPromptSubmit")["hookSpecificOutput"]
+        self.assertIn(CUDF, prompt["additionalContext"])
+        self.assertEqual(marker.read_text().splitlines(), ["start"])
+
+    def test_launcher_failures_return_one_neutral_response(self):
         self.install_interpreter()
         denial = json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                                     "permissionDecisionReason": "synthetic denial"}})
@@ -161,13 +158,27 @@ class ClaudeHooksTest(unittest.TestCase):
                     self.launch.unlink()
                 else:
                     self.launch.write_text(script, encoding="utf-8")
-                self.assertEqual(self.run_hook("PreToolUse"), {})
+                self.assertEqual(self.run_hook("UserPromptSubmit"), {})
 
-    def test_unreadable_launcher_allows_the_tool(self):
+    def test_missing_dispatcher_and_bootstrap_return_one_neutral_response(self):
+        self.install_interpreter()
+        for name in ("run_hook.py", "run-hook.cmd"):
+            with self.subTest(name=name):
+                (self.launch.parent / name).unlink()
+                self.assertEqual(self.run_hook("UserPromptSubmit"), {})
+
+    def test_unsupported_python_returns_before_reading_the_event(self):
+        run = runpy.run_path(str(self.launch))["run"]
+        with patch.object(sys, "version_info", (3, 8)), patch("json.load") as read_event:
+            # The engine requires Python 3.9. Stop before reading the host's stdin or importing it.
+            self.assertEqual(run(["launch.py", "--host", "claude-code", "--schema", "1", "prompt"], None), {})
+            read_event.assert_not_called()
+
+    def test_unreadable_launcher_returns_one_neutral_response(self):
         self.install_interpreter()
         if os.name == "nt":
             icacls = str(Path(os.environ["SystemRoot"]) / "System32/icacls.exe")
-            subprocess.run([icacls, str(self.launch), "/deny", "*S-1-1-0:R"], capture_output=True, check=True)
+            subprocess.run([icacls, str(self.launch), "/deny", "*S-1-1-0:(RD)"], capture_output=True, check=True)
             self.addCleanup(subprocess.run, [icacls, str(self.launch), "/remove:d", "*S-1-1-0"],
                             capture_output=True, check=True)
         else:
@@ -177,7 +188,7 @@ class ClaudeHooksTest(unittest.TestCase):
                 self.skipTest("this account can read mode-000 files")
         with self.assertRaises(PermissionError):
             self.launch.read_bytes()
-        self.assertEqual(self.run_hook("PreToolUse"), {})
+        self.assertEqual(self.run_hook("UserPromptSubmit"), {})
 
     def test_no_interpreter_returns_empty_responses(self):
         for event in EVENTS:

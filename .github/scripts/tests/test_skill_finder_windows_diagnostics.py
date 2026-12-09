@@ -97,7 +97,7 @@ class DiagnosticCliTest(unittest.TestCase):
                     self.assert_refusal(route["detail"])
         self.assertEqual(set(self.root.rglob("*")), self.before)
 
-    def test_registered_hermes_callback_uses_private_state_and_refuses_shared_state(self):
+    def test_registered_hermes_callback_ranks_with_private_and_refused_state(self):
         private = self.work / "Hermes"
         shutil.copytree(self.hermes, private)
         self.addCleanup(os.chdir, os.getcwd())
@@ -114,16 +114,16 @@ class DiagnosticCliTest(unittest.TestCase):
                         env[name] = str(self.work)
                 callbacks = {}
                 with patch.dict(sys.modules, {spec.name: plugin}), patch.dict(os.environ, env, clear=True), \
-                        patch.object(sys, "dont_write_bytecode", True):
+                        patch.object(tempfile, "tempdir", None), patch.object(sys, "dont_write_bytecode", True):
                     spec.loader.exec_module(plugin)
                     plugin.register(SimpleNamespace(register_hook=callbacks.__setitem__))
                     result = callbacks["pre_llm_call"](session_id="diagnostic-proof", turn_id="one", user_message=PROMPT)
+                self.assertEqual(set(callbacks), {"on_session_start", "pre_llm_call"})
+                self.assertIn(CUDF, (result or {}).get("context", ""))
                 data = home / "plugin-data/nvidia-skills"
                 if home == private:
-                    self.assertIn(CUDF, (result or {}).get("context", ""))
                     self.assertTrue((data / "sessions/diagnostic-proof/suggested.json").is_file())
                 else:
-                    self.assertIsNone(result)
                     self.assertFalse(data.exists())
 
 

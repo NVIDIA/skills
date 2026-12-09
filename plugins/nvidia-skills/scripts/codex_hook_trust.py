@@ -28,10 +28,11 @@ Standard library only.
 import argparse
 import json
 import os
-import select
+import queue
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -42,6 +43,19 @@ def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
     """Start `codex app-server`, initialize, send one request and return its result (raises on error)."""
     proc = subprocess.Popen([codex, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, text=True, cwd=cwd, env=env)
+    responses = queue.Queue()
+
+    def read_responses():
+        try:
+            for line in proc.stdout:
+                responses.put(line)
+        finally:
+            responses.put(None)
+
+    # Windows select() accepts sockets only. A reader thread also drains already-buffered
+    # JSON lines on POSIX, including notifications followed immediately by our response.
+    reader = threading.Thread(target=read_responses, daemon=True)
+    reader.start()
     try:
         def send(obj):
             proc.stdin.write(json.dumps(obj) + "\n")
@@ -49,19 +63,15 @@ def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
 
         def recv(rid):
             end = time.monotonic() + timeout
-            buf = ""
-            while time.monotonic() < end:
-                ready, _, _ = select.select([proc.stdout], [], [], 0.5)
-                if not ready:
-                    if proc.poll() is not None:
-                        break
-                    continue
-                line = proc.stdout.readline()
-                if not line:
-                    break
-                buf = line.strip()
+            while True:
                 try:
-                    msg = json.loads(buf)
+                    line = responses.get(timeout=max(0, end - time.monotonic()))
+                except queue.Empty:
+                    break
+                if line is None or time.monotonic() > end:
+                    break
+                try:
+                    msg = json.loads(line)
                 except ValueError:
                     continue
                 if msg.get("id") == rid:
@@ -82,6 +92,10 @@ def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait()
+        reader.join(timeout=1)
+        proc.stdin.close()
+        proc.stdout.close()
 
 
 def list_hooks(codex, cwd, plugin=None, env=None):

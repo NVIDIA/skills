@@ -51,7 +51,7 @@ It writes state to the plugin's data folder.
   When no skill clears the match floor there is no note.
 - **Never installs or grants tool permission.** The plugin hooks never install, copy or download a skill and never grant tool permission.
   Only two optional commands persist Codex hook trust in `config.toml`, and only when the user runs them: `scripts/codex_hook_trust.py apply` and `scripts/doctor.py --fix`, which uses the same code.
-- **Guard off by default.** The optional GPU guard is `off` unless the user sets `gpu_guard_mode` in `<plugin data>/config.json` (via `scripts/compass_ctl.py`) or through `CLAUDE_PLUGIN_OPTION_GPU_GUARD_MODE` or `CURSOR_PLUGIN_OPTION_GPU_GUARD_MODE`; `refuse`, which can deny a narrow set of tool calls, is an opt-in.
+- **Tool permissions.** All four hosts control their own file edits and shell commands. Skill Finder has no registered pre-tool callbacks in 2.0.2.
 - **Validation material ships with the plugin.** The plugin's own evaluation suite (`evals/`) and the bundled upstream Finder skill's evaluation suite and report (`skills/nvidia-skill-finder/evals/`, `skills/nvidia-skill-finder/BENCHMARK.md`) ship so that users can validate and verify the plugin; no hook reads them.
   The `evals/` folders of the catalog skills are never bundled, downloaded or suggested.
 - **Excluded skills.** Catalog skills whose license is not Apache-2.0 or CC-BY-4.0 are left out when the plugin is built, so no plugin file holds or names them.
@@ -60,14 +60,13 @@ It writes state to the plugin's data folder.
 ### Data kept on the machine
 
 - The hooks keep their state in the host's plugin data folder and make no network requests.
-- At every new session start, the session-start hook runs the local `nvidia-smi` GPU probe once, with a 2 s limit, even when the GPU guard is off.
-  The probe runs only on the local machine, makes no network request, and stores its result in the session's folder for the optional guard.
+- Session start sweeps expired state. It does not invoke a GPU probe.
 - Options saved with `scripts/compass_ctl.py` live in `<plugin data>/config.json`; `.claude-plugin/plugin.json` carries no `userConfig` block, and `CLAUDE_PLUGIN_OPTION_*` and `CURSOR_PLUGIN_OPTION_*` environment variables override `config.json`.
 - The local stage log is off by default; when the user turns it on (`COMPASS_STAGE_LOG=1` or the `stage_log` option), it stores each prompt only as a keyed HMAC-SHA256 digest, never the text.
-- With the stage log off, the only prompt-derived data stored are the names of the skills Skill Finder suggested in the current session, for the optional GPU guard.
+- With the stage log off, the only prompt-derived data stored are the names of the skills Skill Finder suggested in the current session.
   A session's folder is removed at a later session start once nothing in it changed for 24 hours.
   Hermes fires session start only on the first turn of a new session, so there the sweep runs at the next new session.
-- Other session files hold counters and flags, a file lock, and the GPU probe result. [Files it keeps](docs/how-it-works.md#files-it-keeps).
+- Other session files hold counters, a file lock and pending Cursor turn notes. [Files it keeps](docs/how-it-works.md#files-it-keeps).
 - On macOS and Linux, the stage log and its key file `digest.key` are created with mode 0600 and the data folder with mode 0700.
   A data folder the user owns is tightened to 0700 whenever the group or others have any access to it.
   A data folder that another user owns is refused if the group or others can write to it.
@@ -83,7 +82,7 @@ The following scenarios represent the primary security concerns for this project
 3. **Prompt disclosure on a shared machine:** the prompt is never stored, the optional decision log keeps only a keyed digest, and the hooks check access to their data folder and refuse links.
 4. **Malformed hook payload:** a bad or oversized payload makes the launcher print `{}` and exit 0, so a fault never blocks a prompt or a tool call.
 5. **Session id used as a folder name:** ids are mapped to a safe character set and hashed when changed, so they cannot point outside the data folder.
-6. **Helper scripts:** `scripts/codex_hook_trust.py` and `scripts/doctor.py --fix` rewrite the user's Codex `config.toml` only when the user runs them; `nvidia-smi` is run with a 2 second limit and no shell.
+6. **Helper scripts:** `scripts/codex_hook_trust.py` and `scripts/doctor.py --fix` rewrite the user's Codex `config.toml` only when the user runs them.
 
 ### Critical Security Assumptions
 

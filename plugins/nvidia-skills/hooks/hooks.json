@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.ps1\"); exit 0",
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-session-start.cmd\"); exit 0",
             "timeout": 5
           }
         ]
@@ -17,21 +17,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.ps1\"); exit 0",
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-prompt.cmd\"); exit 0",
             "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-hook.ps1\"); exit 0",
-            "onFailure": "continue",
-            "timeout": 3
           }
         ]
       }

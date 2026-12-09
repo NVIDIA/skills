@@ -29,7 +29,7 @@ def handle(event, adapter) -> list:
         return []
     cwd = event.cwd if event.cwd is not None else os.getcwd()
     session_id = event.session_id if event.session_id is not None else "unknown"
-    result = route.route(event.prompt, cwd, session_id, agent=adapter.id)
+    result = route.route(event.prompt, cwd, session_id, agent=adapter.id, live_shortlist=True)
     if not result.context_text:
         return []
     if queued:

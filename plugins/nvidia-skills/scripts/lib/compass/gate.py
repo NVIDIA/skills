@@ -251,7 +251,7 @@ def _bm25_signal(prompt, index_path):
 
 
 def decide(prompt, cfg, *, data_dir, plugin_root=PLUGIN_ROOT, index_path=INDEX_PATH,
-           need_v2_skills=False, full=False, now=time.monotonic) -> GateResult:
+           need_v2_skills=False, full=False, shortlist_only=False, now=time.monotonic) -> GateResult:
     """Run the gate on one prompt. Never raises.
 
     ``budget_ms`` bounds the v2 module call (an overrun abandons its daemon thread and degrades
@@ -289,9 +289,8 @@ def decide(prompt, cfg, *, data_dir, plugin_root=PLUGIN_ROOT, index_path=INDEX_P
         res.fire = True
         return res
 
-    if cfg["bm25"]["enabled"]:
-        # BM25 runs even after a v2 overrun: it is the recall backstop and takes milliseconds on the
-        # prebuilt index; the caller's own budget check (router-config budget_ms) bounds the total.
+    if cfg["bm25"]["enabled"] and (full or not shortlist_only or res.v2_skills):
+        # BM25 contributes a gate signal, never a shortlist ID. Offline and diagnostic calls keep it.
         score, bad = _bm25_signal(prompt, index_path)
         if bad:
             res.degraded.append(bad)

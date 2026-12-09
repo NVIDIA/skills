@@ -14,4 +14,3 @@ tags:
 provides_hooks:
   - on_session_start
   - pre_llm_call
-  - pre_tool_call
