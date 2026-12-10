@@ -13,9 +13,8 @@ metadata:
 
 # kermt-monitor
 
-Companion skill for any KERMT workflow that runs detached: the three pretrain
-skills (`kermt-continue-pretrain`, `kermt-pretrain-scratch`,
-`kermt-add-cmim-pretrain`) plus `kermt-finetune`. `kermt-infer` and
+Companion skill for detached `kermt-finetune` runs and existing detached KERMT
+runs launched outside this plugin. `kermt-infer` and
 `kermt-embed` run blocking by default and don't need this skill, but if a
 user launches them detached on purpose the monitor still works (the
 workflow-dispatch in step 4 handles unknown workflows by tailing the
@@ -32,7 +31,7 @@ None. This skill only reads disk + queries docker; no GPU compute.
 One of:
 
 - `<run-dir>` — a positional argument pointing at the directory containing
-  `run.json` (e.g. `runs/continue-pretrain_2026-05-17T10-23Z`). Preferred.
+  `run.json` (e.g. `runs/finetune_2026-05-17T10-23Z`). Preferred.
 - `--container <name-or-id>` — direct container reference; the skill still
   reads `run.json` from the run dir referenced inside the container's
   inspect output if available, but works degraded-mode without it.
@@ -158,19 +157,19 @@ launching skill record container name into run.json before exiting.
 ## Output (text mode, default)
 
 ```
-KERMT continue-pretrain · runs/continue-pretrain_2026-05-17T10-23Z
-  Container : kermt-continue-pretrain-…  (Up 1 hour, status: running)
+KERMT finetune · runs/finetune_2026-05-17T10-23Z
+  Container : kermt-finetune-…  (Up 1 hour, status: running)
   Image     : kermt:latest@sha256:…
   Repo      : 2fe00f9 (clean)
   Started   : 2026-05-17T10:23:14Z (1h 23m ago)
-  Workflow  : continue-pretrain, pretrain_mode=hybrid, world_size=2
+  Workflow  : finetune, metric=mae, world_size=2
 
   Latest log (last 50 lines from $LOG):
-    [Epoch 12/100] step 4523/9000 loss 0.832 lr 1.2e-4
-    [val] step 4100 val_loss 0.821 (new best)
+    [Fold 0] epoch 12/30 val_mae 0.187
+    [Fold 0] best val_mae 0.182 @ epoch 9
     ...
 
-  Progress: epoch 12/100, ~12% done. ETA ~6h.
+  Progress: fold 0, epoch 12/30, ~40% done. ETA ~2h.
   TensorBoard: tensorboard --logdir $RUN_DIR/logs/tb
   Replay command: $(jq -r .cmd_replay $RUN_DIR/run.json)
 ```

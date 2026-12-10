@@ -16,7 +16,6 @@ https://github.com/NVIDIA/skills/blob/63ffe3ca096483d630e3e524cd2b47bfcf0ddb66/p
 
 Apache-2.0 skill/documentation exceptions (including their SKILL.md files):
   - skills/codonfm-embed/
-  - skills/complexa-binder-design/
   - skills/cuequivariance/
   - skills/cuequivariance-jax/
   - skills/cuequivariance-torch/
@@ -25,51 +24,16 @@ Apache-2.0 skill/documentation exceptions (including their SKILL.md files):
   - skills/cupotential-install/
   - skills/cupotential-openmm/
   - skills/cupotential-validate/
-  - skills/kermt-add-cmim-pretrain/
-  - skills/kermt-continue-pretrain/
   - skills/kermt-embed/
   - skills/kermt-finetune/
   - skills/kermt-infer/
   - skills/kermt-monitor/
-  - skills/kermt-pretrain-scratch/
   - skills/kermt-setup/
   - skills/nvmolkit-usage/
-  - skills/protein-binder-design/
 
 The five skills/cupotential-*/ directories deliberately preserve the Apache-2.0
 license declared in their NVIDIA-authored source SKILL.md frontmatter and SPDX
 notices. Packaging does not replace those declarations with CC-BY-4.0.
-
-RETAINED NVIDIA LICENSE COPIES
-
-skills/complexa-binder-design/LICENSE and skills/protein-binder-design/LICENSE
-are retained full Apache-2.0 texts for these independently distributable skill
-bundles. Their retention is intentional. The root Apache text covers the plugin
-as a whole; these copies preserve the same license when a skill is copied alone.
-
-BUNDLED GOOGLE DEEPMIND SCIENCE-SKILLS
-
-Path: skills/complexa-binder-design/vendor/science-skills/
-Source: https://github.com/google-deepmind/science-skills
-Copyright 2026 Google LLC. Apache-2.0.
-Full license: skills/complexa-binder-design/vendor/science-skills/LICENSE.
-Imported file list and modifications: vendor/science-skills/VENDOR.md relative
-to skills/complexa-binder-design/. Original Google blocks remain in each script.
-NVIDIA's substantive standalone-HTTP changes in fetch_structure.py and
-uniprot_tools.py are attributed beneath the original copyright/license blocks.
-The upstream vendor LICENSE remains intact for redistribution obligations.
-
-BUNDLED PROTEINA-COMPLEXA SUPPORT RESOURCES
-
-Source: https://github.com/NVIDIA-BioNeMo/Proteina-Complexa/tree/6a4ec481bd0aec0b91511958f429c8486685ec44
-Copyright (c) 2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-Apache-2.0; full root text: LICENSE-APACHE-2.0.
-Paths: scripts/preflight.sh and scripts/write_manifest.py in each of
-skills/complexa-{setup,design,sweep,evaluate-pdbs}/, and reference/hardware.md
-in those four skills and skills/complexa-target/.
-The hardware reference copies retain this Apache-2.0 treatment as an explicit
-exception to the default documentation treatment. Per-skill UPSTREAM.md files
-record the original paths, source hashes and local changes for bundled use.
 
 CODONFM FROZEN EVALUATION SOURCE SNAPSHOTS
 
@@ -93,12 +57,6 @@ provenance. Existing scientific structure examples retain their supplied source
 attribution and applicable archive terms (wwPDB data policy:
 https://www.wwpdb.org/about/usage-policies).
 
-The ipSAE script is bundled under MIT at
-skills/complexa-binder-design/vendor/ipsae/ipsae.py.
-Source: https://github.com/DunbrackLab/IPSAE/tree/6174cf9e71cb1bd660cc805856a18c4871a6dec3
-Copyright (c) 2025 Lab of Dr. Roland Dunbrack.
-Full license: skills/complexa-binder-design/vendor/ipsae/LICENSE.
-Immutable source and digest: vendor/ipsae/VENDOR.md in that skill.
 Separately installed libraries, downloaded models, services and user-supplied
 materials retain their applicable terms.
 
@@ -107,8 +65,7 @@ EXCLUDED COMPONENTS
 The local Rosetta/RFD4 skill bundles and AtomWorks Studio, including its npm/Rust
 frontend and WebAssembly, are excluded from this release. Their BSD helper and
 frontend license obligations are not claimed to be satisfied by this notice;
-those files are outside the distributed payload. The independent NVIDIA NIM
-client skills/rfd4-proteina-nim/ remains included under the root treatment.
+those files are outside the distributed payload.
 
 CC-BY-4.0 ATTRIBUTION
 

@@ -12,7 +12,7 @@ mmCIF templates.
 - Homology/template-informed modeling when trustworthy mmCIF templates are
   available.
 - Fast comparison of selected AlphaFold2/OpenFold parameter sets.
-- Downstream handoff into ProteinMPNN, DiffDock, or visualization tools after
+- Downstream handoff into DiffDock or visualization tools after
   structure sanity checks.
 
 ## Not For
@@ -55,7 +55,6 @@ reason to inspect MSAs/templates and avoid overclaiming one structure.
 ## Useful Handoffs
 
 - MSA Search -> OpenFold2: generate A3M alignments for better monomer inputs.
-- OpenFold2 -> ProteinMPNN: design sequences for a validated monomer backbone.
 - OpenFold2 -> DiffDock: dock small molecules into a predicted monomer after
   checking the structure is plausible for the binding site.
 - OpenFold2 -> OpenFold3/Boltz2: switch when the scientific task involves

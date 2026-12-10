@@ -1,7 +1,7 @@
 {
   "name": "nvidia-bionemo",
-  "version": "0.2.8",
-  "description": "NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, generative chemistry, genomics, protein design, and workflow validation.",
+  "version": "0.2.8-lite",
+  "description": "27 NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, genomics, model fine-tuning and inference, simulation, and workflow validation.",
   "author": {
     "name": "NVIDIA BioNeMo",
     "url": "https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit"
@@ -15,9 +15,9 @@
     "drug-discovery",
     "protein-folding",
     "molecular-docking",
-    "generative-chemistry",
     "genomics",
-    "protein-design",
+    "model-fine-tuning",
+    "molecular-simulation",
     "cuda-x",
     "nim"
   ],
@@ -29,5 +29,8 @@
   "termsOfServiceUrl": "https://developer.nvidia.com/legal/terms",
   "skills": [
     "./skills/"
-  ]
+  ],
+  "classification": {
+    "industry": "health-life-sciences"
+  }
 }

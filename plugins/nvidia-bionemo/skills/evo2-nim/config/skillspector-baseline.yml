@@ -65,7 +65,7 @@ rules:
       NVIDIA's own hosted NIM endpoint (health.api.nvidia.com) — the skill's
       documented, intended, first-party inference call. This is the same
       disclosed transmission pattern rated MEDIUM-advisory (non-blocking) on
-      every sibling NIM skill (boltz2, msa-search, proteinmpnn, molmim,
-      openfold2/3); the HIGH severity is scanner nondeterminism under
+      other NIM skills (boltz2, msa-search, openfold2/3); the HIGH severity is
+      scanner nondeterminism under
       skillspector 2.9.6, not a new exfiltration risk. The skill documents the
       local Docker NIM path for sensitive or proprietary sequences.

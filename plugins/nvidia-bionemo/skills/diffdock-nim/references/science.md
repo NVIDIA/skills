@@ -30,7 +30,6 @@ free energies.
 
 ## Handoffs
 
-- GenMol can propose ligands before DiffDock pose generation.
 - OpenFold3 or Boltz2 can help model or validate receptor structures before
   docking, but experimentally determined receptor structures are preferred when
   available.
