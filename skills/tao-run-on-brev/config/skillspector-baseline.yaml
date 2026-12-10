@@ -13,3 +13,7 @@ rules:
   - id: "PE3"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented infrastructure path reference (e.g. ~/.docker/config.json, ~/.ssh keys) appearing in documentation or example config; the skill performs no credential access."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed: the scanner compares the description with one bundled file at a time, and most of what it names is documented in the skill. Accepted for this release and raised with the skill owner: the cancel and teardown step deletes an ephemeral instance, while the description says instance management is delegated."
+# Flat layout: this skill sits at skills/tao-run-on-brev/.

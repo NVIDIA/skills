@@ -12,9 +12,9 @@ description: >
   and LLM SFT / DPO / GRPO. Six-step workflow: inspect and qualify, hardware
   and NGC image, research, generate and smoke, train + eval + infer, push and
   emit rerun skill. Do not use for any Hugging Face model ID claimed by a
-  dedicated `skills/models/*` skill; the model skill and its declared execution
+  dedicated model skill; the model skill and its declared execution
   environment take precedence.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 tags:
   - finetuning
   - huggingface
@@ -27,7 +27,10 @@ metadata:
   version: "0.1.0"
 allowed-tools: Read Bash Write
 ---
-<!-- Copyright (c) 2026, NVIDIA CORPORATION. All rights reserved. Licensed under the Apache License, Version 2.0; see http://www.apache.org/licenses/LICENSE-2.0 -->
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: CC-BY-4.0 AND Apache-2.0
+-->
 
 # tao-finetune-huggingface-model
 
@@ -127,8 +130,8 @@ a GPU host — read them first.
 
 | Concern | Authoritative skill |
 |---|---|
-| GPU host runtime (driver 580, CUDA Toolkit 13.0, NVIDIA Container Toolkit 1.19.0) | [`tao-skill-bank:tao-setup-nvidia-gpu-host`](../../platform/tao-setup-nvidia-gpu-host/SKILL.md) |
-| `docker run` flags, NGC auth, mounts, env passthrough, local/remote Docker job preflight (daemon, GPU smoke) | [`tao-skill-bank:tao-run-on-docker`](../../platform/tao-run-on-docker/SKILL.md) |
+| GPU host runtime (driver 580, CUDA Toolkit 13.0, NVIDIA Container Toolkit 1.19.0) | [`nvidia-tao-toolkit:tao-setup-nvidia-gpu-host`](../tao-setup-nvidia-gpu-host/SKILL.md) |
+| `docker run` flags, NGC auth, mounts, env passthrough, local/remote Docker job preflight (daemon, GPU smoke) | [`nvidia-tao-toolkit:tao-run-on-docker`](../tao-run-on-docker/SKILL.md) |
 
 **Default platform:** `local-docker` — build a one-off image (`run-<short>:latest`)
 and run it on the local Docker daemon. Ask only when the user explicitly needs a
@@ -138,7 +141,7 @@ GPU-runtime and presence-only credential preflights (values never read), the
 canonical `docker run` flag set, discovery of the execution platforms from the
 installed platform skills (tao-run-on-docker / -slurm / -kubernetes / -brev, plus
 any external one; on a runtime that surfaces only the core router skills, read
-skills/platform/tao-run-on-*/SKILL.md frontmatter), and
+skills/tao-run-on-*/SKILL.md frontmatter), and
 the workflow-specific flags (`--entrypoint /bin/bash -lc`, `PYTORCH_CUDA_ALLOC_CONF`,
 `--name hft_train`) are in `references/workflow-intake-preflight.md`.
 

@@ -24,14 +24,13 @@ complexa-binder-design/
 │   ├── pdb_interface.py     # PDB co-complex interface hotspots (gold standard)
 │   ├── complexa_design.py   # thin `complexa design` driver (submit → discover → extract)
 │   ├── validate_binders.py  # independent Boltz2/OF3 scoring, ipSAE, apo↔holo RMSD, gating
-│   ├── fetch_ipsae.sh       # fetch the MIT ipSAE script into vendor/ipsae/
 │   ├── fetch_target_msa_colabfold.py
 │   └── pdb_to_boltz_template_cif.py
 ├── prompts/hotspot_paperclip.md  # literature-mining fallback prompt
 ├── assets/targets.json      # EXAMPLE upstream targets; use `complexa target add` for your own
 ├── vendor/
 │   ├── science-skills/      # vendored UniProt + AFDB tooling (Apache-2.0)
-│   └── ipsae/               # ipSAE lands here after fetch_ipsae.sh (not bundled)
+│   └── ipsae/               # bundled canonical ipSAE script + MIT license + provenance
 ├── NOTICE                   # third-party attribution
 └── LICENSE                  # Apache-2.0
 ```
@@ -47,8 +46,10 @@ vars — is in **[`references/setup.md`](references/setup.md)**. After setup, ru
 
 1. **Proteina-Complexa** — clone, build, and download weights:
    ```bash
-   git clone https://github.com/NVIDIA-Digital-Bio/Proteina-Complexa
-   cd Proteina-Complexa && ./env/build_uv_env.sh && source .venv/bin/activate
+   git clone --no-checkout https://github.com/NVIDIA-Digital-Bio/Proteina-Complexa
+   cd Proteina-Complexa
+   git checkout --detach abf53e953640d574ccfd687967513676f6ea7197  # release 1.0.0
+   ./env/build_uv_env.sh && source .venv/bin/activate
    complexa init && complexa download --complexa-all
    export COMPLEXA_REPO=$PWD
    ```
@@ -57,7 +58,7 @@ vars — is in **[`references/setup.md`](references/setup.md)**. After setup, ru
 2. **A validator NIM** — Boltz2 (default) or OpenFold3, hosted at
    [build.nvidia.com](https://build.nvidia.com) (`export NVIDIA_API_KEY=nvapi-...`)
    or self-hosted (`--endpoint local`).
-3. **ipSAE** — `bash scripts/fetch_ipsae.sh` (one-time; MIT, fetched not bundled).
+3. **ipSAE** — bundled at `vendor/ipsae/ipsae.py` with its MIT license; no download step.
 4. **Python** ≥ 3.10 with `numpy`, `biotite`, `pyyaml` (Stage-1 structure handling +
    target registration); `biotite` also enables Boltz2 templates. The optional
    **Paperclip** CLI enables the literature-mining hotspot fallback.

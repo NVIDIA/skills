@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 from __future__ import annotations
@@ -12,8 +12,8 @@ import unittest
 
 
 SKILL_ROOT = pathlib.Path(__file__).resolve().parents[1]
-SKILLS_ROOT = SKILL_ROOT.parents[1]
-MODEL_ROOT = SKILLS_ROOT / "models/tao-finetune-cosmos-reason"
+SKILLS_ROOT = SKILL_ROOT.parent
+MODEL_ROOT = SKILLS_ROOT / "tao-finetune-cosmos-reason"
 CONVERTER = MODEL_ROOT / "scripts/prepare_cosmos3_vlm_checkpoint.py"
 COSMOS_REASON = SKILL_ROOT / "references/cosmos-reason.md"
 PREFLIGHT = SKILL_ROOT / "references/preflight.md"

@@ -13,3 +13,4 @@ rules:
   - id: "PE3"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented infrastructure path reference (e.g. ~/.docker/config.json, ~/.ssh keys) appearing in documentation or example config; the skill performs no credential access."
+# Flat layout: this skill sits at skills/tao-setup/.

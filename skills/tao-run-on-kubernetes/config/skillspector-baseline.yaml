@@ -22,3 +22,13 @@ rules:
   - id: "PE5"
     path: "eval.config"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed: the scanner compares the description with one bundled file at a time, and most of what it names is documented in the skill. Accepted for this release and raised with the skill owner: the local-cluster reference installs kubectl and minikube from URLs without a fixed version or a checksum, and the GPU Operator chart is installed without a version."
+  - id: "SQP-2"
+    path: "references/local-cluster.md"
+    reason: "Reviewed: The passage does not instruct anyone to mount the Docker socket or to enable host networking. It describes what happens when the documented local test cluster is started inside a container that already has that arrangement: the cluster appears as a sibling container on the host and is reachable only over host networking. The host-level effect is stated in the text and the cluster is disposable with a documented teardown command."
+  - id: "SQP-2"
+    path: "references/action-request.md"
+    reason: "Reviewed: the reference tells the agent to create a per-job, namespace-scoped Secret from only the credential variables the request lists, fed over stdin, and to delete it after the job; the pod needs them for object storage and model downloads. SKILL.md (\"Credentials & configuration\", submit and cancel) documents the per-job Secret. Recorded for the skill owner to fix: SKILL.md does not say that the model token joins the same Secret."
+# Flat layout: this skill sits at skills/tao-run-on-kubernetes/.

@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `tao-train-sparse4d`
 - Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 7 evaluation tasks (7 positive)
-- Dataset digest: `sha256:2b0115d60b2ccf67771cdf91e07158641e64d575b9497430129ea837a8b28084` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:fedb615d7b6a2ef669fb9606605fb065aa8d823bea67a18a30130130d56dfdef` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_073709_397_b0ae8cdd281d`
+- Source digest: `sha256:58194dd6831345445fb24d045a3d1f76d526b9b2d47b459cb26cdbf6aaca6862` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| tao-train-sparse4d | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-train-sparse4d | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-train-sparse4d | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-train-sparse4d | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-train-sparse4d | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-sparse4d | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-sparse4d | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-sparse4d | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-sparse4d | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-sparse4d | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `tao-train-sparse4d`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,20 +51,18 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 91.5% — baseline ran, but no comparable score was available; uplift unavailable | 62.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 54.3% → 97.1% (+42.8 points) | 31.4% → 77.1% (+45.7 points) |
-| Discoverability | 85.7% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.1% → 76.6% (+26.5 points) | 27.5% → 40.9% (+13.4 points) |
-| Efficiency | 98.1% — baseline ran, but no comparable score was available; uplift unavailable | 93.6% → 93.5% (-0.1 points) |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 86.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 31.4% → 100.0% (+68.6 points) |
+| Discoverability | 83.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 22.7% → 57.2% (+34.5 points) |
+| Efficiency | 93.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
-
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
 ### Comparison details
 
@@ -69,9 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.8% → 96.2% (-2.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.6% → 86.1% (-6.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -79,23 +79,15 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 502,504 | 252,460 | +250,044 | +99.04% | skill 7/7; base 7/7 |
-| claude-code | tao-train-sparse4d-basic | 77,861 | 36,116 | +41,745 | +115.59% | skill 1/1; base 1/1 |
-| claude-code | tao-train-sparse4d-evaluate-checkpoint | 77,350 | 36,347 | +41,003 | +112.81% | skill 1/1; base 1/1 |
-| claude-code | tao-train-sparse4d-missing-backbone | 77,473 | 35,964 | +41,509 | +115.42% | skill 1/1; base 1/1 |
-| claude-code | tao-train-sparse4d-resnet101-ltt | 36,832 | 36,198 | +634 | +1.75% | skill 1/1; base 1/1 |
-| claude-code | tao-train-sparse4d-resnet50 | 77,775 | 35,977 | +41,798 | +116.18% | skill 1/1; base 1/1 |
-| claude-code | tao-train-sparse4d-resume | 77,653 | 35,916 | +41,737 | +116.21% | skill 1/1; base 1/1 |
-| claude-code | tao-train-sparse4d-taxonomy-mismatch | 77,560 | 35,942 | +41,618 | +115.79% | skill 1/1; base 1/1 |
-| codex | All cases | 96,945 | 95,374 | +1,571 | +1.65% | skill 7/7; base 7/7 |
-| codex | tao-train-sparse4d-basic | 14,027 | 13,645 | +382 | +2.80% | skill 1/1; base 1/1 |
-| codex | tao-train-sparse4d-evaluate-checkpoint | 13,785 | 13,554 | +231 | +1.70% | skill 1/1; base 1/1 |
-| codex | tao-train-sparse4d-missing-backbone | 13,667 | 13,512 | +155 | +1.15% | skill 1/1; base 1/1 |
-| codex | tao-train-sparse4d-resnet101-ltt | 14,058 | 13,890 | +168 | +1.21% | skill 1/1; base 1/1 |
-| codex | tao-train-sparse4d-resnet50 | 13,779 | 13,569 | +210 | +1.55% | skill 1/1; base 1/1 |
-| codex | tao-train-sparse4d-resume | 13,794 | 13,575 | +219 | +1.61% | skill 1/1; base 1/1 |
-| codex | tao-train-sparse4d-taxonomy-mismatch | 13,835 | 13,629 | +206 | +1.51% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 599,449 | 347,834 | +251,615 | +72.34% | skill 14/14; base 14/14 |
+| codex | All cases | 1,151,936 | 491,680 | +660,256 | +134.29% | skill 7/7; base 7/7 |
+| codex | tao-train-sparse4d-basic | 121,497 | 72,565 | +48,932 | +67.43% | skill 1/1; base 1/1 |
+| codex | tao-train-sparse4d-evaluate-checkpoint | 122,876 | 71,195 | +51,681 | +72.59% | skill 1/1; base 1/1 |
+| codex | tao-train-sparse4d-missing-backbone | 190,513 | 72,143 | +118,370 | +164.08% | skill 1/1; base 1/1 |
+| codex | tao-train-sparse4d-resnet101-ltt | 154,517 | 72,126 | +82,391 | +114.23% | skill 1/1; base 1/1 |
+| codex | tao-train-sparse4d-resnet50 | 226,072 | 60,210 | +165,862 | +275.47% | skill 1/1; base 1/1 |
+| codex | tao-train-sparse4d-resume | 182,731 | 71,297 | +111,434 | +156.30% | skill 1/1; base 1/1 |
+| codex | tao-train-sparse4d-taxonomy-mismatch | 153,730 | 72,144 | +81,586 | +113.09% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,151,936 | 491,680 | +660,256 | +134.29% | skill 7/7; base 7/7 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -103,21 +95,21 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 21 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 36 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 7 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 7 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **MEDIUM** QUALITY/quality_correctness: No documented scripts in table format (`skills/models/tao-train-sparse4d/SKILL.md`)
-- **MEDIUM** QUALITY/quality_correctness: Instructions don't mention 'run_script' (`skills/models/tao-train-sparse4d/SKILL.md`)
-- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/models/tao-train-sparse4d/SKILL.md`)
-- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/models/tao-train-sparse4d/SKILL.md`)
-- **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/models/tao-train-sparse4d`)
-- 16 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** QUALITY/quality_correctness: No documented scripts in table format (`skills/tao-train-sparse4d/SKILL.md`)
+- **MEDIUM** QUALITY/quality_correctness: Instructions don't mention 'run_script' (`skills/tao-train-sparse4d/SKILL.md`)
+- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/tao-train-sparse4d/SKILL.md`)
+- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/tao-train-sparse4d/SKILL.md`)
+- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/tao-train-sparse4d/SKILL.md`)
+- 31 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

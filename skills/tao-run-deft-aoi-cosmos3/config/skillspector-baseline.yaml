@@ -70,3 +70,7 @@ rules:
   - id: "YR4"
     path: "eval.config"
     reason: "Reviewed FP (#67): YARA keyword match inside an eval-case prompt string; not executable content."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description promises the Cosmos3 inspection improvement loop (evaluate, mine, generate, assemble, train, repeat) run through the chosen platform; the flagged items are its documented single steps: validators, spec renderers, job submitters that print a plan unless told to launch, state and report writers, and their unit tests, so each is narrower than the whole loop. One optional reporting helper copies token counts from the coding agent's local session log into the run's state file; this skill's scripts send nothing off the machine and read no credentials."
+# Flat layout: this skill sits at skills/tao-run-deft-aoi-cosmos3/.

@@ -4,7 +4,7 @@ description: >-
   Run TAO Data Services TMM unique-neighbor matching mining from embedding parquet files for object detection workflows.
   Use when an object detection workflow needs to mine a bijectively-assigned set of unique source images closest to target samples.
   Use global allocation when mining without class constraints. Use class_stratified when rare classes are specified.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, one or more CUDA GPUs, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -67,7 +67,7 @@ The default template is `assets/default_unique_neighbor_matching.yaml`.
 
 ## Quick Start
 
-Run from the `tao-skill-bank` repo root. Resolve the pinned TAO Data Services image from `versions.yaml`, verify the spec, mount the run root with identical host/container paths, and stream the Docker logs.
+Run from the bank root, the plugin folder that `$TAO_SKILL_BANK_PATH` names. Resolve the pinned TAO Data Services image from `versions.yaml`, verify the spec, mount the run root with identical host/container paths, and stream the Docker logs.
 
 **Write the spec into the output directory.** The run does not retain it, so a mined
 set otherwise carries no record of the budget, allocation policy or rare-class list
@@ -80,7 +80,7 @@ SPEC="$OUTPUT_DIR/unique_neighbor_matching.yaml" # spec lives beside its outputs
 RUN_ROOT=/absolute/path/that/contains/specs/data/and/results
 GPU_COUNT=1
 
-python3 skills/data/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py \
+python3 skills/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py \
   --spec "$SPEC"
 
 DS_IMAGE="$(scripts/resolve_versions_key.py images.tao_toolkit.data_services)"
@@ -92,7 +92,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
   tmm unique_neighbor_matching -e "$SPEC"
 ```
 
-Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container; some TAO DS images call `getpass.getuser()` at startup and fail when the UID is not in `/etc/passwd`.
+Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container; some TAO DS images call `getpass.getuser()` at startup and fail when the UID is not in the image's passwd file.
 
 ## Generate A Spec
 
@@ -101,14 +101,14 @@ ready spec, copy the template and fill in the `null`s. Every tuning value it
 already carries is the one this stage wants — change one only deliberately.
 
 ```bash
-cp skills/data/tao-mine-od-images/assets/default_unique_neighbor_matching.yaml "$SPEC"
+cp skills/tao-mine-od-images/assets/default_unique_neighbor_matching.yaml "$SPEC"
 ```
 
 Fill `source_path`, `target_path`, `output_dir` and `desired_unique_count`, all
 as absolute paths, then validate:
 
 ```bash
-python3 skills/data/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py --spec "$SPEC"
+python3 skills/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py --spec "$SPEC"
 ```
 
 ```yaml
@@ -154,7 +154,7 @@ docker image inspect "$DS_IMAGE" > /dev/null || docker pull "$DS_IMAGE"
 3. Validate the spec:
 
 ```bash
-python3 skills/data/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py \
+python3 skills/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py \
   --spec "$SPEC"
 ```
 

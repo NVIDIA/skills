@@ -90,7 +90,7 @@ Temperature guidance:
 
 ### OpenAI-compatible endpoints
 
-For NIM endpoints, vLLM-served Qwen3-VL, etc.:
+For NIM and other hosted endpoints (for a vLLM server you run yourself, use the block below and `references/vllm_server.md`, Section 6):
 ```yaml
 image_referring_expression:
   vlm:
@@ -105,7 +105,7 @@ image_referring_expression:
 
 For self-hosted models, the pipeline accepts any endpoint that speaks the OpenAI chat-completions API. Two common ways to provision one:
 
-1. **`skills/applications/tao-run-inference-service` skill** — workflow for standing up a TAO inference microservice locally. Should support Cosmos, Qwen, and Gemma. Check that skill's `references/service.yaml` `valid_network_arch_config_basenames` for the current model list.
+1. **`skills/tao-run-inference-service` skill** — workflow for standing up a TAO inference microservice locally. Should support Cosmos, Qwen, and Gemma. Check that skill's `references/service.yaml` `valid_network_arch_config_basenames` for the current model list.
 2. **Bring-your-own deployment** — vLLM, NIM, or any other OpenAI-compatible server.
 ```yaml
 image_referring_expression:
@@ -114,7 +114,7 @@ image_referring_expression:
     openai:
       base_url: "http://localhost:8000/v1"
       model_name: "Qwen/Qwen3-VL-8B-Instruct"   # must match vLLM --served-model-name
-      api_key: "EMPTY"                      # vLLM ignores it but the SDK requires non-null
+      api_key: "EMPTY"                      # the SDK requires non-null; keep "EMPTY" in this file and pass a key the server requires at run time (references/vllm_server.md, Section 6)
       temperature: 0.3
       max_tokens: 4096
       timeout: 300

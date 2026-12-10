@@ -16,3 +16,7 @@ rules:
   - id: "PE3"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented infrastructure path reference (e.g. ~/.docker/config.json, ~/.ssh keys) appearing in documentation or example config; the skill performs no credential access."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers storage-tier choice, input staging, credential mapping, output routing and a verify gate; most of that is agent instructions in SKILL.md that use the standard `aws` and `s5cmd` tools, and the only bundled code is the documented annotation-selective S3 downloader plus its unit tests, which use a fake client and no network. The flagged snippets are the documented credentials example and Quick Start; credentials are read from the environment, as the SKILL.md states, and the skill writes none to disk."
+# Flat layout: this skill sits at skills/tao-data-io/.

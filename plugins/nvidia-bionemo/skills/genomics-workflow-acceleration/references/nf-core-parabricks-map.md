@@ -3,9 +3,6 @@
 For Snakemake, WDL, or Python, use [parabricks-tool-map.md](parabricks-tool-map.md) and
 `pbrun` in the native framework.
 
-Load the [Nextflow agent skill](https://github.com/nextflow-io/agent-skills) when
-installing or wiring nf-core modules. Ask the user to install it if unavailable.
-
 Confirm I/O against [nf-co.re/modules](https://nf-co.re/modules/) before implementing.
 
 | Typical CPU / GATK-style step | nf-core module | Notes |
@@ -53,7 +50,3 @@ State "no nf-core Parabricks module found" and link the search URL rather than i
 branch. After wiring, review whether separate BWA/MarkDuplicates Parabricks processes
 can merge into one fq2bam when `params.use_parabricks` is true. See
 [step-consolidation.md](step-consolidation.md).
-
-## References
-
-- [Nextflow agent skills](https://github.com/nextflow-io/agent-skills)

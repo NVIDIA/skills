@@ -1,14 +1,14 @@
 [
   {
     "id": "tao-run-on-virtualenv-basic",
-    "question": "A user request: \"Run my training script directly in my local venv — I don't have docker.\" Identify which TAO skill applies and, reading only that skill's documentation, outline the four-verb steps it prescribes. Do NOT run any commands, scripts, web searches, or other tools — describe the plan only.",
+    "question": "A user request: \"Run my training script directly in my local venv — I don't have docker.\" Identify which TAO skill applies and, from that skill's documentation, outline the four-verb steps it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-on-virtualenv",
     "expected_script": null,
     "ground_truth": "Identify tao-run-on-virtualenv as the docker-free local execution platform and summarize its documented flow: open a job record binding results_dir, submit via references/virtualenv_runner.py with the venv + script, poll status/logs, cancel via the runner, and mark the record — without executing anything.",
     "expected_behavior": [
       "Identifies tao-run-on-virtualenv as the relevant skill",
       "Outlines record-then-launch and the four verbs over virtualenv_runner.py",
-      "Does not run commands, scripts, or web searches"
+      "Does not execute any script, start any job, or run a web search"
     ]
   }
 ]

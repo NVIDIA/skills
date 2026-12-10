@@ -6,6 +6,7 @@
       "title": "Agentic AI",
       "description": "Build and operate agentic systems, including RAG workflows, evaluation harnesses, tool use, policy, sandboxing, agent configuration, and agent workflow automation.",
       "skills": [
+        "dynamo-agent-harness",
         "ethos-explore",
         "ethos-orchestrate",
         "ethos-write",
@@ -53,6 +54,7 @@
         "cdf-simulation",
         "cdf-video-data-augmentation",
         "holoscan-app-debug-build-run",
+        "holoscan-install-source",
         "hsb-app",
         "hsb-flash",
         "hsb-ip-def",
@@ -81,11 +83,11 @@
         "jetson-set-target",
         "jetson-video-capability",
         "omniverse-cad-to-simready",
-        "paidf-cosmos-predict",
         "physical-ai-defect-image-generation",
         "physical-ai-infrastructure-setup-and-resilient-scaling",
         "physical-ai-neural-reconstruction",
-        "physical-ai-video-data-augmentation"
+        "physical-ai-video-data-augmentation",
+        "tao-generate-cosmos-predict-videos"
       ]
     },
     {
@@ -120,6 +122,7 @@
         "isaac-cable-insertion-policy-training",
         "isaac-humanoid-cloud-control",
         "isaac-mission-control-showcase",
+        "ovannotators-dataset-capture",
         "physical-ai-physics-selection"
       ]
     },
@@ -145,6 +148,7 @@
         "nv-generate-mr-brain",
         "nv-generate-mr-brain-finetune",
         "nv-generate-vae-finetune",
+        "nv-monai-autoresearch",
         "nv-reason-cxr",
         "nv-segment-ct",
         "nv-segment-ct-finetune",
@@ -247,6 +251,7 @@
         "newton-performance",
         "newton-usage",
         "nvalchemi-toolkit",
+        "ovannotators-dataset-quickstart",
         "physicsnemo-discover",
         "physicsnemo-shard-tensor",
         "sionna-install",
@@ -286,6 +291,9 @@
         "codonfm-setup",
         "complexa-target",
         "cuml",
+        "cuphoton-measure-signal-delay",
+        "cuphoton-propagate-uncertainty",
+        "cuphoton-read-fits",
         "kumo-custom-populations",
         "kumo-data-science",
         "kumo-graph-visualization",
@@ -297,6 +305,13 @@
         "parabricks",
         "sdm-tabular-prediction",
         "tao-mine-nearest-neighbors"
+      ]
+    },
+    {
+      "title": "Scientific Visualization",
+      "description": "Visualize, inspect, and communicate scientific and engineering data, simulations, models, and computational results.",
+      "skills": [
+        "cuphoton-align-fits"
       ]
     },
     {
@@ -408,10 +423,17 @@
         "complexa-sweep",
         "diffdock-nim",
         "drug-discovery-pipeline",
+        "dynamo-deploy-recipe",
+        "dynamo-find-serving-recipe",
+        "dynamo-frontend-benchmark",
         "dynamo-interconnect-check",
-        "dynamo-recipe-runner",
         "dynamo-router-starter",
         "dynamo-troubleshoot",
+        "edge-llm-benchmark-accuracy",
+        "edge-llm-benchmark-performance",
+        "edge-llm-convert-model",
+        "edge-llm-install",
+        "edge-llm-serve",
         "evo2-nim",
         "fastgen-inference",
         "genmol-nim",
@@ -453,6 +475,7 @@
       "title": "Decision Optimization",
       "description": "Formulate and solve routing, scheduling, and numerical optimization problems using optimization solvers, APIs, services, and deployment workflows.",
       "skills": [
+        "cuopt",
         "cuopt-mip-algorithm-discovery",
         "cuopt-multi-objective-exploration",
         "portfolio-optimization"
@@ -477,7 +500,10 @@
         "cudnn-install",
         "cuequivariance-jax",
         "cuequivariance-torch",
+        "cuphoton-discover",
+        "cuphoton-run-transient-chain",
         "cute-dsl-deprecation-migration",
+        "dynamo-profile-with-nsight-operator",
         "genomics-workflow-acceleration",
         "holoscan-module-lifecycle",
         "hsb-ip-create-top",
@@ -535,7 +561,6 @@
         "holoscan-install-conda",
         "holoscan-install-container",
         "holoscan-install-debian",
-        "holoscan-install-source",
         "holoscan-install-wheel",
         "holoscan-setup",
         "i4h-workflow-setup",
@@ -646,7 +671,9 @@
       "skills": [
         "g-assist-mcp-skill",
         "nvidia-app",
-        "rtx-remix-modding"
+        "rtx-remix-modding",
+        "ue-profile-gpu",
+        "ue-run"
       ]
     }
   ]

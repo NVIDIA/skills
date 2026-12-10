@@ -1,8 +1,9 @@
 ---
 name: nv-reason-pathwsi
 description: Run NV-Reason-PathWSI inference on user-provided PNG/JPEG pathology patches or tiles for engineering and research workflows. Not for diagnosis, treatment, clinical reporting, or whole-slide files.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash, Read, Write, Env
+permissions: [env, file_read, file_write, network, shell]
 metadata:
   author: "NVIDIA MedTech <noreply@nvidia.com>"
   tags:

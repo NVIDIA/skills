@@ -242,8 +242,8 @@ def test_merge_validates_boxes_and_writes_binary_projection(tmp_path: Path) -> N
     )
     for name in ("native_coco", "binary_coco"):
         assert (tmp_path / "out" / outputs[name]["relative_path"]).is_file()
-    schema = json.loads((Path(__file__).parents[4]
-                         / "core/tao-artifacts/references/spec_bundle.schema.json").read_text())
+    schema = json.loads((Path(__file__).parents[3]
+                         / "tao-artifacts/references/spec_bundle.schema.json").read_text())
     jsonschema.validate({
         "network_arch": "tao-generate-od-defects", "action": "generate",
         "image": "nvcr.io/nvidia/paidf-anomalygen:1.1.0", "mode": "args",

@@ -33,7 +33,7 @@ import tempfile
 from typing import Any
 
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 DEFAULT_TEMPLATE = REPO_ROOT / "templates/k8s/action-job.yaml.tmpl"
 MARKER_RE = re.compile(r"@@[A-Z][A-Z0-9_]*@@")
 ENV_NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")

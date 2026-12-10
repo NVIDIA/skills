@@ -7,7 +7,7 @@ description: >
   own workflows.
 license: Apache-2.0
 compatibility: "numpy>=1.24; requests>=2.28"
-allowed-tools: Bash, Read, Write, WebFetch, AskUserQuestion
+allowed-tools: Read, Write, WebFetch, AskUserQuestion
 ---
 
 # Protein Binder Design (workflow)

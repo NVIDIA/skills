@@ -7,7 +7,7 @@
 # Runs the tao-run-automl workflow as a series of FRESH headless agent
 # sessions — one stage card per session. Progress marks live in the run dir's
 # progress.log; the driver owns run-dir selection (no cross-run pointer file).
-# See skills/core/tao-token-efficient-execution/SKILL.md for the framework.
+# See skills/tao-token-efficient-execution/SKILL.md for the framework.
 #
 # Config comes from the environment or ~/.tao-kit/kit.env. Required, no
 # default: WS, VENV, MODEL. Common overrides: TRAIN_IMG, PI_KIT_TURN_BUDGET.
@@ -19,8 +19,8 @@ KIT_ENV=${KIT_ENV:-$HOME/.tao-kit/kit.env}
 command -v pi >/dev/null 2>&1 || { echo "[a-driver] ABORT: pi not on PATH (this pack runs on the Pi harness; run the kit's install.sh)" >&2; exit 1; }
 
 PACK=$(cd "$(dirname "$0")" && pwd)                 # this cards/ directory
-BANK=$(cd "$PACK/../../../.." && pwd)               # skill-bank root
-ADAPTER=$BANK/skills/core/tao-token-efficient-execution/adapters/pi
+BANK=$(cd "$PACK/../../.." && pwd)                  # skill-bank root
+ADAPTER=$BANK/skills/tao-token-efficient-execution/adapters/pi
 CARDS=${CARDS:-$PACK}
 RUN_HOME=${RUN_HOME:-$HOME/.tao-kit/automl}         # sessions + logs live here, never in the bank checkout
 SESSION_DIR=${SESSION_DIR:-$RUN_HOME/sessions}
@@ -37,7 +37,7 @@ if [ -z "${TRAIN_IMG:-}" ]; then
   TRAIN_IMG=$("$VENV/bin/python" "$SB/scripts/resolve_versions_key.py" images.tao_toolkit.pyt --skill-bank "$SB") || exit 1
 fi
 # C-RADIOv2-B backbone on the host; default is what tao-run-deft-aoi/scripts/stage_backbone.py writes.
-STAGE_BACKBONE="$BANK/skills/applications/tao-run-deft-aoi/scripts/stage_backbone.py"
+STAGE_BACKBONE="$BANK/skills/tao-run-deft-aoi/scripts/stage_backbone.py"
 if [ -z "${BACKBONE:-}" ]; then
   BACKBONE=$WS/augmentation/backbone/c_radio_v2_b.safetensors
   [ ! -s "$BACKBONE" ] && [ -s "$WS/augmentation/backbone/model.safetensors" ] && BACKBONE=$WS/augmentation/backbone/model.safetensors
@@ -59,7 +59,7 @@ PI_FLAGS=(-p -na --system-prompt "$SYSPROMPT"
   -e "$ADAPTER/nvidia-provider.ts" -e "$ADAPTER/guard.ts" -e "$ADAPTER/recorder.ts"
   --session-dir "$SESSION_DIR")
 
-. "$BANK/skills/core/tao-token-efficient-execution/scripts/model_preflight.sh"
+. "$BANK/skills/tao-token-efficient-execution/scripts/model_preflight.sh"
 kit_prepare_model_env
 kit_check_model_key "[a-driver]" || exit 1
 mkdir -p "$SESSION_DIR"

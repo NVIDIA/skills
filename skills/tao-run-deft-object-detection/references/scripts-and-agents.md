@@ -134,13 +134,13 @@ invokes the legacy agent by name; it shells out to the same script.
 
 | Stage | Overlay | Underlying skill |
 |---|---|---|
-| `prep` (once) | `references/prep-source-pool.md` | `tao-skill-bank:tao-train-codetr` + `tao-generate-image-embeddings` (+ bundled glue) |
-| `gap_analysis` | `references/tao-analyze-gaps-od-map.md` | `tao-skill-bank:tao-analyze-gaps-od-map` |
-| `embed` | `references/tao-generate-image-embeddings.md` | `tao-skill-bank:tao-generate-image-embeddings` |
-| `mine` | `references/tao-mine-od-images.md` | `tao-skill-bank:tao-mine-od-images` |
+| `prep` (once) | `references/prep-source-pool.md` | `nvidia-tao-toolkit:tao-train-codetr` + `tao-generate-image-embeddings` (+ bundled glue) |
+| `gap_analysis` | `references/tao-analyze-gaps-od-map.md` | `nvidia-tao-toolkit:tao-analyze-gaps-od-map` |
+| `embed` | `references/tao-generate-image-embeddings.md` | `nvidia-tao-toolkit:tao-generate-image-embeddings` |
+| `mine` | `references/tao-mine-od-images.md` | `nvidia-tao-toolkit:tao-mine-od-images` |
 | `stage` | `references/stage-mined-data.md` | *(bundled glue)* |
-| `train`, `inference` | `references/grounding-dino.md` | `tao-skill-bank:tao-train-grounding-dino` |
-| `kpi_analyze` | `references/tao-analyze-detection-kpi.md` | `tao-skill-bank:tao-analyze-detection-kpi` |
+| `train`, `inference` | `references/grounding-dino.md` | `nvidia-tao-toolkit:tao-train-grounding-dino` |
+| `kpi_analyze` | `references/tao-analyze-detection-kpi.md` | `nvidia-tao-toolkit:tao-analyze-detection-kpi` |
 
 **Read only the current stage's overlay.** If one is missing, stop and ask the user to reinstall the plugin — do not substitute generic shell commands.
 

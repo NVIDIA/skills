@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `tao-train-fast-foundation-stereo`
-- Evaluation date: 2026-10-16
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 1 evaluation tasks (1 positive)
-- Dataset digest: `sha256:ef4cacc44fff4e2a7cb4e8bf9bf83d2986cc0a7f0f6e42d6f328744e883b8fe4` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:5771bd69f18b6efff012c42f83ae2e61f7b395542e9197fdf821c9c7e9643596` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_070043_650_de2acb8ec07a`
+- Source digest: `sha256:463402f3e0b2b3b6d289c2b643d156b1a8e22cc06411f5c590853e2b1369f449` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| tao-train-fast-foundation-stereo | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-fast-foundation-stereo | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-fast-foundation-stereo | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-fast-foundation-stereo | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-train-fast-foundation-stereo | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `tao-train-fast-foundation-stereo`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -33,20 +51,27 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 99.6% — baseline ran, but no comparable score was available; uplift unavailable | 57.6% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 40.0% → 100.0% (+60.0 points) | 40.0% → 40.0% (±0.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 33.3% → 100.0% (+66.7 points) | 33.3% → 48.3% (+15.0 points) |
-| Efficiency | 97.9% — baseline ran, but no comparable score was available; uplift unavailable | 99.7% → 99.5% (-0.2 points) |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 93.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 40.0% → 100.0% (+60.0 points) |
+| Discoverability | 75.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 16.7% → 100.0% (+83.3 points) |
+| Efficiency | 91.7% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 93.0% → 83.5% (-9.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -54,35 +79,41 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 66,296 | 491,883 | -425,587 | -86.52% | skill 1/1; base 1/1 |
-| claude-code | tao-train-fast-foundation-stereo-basic | 66,296 | 491,883 | -425,587 | -86.52% | skill 1/1; base 1/1 |
-| codex | All cases | 14,003 | 13,608 | +395 | +2.90% | skill 1/1; base 1/1 |
-| codex | tao-train-fast-foundation-stereo-basic | 14,003 | 13,608 | +395 | +2.90% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 80,299 | 505,491 | -425,192 | -84.11% | skill 2/2; base 2/2 |
+| codex | All cases | 234,495 | 70,571 | +163,924 | +232.28% | skill 1/1; base 1/1 |
+| codex | tao-train-fast-foundation-stereo-basic | 234,495 | 70,571 | +163,924 | +232.28% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 234,495 | 70,571 | +163,924 | +232.28% | skill 1/1; base 1/1 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 22 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 1 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 32 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 5 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 1 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/spec-overrides.md:
+  "### Typical Spec Overrides" in SKILL.md (lines 120-123)
+  vs "# Typical Spec Overrides" in references/spec-overrides.md (lines 2-2) (`SKILL.md:120`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found within references/tao-deploy-fast-foundation-stereo.md:
+  "### Recommended deployment paths" in references/tao-deploy-fast-foundation-stereo.md (lines 184-192)
+  vs "### Implication for fp16 deploy" in references/tao-deploy-fast-foundation-stereo.md (lines 193-199) (`references/tao-deploy-fast-foundation-stereo.md:184`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across references/error-patterns.md and references/tao-deploy-fast-foundation-stereo.md:
   "# Error Patterns" in references/error-patterns.md (lines 3-3)
   vs "## Common errors" in references/tao-deploy-fast-foundation-stereo.md (lines 280-280) (`references/error-patterns.md:3`)
-- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/models/tao-train-fast-foundation-stereo/SKILL.md`)
-- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/models/tao-train-fast-foundation-stereo/SKILL.md`)
-- **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/models/tao-train-fast-foundation-stereo`)
-- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Instructions' (`skills/models/tao-train-fast-foundation-stereo/SKILL.md`)
-- 18 additional finding(s) are available in the full evaluation artifacts.
+- **HIGH** DUPLICATE/duplicate: Duplicate content found within references/tao-deploy-fast-foundation-stereo.md:
+  "## Common errors" in references/tao-deploy-fast-foundation-stereo.md (lines 282-285)
+  vs "## Common errors" in references/tao-deploy-fast-foundation-stereo.md (lines 287-290) (`references/tao-deploy-fast-foundation-stereo.md:282`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/error-patterns.md and references/tao-deploy-fast-foundation-stereo.md:
+  "# Error Patterns" in references/error-patterns.md (lines 8-8)
+  vs "## Common errors" in references/tao-deploy-fast-foundation-stereo.md (lines 276-278) (`references/error-patterns.md:8`)
+- 32 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `tao-finetune-cosmos-embed`
 - Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 3 evaluation tasks (3 positive)
-- Dataset digest: `sha256:7e80f90e93fc9d6e4da1e06b7e87fc02b3ce8e2ca1b9b37b95e4ce4ab5daec9c` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:9a94a6015114fe80c2620fd5dea2a30385236fcef8de56a51e6979934c0791ca` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_091855_313_56bba76d931e`
+- Source digest: `sha256:7b2ccea5f1367e07f002960d7b2602e55b73ec4c46767f44c1a70e5ccf611e3b` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| tao-finetune-cosmos-embed | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-finetune-cosmos-embed | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-finetune-cosmos-embed | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-finetune-cosmos-embed | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-finetune-cosmos-embed | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-cosmos-embed | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-cosmos-embed | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-cosmos-embed | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-cosmos-embed | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-cosmos-embed | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `tao-finetune-cosmos-embed`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,20 +51,18 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 94.0% — baseline ran, but no comparable score was available; uplift unavailable | 49.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 6.7% → 100.0% (+93.3 points) | 6.7% → 26.7% (+20.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 22.8% → 72.5% (+49.7 points) | 18.6% → 26.1% (+7.5 points) |
-| Efficiency | 97.3% — baseline ran, but no comparable score was available; uplift unavailable | 93.7% → 93.6% (-0.1 points) |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 87.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 26.7% → 100.0% (+73.3 points) |
+| Discoverability | 78.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 13.1% → 66.7% (+53.6 points) |
+| Efficiency | 92.0% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
-
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
 ### Comparison details
 
@@ -69,9 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 99.0% → 94.5% (-4.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.5% → 83.9% (-8.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -79,15 +79,11 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 241,452 | 107,311 | +134,141 | +125.00% | skill 3/3; base 3/3 |
-| claude-code | tao-finetune-cosmos-embed-basic | 80,146 | 35,582 | +44,564 | +125.24% | skill 1/1; base 1/1 |
-| claude-code | tao-finetune-cosmos-embed-lora-physicalai | 80,918 | 35,739 | +45,179 | +126.41% | skill 1/1; base 1/1 |
-| claude-code | tao-finetune-cosmos-embed-onnx-two-tower-export | 80,388 | 35,990 | +44,398 | +123.36% | skill 1/1; base 1/1 |
-| codex | All cases | 40,845 | 40,214 | +631 | +1.57% | skill 3/3; base 3/3 |
-| codex | tao-finetune-cosmos-embed-basic | 13,573 | 13,328 | +245 | +1.84% | skill 1/1; base 1/1 |
-| codex | tao-finetune-cosmos-embed-lora-physicalai | 13,647 | 13,436 | +211 | +1.57% | skill 1/1; base 1/1 |
-| codex | tao-finetune-cosmos-embed-onnx-two-tower-export | 13,625 | 13,450 | +175 | +1.30% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 282,297 | 147,525 | +134,772 | +91.36% | skill 6/6; base 6/6 |
+| codex | All cases | 471,097 | 246,042 | +225,055 | +91.47% | skill 3/3; base 3/3 |
+| codex | tao-finetune-cosmos-embed-basic | 187,027 | 85,410 | +101,617 | +118.98% | skill 1/1; base 1/1 |
+| codex | tao-finetune-cosmos-embed-lora-physicalai | 160,425 | 90,548 | +69,877 | +77.17% | skill 1/1; base 1/1 |
+| codex | tao-finetune-cosmos-embed-onnx-two-tower-export | 123,645 | 70,084 | +53,561 | +76.42% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 471,097 | 246,042 | +225,055 | +91.47% | skill 3/3; base 3/3 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -95,21 +91,23 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 20 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 3 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 29 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 3 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/models/tao-finetune-cosmos-embed/SKILL.md`)
-- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/models/tao-finetune-cosmos-embed/SKILL.md`)
-- **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/models/tao-finetune-cosmos-embed`)
-- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Instructions' (`skills/models/tao-finetune-cosmos-embed/SKILL.md`)
-- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/models/tao-finetune-cosmos-embed/SKILL.md`)
-- 15 additional finding(s) are available in the full evaluation artifacts.
+- **HIGH** DUPLICATE/duplicate: Duplicate content found within SKILL.md:
+  "## Quick Start" in SKILL.md (lines 17-21)
+  vs "## Quick Start" in SKILL.md (lines 41-65) (`SKILL.md:17`)
+- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/tao-finetune-cosmos-embed/SKILL.md`)
+- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/tao-finetune-cosmos-embed/SKILL.md`)
+- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Instructions' (`skills/tao-finetune-cosmos-embed/SKILL.md`)
+- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/tao-finetune-cosmos-embed/SKILL.md`)
+- 25 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

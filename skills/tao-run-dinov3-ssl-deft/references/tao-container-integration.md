@@ -39,8 +39,8 @@ DEFT_TAG=$(python scripts/resolve_tao_image.py --skill-bank . --application tao-
   --action run --format json | python -c 'import json, sys; print(json.load(sys.stdin)["image"])')
 ```
 
-Run it from the Skill Bank checkout; without `--skill-bank` the resolver reads
-`$TAO_SKILL_BANK_PATH` or `~/tao-skill-bank`, which can be a different bank.
+Run it from the bank root, the plugin folder; without `--skill-bank` the resolver
+reads `$TAO_SKILL_BANK_PATH` or the bank it ships in, which can be a different bank.
 
 Show `DEFT_TAG` to the user and accept an explicit override. Then pin the
 digest, because a tag can move between preflight and launch:

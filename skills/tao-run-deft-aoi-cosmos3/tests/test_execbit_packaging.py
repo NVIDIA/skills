@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import unittest
 
 
 SKILL_ROOT = pathlib.Path(__file__).resolve().parents[1]
-APPLICATIONS_ROOT = SKILL_ROOT.parent
-REPO_ROOT = SKILL_ROOT.parents[2]
+SKILLS_ROOT = SKILL_ROOT.parent
+REPO_ROOT = SKILLS_ROOT.parent
 SKILL_NAMES = (
     "tao-run-deft-aoi",
     "tao-run-deft-aoi-cosmos3",
@@ -50,7 +50,7 @@ def _documented_direct_control_scripts() -> dict[pathlib.Path, set[pathlib.Path]
     """Find DEFT control programs that app docs instruct agents to execute."""
     found: dict[pathlib.Path, set[pathlib.Path]] = {}
     for name in SKILL_NAMES:
-        skill_root = APPLICATIONS_ROOT / name
+        skill_root = SKILLS_ROOT / name
         docs = [skill_root / "SKILL.md"]
         references = skill_root / "references"
         if references.is_dir():
@@ -92,18 +92,14 @@ def _strip_file_exec_bits(root: pathlib.Path) -> None:
             path.chmod(0o644)
 
 
-def _companion_source(category: str, name: str) -> pathlib.Path:
-    candidates = (
-        SKILL_ROOT.parent / name,
-        REPO_ROOT / "skills" / category / name,
-    )
-    for candidate in candidates:
-        if candidate.is_dir():
-            return candidate
-    raise FileNotFoundError(
-        f"required companion skill {name!r} not found in: "
-        + ", ".join(str(candidate) for candidate in candidates)
-    )
+def _companion_source(name: str) -> pathlib.Path:
+    """Every skill is a sibling folder, in the repository and in an install."""
+    source = SKILLS_ROOT / name
+    if not source.is_dir():
+        raise FileNotFoundError(
+            f"required companion skill {name!r} not found at: {source}"
+        )
+    return source
 
 
 class ExecBitAndPackagingTests(unittest.TestCase):
@@ -188,7 +184,7 @@ class ExecBitAndPackagingTests(unittest.TestCase):
             for name in SKILL_NAMES:
                 destination = skills_root / name
                 shutil.copytree(
-                    APPLICATIONS_ROOT / name,
+                    SKILLS_ROOT / name,
                     destination,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
                 )
@@ -278,17 +274,17 @@ class ExecBitAndPackagingTests(unittest.TestCase):
 
     def test_cosmos3_suite_discovers_from_flattened_plugin_layout(self) -> None:
         sources = (
-            ("applications", "tao-run-deft-aoi-cosmos3"),
-            ("applications", "tao-run-deft-aoi"),
-            ("models", "tao-finetune-cosmos-reason"),
-            ("data", "tao-mine-aoi-images"),
+            "tao-run-deft-aoi-cosmos3",
+            "tao-run-deft-aoi",
+            "tao-finetune-cosmos-reason",
+            "tao-mine-aoi-images",
         )
         with tempfile.TemporaryDirectory() as temporary:
             skills_root = pathlib.Path(temporary) / "skills-only"
             skills_root.mkdir(parents=True)
-            for category, name in sources:
+            for name in sources:
                 shutil.copytree(
-                    _companion_source(category, name),
+                    _companion_source(name),
                     skills_root / name,
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
                 )

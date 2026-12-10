@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `tao-validate-recipe-transfer`
-- Evaluation date: 2026-09-17
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 7 evaluation tasks (7 positive)
-- Dataset digest: `sha256:dea4b912faeea7903507a7bc19c358d55a17cb91e339c257469e5db902f4e8be` (skill-evaluator-dataset-snapshot/1)
-- Attempts per task: 3
+- Dataset digest: `sha256:7437839ae5e63c123f31104bf0656c8b03935f77b41dff40aad0b0e3a8da61bc` (skill-evaluator-dataset-snapshot/1)
+- Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_064950_398_b4ae8adbbad8`
+- Source digest: `sha256:f0e74f4c247cffd99d81d01eba61dca49783a9c2b0f0c2f85b74100bcd725342` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| tao-validate-recipe-transfer | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-validate-recipe-transfer | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-validate-recipe-transfer | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-validate-recipe-transfer | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-validate-recipe-transfer | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `tao-validate-recipe-transfer`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -33,20 +51,27 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 81.4% — baseline ran, but no comparable score was available; uplift unavailable | 63.8% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 12.2% → 85.0% (+72.8 points) | 28.6% → 60.0% (+31.4 points) |
-| Discoverability | 47.5% — baseline ran, but no comparable score was available; uplift unavailable | 7.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 18.9% → 76.3% (+57.4 points) | 25.6% → 52.0% (+26.4 points) |
-| Efficiency | 98.3% — baseline ran, but no comparable score was available; uplift unavailable | 99.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 93.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 34.3% → 100.0% (+65.7 points) |
+| Discoverability | 90.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 10.5% → 84.3% (+73.8 points) |
+| Efficiency | 94.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.3% → 88.2% (-4.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -54,45 +79,41 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 404,322 | 548,461 | N/A | N/A | skill 8/8; base 18/18 |
-| claude-code | tao-validate-recipe-transfer-basic | 67,385 | 89,897 | N/A | N/A | skill 1/1; base 3/3 |
-| claude-code | tao-validate-recipe-transfer-mode-selection-forward | 31,748 | 90,593 | N/A | N/A | skill 1/1; base 3/3 |
-| claude-code | tao-validate-recipe-transfer-mode-selection-postmortem | 31,190 | 60,448 | N/A | N/A | skill 1/1; base 2/2 |
-| claude-code | tao-validate-recipe-transfer-operating-point | 31,858 | 30,857 | +1,001 | +3.24% | skill 1/1; base 1/1 |
-| claude-code | tao-validate-recipe-transfer-recipe-fields | 67,825 | 91,188 | N/A | N/A | skill 1/1; base 3/3 |
-| claude-code | tao-validate-recipe-transfer-split-leakage | 102,342 | 92,209 | N/A | N/A | skill 2/2; base 3/3 |
-| claude-code | tao-validate-recipe-transfer-verification-ladder | 71,974 | 93,269 | N/A | N/A | skill 1/1; base 3/3 |
-| codex | All cases | 224,789 | 193,803 | N/A | N/A | skill 12/12; base 14/14 |
-| codex | tao-validate-recipe-transfer-basic | 69,777 | 40,412 | N/A | N/A | skill 1/1; base 3/3 |
-| codex | tao-validate-recipe-transfer-mode-selection-forward | 42,259 | 41,669 | +590 | +1.42% | skill 3/3; base 3/3 |
-| codex | tao-validate-recipe-transfer-mode-selection-postmortem | 13,928 | 13,852 | +76 | +0.55% | skill 1/1; base 1/1 |
-| codex | tao-validate-recipe-transfer-operating-point | 28,286 | 14,020 | N/A | N/A | skill 2/2; base 1/1 |
-| codex | tao-validate-recipe-transfer-recipe-fields | 14,237 | 41,975 | N/A | N/A | skill 1/1; base 3/3 |
-| codex | tao-validate-recipe-transfer-split-leakage | 42,143 | 27,855 | N/A | N/A | skill 3/3; base 2/2 |
-| codex | tao-validate-recipe-transfer-verification-ladder | 14,159 | 14,020 | +139 | +0.99% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 629,111 | 742,264 | N/A | N/A | skill 20/20; base 32/32 |
+| codex | All cases | 833,416 | 511,010 | +322,406 | +63.09% | skill 7/7; base 7/7 |
+| codex | tao-validate-recipe-transfer-basic | 215,699 | 72,453 | +143,246 | +197.71% | skill 1/1; base 1/1 |
+| codex | tao-validate-recipe-transfer-mode-selection-forward | 122,993 | 56,791 | +66,202 | +116.57% | skill 1/1; base 1/1 |
+| codex | tao-validate-recipe-transfer-mode-selection-postmortem | 71,397 | 72,689 | -1,292 | -1.78% | skill 1/1; base 1/1 |
+| codex | tao-validate-recipe-transfer-operating-point | 183,585 | 88,059 | +95,526 | +108.48% | skill 1/1; base 1/1 |
+| codex | tao-validate-recipe-transfer-recipe-fields | 71,711 | 71,030 | +681 | +0.96% | skill 1/1; base 1/1 |
+| codex | tao-validate-recipe-transfer-split-leakage | 71,362 | 72,913 | -1,551 | -2.13% | skill 1/1; base 1/1 |
+| codex | tao-validate-recipe-transfer-verification-ladder | 96,669 | 77,075 | +19,594 | +25.42% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 833,416 | 511,010 | +322,406 | +63.09% | skill 7/7; base 7/7 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 28 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 7 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 36 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 7 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **MEDIUM** QUALITY/quality_correctness: No documented scripts in table format (`skills/applications/tao-validate-recipe-transfer/SKILL.md`)
-- **MEDIUM** QUALITY/quality_correctness: Instructions don't mention 'run_script' (`skills/applications/tao-validate-recipe-transfer/SKILL.md`)
-- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/applications/tao-validate-recipe-transfer/SKILL.md`)
-- **MEDIUM** QUALITY/quality_discoverability: Description uses first/second person (`skills/applications/tao-validate-recipe-transfer/SKILL.md`)
-- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/applications/tao-validate-recipe-transfer/SKILL.md`)
-- 23 additional finding(s) are available in the full evaluation artifacts.
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/failure-atlas.md and references/stacks.md:
+  "## Deployment and export" in references/failure-atlas.md (lines 50-58)
+  vs "## Export and serving (TensorRT / ONNX / Triton / DeepStream)" in references/stacks.md (lines 65-75) (`references/failure-atlas.md:50`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/recipe-fields.md:
+  "### The trap that catches almost everyone" in SKILL.md (lines 155-167)
+  vs "### Schedule length — the dominant transfer error" in references/recipe-fields.md (lines 37-50) (`SKILL.md:155`)
+- **MEDIUM** QUALITY/quality_correctness: No documented scripts in table format (`skills/tao-validate-recipe-transfer/SKILL.md`)
+- **MEDIUM** QUALITY/quality_correctness: Instructions don't mention 'run_script' (`skills/tao-validate-recipe-transfer/SKILL.md`)
+- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/tao-validate-recipe-transfer/SKILL.md`)
+- 33 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

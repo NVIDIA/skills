@@ -10,3 +10,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "."
     reason: "Reviewed FP: scan aborted by the SkillSpector 2.11.0 runtime budget / scope exclusion rather than by skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: The description is accurate. Training, evaluation, export and inference are run by the agent in the TAO container using the commands and spec templates the skill documents; the one bundled script is the documented read-only dataset check that runs before launch. The scanner treated that helper as the whole skill."
+# Flat layout: this skill sits at skills/tao-train-optical-inspection/.

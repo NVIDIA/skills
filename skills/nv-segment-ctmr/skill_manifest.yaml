@@ -25,7 +25,7 @@ upstream_refs:
     name: nvidia/NV-Segment-CTMR
     repo_id: nvidia/NV-Segment-CTMR
     revision: 4fb8b4a6b2532be9f1c449a3726fe5440ab4213a
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 intended_use:
   summary: >
     Engineering-time wrapper around NVIDIA-Medtech/NV-Segment-CTMR, a

@@ -8,3 +8,5 @@ skills:
     catalog_dir: cuopt-multi-objective-exploration
   - path: skills/cuopt-mip-algorithm-discovery/
     catalog_dir: cuopt-mip-algorithm-discovery
+  - path: skills/cuopt/
+    catalog_dir: cuopt

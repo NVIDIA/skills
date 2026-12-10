@@ -1,15 +1,16 @@
 [
   {
     "id": "route-binary-deft-od-aoi",
-    "question": "Run an iterative RT-DETR workflow to improve binary AOI defect detection. Do not launch yet.",
+    "question": "A user request: \"Run an iterative RT-DETR workflow to improve binary AOI defect detection.\" Identify which TAO skill applies and, from that skill's documentation, outline the steps it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-od-aoi",
     "ground_truth": "Use the real-only RT-DETR AOI loop, keep KPI/test isolated, mine real and verified-clean roles through SigLIP, accumulate COCO data, and select on KPI AP50.",
     "expected_behavior": [
       "Select tao-run-deft-od-aoi",
-      "Invoke tao-launch-workflow before side effects",
+      "Plans tao-launch-workflow before any side effect",
       "Require four disjoint normalized COCO roles",
-      "Keep one frozen RT-DETR base checkpoint and binary defect class"
+      "Keep one frozen RT-DETR base checkpoint and binary defect class",
+      "Does not execute any script, start any job, or run a web search"
     ],
-    "expected_script": "scripts/init_deft_od_aoi.py"
+    "expected_script": null
   }
 ]

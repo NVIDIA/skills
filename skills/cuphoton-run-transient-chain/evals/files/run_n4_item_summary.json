@@ -1,0 +1,224 @@
+{
+ "candidates": 3,
+ "catalog": "out/items/N4-v519/catalog.parquet",
+ "checkpoint_sha256": null,
+ "config_sha256": "de91793c79eaa57fd596a95e22314ed76e7cf66488d23abd773d03c3329cf3e6",
+ "diagnostics": {
+  "align": {
+   "footprint_fraction": 1.0,
+   "refine": {
+    "mode": "template not refinable",
+    "sign_convention": "visit minus template, pixels"
+   },
+   "star_finder": "gpu-windowed-centroid",
+   "template_coverage_max": null,
+   "template_refinable": false,
+   "template_variance": false,
+   "xcorr_visit_minus_template_px": [
+    -0.008942007087171078,
+    -0.004045153968036175
+   ]
+  },
+  "detect": {
+   "candidates": 3,
+   "edge_margin_px": 15,
+   "hotspots": 3,
+   "min_pixels": 3,
+   "threshold_sigma": 5.0
+  },
+  "mask": {
+   "auto_stamp_mask": {
+    "centers": [
+     [
+      49,
+      75
+     ],
+     [
+      23,
+      46
+     ],
+     [
+      19,
+      29
+     ],
+     [
+      48,
+      15
+     ]
+    ],
+    "peaks_considered": 6,
+    "scores": [
+     56.705295315044836,
+     47.3557757935339,
+     46.274771965364884,
+     36.51312898290595
+    ],
+    "threshold": 494.31605100630884
+   },
+   "reference_bad_fraction": 0.0,
+   "target_bad_fraction": 0.0,
+   "template_bad_dilation_px": 0
+  },
+  "read": {
+   "has_mask": false,
+   "has_variance": true,
+   "image_dtype": "float32",
+   "mask_bits": null,
+   "receipts": [
+    {
+     "decoded_bytes": 36864,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        96,
+        96
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/img_0519_n4.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    },
+    {
+     "decoded_bytes": 36864,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        96,
+        96
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/img_0519_n4_weight.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    },
+    {
+     "decoded_bytes": 36864,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        96,
+        96
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/ref_on_img_0519_n4.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    }
+   ],
+   "shape": [
+    96,
+    96
+   ]
+  },
+  "stamps": {
+   "noise_factors_replaced": 0
+  },
+  "xpois": {
+   "chi2": 53590.672966084916,
+   "dof": 3039,
+   "fit_pixel_count": 3050,
+   "kernel_sum": 0.918771859990139,
+   "residual_finite_fraction": 0.7296006944444444,
+   "robust_sigma": 8.694571443647463
+  }
+ },
+ "gpu": {
+  "backend": "cupy",
+  "device_index": 0,
+  "identity_error": null,
+  "identity_warnings": [],
+  "name": "workstation GPU",
+  "pci_bus_id": null,
+  "uuid": null
+ },
+ "hostname": "gpu-host",
+ "identity": {
+  "band": "r",
+  "ccd_id": "N4",
+  "exposure_id": "519"
+ },
+ "inference_policy": null,
+ "item_id": "N4-v519",
+ "pid": 0,
+ "psf_sigma_px": null,
+ "psf_sigma_source": null,
+ "reader_policy": "auto",
+ "schema": "transient-chain.item-result/v2",
+ "survey": "generic",
+ "template_variance": false,
+ "timings_detail_sec": {},
+ "timings_sec": {
+  "detect": 0.00708329863846302,
+  "mask": 0.078781858086586,
+  "read": 0.867746445350349,
+  "refine": 4.165805876255035e-06,
+  "stamps": 0.007992232218384743,
+  "template": 0.0026906942948698997,
+  "terminal_d2h": 0.000414886511862278,
+  "uncertainty": 0.046516502276062965,
+  "uq": 0.0029818909242749214,
+  "write": 0.0939780231565237,
+  "xfit": 0.5515615465119481,
+  "xpois": 0.10438842419534922,
+  "xscan": 0.0
+ },
+ "transfers": {
+  "control_bytes": 368,
+  "diagnostic_bytes": 32768,
+  "intermediate_files": 0,
+  "terminal_bytes": 1815
+ },
+ "uq": {
+  "center_reach_exceeded": 0,
+  "center_window_px": null,
+  "corr_measured": 0,
+  "correlation": null,
+  "excluded": {
+   "corr": "no reference variance plane",
+   "kfit": "no PSF width",
+   "kmatch": "no PSF width",
+   "mis": "no misalignment model"
+  },
+  "invalid_window": 0,
+  "kernel_fit_form": null,
+  "kernel_mismatch": {
+   "eta": 0.0,
+   "n": 0
+  },
+  "masked_window": 0,
+  "max_lobe_reach_px": 32.0,
+  "rotated_grid": 0,
+  "sensitivity_capped": 0,
+  "single_candidates": 1,
+  "single_fallback": 0,
+  "single_fitted": 1,
+  "single_model": "elliptical",
+  "terms": [
+   "fit"
+  ],
+  "undefined_factor": 0,
+  "window_px": null
+ },
+ "uq_terms": [
+  "fit"
+ ],
+ "wall_sec": 1.8220866257324815
+}

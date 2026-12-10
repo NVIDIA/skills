@@ -137,7 +137,7 @@ Targets become COCO categories, then ODVG labels, then the Grounding DINO captio
 
 ## Step 2 — Pseudo-label the pool with Co-DETR, folding as you go
 
-Invoke `tao-skill-bank:tao-train-codetr` (read its `SKILL.md` first).
+Invoke `nvidia-tao-toolkit:tao-train-codetr` (read its `SKILL.md` first).
 
 The `codetr` console script is unregistered in the TAO PyTorch images, though the module
 ships. Probe both forms and use whichever answers; only if *both* fail is Co-DETR absent:
@@ -399,7 +399,7 @@ First build the input list. Do not hand-write it:
   --out        "${PREP_DIR}/pool_input.parquet"
 ```
 
-Then embed it. `tao-skill-bank:tao-generate-image-embeddings` covers this stage, but its
+Then embed it. `nvidia-tao-toolkit:tao-generate-image-embeddings` covers this stage, but its
 spec block is written for an iteration — `weak_images.parquet` in, embeddings for the weak
 set out. Prep embeds the **pool**, so the two paths differ and the encoder fields do not:
 

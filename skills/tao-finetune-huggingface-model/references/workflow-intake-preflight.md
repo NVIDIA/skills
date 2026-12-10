@@ -87,12 +87,12 @@ here.
 
 | Concern | Authoritative skill |
 |---|---|
-| GPU host runtime — NVIDIA driver 580, CUDA Toolkit 13.0, NVIDIA Container Toolkit 1.19.0 | [`tao-skill-bank:tao-setup-nvidia-gpu-host`](../../../platform/tao-setup-nvidia-gpu-host/SKILL.md) |
-| `docker run` flags, NGC auth, `--gpus`, mounts, env passthrough, `--shm-size=8g`/`--shm-size`, common error modes, local/remote Docker job preflight (daemon reachable, GPU smoke) | [`tao-skill-bank:tao-run-on-docker`](../../../platform/tao-run-on-docker/SKILL.md) |
+| GPU host runtime — NVIDIA driver 580, CUDA Toolkit 13.0, NVIDIA Container Toolkit 1.19.0 | [`nvidia-tao-toolkit:tao-setup-nvidia-gpu-host`](../../tao-setup-nvidia-gpu-host/SKILL.md) |
+| `docker run` flags, NGC auth, `--gpus`, mounts, env passthrough, `--shm-size=8g`/`--shm-size`, common error modes, local/remote Docker job preflight (daemon reachable, GPU smoke) | [`nvidia-tao-toolkit:tao-run-on-docker`](../../tao-run-on-docker/SKILL.md) |
 
 **Default platform:** `docker`. This workflow builds a one-off image
 (`run-<short>:latest`) and runs it on the local Docker daemon — following the
-`docker run` conventions in `skills/platform/tao-run-on-docker/SKILL.md`. Ask the user only when
+`docker run` conventions in `skills/tao-run-on-docker/SKILL.md`. Ask the user only when
 they explicitly need a different backend (Brev for a remote GPU instance,
 SLURM/Kubernetes for managed scheduling); in that case run the chosen
 platform's Preflight section first, discover the execution platforms from the
@@ -105,15 +105,14 @@ section and `references/skill_info.yaml` — then route the
 `--check-only` mode. Do not duplicate the NCT / driver / `--gpus all` smoke
 logic here — if it needs to change, change it in `tao-setup-nvidia-gpu-host`.
 
-**Credentials preflight:** the SessionStart hook (`hooks/session_start.sh`)
-lists the variable names (never values) in the session banner. Step 2a only
+**Credentials preflight:** Step 2a only
 confirms presence of credentials that the current run *actually* needs —
 `HF_TOKEN` for gated downloads or `push_to_hub`, `WANDB_API_KEY`/
 `WANDB_PROJECT` if WandB is enabled — instead of hard-requiring them up front.
 
 **Docker run conventions:** every `docker run` invocation in
 `references/docker-runs.md` follows the canonical flag set from
-`skills/platform/tao-run-on-docker/SKILL.md` (`--gpus all`, `--shm-size=8g` or `--shm-size=…`,
+`skills/tao-run-on-docker/SKILL.md` (`--gpus all`, `--shm-size=8g` or `--shm-size=…`,
 `-e VAR` passthrough, bind mounts, `--rm` for one-shots). Treat that skill as
 the spec; this one only adds workflow-specific flags
 (`--entrypoint /bin/bash -lc`, `PYTORCH_CUDA_ALLOC_CONF`, `--name hft_train`).
@@ -200,8 +199,8 @@ Single pass, sequential. Each step has a clear gate before the next begins.
 accept/reject, register applicable compat fixes, write the initial `config.yaml`.
 
 **Prerequisites (assumed set by the calling agent):**
-- `MODEL_ID`, optional `DATASET_ID`, optional `HF_TOKEN` (loaded from the
-  SessionStart hook when present).
+- `MODEL_ID`, optional `DATASET_ID`, optional `HF_TOKEN` (read from the
+  environment when set).
 - `OUTPUT_DIR` — defaults to `./output/<model_short_name>`. Same variable
   Steps 4–5 bind-mount into the training container, so any HF/pip cache the
   probe leaves behind under `$OUTPUT_DIR/.probe/.cache` survives for later
@@ -216,7 +215,7 @@ doesn't fail with a bare `docker: command not found`:
 ```bash
 # Resolve the skill bank root and use the GPU-host skill's bundled installer.
 SB="${TAO_SKILL_BANK_PATH:-${TAO_SKILL_BANK_ROOT:-$PWD}}"
-SETUP_SCRIPT="${SB}/skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh"
+SETUP_SCRIPT="${SB}/skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh"
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "MISSING: docker is required for Step 1's containerized probe."
@@ -425,7 +424,7 @@ env file) — only check the ones the current run actually needs.
 # 1) GPU host runtime — delegated to tao-setup-nvidia-gpu-host
 # Resolve the skill bank root and use the GPU-host skill's bundled installer.
 SB="${TAO_SKILL_BANK_PATH:-${TAO_SKILL_BANK_ROOT:-$PWD}}"
-SETUP_SCRIPT="${SB}/skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh"
+SETUP_SCRIPT="${SB}/skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh"
 
 bash "$SETUP_SCRIPT" --backend docker --check-only || {
   echo "MISSING: TAO GPU host runtime not ready."

@@ -41,7 +41,7 @@ submit train/AutoML recommendations with the requested multi-node shape and run
 Cosmos-RL evaluation on the smaller eval shape, usually 1 node with the
 requested GPUs per node.
 
-For platform-side multi-node setup (sbatch flags on SLURM, Indexed Job + Service on Kubernetes), see the platform skill's "Multi-node training" section: `skills/platform/tao-run-on-slurm`, `skills/platform/tao-run-on-kubernetes`. Brev and local Docker are single-host only.
+For platform-side multi-node setup (sbatch flags on SLURM, Indexed Job + Service on Kubernetes), see the platform skill's "Multi-node training" section: `skills/tao-run-on-slurm`, `skills/tao-run-on-kubernetes`. Brev and local Docker are single-host only.
 
 ### Optimization & Data Loading
 - **train.optm_lr**: Learning rate. Default 1e-6.

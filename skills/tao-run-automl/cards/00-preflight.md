@@ -24,7 +24,7 @@ bash -c 'docker image inspect $TRAIN_IMG --format "image OK: {{.Id}}" | head -1 
 
 3) Model gate (automl_enabled + packaged search-space schema):
 ```bash
-bash -c 'grep -m1 "automl_enabled" $SB/skills/models/tao-train-visual-changenet/references/skill_info.yaml; $VENV/bin/python3 -c "import json;json.load(open(\"$SB/skills/models/tao-train-visual-changenet/schemas/train.schema.json\"));print(\"schema OK\")"'
+bash -c 'grep -m1 "automl_enabled" $SB/skills/tao-train-visual-changenet/references/skill_info.yaml; $VENV/bin/python3 -c "import json;json.load(open(\"$SB/skills/tao-train-visual-changenet/schemas/train.schema.json\"));print(\"schema OK\")"'
 ```
 Both must be positive (`automl_enabled: true` + `schema OK`). If either fails: `echo "preflight FAIL" >> $RD/progress.log`, print `STAGE_DONE A00`, stop.
 
