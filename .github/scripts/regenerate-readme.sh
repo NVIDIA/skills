@@ -72,12 +72,27 @@ done
 # TSV columns (tab-separated):
 #   sort_key | name | description | skills_cell | is_manual
 # `skills_cell` is a backtick-quoted, comma-separated list of skill catalog
-# directories, each rendered as a markdown link to skills/<dir>/. Replaces
-# the prior Source + Version columns; Source links pointed at only the
+# directories, each rendered as a markdown link to skills/<dir>/SKILL.md
+# (see skill_link_target below). Replaces the prior Source + Version
+# columns; Source links pointed at only the
 # primary skill (misleading for multi-skill products) and Version cells
 # rendered as em dashes whenever VERSIONS_FILE was unpopulated.
 SKILLS_ROWS=/tmp/skills-rows.tsv
 truncate -s 0 "$SKILLS_ROWS"
+
+# Link target for one skill in the Skills column. Prefer the top-level
+# SKILL.md: GitHub serves a file link as a /blob/ URL, which automated web
+# fetchers may read, while a folder link becomes a /tree/ URL, which
+# github.com/robots.txt disallows for them. Fall back to the folder when a
+# skill has no top-level SKILL.md so the link is never broken.
+skill_link_target() {
+  local dir=$1
+  if [ -f "skills/$dir/SKILL.md" ]; then
+    echo "skills/$dir/SKILL.md"
+  else
+    echo "skills/$dir"
+  fi
+}
 
 for i in $kept_indices; do
   name=$(yq -r ".components[$i].name" "$CONFIG")
@@ -88,7 +103,7 @@ for i in $kept_indices; do
   skills_cell=""
   while read -r catalog_dir; do
     if [ -d "skills/$catalog_dir" ] && [ -n "$(find "skills/$catalog_dir" -name SKILL.md -type f 2>/dev/null | head -1)" ]; then
-      skills_cell="${skills_cell}[\`${catalog_dir}\`](skills/${catalog_dir}), "
+      skills_cell="${skills_cell}[\`${catalog_dir}\`]($(skill_link_target "$catalog_dir")), "
     fi
   done < <(yq -r ".components[$i].skills[].catalog_dir" "$CONFIG")
   skills_cell=${skills_cell%, }
@@ -115,7 +130,7 @@ if [ -f "$MANUAL_CONFIG" ]; then
     for j in $(seq 0 $((dir_count - 1))); do
       d=$(yq -r ".components[$i].catalog_dirs[$j]" "$MANUAL_CONFIG")
       if [ -d "skills/$d" ]; then
-        skills_cell="${skills_cell}[\`${d}\`](skills/${d}), "
+        skills_cell="${skills_cell}[\`${d}\`]($(skill_link_target "$d")), "
       fi
     done
     skills_cell=${skills_cell%, }
