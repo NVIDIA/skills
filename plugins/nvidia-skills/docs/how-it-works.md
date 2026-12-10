@@ -156,7 +156,10 @@ When set in the Python hook's environment, `COMPASS_DATA_DIR` takes precedence o
 
 ## Requirements
 
-- Claude Code needs Python 3.9 or later and supports the Windows `py -3` launcher. The Codex and Cursor hook commands use `python3`.
+- Claude Code, Codex, and Cursor use the shared `run-hook.cmd` launcher and need Python 3.9 or later for automatic recommendations.
+  On Windows, the launcher searches PATH for `py.exe -3`, `python.exe`, or `python3.exe`, skipping Microsoft Store aliases.
+  On macOS and Linux, it searches for `python3` or `python`.
+  Missing or broken Python leaves the agent workflow usable without an automatic recommendation; see [installation requirements and manual Finder use](install.md#before-you-start).
 - Hermes runs the plugin with the Python Hermes itself runs on (`sys.executable` in `hermes/__init__.py`), so the `PATH` Python does not matter there; Hermes 0.19.0 needs Python 3.11 to 3.13.
 - For host and operating-system combinations, see [Tested hosts](../README.md#tested-hosts).
 - No package installs and no network access: the plugin imports only the Python standard library and its own `scripts/lib/`.
