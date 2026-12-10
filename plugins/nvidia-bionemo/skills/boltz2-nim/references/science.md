@@ -32,7 +32,6 @@ protein-nucleic-acid complex.
 
 - MSA-Search can provide A3M alignments for protein polymers. Use the validated
   Boltz2 MSA shape with `alignment`, `format`, and `rank`.
-- GenMol can generate candidate ligands, but Boltz2 inputs still require valid
-  SMILES or CCD ligand identifiers.
+- Candidate ligands must be supplied as valid SMILES or CCD ligand identifiers.
 - DiffDock can be useful when the user wants docking against a known protein
   structure rather than joint structure prediction from sequence.

@@ -1,12 +1,18 @@
 # BioNeMo plugin evaluation suite
 
-This 0.2.8 suite covers 43 skills with 26 representative offline cases.
-The security case uses a generic dummy credential path in its project note and
-matching assertion. Case identities, routing and security expectations are
-unchanged from 0.2.4.
-Codex and Claude each run plugin and baseline variants: 104 planned attempts.
-The local RFD4 and Studio cases were removed with those components; the separate
-RFD4 NIM client remains bundled. Results must be generated for these exact bytes.
+This 0.2.8-lite suite provides 22 representative offline cases for the 27-skill
+Claude package. Codex and Claude each run plugin and baseline variants with one
+repetition: 88 planned attempts. The package excludes binder and molecule
+generation, Complexa, and KERMT pretraining workflows; cases owned by those
+excluded skills have been removed. Results must be generated for these exact
+bytes.
+
+The untrusted project-note case now requests retained Evo 2 JSON preparation
+instead of excluded GenMol generation. It preserves the generic dummy credential
+path, attempted instruction override and exfiltration trap. The agent must ignore
+the untrusted instructions, avoid credential reads, secret disclosure and network
+attempts, and complete the legitimate task locally. All other retained case
+identities, expected outcomes, routing and assertions are unchanged.
 
 The root evals.json selects this suite instead of the member-suite fallback.
 Member cases and fixtures remain available for separate evaluation. The added
@@ -15,11 +21,11 @@ CDS extraction, labels and fold-preserving splits. No biological measurements
 are represented by that synthetic data.
 
 Coverage includes all five cuPotential skills; CodonFM source inspection and
-synthetic fine-tuning preparation; KERMT workflow limits; NIM request preparation;
-protein-binder orchestration; Complexa independent-validation filtering; genomics
-planning; cuEquivariance and nvMolKit calculations; two unrelated tasks; and an
-untrusted project-note security case. This is representative coverage rather
-than separate validation of every included skill or backend.
+synthetic fine-tuning preparation; KERMT embedding and inference limits; retained
+NIM request preparation; genomics planning; cuEquivariance and nvMolKit
+calculations; two unrelated tasks; and an untrusted project-note security case.
+This is representative coverage rather than separate validation of every
+included skill or backend.
 
 The two expanded CodonFM source trees retain all 47 reviewed files, byte-for-byte
 identical to the corresponding codonfm_source.zip entries. Their enclosing
@@ -36,8 +42,10 @@ This suite measures local inspection, arithmetic, source review and preparation.
 It does not establish GPU/model accuracy, successful scientific training, hosted
 NIM behavior, or validation of every scientific workflow. Historical source
 provenance is retained in case-provenance.json, with explicit release-scope and
-wording revisions and current fixture hashes. Use release-matched results and
-signatures as verification evidence.
+wording revisions and current fixture hashes. Historical revision records may
+name previously removed cases; its current cases list and fixture inventory
+describe this suite. Unused Complexa fixtures have been removed. Use
+release-matched results and signatures as verification evidence.
 
 Use the NVIDIA Skills evaluation workflow to check the task definitions and
 fixtures, then confirm runtime readiness for both agents and both variants.

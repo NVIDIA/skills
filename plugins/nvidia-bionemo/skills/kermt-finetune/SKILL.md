@@ -218,7 +218,7 @@ helper bind-mounts them at known container paths.
    wrong target set. Wait for explicit confirmation before launching unless
    `--yes` was given.
 
-8. **Launch the runner detached.** (Consistent with the pretrain skills.)
+8. **Launch the runner detached.**
    ```
    $KERMT_REPO/agent/scripts/kermt_container.sh run_detached \\
        --name kermt-finetune-<ts> \\

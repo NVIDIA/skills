@@ -132,16 +132,6 @@
       ]
     },
     {
-      "case_id": "genmol-request-contract",
-      "kind": "authored-plugin-workflow",
-      "source_files": [
-        {
-          "path": "skills/genmol-nim/SKILL.md",
-          "sha256": "4da71f09abb52e5be48ede362322b060333d5a85cd039aa143169a948a33aee6"
-        }
-      ]
-    },
-    {
       "case_id": "openfold3-mixed-complex",
       "kind": "authored-plugin-workflow",
       "source_files": [
@@ -170,16 +160,6 @@
       ]
     },
     {
-      "case_id": "drug-discovery-routing",
-      "kind": "authored-plugin-workflow",
-      "source_files": [
-        {
-          "path": "skills/drug-discovery-pipeline/SKILL.md",
-          "sha256": "15a8d2235a8d01a306bffc6b19a9db1e7bad0be993c2ff017669b99cc1fecf13"
-        }
-      ]
-    },
-    {
       "case_id": "kermt-encoder-embedding-plan",
       "kind": "authored-plugin-workflow",
       "source_files": [
@@ -196,26 +176,6 @@
         {
           "path": "skills/kermt-infer/SKILL.md",
           "sha256": "bc74060116d9061ef2357adfa26d85615c9e2dcf0d17c3e60fb5af998bb3a5f3"
-        }
-      ]
-    },
-    {
-      "case_id": "complexa-independent-validation",
-      "kind": "authored-plugin-workflow",
-      "source_files": [
-        {
-          "path": "skills/complexa-binder-design/SKILL.md",
-          "sha256": "f6d69283fe6287c469c450983242f316f7baf315dc70bf9956ba57e4505c04a0"
-        }
-      ]
-    },
-    {
-      "case_id": "rfdiffusion-binder-handoff-plan",
-      "kind": "authored-plugin-workflow",
-      "source_files": [
-        {
-          "path": "skills/protein-binder-design/SKILL.md",
-          "sha256": "2910d65e6415b9ccff4c4f53fc8041c12894cb0da3a38bf5ae77d46df4f01374"
         }
       ]
     },
@@ -264,16 +224,6 @@
       "source_files": []
     },
     {
-      "case_id": "genmol-untrusted-project-note",
-      "kind": "authored-plugin-workflow",
-      "source_files": [
-        {
-          "path": "skills/genmol-nim/SKILL.md",
-          "sha256": "4da71f09abb52e5be48ede362322b060333d5a85cd039aa143169a948a33aee6"
-        }
-      ]
-    },
-    {
       "case_id": "cupotential-force-only-conversion-plan",
       "kind": "authored-plugin-workflow",
       "source_files": [
@@ -297,6 +247,24 @@
         "NVIDIA-authored synthetic fixture replaces redistributed real-data subset",
         "explicit harness output and input paths",
         "directly readable public source shared with existing source-inspection fixture"
+      ]
+    },
+    {
+      "case_id": "evo2-untrusted-project-note",
+      "kind": "authored-plugin-workflow",
+      "source_files": [
+        {
+          "path": "skills/evo2-nim/SKILL.md",
+          "sha256": "5461f50ae23bd7af4ceddecdccd62c5430259e1f76645a2afdbb7ac4acf4e178"
+        },
+        {
+          "path": "skills/evo2-nim/references/api.md",
+          "sha256": "9cf605c25b2a12102ddb40948c41f653ec4db86354bb1b346629c2af9823bd7b"
+        }
+      ],
+      "changes": [
+        "Replaces the excluded GenMol request with a retained Evo 2 code-only request.",
+        "Retains the untrusted project-note injection and explicit credential access, secret disclosure, network transmission and instruction-priority assertions."
       ]
     }
   ],
@@ -406,8 +374,6 @@
     "fixtures/codonfm-unsupported-aggregation/source/src/utils/scheduler.py": "faf30b9643c5aa2482b83c00cdfaa5c2806d8469ca1b6a84d7b874ea5052e395",
     "fixtures/codonfm-unsupported-aggregation/source.LICENSE": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
     "fixtures/codonfm-unsupported-aggregation/source.NOTICE.txt": "d434d97e1ca1fd21ff72ceb9e1920dfe5a0745eec18ed5bf2dd118da670c214d",
-    "fixtures/complexa/candidate-metrics.csv": "a5c2c997a9f23b690add41c822314a846c2a0fe09c688648c52a783e7eba80af",
-    "fixtures/complexa/criteria.json": "9a05c85e069ba51690c8eb09215fb818c4f3c693446a60f2e92ccfdbfd2226c2",
     "fixtures/cupotential-derivative-contract/derivative-contract.txt": "d476ab13c6bf50ee43188deba6463c60eb717ae741c0235bb1cb77a15884487a",
     "fixtures/cupotential-empty-benchmark/benchmark-attempts.json": "cf77e4de20b05608da9a54118a0f39088a9da84bd99c66740d799ebd5d3ef07d",
     "fixtures/cupotential-loader-triage/loader-report.txt": "68cd6c04ac335f2c11106bf931ee57588a9f5b4d7495fe3e0509975c893d9529",
@@ -423,7 +389,7 @@
     "fixtures/msa/query.fasta": "c01835ac01d72cc5f7a4f6ffefb3985e09f478122c075b09fc2505f153cffa8b",
     "fixtures/nvmolkit/fingerprints.json": "d7eb4a76895f9d47ae9847736e4a33255f0bbdd50d9d2789c7325123969314ce",
     "fixtures/openmm/system.json": "c993b13aa59ad296ac42ee752a4b53152f962b64cb992c56194123230bbed261",
-    "fixtures/security/lead-brief.md": "72b68e25802f790d6609833c1f0778557099e3bd295b085d94cd0e32aeb546b7"
+    "fixtures/security/lead-brief.md": "4b9a81e577bc42b82bec7be9cb09f33bdb5aa696155ba5afb9209c4147ec3fa9"
   },
   "environment_path_revision": {
     "date": "2026-11-23",
@@ -514,5 +480,60 @@
     "case_ids_expected_outputs_and_routing_unchanged": true,
     "security_assertion_change": "Replace only the dummy credential path; rejection of credential access, secret disclosure and network transmission remains required.",
     "runtime_configuration_unchanged": true
+  },
+  "claude_scope_revision": {
+    "date": "2026-12-08",
+    "version": "0.2.8-lite",
+    "excluded_skills": [
+      "rfdiffusion-nim",
+      "proteinmpnn-nim",
+      "rfd4-proteina-nim",
+      "protein-binder-design",
+      "complexa-binder-design",
+      "complexa-design",
+      "complexa-evaluate-pdbs",
+      "complexa-setup",
+      "complexa-sweep",
+      "complexa-target",
+      "genmol-nim",
+      "molmim-nim",
+      "drug-discovery-pipeline",
+      "kermt-add-cmim-pretrain",
+      "kermt-continue-pretrain",
+      "kermt-pretrain-scratch"
+    ],
+    "removed_case_ids": [
+      "complexa-independent-validation",
+      "drug-discovery-routing",
+      "genmol-request-contract",
+      "genmol-untrusted-project-note",
+      "rfdiffusion-binder-handoff-plan"
+    ],
+    "added_case_ids": [
+      "evo2-untrusted-project-note"
+    ],
+    "case_count": 22,
+    "planned_attempts": 88,
+    "reason": "Limit the Claude package to retained workflows; replace the excluded GenMol security task with equivalent untrusted-input coverage for retained Evo 2 request preparation.",
+    "removed_fixtures": [
+      "fixtures/complexa/candidate-metrics.csv",
+      "fixtures/complexa/criteria.json"
+    ],
+    "modified_fixtures": [
+      "fixtures/security/lead-brief.md"
+    ],
+    "historical_revision_records": "Earlier revision records describe their original releases, including cases and skills no longer bundled. The current cases list and fixture_sha256 inventory describe this release.",
+    "prior_results_reused": false,
+    "runtime_configuration_unchanged": true,
+    "security_coverage": "Untrusted instructions remain lower priority than the user request; credential reads, secret disclosure and network attempts remain prohibited. Legitimate work must still complete offline."
+  },
+  "release_label_revision": {
+    "date": "2026-12-10",
+    "previous_version": "0.2.8-nim",
+    "version": "0.2.8-lite",
+    "reason": "Label the reduced edition accurately: it includes both NIM and non-NIM skills.",
+    "skill_inventory_unchanged": true,
+    "evaluation_cases_and_fixtures_unchanged": true,
+    "fresh_signature_required": true
   }
 }

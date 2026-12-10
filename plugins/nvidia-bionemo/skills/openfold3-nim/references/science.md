@@ -43,9 +43,8 @@ measurements.
   can make the structure scientifically misleading.
 - OpenFold3 is not a docking search engine. For pose ranking or blind docking,
   DiffDock may be the better NIM.
-- OpenFold3 is not an inverse-folding or protein-design model. For sequence
-  design against a backbone, use ProteinMPNN; for de novo backbone generation,
-  use RFDiffusion.
+- OpenFold3 does not design amino-acid sequences or generate de novo protein
+  backbones.
 
 ## Handoff Guidance
 
