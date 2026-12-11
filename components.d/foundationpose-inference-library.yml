@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+name: FoundationPose Inference Library
+product_primary: Isaac Perception
+repo: nvidia-isaac/foundation-pose-inference-library
+description: >-
+  Diagnose FoundationPose registration errors, tracking drift, RGB-D inputs,
+  and numerical differences with controlled replay and visualization tools.
+links:
+  discussions: false
+skills:
+  - path: skills/foundationpose-troubleshooting/
+    catalog_dir: foundationpose-troubleshooting
