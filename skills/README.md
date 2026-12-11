@@ -18,6 +18,6 @@ npx skills add nvidia/skills
 npx skills add nvidia/skills --skill cuopt-numerical-optimization-api-python
 ```
 
-See the repository [README](../README.md) for the full catalog, or [Advanced installation](../docs/advanced-install.md) for agent-specific and non-interactive installs.
+See the repository [README](../README.md) for the full catalog, or [Advanced installation](../docs/advanced-install.mdx) for agent-specific and non-interactive installs.
 
 Do not hand-edit generated product folders here. Product skills are maintained in their source repositories and mirrored into this catalog by automation.
