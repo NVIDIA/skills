@@ -15,11 +15,11 @@ authoring rules attach to Omniverse CAD-to-SimReady code.
 
 ## When to Use
 
-Use this reference when changing repo code that authors or rewrites USD opinions. It is an Omniverse CAD-to-SimReady binding layer for OpenUSD Exchange SDK 2.3. Keep the upstream SDK skills as the source of authoring rules; this reference only records how those rules attach to this repository.
+Use this reference when changing repo code that authors or rewrites USD opinions. It is an Omniverse CAD-to-SimReady binding layer for OpenUSD Exchange SDK 3.0. Keep the upstream SDK skills as the source of authoring rules; this reference only records how those rules attach to this repository.
 
 This is a repository-maintenance skill, not a public installed asset-processing runtime. It is documentation-driven and does not ship `scripts/run.py`.
 
-Do not copy the upstream `usd-authoring` reference set into this repo. Use the tagged upstream `v2.3.0` agent skill and the `usd-exchange==2.3.0` runtime pinned by `upstream-versions.lock.json`.
+Do not copy the upstream `usd-authoring` reference set into this repo. Use the tagged upstream `v3.0.1` agent skill and the `usd-exchange>=3.0.1,<3.1` runtime pinned by `upstream-versions.lock.json`.
 
 ## When To Apply
 
@@ -28,7 +28,7 @@ Apply when editing:
 - `omniverse-cad-to-simready/references/simready-conform-profile/references/FET_000_CORE/scripts/run.py`
 - `omniverse-cad-to-simready/references/simready-conform-profile/references/FET_001_MINIMAL/scripts/run.py`
 - `omniverse-cad-to-simready/references/simready-conform-profile/references/FET_005_SIMULATE_GRASP_PHYSICS/scripts/author_grasp_line.py`
-- `omniverse-cad-to-simready/references/ovrtx-render-service/scripts/run.py`
+- `omniverse-cad-to-simready/references/render-usd/scripts/run.py`
 - new reference-local USD authoring scripts
 - converter wrappers whose output is handed to `omni-asset-validate`
 
@@ -36,10 +36,10 @@ Stop when the task is limited to read-only USD validation, packaging manifests, 
 
 ## Source Of Truth
 
-- `https://github.com/NVIDIA-Omniverse/usd-exchange/blob/v2.3.0/AGENTS.md`
-- `https://github.com/NVIDIA-Omniverse/usd-exchange/blob/v2.3.0/.agents/skills/usd-authoring/SKILL.md`
+- `https://github.com/NVIDIA-Omniverse/usd-exchange/blob/v3.0.1/AGENTS.md`
+- `https://github.com/NVIDIA-Omniverse/usd-exchange/blob/v3.0.1/.agents/skills/usd-authoring/SKILL.md`
 
-If those URLs are not available, do not substitute stale copied rules. Use an authenticated local checkout of `https://github.com/NVIDIA-Omniverse/usd-exchange` at tag `v2.3.0` and read the same paths from that checkout.
+If those URLs are not available, do not substitute stale copied rules. Use an authenticated local checkout of `https://github.com/NVIDIA-Omniverse/usd-exchange` at tag `v3.0.1` and read the same paths from that checkout.
 
 ## Omniverse CAD-to-SimReady Bindings
 
@@ -75,13 +75,13 @@ Use the installed `omniverse-cad-to-simready/references/omni-asset-validate/scri
 | Surface | Avoid | Use |
 |---|---|---|
 | `omniverse-cad-to-simready/references/simready-conform-profile/references/FET_005_SIMULATE_GRASP_PHYSICS/scripts/author_grasp_line.py` | `UsdGeom.BasisCurves.Define`, manual primvars, hand-rolled child-name scans | `usdex.core.defineLinearBasisCurves`, `Vec3fPrimvarData`, `FloatPrimvarData`, `NameCache.getPrimName` |
-| `ovrtx-render-service` | `UsdGeom.Camera.Define`, per-attribute camera writes, direct xform op authoring | `usdex.core.defineCamera(stage, path, Gf.Camera)` |
+| `render-usd` | `UsdGeom.Camera.Define`, per-attribute camera writes, direct xform op authoring | `usdex.core.defineCamera(stage, path, Gf.Camera)` |
 | `omniverse-cad-to-simready/references/simready-conform-profile/references/FET_000_CORE/scripts/run.py` | direct `root_layer.Save()` after root-layer edits | `usdex.core.saveLayer(layer, AUTHORING_METADATA)` |
 | new authoring modules | `Usd.Stage.CreateNew` plus manual stage setup | `usdex.core.createStage(..., authoringMetadata=AUTHORING_METADATA)` |
 | new names | raw string literals passed as prim names | `NameCache` or `usdex.core.getValidPrimName` |
 
 ## Next Steps
 
-- For grasp vector changes, use upstream `simready-foundation-conform-fet-005-simulate-grasp-physics` after this reference.
-- For render auto-camera changes, use `ovrtx-render-service` after this reference.
+- For grasp vector changes, use upstream `simready-foundation-conform-fet-005-standard` after this reference.
+- For render auto-camera changes, use `render-usd` after this reference.
 - For conversion routing changes, use `convert-to-usd` and preserve the usdex backing note there.

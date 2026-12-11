@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 import json
+import re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -32,7 +33,7 @@ def package_version(name: str) -> str:
 
 
 def package_requirement(name: str) -> str:
-    return f"{name}=={package_version(name)}"
+    return f"{name}{compatible_range(package_version(name))}"
 
 
 def runtime_package_names(runtime: str, *, no_deps: bool = False) -> tuple[str, ...]:
@@ -41,7 +42,10 @@ def runtime_package_names(runtime: str, *, no_deps: bool = False) -> tuple[str, 
 
 
 def runtime_requirements(runtime: str, *, no_deps: bool = False) -> tuple[str, ...]:
-    return tuple(package_requirement(name) for name in runtime_package_names(runtime, no_deps=no_deps))
+    names = runtime_package_names(runtime, no_deps=no_deps)
+    if load_upstream_version_manifest()["runtime_sets"][runtime].get("version_policy") == "exact":
+        return tuple(f"{name}=={package_version(name)}" for name in names)
+    return tuple(package_requirement(name) for name in names)
 
 
 def expected_versions(names: Iterable[str]) -> dict[str, str]:
@@ -59,9 +63,44 @@ def version_probe_code(names: Iterable[str]) -> str:
     )
 
 
+def release_tuple(value: str | None) -> tuple[int, int, int] | None:
+    """Accept stable three-part release tags, including calendar versions.
+
+    Pre/dev/local builds are not implicitly qualified by a stable release range.
+    This stdlib-only module also runs before any dependency environment exists.
+    """
+    match = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", value or "")
+    return tuple(map(int, match.groups())) if match else None
+
+
+def compatible_range(minimum: str) -> str:
+    release = release_tuple(minimum)
+    if release is None:
+        raise ValueError(f"not a stable release version: {minimum}")
+    major, minor, patch = release
+    return f">={major}.{minor}.{patch},<{major}.{minor + 1}"
+
+
+def compatible_version(minimum: str, actual: str | None) -> bool:
+    lower, found = release_tuple(minimum), release_tuple(actual)
+    return bool(lower and found and found[:2] == lower[:2] and found >= lower)
+
+
 def version_mismatches(expected: dict[str, str], installed: dict[str, str | None]) -> list[str]:
     return [
-        f"requires {name}=={version}, found {installed.get(name) or 'not installed'}"
+        f"requires {name}{compatible_range(version)}, found {installed.get(name) or 'not installed'}"
         for name, version in expected.items()
-        if installed.get(name) != version
+        if not compatible_version(version, installed.get(name))
     ]
+
+
+def runtime_version_mismatches(runtime: str, installed: dict[str, str | None]) -> list[str]:
+    names = (*runtime_package_names(runtime), *runtime_package_names(runtime, no_deps=True))
+    expected = expected_versions(names)
+    if load_upstream_version_manifest()["runtime_sets"][runtime].get("version_policy") == "exact":
+        return [
+            f"requires {name}=={version}, found {installed.get(name) or 'not installed'}"
+            for name, version in expected.items()
+            if installed.get(name) != version
+        ]
+    return version_mismatches(expected, installed)

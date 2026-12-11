@@ -5,44 +5,22 @@
 from __future__ import annotations
 
 import argparse
-import importlib.util
-import json
 from pathlib import Path
-import shutil
 import sys
-from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
-from script_utils import check_result as _check, emit_json_report
-
-from preflight_manifest import preflight_required, preflight_status_check
+from script_utils import asset_validator_dependency_check, emit_json_report
 
 
 SKILL = "omni-asset-validate-physics"
-TOOL = "omni_asset_validate"
-MODULE_TOOL = "omni.asset_validator"
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check portable physics validation dependencies.")
     parser.add_argument("--report", type=Path)
     args = parser.parse_args(argv)
-    if preflight_required():
-        preflight_check = preflight_status_check(SKILL, "asset_validator")
-        if not preflight_check["passed"]:
-            payload = {"skill": SKILL, "passed": False, "checks": [preflight_check], "errors": [preflight_check["message"]]}
-            emit_json_report(payload, args.report)
-            return 1
-    executable = shutil.which(TOOL)
-    module_available = importlib.util.find_spec(MODULE_TOOL) is not None
-    runtime = executable if executable is not None else (f"{sys.executable} -m {MODULE_TOOL}" if module_available else "not found")
-    checks = [
-        _check("python_available", True, f"Python executable: {sys.executable}"),
-        _check(f"{TOOL}_available", executable is not None or module_available, f"{TOOL} runtime: {runtime}"),
-    ]
-    errors = [check["message"] for check in checks if not check["passed"]]
-    payload = {"skill": SKILL, "passed": not errors, "checks": checks, "errors": errors}
+    payload = asset_validator_dependency_check(SKILL)
     emit_json_report(payload, args.report)
     return 0 if payload["passed"] else 1
 

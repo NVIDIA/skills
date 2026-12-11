@@ -10,14 +10,13 @@ from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
-from script_utils import emit_json_report
+from script_utils import emit_json_report, find_cli
 
 from preflight_manifest import (
     load_preflight_manifest,
@@ -30,9 +29,10 @@ from preflight_manifest import (
 
 
 SKILL = "usd-convert-gsplat"
-TOOL = "gsplat2USD"
+TOOL = "usd-convert-gsplat"
 NEXT_STEP = "validate-usd-minimum"
 USD_OUTPUT_SUFFIXES = {".usd", ".usda", ".usdc", ".usdz"}
+GSPLAT_PLY_PROPERTIES = {"scale_0", "rot_0", "opacity", "f_dc_0"}
 UPSTREAM_REPO_URL = "https://github.com/NVIDIA-Omniverse/usd-convert-gsplat"
 UPSTREAM_ROOT_ENV = "OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT"
 
@@ -137,7 +137,7 @@ def resolve_usd_convert_gsplat_root() -> Path:
 def resolve_gsplat_executable() -> str | None:
     manifest, _, _ = load_preflight_manifest()
     executable = ready_executable_from_runtime(manifest, "usd_convert_gsplat")
-    return executable or shutil.which(TOOL)
+    return executable or find_cli(TOOL)
 
 
 def parse_upstream_gsplat_suffixes(upstream_root: Path) -> set[str] | None:
@@ -153,18 +153,36 @@ def parse_upstream_gsplat_suffixes(upstream_root: Path) -> set[str] | None:
             continue
         if not isinstance(node.left, ast.Name) or node.left.id != "ext":
             continue
-        if len(node.ops) != 1 or not isinstance(node.ops[0], ast.Eq):
+        if len(node.ops) != 1 or len(node.comparators) != 1:
             continue
-        if len(node.comparators) != 1 or not isinstance(node.comparators[0], ast.Constant):
-            continue
-        value = node.comparators[0].value
-        if isinstance(value, str) and value.startswith("."):
-            suffixes.add(value.lower())
+        comparator = node.comparators[0]
+        values: list[Any] = []
+        if isinstance(node.ops[0], ast.Eq) and isinstance(comparator, ast.Constant):
+            values = [comparator.value]
+        elif isinstance(node.ops[0], (ast.In, ast.NotIn)) and isinstance(comparator, (ast.Tuple, ast.List, ast.Set)):
+            values = [item.value for item in comparator.elts if isinstance(item, ast.Constant)]
+        suffixes.update(value.lower() for value in values if isinstance(value, str) and value.startswith("."))
     return suffixes or None
 
 
 def supported_gsplat_suffixes() -> set[str] | None:
     return parse_upstream_gsplat_suffixes(resolve_usd_convert_gsplat_root())
+
+
+def looks_like_gsplat_ply(source_asset: Path) -> bool:
+    """Use the same PLY signature as the asset converter's routing probe."""
+    try:
+        with source_asset.open("rb") as stream:
+            header = stream.read(64 * 1024).decode("ascii", errors="ignore").lower()
+    except OSError:
+        return False
+    header = header.split("end_header", 1)[0]
+    properties = {
+        line.rsplit(maxsplit=1)[-1]
+        for line in header.splitlines()
+        if line.strip().startswith("property ")
+    }
+    return GSPLAT_PLY_PROPERTIES.issubset(properties)
 
 
 def probe_source(source_asset: Path) -> dict[str, Any]:
@@ -195,6 +213,12 @@ def probe_source(source_asset: Path) -> dict[str, Any]:
         supported = suffix in suffixes
         if not supported:
             warnings.append(f"upstream usd-convert-gsplat does not list source suffix: {suffix or 'unknown'}")
+        elif suffix == ".ply" and not looks_like_gsplat_ply(source_asset):
+            supported = False
+            warnings.append(
+                "PLY header does not contain all Gaussian-splat properties "
+                "(scale_0, rot_0, opacity, f_dc_0); leave ordinary PLY routing to usd-convert-asset"
+            )
     return {
         "source_asset_path": str(source_asset),
         "source_format": "gsplat" if supported else "unknown",
@@ -212,25 +236,39 @@ def convert_gsplat_to_usd(
     *,
     output_extension: str = ".usda",
     prim_name: str | None = None,
-    generate_sh: bool = False,
     generate_scales: bool = False,
     up_axis: str = "Y",
     rotate_x: float = 0.0,
     rotate_y: float = 0.0,
     rotate_z: float = 0.0,
+    sorting_mode_hint: str = "zDepth",
+    half_precision: bool = False,
+    max_splats_per_prim: int = 8_000_000,
 ) -> ConversionReport:
     source_asset = source_asset.resolve()
     output_directory = output_directory.resolve()
     output_extension = output_extension if output_extension.startswith(".") else f".{output_extension}"
     output_usd_path = output_directory / f"{source_asset.stem}{output_extension}"
     executable = resolve_gsplat_executable()
-    command = [executable or TOOL, "-i", str(source_asset), "-o", str(output_usd_path), "--up-axis", up_axis]
+    command = [
+        executable or TOOL,
+        "-i",
+        str(source_asset),
+        "-o",
+        str(output_usd_path),
+        "--up-axis",
+        up_axis,
+        "--sorting-mode-hint",
+        sorting_mode_hint,
+        "--max-splats-per-prim",
+        str(max_splats_per_prim),
+    ]
     if prim_name:
         command.extend(["--name", prim_name])
-    if generate_sh:
-        command.append("--generateSh")
     if generate_scales:
         command.append("--generateScales")
+    if half_precision:
+        command.append("--half-precision")
     for axis, value in (("x", rotate_x), ("y", rotate_y), ("z", rotate_z)):
         if value:
             command.extend([f"--rotate-{axis}", str(value)])
@@ -319,12 +357,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--probe", action="store_true", help="Report whether upstream usd-convert-gsplat claims this source format.")
     parser.add_argument("--output-extension", default=".usda", choices=sorted(USD_OUTPUT_SUFFIXES))
     parser.add_argument("--name", dest="prim_name", help="USD prim name. Defaults to the source filename stem.")
-    parser.add_argument("--generate-sh", action="store_true", help="Generate DC spherical harmonics from RGB when f_dc is absent.")
-    parser.add_argument("--generate-scales", action="store_true", help="Generate scales from local spacing when scale_0/1/2 are absent.")
+    parser.add_argument(
+        "--generate-scales",
+        action="store_true",
+        help="Generate scales from local spacing for PLY input without scale_0/1/2. Requires SciPy.",
+    )
     parser.add_argument("--up-axis", choices=("Y", "Z"), default="Y")
     parser.add_argument("--rotate-x", type=float, default=0.0)
     parser.add_argument("--rotate-y", type=float, default=0.0)
     parser.add_argument("--rotate-z", type=float, default=0.0)
+    parser.add_argument(
+        "--sorting-mode-hint",
+        choices=("zDepth", "cameraDistance"),
+        default="zDepth",
+        help="Set the renderer sorting hint.",
+    )
+    parser.add_argument("--half-precision", action="store_true", help="Write half-precision bulk arrays.")
+    parser.add_argument(
+        "--max-splats-per-prim",
+        type=int,
+        default=8_000_000,
+        help="Set the automatic partition threshold. Use 0 to disable partitioning.",
+    )
     parser.add_argument("--report", type=Path, help="Write a JSON report to this path.")
     parser.add_argument("--markdown-report", type=Path, help="Write a Markdown report to this path.")
     args = parser.parse_args(argv)
@@ -341,12 +395,14 @@ def main(argv: list[str] | None = None) -> int:
         args.output_directory,
         output_extension=args.output_extension,
         prim_name=args.prim_name,
-        generate_sh=args.generate_sh,
         generate_scales=args.generate_scales,
         up_axis=args.up_axis,
         rotate_x=args.rotate_x,
         rotate_y=args.rotate_y,
         rotate_z=args.rotate_z,
+        sorting_mode_hint=args.sorting_mode_hint,
+        half_precision=args.half_precision,
+        max_splats_per_prim=args.max_splats_per_prim,
     )
     emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report)
     return 0 if report.passed else 1

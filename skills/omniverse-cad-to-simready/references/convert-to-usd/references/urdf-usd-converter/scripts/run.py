@@ -8,14 +8,13 @@ import argparse
 from dataclasses import dataclass, field
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from typing import Any, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
-from script_utils import discover_primary_usd, emit_json_report
+from script_utils import discover_primary_usd, emit_json_report, find_cli
 
 
 SKILL = "urdf-usd-converter"
@@ -145,7 +144,8 @@ def run_external_converter(
         extra_args.extend(["--comment", comment])
     for package in packages:
         extra_args.extend(["--package", package])
-    command = [TOOL, str(source_asset), str(output_directory), *extra_args]
+    executable = find_cli(TOOL)
+    command = [executable or TOOL, str(source_asset), str(output_directory), *extra_args]
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -153,8 +153,8 @@ def run_external_converter(
         errors.append(f"unsupported URDF source format: {source_asset.suffix.lower() or 'unknown'}")
     if not source_asset.exists():
         errors.append(f"source asset does not exist: {source_asset}")
-    if shutil.which(TOOL) is None:
-        errors.append(f"{TOOL} CLI is required but was not found on PATH")
+    if executable is None:
+        errors.append(f"{TOOL} CLI is required but was not found on PATH or in the interpreter's scripts directory")
     if errors:
         return _report(source_asset, output_directory, expected_output, command, packages, warnings, errors)
 

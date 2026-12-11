@@ -22,6 +22,8 @@ SKILL = "validate-usd-minimum"
 TOOL = "pxr.Usd"
 DEFAULT_NEXT_STEP = "omni-asset-validate"
 PHYSICS_COUNT_KEYS = ("rigid_body_count", "collider_count", "joint_count")
+DEFAULT_MIN_PLAUSIBLE_SIZE_M = 0.005
+DEFAULT_MAX_PLAUSIBLE_SIZE_M = 100.0
 
 
 @dataclass(frozen=True)
@@ -124,7 +126,38 @@ def _base_metadata() -> dict[str, Any]:
     }
 
 
-def validate_minimum_usd(asset_path: Path, next_step: str = DEFAULT_NEXT_STEP) -> MinimumUsdValidationReport:
+def _physical_size_check(
+    bounds_meters: dict[str, Any] | None, min_size_m: float, max_size_m: float
+) -> ValidationCheck | None:
+    """Warn when the largest world dimension suggests a wrong source unit."""
+
+    if not bounds_meters:
+        return None
+    largest = max(bounds_meters["size"])
+    if min_size_m <= largest <= max_size_m:
+        return _check(
+            "physical_size_plausible",
+            True,
+            f"Largest dimension {largest:.6g} m is within [{min_size_m:g}, {max_size_m:g}] m",
+            "warning",
+        )
+    return _check(
+        "physical_size_plausible",
+        False,
+        f"Largest dimension {largest:.6g} m is outside [{min_size_m:g}, {max_size_m:g}] m. "
+        "Unitless sources (STL, OBJ, PLY) take the converter's assumed unit; confirm the real "
+        "source unit and re-run convert-to-usd with --source-units.",
+        "warning",
+    )
+
+
+def validate_minimum_usd(
+    asset_path: Path,
+    next_step: str = DEFAULT_NEXT_STEP,
+    *,
+    min_plausible_size_m: float = DEFAULT_MIN_PLAUSIBLE_SIZE_M,
+    max_plausible_size_m: float = DEFAULT_MAX_PLAUSIBLE_SIZE_M,
+) -> MinimumUsdValidationReport:
     asset_path = asset_path.resolve()
     checks: list[ValidationCheck] = []
     warnings: list[str] = []
@@ -190,6 +223,11 @@ def validate_minimum_usd(asset_path: Path, next_step: str = DEFAULT_NEXT_STEP) -
     )
 
     metadata.update(_collect_usd_structure_metadata(Usd, UsdGeom, UsdPhysics, stage, meters_per_unit=meters_per_unit))
+    size_check = _physical_size_check(metadata["bounds"]["meters"], min_plausible_size_m, max_plausible_size_m)
+    if size_check is not None:
+        checks.append(size_check)
+        if not size_check.passed:
+            warnings.append(size_check.message)
 
     prims = list(stage.Traverse())
     checks.append(_check("has_prims", len(prims) > 0, "Stage has prims" if prims else "Stage has no prims"))
@@ -330,9 +368,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--next-step", default=DEFAULT_NEXT_STEP)
     parser.add_argument("--report", type=Path, help="Write a JSON report to this path.")
     parser.add_argument("--markdown-report", type=Path, help="Write a Markdown report to this path.")
+    parser.add_argument(
+        "--min-plausible-size-m",
+        type=float,
+        default=DEFAULT_MIN_PLAUSIBLE_SIZE_M,
+        help="Warn when the largest dimension is smaller than this many metres.",
+    )
+    parser.add_argument(
+        "--max-plausible-size-m",
+        type=float,
+        default=DEFAULT_MAX_PLAUSIBLE_SIZE_M,
+        help="Warn when the largest dimension is larger than this many metres.",
+    )
     args = parser.parse_args(argv)
 
-    report = validate_minimum_usd(args.asset_path, next_step=args.next_step)
+    report = validate_minimum_usd(
+        args.asset_path,
+        next_step=args.next_step,
+        min_plausible_size_m=args.min_plausible_size_m,
+        max_plausible_size_m=args.max_plausible_size_m,
+    )
     emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report)
     return 0 if report.passed else 1
 
