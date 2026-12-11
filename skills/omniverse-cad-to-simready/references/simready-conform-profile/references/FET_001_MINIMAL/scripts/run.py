@@ -15,6 +15,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
+from simready_profiles import DEFAULT_PROFILE, DEFAULT_PROFILE_VERSION, profile_requires_requirement
+
 from script_utils import check_result, emit_json_report, resolve_output_path, usd_bounds_metadata
 
 
@@ -22,8 +24,6 @@ SKILL = "FET_001_MINIMAL"
 TOOL = "pxr.Usd/UsdGeom unit normalization"
 AUTHORING_METADATA = "omniverse-cad-to-simready FET_001_MINIMAL/scripts/run.py v0.1.0"
 SUPPORTED_USD_EXTENSIONS = {".usd", ".usda", ".usdc"}
-DEFAULT_PROFILE = "Prop-Robotics-Neutral"
-DEFAULT_PROFILE_VERSION = "1.0.0"
 DEFAULT_FET001_VERSION = "0.1.0"
 TARGET_METERS_PER_UNIT = 1.0
 METER_NORMALIZATION_OP_SUFFIX = "meter_normalization"
@@ -82,8 +82,8 @@ def _report(
     return {
         "skill": SKILL,
         "tool": TOOL,
-        "passed": not errors,
-        "status": "PASS" if not errors else "FAIL",
+        "passed": not errors and not requirements_blocked,
+        "status": "BLOCKED" if requirements_blocked else "PASS" if not errors else "FAIL",
         "input_usd_path": str(input_usd_path),
         "output_usd_path": str(output_usd_path) if output_usd_path is not None else None,
         "profile": profile,
@@ -98,7 +98,7 @@ def _report(
         "checks": checks,
         "warnings": warnings,
         "errors": errors,
-        "next_step": "validate-usd-minimum then simready-validate",
+        "next_step": "https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-conform-fet-001-standard/SKILL.md (lock-selected Unit Repair Policy)" if requirements_blocked else "validate-usd-minimum then simready-validate",
     }
 
 
@@ -116,7 +116,8 @@ def repair_minimal(args: argparse.Namespace) -> dict[str, Any]:
     requirements_repaired: list[str] = []
     requirements_already_passed: list[str] = []
     requirements_blocked: list[str] = []
-    metadata: dict[str, Any] = {"repair_strategy": args.unit_strategy, "save_backend": args.save_backend}
+    metadata: dict[str, Any] = {"repair_strategy": args.unit_strategy, "save_backend": args.save_backend,
+                                "profile_spec_root": str(args.profile_spec_root.resolve()) if args.profile_spec_root else None}
 
     exists = asset_path.exists()
     checks.append(_check("asset_exists", exists, "Asset path exists" if exists else "Asset path does not exist"))
@@ -232,6 +233,9 @@ def repair_minimal(args: argparse.Namespace) -> dict[str, Any]:
     if abs(old_mpu - args.target_meters_per_unit) <= args.unit_tolerance:
         requirements_already_passed.append("UN.007")
         warnings.append("metersPerUnit already satisfies UN.007")
+    elif args.unit_strategy == "root-scale" and not _root_scale_allowed(args, warnings):
+        requirements_blocked.append("UN.007")
+        checks.append(_check("root_scale_contract", False, "Root-scale normalization is forbidden or unverified for the selected profile. Follow upstream FET001 Unit Repair Policy: meter-unit re-export or staged data rescaling, preserving meter bounds and physics distances."))
     elif args.unit_strategy == "metadata-only":
         UsdGeom.SetStageMetersPerUnit(stage, args.target_meters_per_unit)
         saved = _save_root_layer(stage, warnings, args.save_backend)
@@ -328,6 +332,14 @@ def repair_minimal(args: argparse.Namespace) -> dict[str, Any]:
     )
 
 
+def _root_scale_allowed(args: argparse.Namespace, warnings: list[str]) -> bool:
+    try:
+        return not profile_requires_requirement(args.profile, args.profile_version, "VG.025", spec_root=args.profile_spec_root)
+    except (ModuleNotFoundError, ValueError, OSError, KeyError) as exc:
+        warnings.append(f"Cannot verify the selected root-transform contract: {exc}")
+        return False
+
+
 def emit(payload: dict[str, Any], report_path: Path | None, markdown_report_path: Path | None) -> None:
     markdown = (
         "# FET001 Minimal Repair Report\n\n"
@@ -351,6 +363,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fet001-version", default=DEFAULT_FET001_VERSION)
     parser.add_argument("--target-meters-per-unit", type=float, default=TARGET_METERS_PER_UNIT)
     parser.add_argument("--unit-strategy", choices=("root-scale", "metadata-only"), default="root-scale")
+    parser.add_argument("--profile-spec-root", type=Path, help="Explicit audited profile/feature catalog; unknown contracts block root-scale repair.")
     parser.add_argument("--unit-tolerance", type=float, default=1e-12)
     parser.add_argument("--bounds-tolerance", type=float, default=1e-9)
     parser.add_argument("--relative-bounds-tolerance", type=float, default=1e-6)

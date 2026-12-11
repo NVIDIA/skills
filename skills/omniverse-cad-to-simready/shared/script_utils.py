@@ -6,17 +6,47 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from typing import Any
 
-from preflight_manifest import preflight_required, preflight_status_check
+from preflight_manifest import load_preflight_manifest, preflight_required, preflight_status_check, ready_executable_from_runtime
 
 
 USD_LAYER_SUFFIXES = frozenset({".usd", ".usda", ".usdc", ".usdz"})
+
+
+def venv_scripts_dir(venv_dir: Path) -> Path:
+    """Return a venv's scripts directory without dereferencing interpreter symlinks."""
+    return venv_dir / ("Scripts" if sys.platform == "win32" else "bin")
+
+
+def venv_python(venv_dir: Path) -> Path:
+    """Return the venv interpreter path; callers decide whether it must exist."""
+    return venv_scripts_dir(venv_dir) / ("python.exe" if sys.platform == "win32" else "python")
+
+
+def find_cli(name: str) -> str | None:
+    """Find a CLI on PATH, then in the running interpreter's scripts directory."""
+    executable = shutil.which(name)
+    if executable is not None:
+        return executable
+    scripts = sysconfig.get_path("scripts")
+    if not scripts:
+        return None
+    names = (name,)
+    if sys.platform == "win32" and not name.lower().endswith(".exe"):
+        names = (f"{name}.exe", name)
+    for candidate_name in names:
+        candidate = Path(scripts) / candidate_name
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
 
 
 def resolve_output_path(
@@ -244,12 +274,74 @@ def flatten_asset_validation_issues(payload: dict[str, Any]) -> list[dict[str, A
                     "rule": str(issue.get("rule", {}).get("name", rule_name)),
                     "severity": str(issue.get("severity", "UNKNOWN")).upper(),
                     "message": str(issue.get("message", "")),
-                    "location": _issue_location(issue),
-                    "requirement": _issue_requirement(issue),
-                    "suggestion": _issue_suggestion(issue),
+                    "location": issue_location(issue),
+                    "requirement": issue_requirement(issue),
+                    "suggestion": issue_suggestion(issue),
                 }
             )
     return flattened
+
+
+REQUIREMENT_CODE_NAMESPACE = "com.nvidia.usd."
+SIMREADY_REQUIREMENT_CODE_NAMESPACE = "com.nvidia.simready."
+ASSET_VALIDATOR_TOOL = "nvidia_usd_validate"
+ASSET_VALIDATOR_LEGACY_TOOL = "omni_asset_validate"
+ASSET_VALIDATOR_MODULE = "usd_validation_nvidia"
+ASSET_VALIDATOR_LEGACY_MODULE = "omni.asset_validator"
+ASSET_VALIDATOR_MISSING = (
+    f"{ASSET_VALIDATOR_TOOL} CLI or {ASSET_VALIDATOR_MODULE} Python module from usd-validation-nvidia "
+    "is required but was not found"
+)
+
+
+def resolve_asset_validator_command() -> tuple[list[str] | None, list[str], str]:
+    """Return the Asset Validator command, fallback warnings, and the tool actually used.
+
+    Prefers the usd-validation-nvidia CLI, then the legacy omniverse-asset-validator CLI,
+    then either package's Python module with the current interpreter.
+    """
+
+    if preflight_required():
+        manifest, _, _ = load_preflight_manifest()
+        prepared = ready_executable_from_runtime(manifest, "asset_validator")
+        if prepared and Path(prepared).stem in {ASSET_VALIDATOR_TOOL, ASSET_VALIDATOR_LEGACY_TOOL}:
+            return [prepared], [], Path(prepared).stem
+    executable = find_cli(ASSET_VALIDATOR_TOOL)
+    if executable is not None:
+        return [executable], [], ASSET_VALIDATOR_TOOL
+    legacy_executable = find_cli(ASSET_VALIDATOR_LEGACY_TOOL)
+    if legacy_executable is not None:
+        return [legacy_executable], [
+            f"{ASSET_VALIDATOR_TOOL} CLI was not found on PATH or in the interpreter's scripts directory; using legacy "
+            f"{ASSET_VALIDATOR_LEGACY_TOOL} CLI with {legacy_executable}."
+        ], ASSET_VALIDATOR_LEGACY_TOOL
+    for module_tool, tool in (
+        (ASSET_VALIDATOR_MODULE, ASSET_VALIDATOR_TOOL),
+        (ASSET_VALIDATOR_LEGACY_MODULE, ASSET_VALIDATOR_LEGACY_TOOL),
+    ):
+        if importlib.util.find_spec(module_tool) is not None:
+            return [sys.executable, "-m", module_tool], [
+                f"{ASSET_VALIDATOR_TOOL} CLI was not found on PATH or in the interpreter's scripts directory; using the {module_tool} Python module "
+                f"with {sys.executable}."
+            ], tool
+    return None, [], ASSET_VALIDATOR_TOOL
+
+
+def asset_validator_dependency_check(skill: str) -> dict[str, Any]:
+    """Dependency report shared by the Asset Validator wrappers."""
+
+    if preflight_required():
+        preflight_check = preflight_status_check(skill, "asset_validator")
+        if not preflight_check["passed"]:
+            return {"skill": skill, "passed": False, "checks": [preflight_check], "errors": [preflight_check["message"]]}
+    command, _, tool = resolve_asset_validator_command()
+    runtime = f"{tool} via {' '.join(command)}" if command else "not found"
+    checks = [
+        check_result("python_available", True, f"Python executable: {sys.executable}"),
+        check_result(f"{ASSET_VALIDATOR_TOOL}_available", command is not None, f"{ASSET_VALIDATOR_TOOL} runtime: {runtime}"),
+    ]
+    errors = [check["message"] for check in checks if not check["passed"]]
+    return {"skill": skill, "passed": not errors, "checks": checks, "errors": errors}
 
 
 def run_asset_validator_category(
@@ -258,12 +350,11 @@ def run_asset_validator_category(
     next_step: str,
     timeout: int,
     validator_skill: str,
-    validator_tool: str,
-    module_tool: str,
     category: str,
     severities: tuple[str, ...],
 ) -> dict[str, Any]:
     asset_path = asset_path.resolve()
+    validator_tool = ASSET_VALIDATOR_TOOL
     command = [validator_tool, "--category", category]
     if preflight_required():
         preflight_check = preflight_status_check(validator_skill, "asset_validator")
@@ -281,7 +372,7 @@ def run_asset_validator_category(
                 next_step=next_step,
                 severities=severities,
             )
-    command_base, fallback_warnings = _resolve_validator_command(validator_tool, module_tool)
+    command_base, fallback_warnings, validator_tool = resolve_asset_validator_command()
     if command_base is None:
         return asset_validation_report(
             asset_path=asset_path,
@@ -291,7 +382,7 @@ def run_asset_validator_category(
             command=command,
             issues=[],
             warnings=[],
-            errors=[f"{validator_tool} CLI is required but was not found on PATH"],
+            errors=[ASSET_VALIDATOR_MISSING],
             status="BLOCKED",
             next_step=next_step,
             severities=severities,
@@ -351,24 +442,13 @@ def run_asset_validator_category(
     )
 
 
-def _resolve_validator_command(tool: str, module_tool: str) -> tuple[list[str] | None, list[str]]:
-    executable = shutil.which(tool)
-    if executable is not None:
-        return [executable], []
-    if importlib.util.find_spec(module_tool) is not None:
-        return [sys.executable, "-m", module_tool], [
-            f"{tool} CLI was not found on PATH; using the {module_tool} Python module with {sys.executable}."
-        ]
-    return None, []
-
-
 def _asset_validator_timeout_error(tool: str, timeout: int, exc: subprocess.TimeoutExpired) -> str:
     detail = subprocess_output(getattr(exc, "stdout", ""), getattr(exc, "stderr", ""))
     message = f"{tool} timed out after {timeout}s. Increase --timeout for large USD assets."
     return f"{message} Output: {tail_text(detail, 2000)}" if detail else message
 
 
-def _issue_location(issue: dict[str, Any]) -> str | None:
+def issue_location(issue: dict[str, Any]) -> str | None:
     location = issue.get("at")
     if isinstance(location, dict):
         path = location.get("path")
@@ -379,18 +459,23 @@ def _issue_location(issue: dict[str, Any]) -> str | None:
     return str(location)
 
 
-def _issue_requirement(issue: dict[str, Any]) -> str | None:
+def issue_requirement(issue: dict[str, Any]) -> str | None:
     requirement = issue.get("requirement")
     if not isinstance(requirement, dict):
         return None
     code = requirement.get("code")
     if code is None:
         return None
+    # usd-validation-nvidia namespaces codes (com.nvidia.usd.VG.002); reports keep the
+    # SimReady requirement code (VG.002) that specs and profiles use.
+    code = str(code)
+    for namespace in (REQUIREMENT_CODE_NAMESPACE, SIMREADY_REQUIREMENT_CODE_NAMESPACE):
+        code = code.removeprefix(namespace)
     version = requirement.get("version")
-    return f"{code}@{version}" if version else str(code)
+    return f"{code}@{version}" if version else code
 
 
-def _issue_suggestion(issue: dict[str, Any]) -> str | None:
+def issue_suggestion(issue: dict[str, Any]) -> str | None:
     suggestion = issue.get("suggestion")
     if isinstance(suggestion, dict) and suggestion.get("message"):
         return str(suggestion["message"])

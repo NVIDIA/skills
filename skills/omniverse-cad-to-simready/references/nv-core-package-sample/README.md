@@ -1,5 +1,10 @@
 # SimReady Package Asset
 
+The upstream links below are navigation aids. Execute the exact checkout ref
+from `upstream-versions.lock.json`, even when browser access is available. Use
+`${PHYSICAL_AI_SKILL_HUB_UPSTREAM_ROOT:-$HOME/.physical-ai-skill-hub/upstreams}`
+for the checkout, with `SIMREADY_FOUNDATION_ROOT` as the per-repository override.
+
 ## When to Use
 
 Use this reference when the user wants to turn a clean, self-contained folder of
@@ -23,10 +28,10 @@ The installed reference entrypoint is `scripts/run.py`. It creates `com.nvidia.s
 The team reference workflow is NVIDIA's SimReady Foundation create-package skill:
 
 ```text
-https://github.com/NVIDIA/simready-foundation/blob/v2026.04.1/skills/simready-foundation-create-package/SKILL.md
+https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-create-package/SKILL.md
 ```
 
-Access note: Browser or raw-file fetches of the upstream skill URL can fail in restricted environments. If that happens, use a local clone of `https://github.com/NVIDIA/simready-foundation` checked out to the exact ref in `upstream-versions.lock.json` (currently `v2026.04.1`) and read `skills/simready-foundation-create-package/SKILL.md` from that checkout. Prefer `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation` or `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation`.
+Access note: Browser or raw-file fetches of the upstream skill URL can fail in restricted environments. If that happens, use a local clone of `https://github.com/NVIDIA/simready-foundation` checked out to the exact ref in `upstream-versions.lock.json` (see `git_upstreams.simready_foundation` in the lock) and read `skills/simready-foundation-create-package/SKILL.md` from that checkout. Prefer `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation` or `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation`.
 
 Use that upstream skill as the source of truth for the packaging flow. It drives `assets/scripts/create_simready_package.py`, which performs pre-validation, package creation, and post-validation in one command. Do not duplicate or reinterpret the upstream package workflow inside this reference; point to the upstream skill and run the upstream sample when formal packaging is required. In an installed reference, use `scripts/run.py --backend wrapp --upstream-scripts-dir /path/to/simready-foundation/skills/simready-foundation-create-package/assets/scripts` when the user has a local checkout and WRAPP runtime.
 
@@ -122,12 +127,12 @@ Fail when:
 
 - the source folder is missing
 - root USD entries are missing, malformed, duplicated, missing on disk, or cannot be opened
-- asset references are absolute, search-path based, escape the package root, or point to missing files
+- asset references in any USD layer of the package are absolute, search-path based, escape the package root, point to missing files, or point to a file that isn't an asset type (USD, USDZ, PNG, JPEG, EXR, M4A, MP3, WAV, MDL, TIFF, TGA or HDR)
 - package definition required fields are invalid
 - metadata entries, BOM entries, content hashes, package hashes, or root-USD metadata are invalid
 - the upstream WRAPP workflow fails
 
-Warn when package content includes files outside the current MVP supported type set but those files are not referenced by USD layers.
+Warn when package content includes files outside the current MVP supported type set but those files are not referenced by USD layers, and when a USD layer references an MDL, TIFF, TGA or HDR file.
 
 ## Next Steps
 

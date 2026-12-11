@@ -13,6 +13,8 @@ Arguments:
     output_directory        Directory to write the generated USD artifact and reports.
     --report PATH           Optional path to write the normalized conversion report (JSON).
     --markdown-report PATH  Optional path to write the normalized conversion report (Markdown).
+    --source-units UNIT     Declare the length unit of a unitless source (STL, OBJ, PLY) after conversion.
+    --source-up-axis AXIS   Declare the up axis (Y or Z) of such a source after conversion.
 
 Exit codes:
     0 - conversion succeeded or source is already USD
@@ -23,13 +25,19 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field, replace
+import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 from typing import Any
 import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from declare_source_units import SOURCE_UNIT_METERS
 
 
 SKILL = "convert-to-usd"
@@ -40,8 +48,12 @@ REFERENCE_ORDER = (
     "urdf-usd-converter",
     "mujoco-usd-converter",
     "usd-convert-gsplat",
+    "usd-convert-asset",
     "usd-convert-cad",
 )
+# Source formats whose coordinates carry no length unit, so the converter has to assume one.
+UNITLESS_SOURCE_FORMATS = frozenset({"stl", "obj", "ply"})
+DECLARE_SOURCE_UNITS_SCRIPT = Path(__file__).resolve().with_name("declare_source_units.py")
 
 
 @dataclass(frozen=True)
@@ -79,6 +91,8 @@ class ConversionReport:
     errors: list[str] = field(default_factory=list)
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
     install_hint: str = ""
+    source_units: dict[str, Any] = field(default_factory=dict)
+    source_up_axis: dict[str, Any] = field(default_factory=dict)
     next_step: str = NEXT_STEP
 
     @property
@@ -106,6 +120,10 @@ class ConversionReport:
             payload["diagnostics"] = self.diagnostics
         if self.install_hint:
             payload["install_hint"] = self.install_hint
+        if self.source_units:
+            payload["source_units"] = self.source_units
+        if self.source_up_axis:
+            payload["source_up_axis"] = self.source_up_axis
         return payload
 
     def to_json(self) -> str:
@@ -141,6 +159,26 @@ class ConversionReport:
             lines.append("- None")
         if self.install_hint:
             lines.extend(["", "## Install Hint", "", self.install_hint])
+        if self.source_units:
+            lines.extend(
+                [
+                    "",
+                    "## Source Units",
+                    "",
+                    f"- Declared unit: `{self.source_units.get('source_units')}`",
+                    f"- metersPerUnit: `{self.source_units.get('meters_per_unit_before')}` -> "
+                    f"`{self.source_units.get('meters_per_unit_after')}`",
+                ]
+            )
+        if self.source_up_axis:
+            lines.extend(
+                [
+                    "",
+                    "## Source Up Axis",
+                    "",
+                    f"- upAxis: `{self.source_up_axis.get('up_axis_before')}` -> `{self.source_up_axis.get('up_axis_after')}`",
+                ]
+            )
         lines.append("")
         return "\n".join(lines)
 
@@ -403,7 +441,9 @@ def select_directory_source(
     return replace(selection, warnings=[warning]), None
 
 
-def run_converter(source_asset: Path, output_directory: Path, converter_skill: str) -> ConversionReport:
+def run_converter(
+    source_asset: Path, output_directory: Path, converter_skill: str, *, extra_args: list[str] | None = None
+) -> ConversionReport:
     script = reference_run_script(converter_skill)
     with tempfile.TemporaryDirectory(prefix="convert-to-usd-") as temp_dir:
         report_path = Path(temp_dir) / "conversion.json"
@@ -414,6 +454,7 @@ def run_converter(source_asset: Path, output_directory: Path, converter_skill: s
             str(output_directory),
             "--report",
             str(report_path),
+            *(extra_args or []),
         ]
         try:
             completed = subprocess.run(
@@ -442,6 +483,11 @@ def run_converter(source_asset: Path, output_directory: Path, converter_skill: s
                 payload = json.loads(report_path.read_text(encoding="utf-8"))
             except json.JSONDecodeError as exc:
                 return malformed_converter_report(source_asset, output_directory, converter_skill, command, f"invalid JSON report: {exc}")
+            if not isinstance(payload, dict) or "output_usd_path" not in payload:
+                return malformed_converter_report(
+                    source_asset, output_directory, converter_skill, command,
+                    "expected a conversion report with output_usd_path, not a probe or other response",
+                )
         else:
             detail = completed.stderr.strip() or completed.stdout.strip() or f"exit {completed.returncode}"
             return malformed_converter_report(source_asset, output_directory, converter_skill, command, f"missing converter report: {detail}")
@@ -535,7 +581,97 @@ def unsupported_report(source_asset: Path, output_directory: Path, probes: list[
     )
 
 
-def convert_to_usd(source_asset: Path, output_directory: Path) -> ConversionReport:
+def openusd_python() -> str:
+    """Interpreter for the source-unit helper: this one if it has pxr, else the validation venv."""
+
+    if importlib.util.find_spec("pxr") is not None:
+        return sys.executable
+    venv = os.environ.get("PHYSICAL_AI_SIMREADY_VALIDATE_VENV")
+    if venv:
+        candidate = Path(venv) / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+        if candidate.is_file():
+            return str(candidate)
+    return sys.executable
+
+
+def declare_report_source_frame(report: ConversionReport, option: str, value: str) -> ConversionReport:
+    """Re-declare the converted stage unit (`--source-units`) or up axis (`--source-up-axis`)
+    for a unitless source, keeping coordinates unchanged."""
+
+    if report.errors:
+        return report
+    source_format = report.source_format.lower()
+    # Some converters report a family (for example `cad`) instead of the file format.
+    source_suffix = Path(report.source_asset_path).suffix.lower().removeprefix(".")
+    if source_format not in UNITLESS_SOURCE_FORMATS and source_suffix not in UNITLESS_SOURCE_FORMATS:
+        return replace(
+            report,
+            errors=[
+                *report.errors,
+                f"{option} applies only to unitless sources (STL, OBJ, PLY); `{source_format}` "
+                "carries its own units and axes.",
+            ],
+        )
+    if Path(report.output_usd_path).suffix.lower() == ".usdz":
+        return replace(
+            report,
+            errors=[*report.errors, f"{option} cannot edit a USDZ package; convert to .usd and package afterwards."],
+        )
+    command = [openusd_python(), str(DECLARE_SOURCE_UNITS_SCRIPT), report.output_usd_path, option, value]
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True, check=False, timeout=CONVERSION_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        return replace(report, errors=[*report.errors, f"{option} declaration timed out after {CONVERSION_TIMEOUT_SECONDS}s"])
+    try:
+        declaration = json.loads(completed.stdout)
+    except json.JSONDecodeError:
+        details = (completed.stderr or completed.stdout).strip()[-500:]
+        return replace(report, errors=[*report.errors, f"{option} declaration failed: {details}"])
+    warnings = list(report.warnings)
+    if declaration.get("layers_updated") and not declaration.get("errors"):
+        if option == "--source-units":
+            warnings.append(
+                f"Declared source unit `{value}`: metersPerUnit "
+                f"{declaration.get('meters_per_unit_before')} -> {declaration.get('meters_per_unit_after')}; "
+                "coordinates unchanged."
+            )
+        else:
+            warnings.append(
+                f"Declared source up axis `{value}`: upAxis {declaration.get('up_axis_before')} -> "
+                f"{declaration.get('up_axis_after')}; coordinates unchanged."
+            )
+    warnings.extend(declaration.get("warnings") or [])
+    field_name = "source_units" if option == "--source-units" else "source_up_axis"
+    return replace(
+        report,
+        warnings=warnings,
+        errors=[*report.errors, *(declaration.get("errors") or [])],
+        **{field_name: declaration},
+    )
+
+
+def declare_report_source_units(report: ConversionReport, source_units: str) -> ConversionReport:
+    return declare_report_source_frame(report, "--source-units", source_units)
+
+
+def declare_source_frame(
+    report: ConversionReport, source_units: str | None, source_up_axis: str | None
+) -> ConversionReport:
+    if source_units:
+        report = declare_report_source_frame(report, "--source-units", source_units)
+    if source_up_axis:
+        report = declare_report_source_frame(report, "--source-up-axis", source_up_axis)
+    return report
+
+
+def convert_to_usd(
+    source_asset: Path,
+    output_directory: Path,
+    *,
+    extra_args: list[str] | None = None,
+    source_units: str | None = None,
+    source_up_axis: str | None = None,
+) -> ConversionReport:
     source_asset = source_asset.resolve()
     output_directory = output_directory.resolve()
     directory_warnings: list[str] = []
@@ -555,7 +691,10 @@ def convert_to_usd(source_asset: Path, output_directory: Path) -> ConversionRepo
         selected_probe = selection.selected_probe
         probes = selection.probes
     if is_existing_usd(source_asset):
-        return report_with_warnings(already_usd_report(source_asset, output_directory), directory_warnings)
+        if extra_args:
+            directory_warnings.append("Converter options were not applied because the input is already USD; conversion was skipped.")
+        report = report_with_warnings(already_usd_report(source_asset, output_directory), directory_warnings)
+        return declare_source_frame(report, source_units, source_up_axis)
 
     if selected_probe is None:
         converter_skill, selected_probe, probes = select_converter(source_asset)
@@ -564,8 +703,9 @@ def convert_to_usd(source_asset: Path, output_directory: Path) -> ConversionRepo
     if converter_skill is None or selected_probe is None:
         return unsupported_report(source_asset, output_directory, probes)
 
-    report = run_converter(source_asset, output_directory, converter_skill)
-    return report_with_warnings(append_selection_warnings(report, selected_probe, probes), directory_warnings)
+    report = run_converter(source_asset, output_directory, converter_skill, extra_args=extra_args)
+    report = report_with_warnings(append_selection_warnings(report, selected_probe, probes), directory_warnings)
+    return declare_source_frame(report, source_units, source_up_axis)
 
 
 def emit_report(
@@ -585,14 +725,34 @@ def emit_report(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Route a source asset by querying upstream converter references.")
+    parser = argparse.ArgumentParser(
+        description="Route a source asset by querying upstream converter references.",
+        epilog="Additional options after the source and output paths are forwarded to the selected converter reference.",
+        allow_abbrev=False,
+    )
     parser.add_argument("source_asset", type=Path)
     parser.add_argument("output_directory", type=Path)
     parser.add_argument("--report", type=Path, help="Write a JSON report to this path.")
     parser.add_argument("--markdown-report", type=Path, help="Write a Markdown report to this path.")
-    args = parser.parse_args(argv)
+    parser.add_argument(
+        "--source-units",
+        choices=sorted(SOURCE_UNIT_METERS),
+        help="Length unit of a unitless source (STL, OBJ, PLY); re-declares metersPerUnit after conversion.",
+    )
+    parser.add_argument(
+        "--source-up-axis",
+        choices=("Y", "Z"),
+        help="Up axis of a unitless source (STL, OBJ, PLY); re-declares upAxis after conversion.",
+    )
+    args, passthrough = parser.parse_known_args(argv)
 
-    report = convert_to_usd(args.source_asset, args.output_directory)
+    report = convert_to_usd(
+        args.source_asset,
+        args.output_directory,
+        extra_args=passthrough,
+        source_units=args.source_units,
+        source_up_axis=args.source_up_axis,
+    )
     emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report)
     return 0 if report.passed else 1
 

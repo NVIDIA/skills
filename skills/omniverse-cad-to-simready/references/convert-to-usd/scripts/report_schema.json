@@ -73,6 +73,14 @@
     },
     "next_step": {
       "type": "string"
+    },
+    "source_units": {
+      "type": "object",
+      "description": "Source-unit declaration result when --source-units was given."
+    },
+    "source_up_axis": {
+      "type": "object",
+      "description": "Source up-axis declaration result when --source-up-axis was given."
     }
   }
 }

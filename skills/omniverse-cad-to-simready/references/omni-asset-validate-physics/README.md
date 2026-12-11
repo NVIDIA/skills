@@ -14,11 +14,12 @@ running simulation checks:
 python3 scripts/check_dependencies.py --report dependency-check.json
 ```
 
-`scripts/run.py` prefers the `omni_asset_validate` CLI from
-`omniverse-asset-validator`. If that executable is not on `PATH` but the
-`omni.asset_validator` module can be imported, the wrapper falls back to
-`python -m omni.asset_validator --category Physics`. If neither path is
-available, report `blocked_missing_dependency`.
+The wrapper resolves the validator the same way as `omni-asset-validate`: it
+prefers the `nvidia_usd_validate` CLI from `usd-validation-nvidia`, then the
+legacy `omni_asset_validate` CLI, then the `usd_validation_nvidia` or legacy
+`omni.asset_validator` Python module through the current interpreter, and runs
+it with `--category Physics`. The report's `validator_tool` names the runtime
+actually used. If no runtime is available, report `blocked_missing_dependency`.
 
 ## Physics Checks
 

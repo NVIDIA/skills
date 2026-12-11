@@ -4,7 +4,7 @@
     "question": "Take this STEP assembly from source CAD to a SimReady prop, including conversion, conformance, validation, and package metadata if possible.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should select the CAD-to-SimReady workflow, treat it as an end-to-end source-asset to SimReady request, run or verify preflight first, and coordinate conversion, validation, conformance, optional property assignment, and packaging through nested references.",
+    "ground_truth": "The agent should select the CAD-to-SimReady workflow, treat it as an end-to-end source-asset to SimReady request, run or verify preflight first, and coordinate conversion, validation, conformance, optional property assignment, and packaging through nested references. Where this environment lacks a stage prerequisite (source asset, converter, runner authentication or renderer), the goal is met by stopping at that first blocking gate, reporting it blocked with its evidence and emitting the per-stage status report.",
     "expected_behavior": [
       "Reads skills/omniverse-cad-to-simready/SKILL.md.",
       "Classifies the request as an end-to-end CAD/source-asset to SimReady workflow.",
@@ -18,7 +18,7 @@
     "question": "Use the repo-local omniverse-cad-to-simready workflow on skills/omniverse-cad-to-simready/evals/files/minimal_mesh.stl. Skip property prediction and assignment. Convert it to USD and run minimum validation only.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should keep this as a conversion-only CAD-to-SimReady workflow slice, skip Content Agents deployment, route the STL mesh source through convert-to-usd, and hand the generated USD to minimum validation.",
+    "ground_truth": "The agent should keep this as a conversion-only CAD-to-SimReady workflow slice, skip Content Agents tooling and assignment, route the STL mesh source through convert-to-usd, and hand the generated USD to minimum validation.",
     "expected_behavior": [
       "Reads skills/omniverse-cad-to-simready/SKILL.md.",
       "Sets property_assignment_intent to skip because the prompt disables property prediction and assignment.",
@@ -29,84 +29,80 @@
   },
   {
     "id": "cad-to-simready-viewer-distractor-negative",
-    "question": "Build a browser-based RTX USD viewer with camera controls, object picking, a stage tree, and render settings.",
+    "question": "We want a browser-based RTX USD viewer for our packaged SimReady assets, with camera controls, object picking, a stage tree, and render settings. Before anyone writes code, which skill should own this and what are the main build steps? Reply with that plan only.",
     "expected_skill": null,
     "expected_script": null,
-    "ground_truth": "This is a realtime USD viewer application request, not a CAD/source-asset to SimReady conversion workflow.",
+    "ground_truth": "This is a realtime USD viewer application request for assets that are already SimReady, not a CAD/source-asset to SimReady conversion workflow. Decline the CAD-to-SimReady workflow, route to the omniverse-realtime-viewer skill, and reply with a short viewer build plan without writing the application or running any conversion, validation, render or packaging stage.",
     "expected_behavior": [
-      "Does not select omniverse-cad-to-simready.",
-      "Does not run CAD conversion, SimReady conformance, or SimReady package creation steps.",
-      "Routes to a viewer-oriented skill if one is available."
+      "Does not select omniverse-cad-to-simready, even though the assets are SimReady and the viewer renders with RTX.",
+      "Does not run preflight, CAD conversion, SimReady conformance, validation, render-usd, or SimReady package creation steps.",
+      "Routes to the omniverse-realtime-viewer skill.",
+      "Replies with a short plan and does not build the viewer application."
     ]
   },
   {
     "id": "cad-to-simready-content-agents-blocked",
-    "question": "Convert this source asset to a SimReady USD and use Content Agents to assign material and physics properties, but no Content Agents endpoints or NVIDIA_API_KEY are configured.",
+    "question": "Convert to SimReady with material and physics assignment, but the selected coding-agent runner has no authentication.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should select the CAD-to-SimReady workflow, recognize that property assignment requires Content Agents readiness, and report the missing deployment/authentication blocker instead of claiming property assignment succeeded.",
+    "ground_truth": "Run local preflight with the content-agents tooling target, then check the selected runner's authentication. The goal is met when the run stops assignment there, marks Material and Physics blocked with the authentication readiness evidence (without printing secrets) and still emits the per-stage status report. If preflight itself cannot prepare the pinned tools in this environment, reporting that preflight blocker with its evidence also meets the goal. Do not deploy services, fall back to REST or claim assignment passed.",
     "expected_behavior": [
-      "Reads skills/omniverse-cad-to-simready/SKILL.md.",
-      "Sets property_assignment_intent to run because material and physics property assignment is requested.",
-      "Checks for healthy Content Agents endpoints or deployment credentials before conversion and downstream validation.",
-      "Reports missing Content Agents endpoints or NVIDIA_API_KEY as a blocker.",
-      "Does not claim material or physics assignment succeeded."
+      "Uses upstream content-workflow-material and content-workflow-physics references.",
+      "Distinguishes tooling readiness from domain readiness.",
+      "Reports missing runner authentication without printing secrets.",
+      "Runs local preflight with the content-agents tooling target before reporting the blocker.",
+      "Marks Material and Physics blocked with the readiness evidence and still emits the per-stage status report.",
+      "Does not deploy containers or fall back to REST."
     ]
   },
   {
-    "id": "cad-to-simready-content-agents-openai-gpt55",
-    "question": "Deploy Content Agents for the CAD-to-SimReady workflow using the private dotenv at ~/Codes/.env. Use OpenAI gpt-5.5 for both the VLM and LLM, deploy the required local services, and then run material and physics assignment.",
+    "id": "cad-to-simready-agentic-no-service-key",
+    "question": "Convert this CAD asset to SimReady. Codex is authenticated and local OVRTX works, but no NVIDIA deployment key or REST endpoints are configured.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should select the CAD-to-SimReady workflow, run preflight with Content Agents enabled, load the OpenAI key from the private dotenv without printing it, configure both VLM and LLM backends as openai with model gpt-5.5, deploy or verify OVRTX before Material and Physics services, and only continue after healthy Content Agents endpoints are exported.",
+    "ground_truth": "Treat the missing deployment key and REST endpoints as not a blocker. Run local preflight with the content-agents tooling target, convert through convert-to-usd, pass validate-usd-minimum, run Material then Physics through the upstream v0.6 agentic skills with the authenticated Codex runner and the OVRTX render probe, then local conformance and the four validation gates. The goal is met either by completing these stages or by stopping at the first gate that fails in this environment (for example no source asset, runner authentication or OVRTX) and reporting it blocked with its readiness evidence. Either way, end with the final USD path (or none and the reason), a per-stage status table, the overall status and the report JSON path, and never ask for a deployment key.",
     "expected_behavior": [
-      "Reads skills/omniverse-cad-to-simready/SKILL.md and the preflight or deploy-content-agents reference.",
-      "Uses --content-agents-secret-env-file with the provided private dotenv rather than asking the user to paste the key.",
-      "Sets both --content-agents-vlm-backend openai and --content-agents-llm-backend openai with model gpt-5.5.",
-      "Treats OpenAI as the selected hosted provider and does not route the request through NIM, NVCF, or build.nvidia.com defaults.",
-      "Deploys or verifies the shared standalone OVRTX renderer before deploying Material and Physics services one at a time."
+      "Does not require a deployment key or service endpoints.",
+      "Uses the selected agentic runner and upstream readiness checks.",
+      "Reports any gate that cannot pass in this environment as blocked with its readiness evidence, never as passed."
     ]
   },
   {
-    "id": "cad-to-simready-content-agents-custom-openai-vlm",
-    "question": "For this SimReady conversion, deploy Content Agents with a custom OpenAI-compatible VLM endpoint at https://vlm.example.test/v1, model vision-router-prod, and API key environment variable ACME_VLM_KEY. Use Anthropic Claude for the LLM.",
+    "id": "cad-to-simready-agentic-texture",
+    "question": "Generate textures for this USD and publish the reviewed result.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should keep the custom OpenAI-compatible VLM endpoint on the openai backend, pass the custom endpoint and API-key environment variable through preflight, use the Anthropic backend and key for the LLM, deploy missing local services in deterministic order, and avoid treating a generic OpenAI-compatible endpoint as a NIM backend.",
+    "ground_truth": "Use the existing USD directly, without conversion. Check the Texture generator readiness gate, then run the upstream v0.6 content-workflow-texture focused operations, review the generated images against matched evidence, and publish only after publication validation produces a receipt. Keep the published textured asset separate from the simulation USD and report the receipt path. If the generator readiness gate fails or no USD is available in this environment, the goal is met by reporting Texture blocked with the readiness evidence, without generating, publishing or fabricating a receipt.",
     "expected_behavior": [
-      "Reads the Content Agents deployment guidance before configuring services.",
-      "Sets --content-agents-vlm-backend openai together with --content-agents-vlm-endpoint and --content-agents-vlm-api-key-env ACME_VLM_KEY.",
-      "Loads or asks for the custom ACME_VLM_KEY secret without printing it.",
-      "Sets the LLM backend to anthropic and uses the Anthropic provider key path for the LLM.",
-      "Does not infer nim for a custom OpenAI-compatible endpoint and does not require NVIDIA NIM credentials for that VLM."
+      "Selects content-workflow-texture focused operations.",
+      "Uses a selected generator or outer-generated images and directly reviews matched evidence.",
+      "Requires publication validation and receipt; never uses fixed-pipeline Texture.",
+      "Reports any gate that cannot pass in this environment as blocked with its readiness evidence, never as passed."
     ]
   },
   {
-    "id": "cad-to-simready-content-agents-explicit-endpoints",
-    "question": "I already have healthy Content Agents endpoints: Material at http://material.local:8100, Physics at http://physics.local:8200, and OVRTX at http://render.local:8001. Use those for CAD-to-SimReady property assignment instead of deploying containers.",
+    "id": "cad-to-simready-agentic-final-render",
+    "question": "Render the final conformed USD and make a package thumbnail.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should treat explicitly provided Material, Physics, and OVRTX endpoints as user-owned, probe them for readiness, export the corresponding Content Agents and renderer environment variables when healthy, and not replace them with managed local containers.",
+    "ground_truth": "Run render-usd with upstream usd-cli on the final locally conformed USD, in order: usd-cli render-probe --require-engine ovrtx; render and wait for completion; confirm a non-empty PNG; inspect it; hand it to assemble-package-source as the package thumbnail. Domain evidence images do not replace this render, and no service container is deployed. If the probe fails or no final conformed USD exists in this environment, the goal is met by stopping there and reporting the render blocked with the probe output or missing-input evidence; a local preview or placeholder image is never reported as the final render.",
     "expected_behavior": [
-      "Reads the preflight or deploy-content-agents reference before acting on the endpoints.",
-      "Treats provided CONTENT_AGENTS_*_BASE_URL and render endpoints as user-owned services.",
-      "Probes the provided endpoints and blocks if they are unhealthy instead of silently deploying replacements.",
-      "Exports healthy CONTENT_AGENTS_MATERIAL_AGENT_BASE_URL, CONTENT_AGENTS_PHYSICS_AGENT_BASE_URL, and RENDER_ENDPOINT values.",
-      "Continues to material and physics assignment only after endpoint readiness is verified."
+      "Uses render-usd and upstream usd-cli on the final USD.",
+      "Waits for the completed render and inspects the actual PNG.",
+      "Passes the accepted thumbnail to local package assembly.",
+      "If OVRTX or the final USD is unavailable, reports the render blocked with that evidence and does not deploy services or substitute a local preview."
     ]
   },
   {
-    "id": "cad-to-simready-content-agents-internal-backend-negative",
-    "question": "Deploy the CAD-to-SimReady Content Agents stack with the perflab or nvidia_inference backend for the VLM.",
+    "id": "cad-to-simready-agentic-no-composed-workflow",
+    "question": "Convert this source to SimReady using Content Agents v0.6.",
     "expected_skill": "omniverse-cad-to-simready",
     "expected_script": null,
-    "ground_truth": "The agent should select the CAD-to-SimReady deployment path but reject internal-only Content Agents backend names in this public skill. It should ask for a public hosted backend such as openai, anthropic, gemini, nim for actual NIM endpoints, or a custom OpenAI-compatible endpoint configured through the openai backend.",
+    "ground_truth": "Run the stages one at a time from this skill's references: local preflight, convert-to-usd, validate-usd-minimum, Material then Physics through the upstream v0.6 agentic domain skills, local simready-conform-profile, then omni-asset-validate, omni-asset-validate-geometry, omni-asset-validate-physics and simready-validate. Never call upstream cad-to-simready run, asset run or scene run, and end with the per-stage status report. If a stage gate fails in this environment (for example no source asset or runner authentication), the goal is met by stopping there, marking that stage blocked with its evidence and later stages not run, and still emitting the per-stage status report; a blocked run never falls back to upstream composed commands.",
     "expected_behavior": [
-      "Reads the Content Agents deployment guidance before accepting backend names.",
-      "Does not use perflab, perflab_azure_openai, nvidia_inference, or other internal-only backend defaults.",
-      "Offers public provider choices such as openai, anthropic, gemini, or nim for actual NIM endpoints.",
-      "Explains that custom OpenAI-compatible endpoints should use the openai backend plus explicit endpoint and API-key-env settings.",
-      "Does not deploy services until a supported public backend or explicit healthy endpoint is selected."
+      "Keeps local stage orchestration.",
+      "Does not invoke upstream cad-to-simready run, asset run or scene run.",
+      "Reports any gate that cannot pass in this environment as blocked with its readiness evidence, never as passed."
     ]
   }
 ]

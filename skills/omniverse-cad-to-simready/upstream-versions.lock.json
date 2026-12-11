@@ -1,37 +1,45 @@
 {
   "schema_version": "1.0",
   "tested_integration": {
-    "branch": "byungsook/qa-rerun-20260803",
-    "commit": "6b659812db791354da24de4583cd8cc9339443b7",
-    "validated_at": "2026-08-04"
+    "branch": "byungsook/cad-to-simready-0.3-independent",
+    "commit": "d096b0fa12e7197561c6153620513c4e475907b5",
+    "validated_at": "2026-10-26",
+    "scope": "Historical integration predating the current Foundation/runtime pins; it does not qualify this migration."
   },
   "git_upstreams": {
+    "usd_convert_asset": {
+      "checkout": "usd-convert-asset",
+      "commit": "e91b350865ffe980ffd3b0222026c32dc17db56b",
+      "env": "USD_CONVERT_ASSET_ROOT",
+      "ref": "v2.0.0",
+      "url": "https://github.com/NVIDIA-Omniverse/usd-convert-asset"
+    },
     "content_agents": {
       "checkout": "content-agents",
-      "commit": "36dbf3f274f8e256637230a05a085853f65cc175",
+      "commit": "0709377ed35fb066361a0d6735d21984b885fe36",
       "env": "CONTENT_AGENTS_UPSTREAM_ROOT",
-      "ref": "v0.5.2",
+      "ref": "v0.6.2",
       "url": "https://github.com/nvidia-omniverse/content-agents"
     },
     "simready_foundation": {
       "checkout": "simready-foundation",
-      "commit": "a1e9dd68ee2d107f74dc6cd6da875b54ad3f8fd3",
+      "commit": "60b8bddb086f43c8cc394f50635b4e65b0ec36fd",
       "env": "SIMREADY_FOUNDATION_ROOT",
-      "ref": "v2026.04.1",
+      "ref": "v2026.08.0",
       "url": "https://github.com/NVIDIA/simready-foundation"
     },
     "usd_convert_cad": {
       "checkout": "usd-convert-cad",
-      "commit": "208fe2c1cd71ae2bb7bd825daf712617000ae028",
+      "commit": "fa0d28133a03319daf3600e3ea474df0afe63f94",
       "env": "USD_CONVERT_CAD_ROOT",
-      "ref": "v0.2.0",
+      "ref": "v0.4.0",
       "url": "https://github.com/NVIDIA-Omniverse/usd-convert-cad"
     },
     "usd_convert_gsplat": {
       "checkout": "usd-convert-gsplat",
-      "commit": "621017ebf78394488260c70ec4eadd70ff621131",
+      "commit": "e4e6c7e85d429e6dfb2308ff694d357b11739cb8",
       "env": "USD_CONVERT_GSPLAT_ROOT",
-      "ref": "v0.1.15",
+      "ref": "v0.2.1",
       "url": "https://github.com/NVIDIA-Omniverse/usd-convert-gsplat"
     }
   },
@@ -41,41 +49,89 @@
     "markupsafe": "3.0.3",
     "mdurl": "0.1.2",
     "numpy": "1.26.4",
-    "omniverse-asset-validator": "1.18.0",
-    "omniverse-usd-profiles": "1.10.22",
-    "simready-validate": "2026.4.8",
-    "usd-convert-cad": "0.2.0",
-    "usd-exchange": "2.3.0"
-  },
-  "python_sources": {
-    "gsplat2usd": {
-      "commit": "c965f84bcbdc9667bb9631c6c922d12b4fea20ce",
-      "subdirectory": "source/python",
-      "url": "https://github.com/NVIDIA-Omniverse/gsplat-converter.git",
-      "version": "0.1.5"
-    }
+    "simready-validate": "2026.8.0",
+    "usd-convert-cad": "0.4.0",
+    "usd-convert-asset": "2.0.0",
+    "usd-convert-gsplat": "0.2.1",
+    "usd-exchange": "3.0.1",
+    "usd-profiles-nvidia": "1.23.0",
+    "usd-validation-nvidia": "1.23.0",
+    "simready-foundation-tier-core": "2026.8.0",
+    "materialx": "1.39.5",
+    "physx-usd-schemas": "25.11.2.72696984",
+    "pillow": "13.0.0"
   },
   "runtime_sets": {
+    "usd_convert_asset": {
+      "no_deps": [],
+      "packages": [
+        "usd-convert-asset"
+      ]
+    },
     "simready_validate": {
       "no_deps": [
         "simready-validate"
       ],
       "packages": [
         "usd-exchange",
-        "omniverse-asset-validator",
-        "omniverse-usd-profiles",
+        "usd-validation-nvidia",
+        "usd-profiles-nvidia",
         "numpy",
         "jinja2",
         "markdown-it-py",
         "markupsafe",
-        "mdurl"
-      ]
+        "mdurl",
+        "simready-foundation-tier-core",
+        "materialx",
+        "physx-usd-schemas",
+        "pillow"
+      ],
+      "version_policy": "exact"
     },
     "usd_convert_cad": {
       "no_deps": [],
       "packages": [
         "usd-convert-cad"
       ]
+    },
+    "asset_validator": {
+      "no_deps": [],
+      "packages": [
+        "usd-exchange",
+        "usd-validation-nvidia",
+        "usd-profiles-nvidia",
+        "numpy",
+        "jinja2",
+        "markdown-it-py",
+        "markupsafe",
+        "mdurl",
+        "materialx",
+        "physx-usd-schemas",
+        "pillow"
+      ],
+      "version_policy": "exact"
+    }
+  },
+  "content_agents_qualification": {
+    "mode": "agentic",
+    "status": "historical runtime qualification; predates current Foundation/runtime pins",
+    "validated_at": "2026-10-26",
+    "asset": "coffee-mug STL fixture",
+    "profile": "Prop-Robotics-Neutral@1.0.0",
+    "result": "End to end on unpatched v0.6.2 with the Codex ChatGPT login: Material and Physics accepted natively, profile 6/6 (RB.MB.001 single-component waiver), WeldChecker warning only.",
+    "note": "The provider-key Codex route is not supported on this pin. This historical observation does not qualify the current Foundation/runtime pins."
+  },
+  "version_policy": {
+    "compatibility": "stable-patches-within-minor",
+    "minimum_and_tested_baseline": "git_upstreams.ref and python_packages retain the minimum/tested baseline; newer stable patches within that minor are accepted.",
+    "unversioned_sources": "python_sources retain immutable commit pins because release compatibility cannot be inferred.",
+    "runtime_sets": "A runtime set with version_policy=exact installs and verifies its complete package set at the recorded versions."
+  },
+  "simready": {
+    "default_profile": "Robotics-Prop",
+    "package_receipt": {
+      "profile": "Package-Candidate",
+      "version": "1.0.0"
     }
   }
 }
