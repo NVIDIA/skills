@@ -223,6 +223,10 @@ For non-interactive installs, global installs, agent-specific installs, updates,
 | **Warp** | GPU-accelerated simulation, robotics, and machine learning — evaluate Warp candidates, optimize compile times, and debug gradients. | [`warp-compile-time-optimizer`](skills/warp-compile-time-optimizer), [`warp-debug-gradients`](skills/warp-debug-gradients), [`warp-eval`](skills/warp-eval) |
 <!-- skills-table-end -->
 
+### Export labeled frames from a physics simulation
+
+Use [Physical AI Physics Selection](skills/physical-ai-physics-selection) to choose the physics engine and its integration. If your simulation renders through OVRTX and you also need a labeled dataset, use [ovannotators Dataset Capture](skills/ovannotators-dataset-capture) to choose a writer and profile, check that the render frames contain the required annotations, and export and verify the dataset.
+
 ---
 
 ## Plugin Catalog
