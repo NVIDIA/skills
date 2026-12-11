@@ -1,8 +1,8 @@
 : <<'WINDOWS'
 @echo off
 setlocal DisableDelayedExpansion
-rem SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-rem SPDX-License-Identifier: Apache-2.0
+REM SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+REM SPDX-License-Identifier: Apache-2.0
 set "FINDER_PYTHON="
 set "FINDER_PY_FLAG="
 set "FINDER_LAUNCH=%~dp0launch.py"
