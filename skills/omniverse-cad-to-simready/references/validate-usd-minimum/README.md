@@ -82,6 +82,12 @@ Fail the report when:
 Warn, but do not fail, when:
 
 - the asset uses multiple layers
+- the largest world-space dimension is outside the plausible physical size
+  range (`physical_size_plausible`; default 0.005 m to 100 m, set with
+  `--min-plausible-size-m` and `--max-plausible-size-m`). STL, OBJ, and PLY
+  carry no unit, so a converter-assumed unit can make an asset 100x or 1000x
+  too small or large; confirm the real unit and re-run `convert-to-usd` with
+  `--source-units` before property assignment
 - the asset has no explicit generated conversion report
 - the next validation profile is unknown
 

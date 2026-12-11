@@ -5,13 +5,13 @@
 Source of truth:
 
 ```text
-https://github.com/NVIDIA/simready-foundation/blob/v2026.04.1/skills/simready-foundation-conform-fet-000-core/SKILL.md
+https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-conform-fet-000-standard/SKILL.md
 ```
 
 Use an authenticated local checkout at
-`$SIMREADY_FOUNDATION_ROOT/skills/simready-foundation-conform-fet-000-core/SKILL.md`
+`$SIMREADY_FOUNDATION_ROOT/skills/simready-foundation-conform-fet-000-standard/SKILL.md`
 or
-`$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation/skills/simready-foundation-conform-fet-000-core/SKILL.md`
+`$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation/skills/simready-foundation-conform-fet-000-standard/SKILL.md`
 when browser access is unavailable.
 
 Do not copy FET000 requirement summaries or repair policy into this repo.
@@ -24,8 +24,7 @@ metadata updates and JSON reports:
 ```bash
 python3 scripts/run.py <usd-asset> \
   --output-dir <output-root>/<asset-name>/simready_usd \
-  --profile Prop-Robotics-Neutral \
-  --profile-version 1.0.0 \
+  --profile Robotics-Prop \
   --pipeline-step convert-to-usd \
   --report <output-root>/fet000-core.json
 ```

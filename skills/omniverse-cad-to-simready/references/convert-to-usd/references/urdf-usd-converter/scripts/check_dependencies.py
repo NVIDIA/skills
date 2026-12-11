@@ -7,13 +7,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import shutil
 import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
-from script_utils import check_result as _check, emit_json_report
+from script_utils import check_result as _check, emit_json_report, find_cli
 
 
 SKILL = "urdf-usd-converter"
@@ -25,7 +24,7 @@ def _write_report(payload: dict[str, Any], report_path: Path | None) -> None:
 
 
 def check_dependencies() -> dict[str, Any]:
-    executable = shutil.which(TOOL)
+    executable = find_cli(TOOL)
     checks = [
         _check("python_available", True, f"Python executable: {sys.executable}"),
         _check(f"{TOOL}_available", executable is not None, f"{TOOL} executable: {executable or 'not found'}"),

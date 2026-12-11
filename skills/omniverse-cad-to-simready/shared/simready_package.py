@@ -16,7 +16,9 @@ import sys
 from typing import Any
 
 from script_utils import check_result_with_code as _check, emit_json_report
+from upstream_versions import load_upstream_version_manifest
 
+from package_inputs import local_dependencies
 from preflight_manifest import preflight_required, preflight_status_check
 
 
@@ -25,11 +27,14 @@ METADATA_FOLDER = ".metadata"
 BOM_FILENAME = "com.nvidia.simready.packaging.bom.json"
 ROOT_USDS_FILENAME = "com.nvidia.simready.root_usds.json"
 STANDARD_FORMAT_VERSION = "1.0"
-SIMREADY_PROFILE_VERSION = "1.0.0"
+SIMREADY_PROFILE_VERSION = load_upstream_version_manifest()["simready"]["package_receipt"]["version"]
 PACKAGE_ID_PREFIX = "com.nvidia.simready"
 PACKAGE_ROOT_USD_SUFFIXES = {".usd", ".usda", ".usdc"}
 SUPPORTED_REFERENCED_SUFFIXES = {".usd", ".usda", ".usdc", ".usdz", ".png", ".jpg", ".jpeg", ".exr", ".m4a", ".mp3", ".wav"}
 SUPPORTED_PACKAGE_SIDECAR_SUFFIXES = {".json", ".md", ".txt"}
+# Asset types outside AA.002's portable list. A reference to one stays a warning;
+# a reference to anything else (credentials, scripts, notes) is an error.
+KNOWN_ASSET_SUFFIXES = {".mdl", ".tif", ".tiff", ".tga", ".hdr"}
 PROFILE_CHOICES = ("Package", "Package-NoBOM")
 
 
@@ -139,7 +144,7 @@ def _compute_package_hash(
 
 def _is_valid_posix_relative_path(value: str) -> bool:
     pure = PurePosixPath(value)
-    if "\\" in value or pure.is_absolute():
+    if "\\" in value or pure.is_absolute() or Path(value).drive or ".." in pure.parts:
         return False
     if not value or value.startswith("../") or value == ".." or "/../" in value:
         return False
@@ -157,7 +162,7 @@ def _open_usd(path: Path) -> bool:
         return False
 
 
-def _validate_root_usds(package_root: Path, root_usds: list[str] | None) -> tuple[list[dict[str, Any]], list[str]]:
+def _validate_root_usds(package_root: Path, root_usds: list[str] | None, referenced: set[Path]) -> tuple[list[dict[str, Any]], list[str]]:
     checks: list[dict[str, Any]] = []
     entries = sorted(root_usds or [])
     checks.append(
@@ -184,6 +189,12 @@ def _validate_root_usds(package_root: Path, root_usds: list[str] | None) -> tupl
         exists = path.is_file()
         checks.append(_check(f"root_usd_exists:{entry}", exists, f"Root USD exists: {entry}" if exists else f"Root USD does not exist: {entry}", code="PKG.CONF.002"))
         if exists:
+            try:
+                _, dependencies = local_dependencies(path, package_root)
+                referenced.update(dependencies)
+            except (OSError, RuntimeError, ValueError) as exc:
+                checks.append(_check(f"root_usd_dependencies:{entry}", False, str(exc), code="AA.001"))
+                continue
             opens = _open_usd(path)
             checks.append(_check(f"root_usd_opens:{entry}", opens, f"Root USD opens: {entry}" if opens else f"Root USD cannot be opened: {entry}", code="PKG.CONF.002"))
             if opens:
@@ -191,14 +202,27 @@ def _validate_root_usds(package_root: Path, root_usds: list[str] | None) -> tupl
     return checks, valid_entries
 
 
-def _validate_sidecar_types(package_root: Path) -> list[dict[str, Any]]:
+def _validate_content_types(package_root: Path, referenced: set[Path]) -> list[dict[str, Any]]:
+    unportable = sorted(
+        path.relative_to(package_root).as_posix() for path in referenced
+        if path.suffix.lower() not in SUPPORTED_REFERENCED_SUFFIXES
+    )
+    non_assets = [rel for rel in unportable if PurePosixPath(rel).suffix.lower() not in KNOWN_ASSET_SUFFIXES]
+    assets = [rel for rel in unportable if rel not in non_assets]
+    checks = []
+    if non_assets:
+        checks.append(_check("referenced_file_types", False, f"Unsupported USD dependencies: {non_assets}", code="AA.002"))
+    if assets:
+        checks.append(_check("referenced_asset_portability", False, f"USD dependencies outside the portable file types: {assets}", severity="warning", code="AA.002"))
     unsupported: list[str] = []
     for path in _content_files(package_root):
+        if path in referenced:
+            continue
         suffix = path.suffix.lower()
         if suffix in SUPPORTED_REFERENCED_SUFFIXES or suffix in SUPPORTED_PACKAGE_SIDECAR_SUFFIXES:
             continue
         unsupported.append(path.relative_to(package_root).as_posix())
-    return [
+    checks.append(
         _check(
             "package_content_file_types",
             not unsupported,
@@ -208,7 +232,30 @@ def _validate_sidecar_types(package_root: Path) -> list[dict[str, Any]]:
             severity="warning",
             code="AA.002",
         )
-    ]
+    )
+    return checks
+
+
+def _validate_package_usds(package_root: Path, root_usds: list[str], referenced: set[Path]) -> list[dict[str, Any]]:
+    """Check every USD layer in the package, not only those the roots reach."""
+    checks: list[dict[str, Any]] = []
+    for path in _content_files(package_root):
+        rel = path.relative_to(package_root).as_posix()
+        if path.suffix.lower() not in PACKAGE_ROOT_USD_SUFFIXES or rel in root_usds:
+            continue
+        try:
+            _, dependencies = local_dependencies(path, package_root)
+            referenced.update(dependencies)
+        except (OSError, RuntimeError, ValueError) as exc:
+            checks.append(_check(f"package_usd_dependencies:{rel}", False, f"{rel}: {exc}", code="AA.001"))
+    return checks
+
+
+def _contained_package_tree(root: Path) -> dict[str, Any]:
+    for path in root.rglob("*"):
+        if not path.resolve().is_relative_to(root):
+            return _check("package_files_contained", False, "A package entry resolves outside the package.", code="AA.001")
+    return _check("package_files_contained", True, "Package files stay inside the package.", code="AA.001")
 
 
 def validate_package_source(package_root: Path, root_usds: list[str] | None) -> dict[str, Any]:
@@ -221,9 +268,13 @@ def validate_package_source(package_root: Path, root_usds: list[str] | None) -> 
         )
     ]
     if package_root.is_dir():
-        root_checks, _ = _validate_root_usds(package_root, root_usds)
+        checks.append(_contained_package_tree(package_root))
+    if all(check["passed"] for check in checks):
+        referenced: set[Path] = set()
+        root_checks, _ = _validate_root_usds(package_root, root_usds, referenced)
         checks.extend(root_checks)
-        checks.extend(_validate_sidecar_types(package_root))
+        checks.extend(_validate_package_usds(package_root, root_usds or [], referenced))
+        checks.extend(_validate_content_types(package_root, referenced))
     return _phase("pre-validation", checks, "Source passed package candidate checks", "Source failed package candidate checks")
 
 
@@ -339,6 +390,8 @@ def _finalize(report: dict[str, Any]) -> dict[str, Any]:
     report["status"] = "PASS" if not errors else report.get("status", "FAIL")
     if errors and report["status"] == "PASS":
         report["status"] = "FAIL"
+    if errors and report.get("next_step") == "publish-or-consume-package":
+        report["next_step"] = "fix-package-candidate"
     return report
 
 
@@ -419,8 +472,12 @@ def create_package(args: argparse.Namespace) -> dict[str, Any]:
     report = _base_report(source, "nv-core-package-sample", "package", "local", "Package")
     report["command"] = [str(Path(__file__).name), str(source), "--name", args.name, "--version", args.version, "--license", args.license_id]
 
+    if (source / PACKAGING_DEFINITION_FILENAME).exists() and not args.overwrite:
+        report["errors"].append("The package definition already exists; pass --overwrite to replace it.")
+        report["next_step"] = "fix-package-create-inputs"
+        return _finalize(report)
     pre_phase = validate_package_source(source, args.root_usd)
-    if not args.skip_pre_validation:
+    if not args.skip_pre_validation or any(c["name"] == "package_files_contained" and not c["passed"] for c in pre_phase["checks"]):
         report["phases"].append(pre_phase)
         if not pre_phase["passed"]:
             report["next_step"] = "fix-package-candidate"
@@ -513,6 +570,9 @@ def _validate_metadata_files(package_root: Path, payload: dict[str, Any], requir
         if not entry_ok:
             continue
         name = entry["name"]
+        if not _is_valid_posix_relative_path(name):
+            checks.append(_check("metadata_name_relative", False, "Metadata must be inside the metadata folder.", code="PKG.META.001"))
+            continue
         duplicate = name in seen
         seen.add(name)
         checks.append(_check(f"metadata_entry_unique:{name}", not duplicate, f"Metadata entry is unique: {name}" if not duplicate else f"Duplicate metadata entry: {name}", code="PKG.DEF.001"))
@@ -570,11 +630,15 @@ def _validate_bom(package_root: Path, payload: dict[str, Any], require_bom: bool
     return checks, bom
 
 
-def _root_usds_metadata(package_root: Path) -> tuple[list[dict[str, Any]], list[str]]:
+def _root_usds_metadata(package_root: Path, referenced: set[Path]) -> tuple[list[dict[str, Any]], list[str]]:
     path = package_root / METADATA_FOLDER / ROOT_USDS_FILENAME
     if not path.is_file():
         discovered = sorted(p.relative_to(package_root).as_posix() for p in package_root.rglob("*") if p.is_file() and p.suffix.lower() in PACKAGE_ROOT_USD_SUFFIXES and METADATA_FOLDER not in p.parts)
-        return [_check("root_usds_metadata_exists", False, "Root USD metadata is missing", severity="warning", code="PKG.CONF.002")], discovered
+        checks = [_check("root_usds_metadata_exists", False, "Root USD metadata is missing", severity="warning", code="PKG.CONF.002")]
+        if discovered:
+            root_checks, _ = _validate_root_usds(package_root, discovered, referenced)
+            checks.extend(root_checks)
+        return checks, discovered
     try:
         payload = _read_json(path)
     except Exception as exc:
@@ -582,7 +646,7 @@ def _root_usds_metadata(package_root: Path) -> tuple[list[dict[str, Any]], list[
     entries = payload.get("entries") if isinstance(payload, dict) else None
     if not isinstance(entries, list):
         return [_check("root_usds_entries_array", False, "Root USD metadata must include entries array", code="PKG.CONF.002")], []
-    return _validate_root_usds(package_root, [str(entry) for entry in entries])
+    return _validate_root_usds(package_root, [str(entry) for entry in entries], referenced)
 
 
 def _validate_package_hash(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -613,6 +677,9 @@ def validate_package(package_definition: Path, *, profile: str) -> dict[str, Any
     checks.append(_check("package_definition_exists", exists, "Package definition exists" if exists else "Package definition does not exist", code="PKG.DEF.001"))
     if not exists:
         return _finalize(report)
+    checks.append(_contained_package_tree(package_root))
+    if not checks[-1]["passed"]:
+        return _finalize(report)
     try:
         payload = _read_json(package_definition)
     except Exception as exc:
@@ -629,10 +696,12 @@ def validate_package(package_definition: Path, *, profile: str) -> dict[str, Any
         checks.extend(bom_checks)
         if bom and isinstance(bom.get("items"), list):
             metadata["bom_item_count"] = len(bom["items"])
-        root_checks, root_entries = _root_usds_metadata(package_root)
+        referenced: set[Path] = set()
+        root_checks, root_entries = _root_usds_metadata(package_root, referenced)
         checks.extend(root_checks)
         metadata["root_usds"] = root_entries
-        checks.extend(_validate_sidecar_types(package_root))
+        checks.extend(_validate_package_usds(package_root, root_entries, referenced))
+        checks.extend(_validate_content_types(package_root, referenced))
         checks.extend(_validate_package_hash(payload))
     report["metadata"] = metadata
     report["next_step"] = "publish-or-consume-package"

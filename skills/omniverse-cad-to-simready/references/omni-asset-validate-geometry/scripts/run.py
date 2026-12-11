@@ -15,8 +15,6 @@ from script_utils import emit_json_report, run_asset_validator_category
 
 
 SKILL = "omni-asset-validate-geometry"
-TOOL = "omni_asset_validate"
-MODULE_TOOL = "omni.asset_validator"
 CATEGORY = "Geometry"
 NEXT_STEP = "omni-asset-validate-physics"
 SEVERITIES = ("ERROR", "FAILURE", "WARNING", "INFO")
@@ -26,8 +24,6 @@ def validate(asset_path: Path, next_step: str, timeout: int = 120) -> dict[str, 
     return run_asset_validator_category(
         asset_path=asset_path,
         validator_skill=SKILL,
-        validator_tool=TOOL,
-        module_tool=MODULE_TOOL,
         category=CATEGORY,
         next_step=next_step,
         timeout=timeout,

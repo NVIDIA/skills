@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -18,43 +17,27 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
-from script_utils import emit_json_report
-from upstream_versions import (
-    UPSTREAM_VERSION_MANIFEST_PATH,
-    expected_versions,
-    git_upstreams,
-    runtime_package_names,
-    runtime_requirements,
-    version_mismatches,
-    version_probe_code,
-)
+from script_utils import emit_json_report, issue_requirement, find_cli
+from simready_profiles import DEFAULT_PROFILE, DEFAULT_PROFILE_VERSION
+from upstream_versions import git_upstreams
 
 from preflight_manifest import (
     load_preflight_manifest,
-    manifest_path_value,
     preflight_required,
     preflight_status_check,
     ready_executable_from_runtime,
     ready_path_from_runtime,
     ready_path_from_upstream,
-    runtime_entry,
 )
 
 
 SKILL = "simready-validate"
 TOOL = "simready-validate"
-DEFAULT_PROFILE = "Prop-Robotics-Neutral"
-DEFAULT_PROFILE_VERSION = "1.0.0"
+PREFLIGHT_SCRIPT = Path(__file__).resolve().parents[2] / "preflight" / "scripts" / "preflight.py"
 DEFAULT_UPSTREAM_ROOT = Path.home() / ".omniverse-cad-to-simready" / "upstreams"
 DEFAULT_FOUNDATION_REPO_URL = "https://github.com/NVIDIA/simready-foundation"
 DEFAULT_FOUNDATION_BRANCH = git_upstreams()["simready_foundation"]["ref"]
 NONBLOCKING_SINGLE_COMPONENT_REQUIREMENT = "RB.MB.001"
-SIMREADY_RUNTIME_REQUIREMENTS = runtime_requirements("simready_validate")
-SIMREADY_NO_DEPS_REQUIREMENTS = runtime_requirements("simready_validate", no_deps=True)
-SIMREADY_RUNTIME_PACKAGE_NAMES = (
-    *runtime_package_names("simready_validate"),
-    *runtime_package_names("simready_validate", no_deps=True),
-)
 
 
 def _checkout_name_from_repo_url(repo_url: str) -> str:
@@ -140,7 +123,10 @@ def _issue_requirement_id(issue: dict[str, Any]) -> str | None:
     for key in ("requirement_id", "requirement"):
         value = issue.get(key)
         if value:
-            return str(value)
+            # Use the shared namespace rule for both structured and flat reports.
+            requirement = issue_requirement({"requirement": value if isinstance(value, dict) else {"code": value}})
+            if requirement:
+                return requirement.split("@", 1)[0]
     text = str(issue.get("message", ""))
     match = re.search(r"\b[A-Z]+(?:\.[A-Z]+)*\.\d+\b", text)
     return match.group(0) if match else None
@@ -200,21 +186,22 @@ def _apply_single_component_rbmb001_policy(report: dict[str, Any], asset_path: P
     report["issues"] = remaining_issues
     report["issue_counts"] = _recount_issues(remaining_issues)
     requirement_counts = dict(report.get("requirement_counts", {}))
-    for requirement_id in ignored_requirements:
-        requirement_counts.pop(requirement_id, None)
+    for requirement_id in list(requirement_counts):
+        if _issue_requirement_id({"requirement_id": requirement_id}) in ignored_requirements:
+            requirement_counts.pop(requirement_id)
     report["requirement_counts"] = requirement_counts
 
     for feature in report.get("feature_results", []):
         if not isinstance(feature, dict):
             continue
         failing_requirements = _parse_failing_requirements(feature.get("failing_requirements"))
-        if NONBLOCKING_SINGLE_COMPONENT_REQUIREMENT not in failing_requirements:
-            continue
         remaining = [
             requirement
             for requirement in failing_requirements
-            if requirement != NONBLOCKING_SINGLE_COMPONENT_REQUIREMENT
+            if _issue_requirement_id({"requirement_id": requirement}) != NONBLOCKING_SINGLE_COMPONENT_REQUIREMENT
         ]
+        if len(remaining) == len(failing_requirements):
+            continue
         feature["failing_requirements"] = remaining
         ignored = _parse_failing_requirements(feature.get("ignored_requirements"))
         if NONBLOCKING_SINGLE_COMPONENT_REQUIREMENT not in ignored:
@@ -242,7 +229,7 @@ def _apply_single_component_rbmb001_policy(report: dict[str, Any], asset_path: P
     return report
 
 
-def _blocked_report(asset_path: Path | None, command: list[str], profile: str, profile_version: str, error: str) -> dict[str, Any]:
+def _blocked_report(asset_path: Path | None, command: list[str], profile: str, profile_version: str | None, error: str, next_step: str = "fix-simready-profile-validation") -> dict[str, Any]:
     return {
         "asset_path": str(asset_path.resolve()) if asset_path else "",
         "validator_skill": SKILL,
@@ -260,7 +247,7 @@ def _blocked_report(asset_path: Path | None, command: list[str], profile: str, p
         "issues": [],
         "warnings": [],
         "errors": [error],
-        "next_step": "fix-simready-profile-validation",
+        "next_step": next_step,
     }
 
 
@@ -268,7 +255,7 @@ def _normalize_report(
     asset_path: Path,
     command: list[str],
     profile: str,
-    profile_version: str,
+    profile_version: str | None,
     payload: dict[str, Any],
     completed: subprocess.CompletedProcess[str],
 ) -> dict[str, Any]:
@@ -316,18 +303,6 @@ def _normalize_report(
     return _apply_single_component_rbmb001_policy(report, asset_path)
 
 
-def _runtime_venv_dir() -> Path:
-    override = os.environ.get("PHYSICAL_AI_SIMREADY_VALIDATE_VENV")
-    if override:
-        return Path(override).expanduser().resolve()
-    manifest, _, _ = load_preflight_manifest()
-    venv_dir = manifest_path_value(runtime_entry(manifest, "simready_validate"), "venv")
-    if venv_dir is not None:
-        return venv_dir
-    cache_home = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")).expanduser()
-    return (cache_home / "omniverse-cad-to-simready" / "simready-validate-venv").resolve()
-
-
 def _venv_bin_dir(venv_dir: Path) -> Path:
     return venv_dir / ("Scripts" if os.name == "nt" else "bin")
 
@@ -336,119 +311,10 @@ def _venv_python(venv_dir: Path) -> Path:
     return _venv_bin_dir(venv_dir) / ("python.exe" if os.name == "nt" else "python")
 
 
-def _venv_executable(venv_dir: Path) -> Path:
-    suffix = ".exe" if os.name == "nt" else ""
-    return _venv_bin_dir(venv_dir) / f"{TOOL}{suffix}"
-
-
-def _runtime_dependencies_ready(python: Path) -> bool:
-    return _runtime_version_error(python) is None
-
-
-def _runtime_version_error(python: Path) -> str | None:
-    code = (
-        "import numpy; import omni.asset_validator; from pxr import Usd; "
-        + version_probe_code(SIMREADY_RUNTIME_PACKAGE_NAMES)
-    )
-    completed = subprocess.run(
-        [str(python), "-c", code],
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
-    if completed.returncode != 0:
-        return completed.stderr.strip() or completed.stdout.strip() or f"version probe exited {completed.returncode}"
-    try:
-        installed = json.loads(completed.stdout.strip().splitlines()[-1])
-    except (IndexError, json.JSONDecodeError) as exc:
-        return f"version probe did not return JSON: {exc}"
-    mismatches = version_mismatches(expected_versions(SIMREADY_RUNTIME_PACKAGE_NAMES), installed)
-    return "; ".join(mismatches) if mismatches else None
-
-
-def _foundation_requirements_path(root: Path) -> Path:
-    candidates = [
-        root / "requirements.txt",
-        root / "nv_core" / "validator_sample" / "requirements.txt",
-    ]
-    return next((path for path in candidates if path.is_file()), candidates[0])
-
-
-def _run_pip_install(python: Path, args: list[str], *, timeout: int = 900) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [str(python), "-m", "pip", "install", "--disable-pip-version-check", *args],
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
-
-
-def _install_cli_with_locked_runtime(python: Path, executable: Path) -> str | None:
-    runtime_install = _run_pip_install(python, list(SIMREADY_RUNTIME_REQUIREMENTS))
-    if runtime_install.returncode != 0:
-        detail = runtime_install.stderr.strip() or runtime_install.stdout.strip()
-        return f"Failed to install pinned SimReady runtime from {UPSTREAM_VERSION_MANIFEST_PATH}: {detail}"
-
-    simready_install = _run_pip_install(python, ["--no-deps", *SIMREADY_NO_DEPS_REQUIREMENTS])
-    if simready_install.returncode != 0:
-        detail = simready_install.stderr.strip() or simready_install.stdout.strip()
-        return f"Failed to install pinned {TOOL} runtime: {detail}"
-    if not executable.is_file():
-        return f"Installed pinned SimReady runtime, but {executable} was not created"
-    version_error = _runtime_version_error(python)
-    if version_error:
-        return f"Pinned SimReady runtime verification failed: {version_error}"
-    return None
-
-
-def _install_cli_from_foundation_repo(foundation_root: Path | None) -> tuple[str | None, str | None]:
-    root = foundation_root or _resolve_foundation_root(None)
-    if root is None:
-        return None, (
-            f"{TOOL} CLI was not found on PATH, and no SimReady Foundation checkout was found at "
-            f"$SIMREADY_FOUNDATION_ROOT, $OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/{DEFAULT_FOUNDATION_CHECKOUT}, "
-            f"or $HOME/.omniverse-cad-to-simready/upstreams/{DEFAULT_FOUNDATION_CHECKOUT} "
-            f"checked out to {DEFAULT_FOUNDATION_BRANCH}"
-        )
-    requirements_path = _foundation_requirements_path(root)
-    if not requirements_path.is_file():
-        return None, f"{TOOL} CLI was not found on PATH, and {requirements_path} does not exist"
-
-    venv_dir = _runtime_venv_dir()
-    executable = _venv_executable(venv_dir)
-    if executable.is_file() and _runtime_dependencies_ready(_venv_python(venv_dir)):
-        return str(executable), None
-
-    venv_dir.parent.mkdir(parents=True, exist_ok=True)
-    create = subprocess.run(
-        [sys.executable, "-m", "venv", str(venv_dir)],
-        capture_output=True,
-        text=True,
-        timeout=300,
-        check=False,
-    )
-    if create.returncode != 0:
-        detail = create.stderr.strip() or create.stdout.strip()
-        return None, f"Failed to create {TOOL} runtime venv at {venv_dir}: {detail}"
-
-    python = _venv_python(venv_dir)
-    install_error = _install_cli_with_locked_runtime(python, executable)
-    if install_error:
-        return None, install_error
-    return str(executable), None
-
-
-def _resolve_cli(foundation_root: Path | None) -> tuple[str | None, str | None]:
+def _resolve_cli() -> str | None:
+    # Use only a provisioned runtime; preflight owns installation.
     manifest, _, _ = load_preflight_manifest()
-    manifest_executable = ready_executable_from_runtime(manifest, "simready_validate")
-    if manifest_executable is not None:
-        return manifest_executable, None
-    executable = shutil.which(TOOL)
-    if executable is not None:
-        return executable, None
-    return _install_cli_from_foundation_repo(foundation_root)
+    return ready_executable_from_runtime(manifest, "simready_validate") or find_cli(TOOL)
 
 
 def _parse_failing_requirements(value: Any) -> list[str]:
@@ -476,7 +342,7 @@ def _normalize_feature_summary_report(
     asset_path: Path,
     command: list[str],
     profile: str,
-    profile_version: str,
+    profile_version: str | None,
     payload: dict[str, Any],
     completed: subprocess.CompletedProcess[str],
 ) -> dict[str, Any]:
@@ -486,6 +352,9 @@ def _normalize_feature_summary_report(
         entry = first_value if isinstance(first_value, dict) else {}
     if not isinstance(entry, dict):
         entry = {}
+
+    if not entry.get("features_summary"):
+        return _blocked_report(asset_path, command, profile, profile_version, "Validator returned no evaluated profile features")
 
     profile_name = str(entry.get("profile_id", profile))
     resolved_profile_version = str(entry.get("profile_version", profile_version))
@@ -508,6 +377,16 @@ def _normalize_feature_summary_report(
                     "dependencies": feature_payload.get("dependencies"),
                 }
             )
+            result = feature_results[-1]
+            if "blocking_failure" in feature_payload:
+                result["blocking_failure"] = feature_payload["blocking_failure"]
+            if "optional requirements" in feature_payload:
+                result["optional_requirements"] = _parse_failing_requirements(feature_payload["optional requirements"])
+            if not passed and feature_payload.get("blocking_failure") is True and not failing_requirements:
+                issues.append({
+                    "severity": "FAILURE", "feature_id": str(feature_id),
+                    "message": f"{feature_id} reported a blocking failure without requirement details",
+                })
             for requirement_id in failing_requirements:
                 requirement_counts[requirement_id] = requirement_counts.get(requirement_id, 0) + 1
                 issues.append(
@@ -551,7 +430,7 @@ def _normalize_runtime_payload(
     asset_path: Path,
     command: list[str],
     profile: str,
-    profile_version: str,
+    profile_version: str | None,
     payload: dict[str, Any],
     completed: subprocess.CompletedProcess[str],
 ) -> dict[str, Any]:
@@ -581,9 +460,7 @@ def _resolve_spec_root(foundation_root: Path | None, explicit: Path | None) -> P
     env_value = os.getenv("SIMREADY_FOUNDATION_SPEC_ROOT")
     if env_value:
         return Path(env_value)
-    if foundation_root:
-        candidate = foundation_root / "nv_core" / "sr_specs" / "docs"
-        return candidate if candidate.exists() else None
+    # The Git checkout supplies authoring skills, not validation specs.
     return None
 
 
@@ -597,7 +474,7 @@ def _build_command(
     asset_path: Path,
     *,
     profile: str,
-    profile_version: str,
+    profile_version: str | None,
     foundation_root: Path | None,
     foundation_spec_root: Path | None,
     output_path: Path,
@@ -631,7 +508,7 @@ def validate_profile(
     asset_path: Path,
     *,
     profile: str,
-    profile_version: str,
+    profile_version: str | None,
     foundation_root: Path | None,
     foundation_spec_root: Path | None,
 ) -> dict[str, Any]:
@@ -640,17 +517,35 @@ def validate_profile(
         if not preflight_check["passed"]:
             return _blocked_report(
                 asset_path,
-                [TOOL, str(asset_path), "--profile", profile, "--profile-version", profile_version],
+                [TOOL, str(asset_path), "--profile", profile, *(["--profile-version", profile_version] if profile_version else [])],
                 profile,
                 profile_version,
                 preflight_check["message"],
             )
     foundation_root = _resolve_foundation_root(foundation_root)
     foundation_spec_root = _resolve_spec_root(foundation_root, foundation_spec_root)
-    command = [TOOL, str(asset_path), "--profile", profile, "--profile-version", profile_version]
-    executable, cli_error = _resolve_cli(foundation_root)
+    command = [TOOL, str(asset_path), "--profile", profile, *(["--profile-version", profile_version] if profile_version else [])]
+    executable = _resolve_cli()
     if executable is None:
-        return _blocked_report(asset_path, command, profile, profile_version, cli_error or f"{TOOL} CLI is required but was not found on PATH")
+        error = f"{TOOL} runtime is not provisioned: no ready `simready_validate` preflight manifest entry and no {TOOL} on PATH. This reference does not install it."
+        next_step = f"python3 {PREFLIGHT_SCRIPT} --targets validation --env-file preflight.env to check readiness. Ask before adding --install for the missing runtime, then source preflight.env and rerun after setup"
+        return _blocked_report(asset_path, command, profile, profile_version, error, next_step)
+    if profile_version is None:
+        # The CLI's venv owns the installed release, even when this wrapper runs
+        # from a different interpreter. Reuse the existing venv path helpers.
+        runtime_python = _venv_python(Path(executable).resolve().parent.parent)
+        if not runtime_python.is_file():
+            runtime_python = Path(sys.executable)
+        probe_command = [str(runtime_python), str(Path(__file__).resolve().parents[3] / "shared" / "simready_profiles.py"), "--profile", profile]
+        if foundation_spec_root:
+            probe_command += ["--spec-root", str(foundation_spec_root)]
+        probe = subprocess.run(probe_command, capture_output=True, text=True, timeout=120, check=False)
+        if probe.returncode:
+            return _blocked_report(asset_path, command, profile, profile_version, probe.stderr.strip() or "Could not resolve installed profile target")
+        try:
+            profile_version = json.loads(probe.stdout.strip().splitlines()[-1])["version"]
+        except (ValueError, IndexError, KeyError) as exc:
+            return _blocked_report(asset_path, command, profile, profile_version, f"Invalid profile catalog probe: {exc}")
     with tempfile.TemporaryDirectory() as tmpdir:
         output_path = Path(tmpdir) / "simready-profile-report.json"
         run_command = _build_command(

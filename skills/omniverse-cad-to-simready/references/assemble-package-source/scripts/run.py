@@ -11,12 +11,14 @@ from pathlib import Path
 import re
 import shutil
 import sys
+from tempfile import mkdtemp
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
 from script_utils import check_result_with_code as _check, inspect_png
 
+from package_inputs import local_dependencies
 from preflight_manifest import preflight_required, preflight_status_check
 
 
@@ -90,31 +92,6 @@ def _copy_with_collision(source: Path, destination: Path) -> Path:
     return target
 
 
-def _layer_identifier(layer: Any) -> str:
-    return str(getattr(layer, "realPath", None) or getattr(layer, "identifier", "") or "")
-
-
-def _source_layers(final_usd: Path) -> list[Path]:
-    from pxr import UsdUtils
-
-    layers: list[Path] = [final_usd.resolve()]
-    try:
-        dependency_layers, _, _ = UsdUtils.ComputeAllDependencies(str(final_usd))
-    except Exception:
-        return layers
-    for layer in dependency_layers:
-        identifier = _layer_identifier(layer)
-        if not identifier:
-            continue
-        path = Path(identifier)
-        if not path.is_file():
-            continue
-        resolved = path.resolve()
-        if resolved not in layers:
-            layers.append(resolved)
-    return layers
-
-
 def _target_layer_path(source_layer: Path, final_usd: Path, simready_root: Path, root_usd_name: str) -> Path:
     if source_layer.resolve() == final_usd.resolve():
         return simready_root / root_usd_name
@@ -145,16 +122,11 @@ def _target_asset_path(source_asset: Path, final_usd: Path, simready_root: Path)
     return simready_root / "assets" / source_asset.name
 
 
-def _iter_prim_specs(prim_spec: Any) -> Any:
-    yield prim_spec
-    for child in prim_spec.nameChildren:
-        yield from _iter_prim_specs(child)
-
-
 def _rewrite_asset_path_value(
     *,
     value: Any,
     source_layer_path: Path,
+    source_root: Path,
     target_layer_path: Path,
     final_usd: Path,
     simready_root: Path,
@@ -170,7 +142,7 @@ def _rewrite_asset_path_value(
     if not original or _is_uri(original):
         return value, None
     source_asset = _resolve_authored_path(source_layer_path, original)
-    if source_asset is None or not source_asset.is_file():
+    if source_asset is None or not source_asset.is_relative_to(source_root) or not source_asset.is_file():
         unresolved.append(f"{source_layer_path}:{original}")
         return value, None
     source_asset = source_asset.resolve()
@@ -192,6 +164,7 @@ def _rewrite_asset_path_value(
 def _rewrite_layer(
     *,
     source_layer_path: Path,
+    source_root: Path,
     target_layer_path: Path,
     final_usd: Path,
     simready_root: Path,
@@ -208,73 +181,41 @@ def _rewrite_layer(
 
     rewritten_paths: list[dict[str, str]] = []
 
-    for original in list(layer.GetCompositionAssetDependencies()):
-        if not original or _is_uri(str(original)):
-            continue
-        source_asset = _resolve_authored_path(source_layer_path, str(original))
-        if source_asset is None or not source_asset.is_file():
-            unresolved.append(f"{source_layer_path}:{original}")
-            continue
-        source_asset = source_asset.resolve()
-        target_asset = copied.get(source_asset)
-        if target_asset is None:
-            target_asset = _copy_with_collision(source_asset, _target_asset_path(source_asset, final_usd, simready_root))
-            copied[source_asset] = target_asset
-            copied_records.append(
-                {
-                    "source": str(source_asset),
-                    "destination": str(target_asset),
-                    "relative_path": target_asset.relative_to(simready_root).as_posix(),
-                }
-            )
-        rewritten = _anchored_relative(target_layer_path.parent, target_asset)
-        if layer.UpdateCompositionAssetDependency(str(original), rewritten):
-            rewritten_paths.append(
-                {
-                    "layer": str(target_layer_path),
-                    "kind": "composition",
-                    "original_path": str(original),
-                    "new_path": rewritten,
-                }
-            )
+    from pxr import UsdUtils
 
-    for root_prim in layer.rootPrims:
-        for prim_spec in _iter_prim_specs(root_prim):
-            for attr_name in list(prim_spec.attributes.keys()):
-                attr_spec = prim_spec.attributes[attr_name]
-                value, record = _rewrite_asset_path_value(
-                    value=attr_spec.default,
-                    source_layer_path=source_layer_path,
-                    target_layer_path=target_layer_path,
-                    final_usd=final_usd,
-                    simready_root=simready_root,
-                    copied=copied,
-                    copied_records=copied_records,
-                    unresolved=unresolved,
-                )
-                if record is not None:
-                    attr_spec.default = value
-                    rewritten_paths.append(record)
+    # assetInfo.identifier denotes this asset's identity, not an extra source
+    # stage to ship after renaming. Rebase only the default prim's identifier.
+    default_prim = layer.GetPrimAtPath("/" + layer.defaultPrim) if layer.defaultPrim else None
+    if source_layer_path == final_usd and default_prim:
+        info = dict(default_prim.assetInfo)
+        if isinstance(info.get("identifier"), Sdf.AssetPath):
+            original = info["identifier"].path
+            info["identifier"] = Sdf.AssetPath(str(source_layer_path))
+            default_prim.assetInfo = info
+            rewritten_paths.append({"layer": str(target_layer_path), "kind": "assetInfo.identifier",
+                                    "original_path": original, "new_path": "./" + target_layer_path.name})
+
+    def rewrite(original: str) -> str:
+        value, record = _rewrite_asset_path_value(
+            value=Sdf.AssetPath(original), source_layer_path=source_layer_path, source_root=source_root,
+            target_layer_path=target_layer_path, final_usd=final_usd,
+            simready_root=simready_root, copied=copied,
+            copied_records=copied_records, unresolved=unresolved,
+        )
+        if record is not None:
+            rewritten_paths.append(record)
+        return value.path
+
+    # Native traversal includes assetInfo, dictionaries, arrays, time samples
+    # and variants, in addition to composition and attribute defaults.
+    UsdUtils.ModifyAssetPaths(layer, rewrite)
     if rewritten_paths:
         layer.Save()
     return rewritten_paths
 
 
-def _authored_asset_paths(layer: Any) -> list[str]:
-    from pxr import Sdf
-
-    values: list[str] = []
-    for root_prim in layer.rootPrims:
-        for prim_spec in _iter_prim_specs(root_prim):
-            for attr_name in list(prim_spec.attributes.keys()):
-                value = prim_spec.attributes[attr_name].default
-                if isinstance(value, Sdf.AssetPath) and value.path:
-                    values.append(str(value.path))
-    return values
-
-
 def _self_containment_checks(deliverable_root: Path, simready_root: Path) -> list[dict[str, Any]]:
-    from pxr import Sdf, Usd
+    from pxr import Sdf, Usd, UsdUtils
 
     checks: list[dict[str, Any]] = []
     root_layers = sorted(path for path in simready_root.rglob("*") if path.is_file() and path.suffix.lower() in USD_SUFFIXES)
@@ -297,7 +238,8 @@ def _self_containment_checks(deliverable_root: Path, simready_root: Path) -> lis
         layer = Sdf.Layer.FindOrOpen(str(usd_path))
         if layer is None:
             continue
-        for authored in list(layer.GetCompositionAssetDependencies()) + _authored_asset_paths(layer):
+        sublayers, assets, payloads = UsdUtils.ExtractExternalReferences(str(usd_path))
+        for authored in [*sublayers, *assets, *payloads]:
             if not authored or _is_uri(str(authored)):
                 continue
             resolved = _resolve_authored_path(usd_path, str(authored))
@@ -315,7 +257,7 @@ def _self_containment_checks(deliverable_root: Path, simready_root: Path) -> lis
 
 
 def _thumbnail_pixel_checks(thumbnail: Path, inspection: dict[str, Any]) -> list[dict[str, Any]]:
-    # Same fail-closed rule as the ovrtx-render-service render gate: pixel
+    # Same fail-closed rule as the render-usd render gate: pixel
     # inspection is what proves the thumbnail is not blank, so an unavailable
     # inspection (missing Pillow, unreadable PNG, ...) is a blocker rather than
     # a skip. There is deliberately no --no-fail-on-uniform opt-out here: that
@@ -347,9 +289,9 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
     final_usd = args.final_usd.resolve()
     output_root = args.output_root.resolve()
     pipeline_root = output_root / "pipeline"
-    deliverable_root = output_root / "deliverable"
-    simready_root = deliverable_root / "simready_usd"
     asset_name = _normalize_asset_name(args.asset_name or final_usd.stem)
+    deliverable_root = output_root / "deliverable" / asset_name
+    simready_root = deliverable_root / "simready_usd"
     root_usd_name = f"sm_{asset_name}_01.usd"
     root_usd_path = simready_root / root_usd_name
     thumbnail_target = simready_root / ".thumbs" / "256x256" / f"{root_usd_name}.png"
@@ -375,6 +317,10 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
         "next_step": "fix-assembly-inputs",
     }
     checks = report["checks"]
+    if (report_path.resolve().is_relative_to(deliverable_root.resolve())
+            or report_path.resolve() in {final_usd, args.thumbnail.resolve(), final_usd.with_suffix(".json")}):
+        report["errors"].append("Choose a report path outside the inputs and the deliverable.")
+        return report
     if preflight_required():
         preflight_check = preflight_status_check("assemble-package-source", "openusd_python")
         if not preflight_check["passed"]:
@@ -392,20 +338,75 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
         _write_report(report_path, report)
         return report
 
-    if deliverable_root.exists() and args.overwrite:
-        shutil.rmtree(deliverable_root)
-        report["warnings"].append(f"Overwrote existing deliverable root: {deliverable_root}")
-    elif root_usd_path.exists() and not args.overwrite:
+    if root_usd_path.exists() and not args.overwrite:
         checks.append(_check("root_usd_not_existing", False, f"Root USD already exists: {root_usd_path}; pass --overwrite to replace it"))
         report["errors"] = _errors_from_checks(checks)
         _write_report(report_path, report)
         return report
 
-    simready_root.mkdir(parents=True, exist_ok=True)
+    source_root = pipeline_root if final_usd.is_relative_to(pipeline_root) else final_usd.parent
+    try:
+        # Check the input tree before copying or replacing any existing deliverable.
+        layers, dependencies = local_dependencies(final_usd, source_root, rebase_identifier=True)
+        sidecar = final_usd.with_suffix(".json")
+        if sidecar.exists() and not sidecar.resolve().is_relative_to(source_root):
+            raise ValueError("The provenance sidecar is outside the source asset folder.")
+        inputs = {*dependencies, *layers, args.thumbnail.resolve(), sidecar.resolve()}
+        if args.overwrite and any(p.is_relative_to(deliverable_root.resolve()) for p in inputs):
+            raise ValueError("An assembly input is inside the deliverable. Use the original pipeline inputs.")
+        if deliverable_root.is_symlink() or deliverable_root.parent.resolve() != output_root / "deliverable":
+            raise ValueError("The deliverable directory must be inside the workflow output.")
+    except (OSError, RuntimeError, ValueError) as exc:
+        report["errors"].append(str(exc))
+        _write_report(report_path, report)
+        return report
+
     pipeline_root.mkdir(parents=True, exist_ok=True)
+    deliverable_root.parent.mkdir(parents=True, exist_ok=True)
+    lock = pipeline_root / f".assemble-{asset_name}.lock"
+    try:
+        lock.mkdir()
+    except FileExistsError:
+        report["errors"].append("Another assembly owns this asset's output. Check the running job before retrying.")
+        return report
+    try:
+        backup = None
+        if args.overwrite and deliverable_root.exists():
+            backup = Path(mkdtemp(prefix=".assembly-", dir=deliverable_root.parent))
+            deliverable_root.rename(backup / "previous")
+        elif root_usd_path.exists():
+            raise ValueError("The deliverable already exists; pass --overwrite to replace it.")
+        try:
+            _write_deliverable(final_usd, args.thumbnail, deliverable_root, source_root, layers, report)
+        finally:
+            if backup is not None:
+                if not report["passed"]:
+                    if deliverable_root.exists():
+                        deliverable_root.rename(backup / "incomplete")
+                    (backup / "previous").rename(deliverable_root)
+                else:
+                    report["warnings"].append(f"Overwrote existing deliverable root: {deliverable_root}")
+                shutil.rmtree(backup)
+    except (OSError, RuntimeError, ValueError) as exc:
+        report.update(passed=False, status="FAIL", next_step="fix-assembly-inputs")
+        report["errors"].append(str(exc))
+    finally:
+        lock.rmdir()
+    _write_report(report_path, report)
+    return report
+
+
+def _write_deliverable(final_usd: Path, thumbnail: Path, deliverable_root: Path,
+                       source_root: Path, layers: list[Path], report: dict[str, Any]) -> None:
+    checks = report["checks"]
+    root_usd_path = Path(report["root_usd_path"])
+    simready_root = root_usd_path.parent
+    root_usd_name = root_usd_path.name
+    thumbnail_target = Path(report["thumbnail_path"])
+    simready_root.mkdir(parents=True, exist_ok=True)
     copied: dict[Path, Path] = {}
     layer_pairs: list[tuple[Path, Path]] = []
-    for source_layer in _source_layers(final_usd):
+    for source_layer in layers:
         target_layer = _target_layer_path(source_layer, final_usd, simready_root, root_usd_name)
         copied_target = _copy_with_collision(source_layer, target_layer)
         copied[source_layer.resolve()] = copied_target
@@ -419,10 +420,19 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
         )
 
     thumbnail_target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(args.thumbnail, thumbnail_target)
+    # Preserve the provenance union when the root USD is renamed for delivery.
+    source_sidecar = final_usd.with_suffix(".json")
+    if source_sidecar.is_file():
+        target_sidecar = root_usd_path.with_suffix(".json")
+        shutil.copy2(source_sidecar, target_sidecar)
+        report["copied_files"].append({
+            "source": str(source_sidecar), "destination": str(target_sidecar),
+            "relative_path": target_sidecar.relative_to(simready_root).as_posix(),
+        })
+    shutil.copy2(thumbnail, thumbnail_target)
     report["copied_files"].append(
         {
-            "source": str(args.thumbnail.resolve()),
+            "source": str(thumbnail.resolve()),
             "destination": str(thumbnail_target),
             "relative_path": thumbnail_target.relative_to(simready_root).as_posix(),
         }
@@ -433,6 +443,7 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
         report["rewritten_paths"].extend(
             _rewrite_layer(
                 source_layer_path=source_layer,
+                source_root=source_root,
                 target_layer_path=target_layer,
                 final_usd=final_usd,
                 simready_root=simready_root,
@@ -451,8 +462,6 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
     report["passed"] = not report["errors"]
     report["status"] = "PASS" if report["passed"] else "FAIL"
     report["next_step"] = "nv-core-package-sample" if report["passed"] else "fix-assembly-inputs"
-    _write_report(report_path, report)
-    return report
 
 
 def parser() -> argparse.ArgumentParser:

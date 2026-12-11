@@ -25,16 +25,17 @@ from preflight_manifest import (
     ready_path_from_upstream,
 )
 from script_utils import emit_json_report, subprocess_output, tail_text
-from upstream_versions import UPSTREAM_VERSION_MANIFEST_PATH, package_requirement, package_version
+from upstream_versions import compatible_version, compatible_range, UPSTREAM_VERSION_MANIFEST_PATH, git_upstreams, package_requirement, package_version
 
 
 SKILL = "usd-convert-cad"
 TOOL = "usd-convert-cad"
 NEXT_STEP = "validate-usd-minimum"
-UPSTREAM_REPO_URL = "https://github.com/NVIDIA-Omniverse/usd-convert-cad"
-UPSTREAM_SKILL_URL = "https://github.com/NVIDIA-Omniverse/usd-convert-cad/blob/v0.2.0/skills/omniverse-cad-to-usd/SKILL.md"
+UPSTREAM = git_upstreams()["usd_convert_cad"]
+UPSTREAM_REPO_URL = UPSTREAM["url"]
+UPSTREAM_SKILL_URL = f"{UPSTREAM_REPO_URL}/blob/{UPSTREAM['ref']}/skills/omniverse-cad-to-usd/SKILL.md"
 
-# usd-convert-cad 0.2 ships as a self-contained Python wheel. It exposes the
+# usd-convert-cad ships as a self-contained Python wheel. It exposes the
 # console command `usd-convert-cad` (equivalently `python -m usd_convert_cad`)
 # with `-i <input> -o <output>` and bundles its own OpenUSD (`pxr`) runtime, so
 # it must be installed into an isolated Python 3.12 interpreter. There is no Kit
@@ -48,11 +49,11 @@ INSTALL_HINT = (
     f"reference at that interpreter with --usd-convert-cad-python or {CONVERTER_PYTHON_ENV}: "
     'python3.12 -m venv "$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad" '
     '&& "$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad/bin/python" -m pip install '
-    f"{PIP_PACKAGE} --extra-index-url https://pypi.nvidia.com "
+    f"'{PIP_PACKAGE}' --extra-index-url https://pypi.nvidia.com "
     f'&& export {CONVERTER_PYTHON_ENV}="$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad/bin/python"'
 )
 
-USD_OUTPUT_SUFFIXES = {".usd", ".usda", ".usdc"}
+USD_OUTPUT_SUFFIXES = {".usd", ".usda", ".usdc", ".usdz"}
 IMPORT_CHECK_TIMEOUT_SECONDS = 120
 
 # The authoritative source-format list lives in the usd-convert-cad SKILL.md
@@ -433,7 +434,7 @@ def cad_to_usd(
     ]
     if legacy_backend != "auto":
         warnings.append(
-            "usd-convert-cad 0.2 no longer exposes backend selection; "
+            "usd-convert-cad does not expose backend selection; "
             f"ignored legacy --backend {legacy_backend}."
         )
     errors: list[str] = []
@@ -461,16 +462,16 @@ def cad_to_usd(
         errors.append(
             f"usd-convert-cad wheel is not importable with {python}: {version_error}"
         )
-    elif version != EXPECTED_WHEEL_VERSION:
+    elif not compatible_version(EXPECTED_WHEEL_VERSION, version):
         errors.append(
-            f"usd-convert-cad requires version {EXPECTED_WHEEL_VERSION}, found {version}; "
+            f"usd-convert-cad requires version {compatible_range(EXPECTED_WHEEL_VERSION)}, found {version}; "
             f"see {UPSTREAM_VERSION_MANIFEST_PATH}"
         )
     else:
         warnings.append(f"usd-convert-cad wheel version: {version}.")
 
     if errors:
-        install_hint = INSTALL_HINT if version != EXPECTED_WHEEL_VERSION else ""
+        install_hint = INSTALL_HINT if not compatible_version(EXPECTED_WHEEL_VERSION, version) else ""
         return _report(source_asset, output_directory, output_usd_path, command, python, warnings, errors, install_hint)
 
     output_directory.mkdir(parents=True, exist_ok=True)

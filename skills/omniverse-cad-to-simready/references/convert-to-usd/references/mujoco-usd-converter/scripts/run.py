@@ -8,21 +8,24 @@ import argparse
 from dataclasses import dataclass, field
 import json
 from pathlib import Path
-import shutil
+import re
 import subprocess
 import sys
-from typing import Any
-import xml.etree.ElementTree as ET
+from typing import Any, TextIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
-from script_utils import discover_primary_usd, emit_json_report
+from script_utils import discover_primary_usd, emit_json_report, find_cli
 
 
 SKILL = "mujoco-usd-converter"
 TOOL = "mujoco_usd_converter"
 SOURCE_FORMAT = "mjcf"
 NEXT_STEP = "validate-usd-minimum"
+ROOT_SCAN_CHARS = 64 * 1024
+ROOT_TAG = re.compile(r"<([A-Za-z_][\w.:-]*)")
+DOCTYPE_TOKEN = re.compile(r"[\[>\"']")
+SUBSET_TOKEN = re.compile(r"\]|<!--|<\?|[\"']")
 
 
 @dataclass(frozen=True)
@@ -106,9 +109,79 @@ def discover_generated_files(output_directory: Path) -> list[str]:
 
 def is_mujoco_source(source_asset: Path) -> bool:
     try:
-        return ET.parse(source_asset).getroot().tag == "mujoco"
-    except (ET.ParseError, OSError):
+        with source_asset.open(encoding="utf-8-sig", errors="replace") as handle:
+            return root_element_name(handle) == "mujoco"
+    except OSError:
         return False
+
+
+def root_element_name(handle: TextIO) -> str | None:
+    # Only the root element name is needed, so skip the prolog as text instead
+    # of parsing untrusted XML (no entity expansion or DTD loading). Reads in
+    # chunks only as far as the root tag; the prolog may be any length.
+    text = ""
+    eof = False
+
+    def read() -> None:
+        nonlocal text, eof
+        chunk = handle.read(ROOT_SCAN_CHARS)
+        eof = not chunk
+        text += chunk
+
+    def end_of(token: str, start: int) -> int:
+        while (index := text.find(token, start)) < 0 and not eof:
+            start = max(start, len(text) - len(token) + 1)
+            read()
+        return index + len(token) if index >= 0 else -1
+
+    def doctype_end(start: int) -> int:
+        # Skip quoted literals, and comments and PIs in the internal subset,
+        # so a ">", "[" or "]" inside them does not end the declaration.
+        position = start
+        in_subset = False
+        while position >= 0:
+            token_pattern = SUBSET_TOKEN if in_subset else DOCTYPE_TOKEN
+            match = token_pattern.search(text, position)
+            if match is None:
+                if eof:
+                    return -1
+                position = max(position, len(text) - len("<!-"))
+                read()
+                continue
+            token = match.group()
+            if token == ">":
+                return match.end()
+            if token in {"[", "]"}:
+                in_subset = token == "["
+                position = match.end()
+            elif token == "<!--":
+                position = end_of("-->", match.end())
+            elif token == "<?":
+                position = end_of("?>", match.end())
+            else:
+                position = end_of(token, match.end())
+        return -1
+
+    while True:
+        text = text.lstrip()
+        while len(text) < len("<!DOCTYPE") and not eof:
+            read()
+            text = text.lstrip()
+        if text.startswith("<?"):
+            end = end_of("?>", 2)
+        elif text.startswith("<!--"):
+            end = end_of("-->", 4)
+        elif text.startswith("<!DOCTYPE"):
+            end = doctype_end(len("<!DOCTYPE"))
+        else:
+            root = ROOT_TAG.match(text)
+            while root and root.end() == len(text) and not eof:
+                read()
+                root = ROOT_TAG.match(text)
+            return root.group(1) if root else None
+        if end < 0:
+            return None
+        text = text[end:]
 
 
 def probe_source(source_asset: Path) -> dict[str, Any]:
@@ -149,7 +222,8 @@ def run_external_converter(
         extra_args.append("--verbose")
     if comment is not None:
         extra_args.extend(["--comment", comment])
-    command = [TOOL, str(source_asset), str(output_directory), *extra_args]
+    executable = find_cli(TOOL)
+    command = [executable or TOOL, str(source_asset), str(output_directory), *extra_args]
     errors: list[str] = []
     warnings: list[str] = []
 
@@ -157,8 +231,8 @@ def run_external_converter(
         errors.append(f"source asset does not exist: {source_asset}")
     elif not is_mujoco_source(source_asset):
         errors.append("source asset is not a MuJoCo XML/MJCF file with a <mujoco> root")
-    if shutil.which(TOOL) is None:
-        errors.append(f"{TOOL} CLI is required but was not found on PATH")
+    if executable is None:
+        errors.append(f"{TOOL} CLI is required but was not found on PATH or in the interpreter's scripts directory")
     if errors:
         return _report(source_asset, output_directory, expected_output, command, warnings, errors)
 

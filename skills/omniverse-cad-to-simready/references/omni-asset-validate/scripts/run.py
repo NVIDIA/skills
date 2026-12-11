@@ -6,10 +6,8 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
-import importlib.util
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,16 +15,21 @@ from typing import Any, Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
-from script_utils import subprocess_output, tail_text
+from script_utils import (
+    ASSET_VALIDATOR_MISSING,
+    issue_location,
+    issue_requirement,
+    issue_suggestion,
+    resolve_asset_validator_command,
+    subprocess_output,
+    tail_text,
+)
 
 from preflight_manifest import preflight_required, preflight_status_check
 
 
 SKILL = "omni-asset-validate"
 TOOL = "nvidia_usd_validate"
-LEGACY_TOOL = "omni_asset_validate"
-MODULE_TOOL = "usd_validation_nvidia"
-LEGACY_MODULE_TOOL = "omni.asset_validator"
 NEXT_STEP = "omni-asset-validate-geometry"
 SEVERITIES = ("ERROR", "FAILURE", "WARNING", "INFO")
 
@@ -127,7 +130,7 @@ def dependency_blocked_report(
     rules: Sequence[str],
     next_step: str,
 ) -> AssetValidatorReport:
-    error = f"{TOOL} CLI or {MODULE_TOOL} Python module from usd-validation-nvidia is required but was not found"
+    error = ASSET_VALIDATOR_MISSING
     return AssetValidatorReport(
         asset_path=str(asset_path),
         validator_skill=SKILL,
@@ -143,24 +146,6 @@ def dependency_blocked_report(
         errors=[error],
         next_step=next_step,
     )
-
-
-def resolve_validator_command() -> tuple[list[str] | None, list[str], str]:
-    executable = shutil.which(TOOL)
-    if executable is not None:
-        return [executable], [], TOOL
-    legacy_executable = shutil.which(LEGACY_TOOL)
-    if legacy_executable is not None:
-        return [legacy_executable], [
-            f"{TOOL} CLI was not found on PATH; using legacy {LEGACY_TOOL} CLI with {legacy_executable}."
-        ], LEGACY_TOOL
-    for module_tool in (MODULE_TOOL, LEGACY_MODULE_TOOL):
-        if importlib.util.find_spec(module_tool) is not None:
-            validator_tool = TOOL if module_tool == MODULE_TOOL else LEGACY_TOOL
-            return [sys.executable, "-m", module_tool], [
-                f"{TOOL} CLI was not found on PATH; using the {module_tool} Python module with {sys.executable}."
-            ], validator_tool
-    return None, [], TOOL
 
 
 def flatten_issues(payload: dict[str, Any]) -> list[AssetValidatorIssue]:
@@ -179,40 +164,6 @@ def flatten_issues(payload: dict[str, Any]) -> list[AssetValidatorIssue]:
                 )
             )
     return issues
-
-
-def issue_location(issue: dict[str, Any]) -> str | None:
-    location = issue.get("at")
-    if isinstance(location, dict):
-        path = location.get("path")
-        if path is not None:
-            return str(path)
-    if location is None:
-        return None
-    return str(location)
-
-
-def issue_requirement(issue: dict[str, Any]) -> str | None:
-    requirement = issue.get("requirement")
-    if not isinstance(requirement, dict):
-        return None
-    code = requirement.get("code")
-    if code is None:
-        return None
-    version = requirement.get("version")
-    return f"{code}@{version}" if version else str(code)
-
-
-def issue_suggestion(issue: dict[str, Any]) -> str | None:
-    suggestion = issue.get("suggestion")
-    if isinstance(suggestion, dict) and suggestion.get("message"):
-        return str(suggestion["message"])
-    suggestions = issue.get("suggestions")
-    if isinstance(suggestions, list):
-        messages = [str(item["message"]) for item in suggestions if isinstance(item, dict) and item.get("message")]
-        if messages:
-            return "; ".join(messages)
-    return None
 
 
 def validate_with_asset_validator(
@@ -256,7 +207,7 @@ def validate_with_asset_validator(
     if not variants:
         command.append("--no-variants")
 
-    command_base, fallback_warnings, validator_tool = resolve_validator_command()
+    command_base, fallback_warnings, validator_tool = resolve_asset_validator_command()
     if command_base is None:
         return dependency_blocked_report(asset_path, command, categories, rules, next_step)
 

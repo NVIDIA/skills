@@ -20,64 +20,58 @@ SimReady Foundation organizes validation in four layers:
 
 ## Dependency Check
 
-Require:
+Use the validation-only PyPI runtime in `../../upstream-versions.lock.json`:
+`simready-validate`, `simready-foundation-tier-core`, `usd-validation-nvidia`,
+`usd-profiles-nvidia` and the complete exact transitive package set. Foundation
+release and profile defaults are centralized in that lock; do not copy a tag or
+profile version into a caller.
 
-- Prefer a ready `PHYSICAL_AI_PREFLIGHT_MANIFEST` from the `preflight`
-  reference. This wrapper consumes the prepared SimReady Foundation root and
-  `simready-validate` executable from that manifest before falling back to
-  direct legacy discovery. When `PHYSICAL_AI_REQUIRE_PREFLIGHT=1` is set,
-  missing profile-validation readiness blocks at the preflight guardrail.
-- `simready.validate` / `simready-validate` from NVIDIA SimReady Foundation, or a source checkout with `requirements.txt` or `nv_core/validator_sample/requirements.txt`
-- Upstream source: `https://github.com/NVIDIA/simready-foundation` pinned by `upstream-versions.lock.json` to `v2026.04.1`
-- Deterministic OpenUSD runtime: NVIDIA OpenUSD Exchange SDK package `usd-exchange==2.3.0` from `https://github.com/NVIDIA-Omniverse/usd-exchange`, with the complete SimReady venv package set pinned in the same manifest
-- SimReady Foundation spec files: `capabilities/`, `features/`, and `profiles/profiles.toml`
+- Upstream: https://github.com/NVIDIA/simready-foundation
+- OpenUSD provider: `usd-exchange>=3.0.1,<3.1` from
+  https://github.com/NVIDIA-Omniverse/usd-exchange. The runtime pins its exact version.
+- Prefer the prepared `PHYSICAL_AI_PREFLIGHT_MANIFEST`. With
+  `PHYSICAL_AI_REQUIRE_PREFLIGHT=1`, a missing ready `simready_validate` entry blocks.
+- Validation-only preflight uses `--targets validation` and requires no Git checkout.
+  It installs the locked runtime in a dedicated venv. `scripts/run.py` installs
+  nothing: it uses the manifest's ready executable, then `simready-validate` on
+  `PATH`; otherwise it reports `BLOCKED` with that preflight command as `next_step`.
+- `--no-deps` for the validator deliberately retains Exchange as the sole `pxr`
+  provider. All other mandatory dependencies are installed and checked from the lock.
+- The Git checkout at `git_upstreams.simready_foundation.ref` supplies upstream
+  skills and package scripts only. Prepare it with `--targets foundation-tools`
+  when conformance or packaging is requested. It is not the validation catalog.
 
-Check installed reference dependencies with:
+Check dependencies with `python3 scripts/check_dependencies.py --report dependency-check.json`.
+The validator auto-discovers installed tier profiles, features and rules. A
+`--foundation-root` / `SIMREADY_FOUNDATION_ROOT` supplies authoring-tool custody;
+it does not replace installed tier validation specs. `--foundation-spec-root` /
+`SIMREADY_FOUNDATION_SPEC_ROOT` is an explicit source-catalog override for audited
+runs; never silently substitute the checkout's historical `nv_core/sr_specs/docs`.
+Legacy checkout discovery variables `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation`
+and `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation` remain usable
+for authoring tools.
 
-```bash
-python3 scripts/check_dependencies.py --report dependency-check.json
-```
+## Current Capability Boundary
 
-If `--foundation-root`, `--foundation-spec-root`, `SIMREADY_FOUNDATION_ROOT`, and `SIMREADY_FOUNDATION_SPEC_ROOT` are not configured and no installed `simready.validate` specs are available, provide a checkout under `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation` or `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation`, checked out to the manifest pin (`v2026.04.1`), and load `nv_core/sr_specs/docs` plus `nv_core/validator_sample` from that checkout.
-
-If `simready-validate` is not on `PATH`, do not stop there. `scripts/run.py` installs the exact runtime set from `upstream-versions.lock.json` into a dedicated venv and verifies the installed distribution versions before using that executable. Override the venv with `PHYSICAL_AI_SIMREADY_VALIDATE_VENV`; otherwise the default is `$XDG_CACHE_HOME/omniverse-cad-to-simready/simready-validate-venv` or `$HOME/.cache/omniverse-cad-to-simready/simready-validate-venv`.
-
-This locked runtime is also the Linux aarch64 solution: `usd-exchange==2.3.0`
-provides OpenUSD Python modules and shared libraries, and
-`simready-validate==2026.4.8` is installed with `--no-deps`. The manifest pins
-`omniverse-asset-validator==1.18.0`,
-`omniverse-usd-profiles==1.10.22`, and every transitive package used by that
-venv, preventing a future resolver run from silently selecting an incompatible
-combination.
-
-Do not fall back to local profile presets or direct `omni_asset_validate` feature/capability flags for validation. Report `BLOCKED` when the executable is unavailable, no usable Foundation checkout/spec root exists, the locked runtime cannot be installed, or the installed versions do not match the manifest.
+The installed default profile adds semantic labels, thumbnail and provenance
+requirements. This migration does not provision their missing authoring inputs.
+If validation identifies a requirement that cannot currently be met or routed,
+report the requirement and missing capability, keep the migration draft, and
+stop. Do not fabricate provenance, render evidence, semantic labels or benchmark
+scores. Supporting the complete new profile is a separate decision; this change
+makes no workflow-release qualification claim.
 
 ## Target Selection
 
-Supported formal profiles are loaded from SimReady Foundation `profiles.toml`. The default profile is:
+Profiles are loaded from the installed Foundation release. The default bare name
+comes from `simready.default_profile` in the lock. A bare profile selects its
+highest stable version not marked draft, deprecated, prerelease or pre_release,
+matching WU #2347/#2384. An explicit version must exist in the selected catalog.
 
-```text
-Prop-Robotics-Neutral@1.0.0
-```
-
-Use `--list-profiles` to expose selectable profile options before running validation:
-
-```bash
-simready-validate --list-profiles --foundation-root /path/to/simready-foundation
-```
-
-Recognize these common profile names:
-
-| Profile | Use |
-|---|---|
-| `Prop-Robotics-Neutral` | Neutral robotics prop profile. |
-| `Prop-Robotics-Physx` | Robotics prop with PhysX rigid-body simulation requirements. |
-| `Prop-Robotics-Isaac` | Isaac Sim-oriented robotics prop profile. |
-| `Robot-Body-Neutral` | Neutral robot body profile. |
-| `Robot-Body-Runnable` | Runnable robot body profile with PhysX/articulation/drive requirements. |
-| `Robot-Body-Isaac` | Isaac Sim robot body profile. |
-
-For URDF or MuJoCo robot assets, prefer `Robot-Body-Runnable` unless the user names another profile. For generic CAD/mesh props, prefer the default `Prop-Robotics-Neutral`. Use `Prop-Robotics-Physx` when the user asks for PhysX-specific prop validation.
+Use `Robotics-Prop` for a generic prop and `Robot-Body` for a robot, unless the
+user chooses another installed profile. Historical names are not silently
+aliased to a different profile. Omitting `--profile-version` is the normal path;
+the report records the resolved version from the installed release.
 
 ## Instructions
 
@@ -87,11 +81,11 @@ For URDF or MuJoCo robot assets, prefer `Robot-Body-Runnable` unless the user na
    validation-only or property assignment was skipped, record that exception.
 3. Confirm earlier validation has passed, or state that minimum USD and generic Asset Validator checks should run first.
 4. Select a formal SimReady Foundation profile from user intent and asset type.
-5. Resolve the SimReady Foundation source checkout from `--foundation-root` or `SIMREADY_FOUNDATION_ROOT`; alternatively resolve specs from `--foundation-spec-root` or `SIMREADY_FOUNDATION_SPEC_ROOT`. If no path is configured, use `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation` or `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation`, checked out to the ref pinned in `upstream-versions.lock.json`.
-6. Run this reference's portable `scripts/run.py`, which installs and verifies the locked SimReady runtime when the CLI is missing on `PATH`, then uses Foundation `simready-validate` behavior to load Foundation `capabilities`, `features`, and `profiles/profiles.toml`.
+5. For authoring tools, resolve the SimReady Foundation source checkout from `--foundation-root` or `SIMREADY_FOUNDATION_ROOT`; alternatively resolve specs from `--foundation-spec-root` or `SIMREADY_FOUNDATION_SPEC_ROOT`. If no path is configured, use `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation` or `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation`, checked out to the ref pinned in `upstream-versions.lock.json`.
+6. Run this reference's portable `scripts/run.py`, which uses the preflight-provisioned SimReady runtime and its installed tier catalog through the Foundation validator. If no runtime is provisioned, it stops as `BLOCKED` and installs nothing.
 7. Parse profile, feature, requirement, issue, warning, and error results from the Foundation validation runtime.
-8. Inspect the asset topology with OpenUSD. Treat `RB.MB.001` as non-blocking when the asset has only one mesh component or one `GeomSubset` component, because there is no reusable multi-body component structure to promote. Preserve the ignored issue under `ignored_issues`, add a warning, and pass the profile if no other failures remain.
-9. Fail when any selected profile feature fails or any issue has `ERROR` or `FAILURE` severity after applying the single-component `RB.MB.001` policy.
+8. Normalize requirement codes using the shared namespace rule and omit any `@version` suffix for policy comparisons. Preserve original issues in reports. Inspect the asset topology with OpenUSD. Treat `RB.MB.001` as non-blocking when the asset has only one mesh component or one `GeomSubset` component, because there is no reusable multi-body component structure to promote. Preserve the ignored issue under `ignored_issues`, add a warning, and pass the profile if no other failures remain.
+9. Preserve the native catalog's optional-requirement and blocking-failure classification. Fail when a selected feature has a blocking failure or any required issue has `ERROR` or `FAILURE` severity after applying the single-component `RB.MB.001` policy.
 10. Report a structured SimReady profile validation result.
 
 ## CLI Pattern
@@ -100,14 +94,14 @@ Prefer the installed reference-local script for runtime checks:
 
 ```bash
 python3 scripts/run.py asset.usda \
-  --profile Prop-Robotics-Neutral \
+  --profile Robotics-Prop \
   --report report.json
 
 SIMREADY_FOUNDATION_ROOT=/path/to/simready-foundation \
-  python3 scripts/run.py asset.usda --profile Prop-Robotics-Neutral --report report.json
+  python3 scripts/run.py asset.usda --profile Robotics-Prop --report report.json
 
 python3 scripts/run.py asset.usda \
-  --profile Robot-Body-Runnable \
+  --profile Robot-Body \
   --foundation-root /path/to/simready-foundation \
   --report report.json
 ```
@@ -117,7 +111,7 @@ Do not use `--fix`, `--stamp`, or profile adaptation unless the user explicitly 
 When running from outside the reference directory, use the installed reference path:
 
 ```bash
-python3 /path/to/skills/omniverse-cad-to-simready/references/simready-validate/scripts/run.py asset.usda --profile Prop-Robotics-Neutral --report report.json
+python3 /path/to/skills/omniverse-cad-to-simready/references/simready-validate/scripts/run.py asset.usda --profile Robotics-Prop --report report.json
 ```
 
 ## Output Format
@@ -159,7 +153,7 @@ Fail when:
 - the selected SimReady Foundation profile is unknown or not present in `profiles.toml`
 - the Foundation validation runtime returns `FAIL` or `ERROR`
 - any issue has severity `ERROR` or `FAILURE` after the single-component `RB.MB.001` policy is applied
-- any selected feature reports failed requirements after the single-component `RB.MB.001` policy is applied
+- any selected feature reports blocking failed requirements after the single-component `RB.MB.001` policy is applied
 
 Warn when:
 
@@ -175,4 +169,4 @@ Use this handoff:
 |---|---|
 | Passes selected profile | Report validation result and preserve the JSON report. |
 | Fails selected profile feature | Send issues to a post-assignment repair loop through `simready-conform-profile`, then rerun this reference on the newest authored USD. |
-| SimReady Foundation runtime blocked | Provide the manifest-pinned `simready-foundation` checkout with `--foundation-root` or `SIMREADY_FOUNDATION_ROOT`, then retry so `scripts/run.py` can install and verify the exact runtime from `upstream-versions.lock.json`. |
+| SimReady Foundation runtime blocked | Check with `--targets validation`. If the runtime is missing, get operator approval and rerun with `--install`. Source the resulting env file and retry. |

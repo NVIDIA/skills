@@ -14,11 +14,12 @@ Geometry validation depends on the same Asset Validator runtime as the broader
 python3 scripts/check_dependencies.py --report dependency-check.json
 ```
 
-The check accepts either the `omni_asset_validate` executable from
-`omniverse-asset-validator` or the importable `omni.asset_validator` Python
-module. When only the module is available, `scripts/run.py` invokes it through
-the current Python executable with `--category Geometry`; when both runtimes are
-missing, report `blocked_missing_dependency`.
+The wrapper resolves the validator the same way as `omni-asset-validate`: it
+prefers the `nvidia_usd_validate` CLI from `usd-validation-nvidia`, then the
+legacy `omni_asset_validate` CLI, then the `usd_validation_nvidia` or legacy
+`omni.asset_validator` Python module through the current interpreter, and runs
+it with `--category Geometry`. The report's `validator_tool` names the runtime
+actually used. When no runtime is available, report `blocked_missing_dependency`.
 
 ## Geometry Checks
 

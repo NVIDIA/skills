@@ -21,7 +21,8 @@ TEXTUAL_EXTENSIONS = {".dae", ".ifc", ".iges", ".igs", ".mjcf", ".obj", ".step",
 CAD_EXTENSIONS = {".dgn", ".ifc", ".ifczip", ".iges", ".igs", ".step", ".stp"}
 USD_EXTENSIONS = {".usd", ".usda", ".usdc", ".usdz"}
 MESH_EXTENSIONS = {".fbx", ".obj", ".gltf", ".glb", ".dae", ".stl"}
-GSPLAT_EXTENSIONS = {".ply", ".spz"}
+GSPLAT_EXTENSIONS = {".spz"}
+GSPLAT_PLY_PROPERTIES = {"scale_0", "rot_0", "opacity", "f_dc_0"}
 PRODUCT_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9]{2,}(?:[-_][A-Z0-9]{2,})+(?=[^A-Za-z0-9]|$)")
 TIMESTAMP_TOKEN_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{1,2}$")
 FILE_NAME_RE = re.compile(r"FILE_NAME\s*\(\s*'([^']*)'", re.IGNORECASE)
@@ -61,6 +62,19 @@ def _detect_source_format(path: Path) -> str:
         return "cad"
     if suffix in MESH_EXTENSIONS:
         return "mesh"
+    if suffix == ".ply":
+        try:
+            with path.open("rb") as stream:
+                header = stream.read(64 * 1024).decode("ascii", errors="ignore").lower()
+        except OSError:
+            return "mesh"
+        header = header.split("end_header", 1)[0]
+        properties = {
+            line.rsplit(maxsplit=1)[-1]
+            for line in header.splitlines()
+            if line.strip().startswith("property ")
+        }
+        return "gsplat" if GSPLAT_PLY_PROPERTIES.issubset(properties) else "mesh"
     if suffix in GSPLAT_EXTENSIONS:
         return "gsplat"
     if suffix == ".urdf":

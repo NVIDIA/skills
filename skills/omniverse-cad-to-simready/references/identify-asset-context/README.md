@@ -2,7 +2,7 @@
 
 ## When to Use
 
-Use this reference before `convert-to-usd` and before Content Agents property assignment when the original source asset may contain product names, part numbers, manufacturer clues, CAD metadata, or other identifiers. The goal is to replace pure visual guessing with a small evidence-backed context report that can be passed into `material-agent-client` and `physics-agent-client` prompts.
+Use this reference before `convert-to-usd` and before Content Agents property assignment when the original source asset may contain product names, part numbers, manufacturer clues, CAD metadata, or other identifiers. The goal is to replace pure visual guessing with a small evidence-backed context report that can be passed into `content-workflow-material` and `content-workflow-physics` prompts.
 
 This reference combines deterministic local inspection with web research. The reference's `scripts/run.py` extracts local clues from the source file; the agent then uses the recommended queries plus exact filename searches to gather public evidence and write an asset context report.
 
@@ -57,18 +57,20 @@ Write `asset-context.md` and, when useful, `asset-context.json` with:
 | `material_hints` | Evidence-backed or clearly inferred visual material candidates. |
 | `physics_hints` | Rigid-body, collider, mass, friction, compliance, and use-case assumptions. |
 | `confidence` | `high`, `medium`, or `low`, with a short reason. |
+| `expected_size_m` | For unitless sources (STL, OBJ, PLY): `[min, max]` largest real-world dimension in metres for the identified object, with the reason (for example, a coffee mug is about 0.07–0.15 m tall). The workflow uses it to choose the source unit. |
+| `resting_orientation` | For unitless sources: how the identified object normally rests, with the reason (for example, a coffee mug stands on its flat base with the opening up). The workflow compares it with the converted geometry's resting face to choose the up axis. |
 | `material_physics_prompt` | A compact prompt to pass into assignment agents. |
 
 ## Handoff Prompts
 
-For `material-agent-client`, include:
+For `content-workflow-material`, include:
 
 - likely asset identity and manufacturer
 - product family/application
 - visible material candidates and finish, clearly separating evidence from inference
 - any constraints, such as connector housing, metal latch, gold contacts, rubber cable, or PCB laminate
 
-For `physics-agent-client`, include:
+For `content-workflow-physics`, include:
 
 - whether the asset is a connector, cover, bracket, robot, tool, fixture, or flexible object
 - likely rigid/static behavior for robotics simulation
@@ -85,5 +87,5 @@ Block when the source file is missing. Mark web research as blocked, not failed,
 ## Next Steps
 
 - Run `convert-to-usd` after the context report is created.
-- Pass the `material_physics_prompt` into `material-agent-client --prompt` and `physics-agent-client --prompt`.
+- Pass the `material_physics_prompt` into the upstream Material/Physics `--additional-instructions-file` inputs.
 - Include source links and confidence in the final CAD-to-SimReady report.

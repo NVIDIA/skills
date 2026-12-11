@@ -1,5 +1,10 @@
 # SimReady Validate Package
 
+The upstream links below are navigation aids. Execute the exact checkout ref
+from `upstream-versions.lock.json`, even when browser access is available. Use
+`${PHYSICAL_AI_SKILL_HUB_UPSTREAM_ROOT:-$HOME/.physical-ai-skill-hub/upstreams}`
+for the checkout, with `SIMREADY_FOUNDATION_ROOT` as the per-repository override.
+
 ## When to Use
 
 Use this validation-only skill when the user wants to validate an existing SimReady package definition. The expected input is `com.nvidia.simready.packaging.json` at the package root.
@@ -11,10 +16,10 @@ This reference does not convert source assets, repair USD layers, or publish pac
 The team reference workflow is NVIDIA's SimReady Foundation create-package skill:
 
 ```text
-https://github.com/NVIDIA/simready-foundation/blob/v2026.04.1/skills/simready-foundation-create-package/SKILL.md
+https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-create-package/SKILL.md
 ```
 
-Access note: Browser or raw-file fetches of the upstream skill URL can fail in restricted environments. If that happens, use a local clone of `https://github.com/NVIDIA/simready-foundation` checked out to the exact ref in `upstream-versions.lock.json` (currently `v2026.04.1`) and read `skills/simready-foundation-create-package/SKILL.md` from that checkout. Prefer `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation` or `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation`.
+Access note: Browser or raw-file fetches of the upstream skill URL can fail in restricted environments. If that happens, use a local clone of `https://github.com/NVIDIA/simready-foundation` checked out to the exact ref in `upstream-versions.lock.json` (see `git_upstreams.simready_foundation` in the lock) and read `skills/simready-foundation-create-package/SKILL.md` from that checkout. Prefer `$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation` or `$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation`.
 
 For formal package post-validation with the registered SimReady Foundation package profiles, use the upstream `create_simready_package.py --only-post-validation` flow from that sample when `simready-validate` and WRAPP dependencies are installed. Do not duplicate or reinterpret the upstream package validation workflow inside this reference; point to the upstream skill and run the upstream sample when formal validation is required. This installed reference's `scripts/run.py` provides deterministic package checks for local package artifacts.
 
@@ -89,7 +94,7 @@ Fail when:
 - metadata entries point to missing files or hash mismatches
 - the BOM is missing for `Package`, incomplete, duplicated, malformed, or hash-mismatched
 - root USD entries are malformed, missing, or cannot be opened
-- USD asset references are non-anchored, escape the package root, use unsupported referenced file types, or point to missing files
+- asset references in any USD layer of the package are non-anchored, escape the package root, use unsupported referenced file types, or point to missing files
 - `content_hash` or `package_hash` is present but mismatched
 
 Warn when:

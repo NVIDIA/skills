@@ -5,13 +5,13 @@
 Source of truth:
 
 ```text
-https://github.com/NVIDIA/simready-foundation/blob/v2026.04.1/skills/simready-foundation-conform-fet-004-simulate-multi-body-physics/SKILL.md
+https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-conform-fet-004-standard/SKILL.md
 ```
 
 Use an authenticated local checkout at
-`$SIMREADY_FOUNDATION_ROOT/skills/simready-foundation-conform-fet-004-simulate-multi-body-physics/SKILL.md`
+`$SIMREADY_FOUNDATION_ROOT/skills/simready-foundation-conform-fet-004-standard/SKILL.md`
 or
-`$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation/skills/simready-foundation-conform-fet-004-simulate-multi-body-physics/SKILL.md`
+`$OMNIVERSE_CAD_TO_SIMREADY_UPSTREAM_ROOT/simready-foundation/skills/simready-foundation-conform-fet-004-standard/SKILL.md`
 when browser access is unavailable.
 
 Do not copy FET004 requirement summaries or repair policy into this repo.
@@ -24,8 +24,7 @@ existing component rigid bodies and writing JSON reports:
 ```bash
 python3 scripts/run.py <usd-asset> \
   --output-dir <output-root>/conform/fet004 \
-  --profile Prop-Robotics-Neutral \
-  --profile-version 1.0.0 \
+  --profile Robotics-Prop \
   --report <output-root>/fet004-multibody.json
 ```
 

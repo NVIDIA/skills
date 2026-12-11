@@ -13,6 +13,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
+from simready_profiles import DEFAULT_PROFILE, DEFAULT_PROFILE_VERSION
+
 from script_utils import check_result as _check, emit_json_report, resolve_output_path
 
 
@@ -296,8 +298,8 @@ def main(argv: list[str] | None = None) -> int:
     output_group.add_argument("--output-dir", type=Path)
     output_group.add_argument("--in-place", action="store_true")
     parser.add_argument("--force", action="store_true")
-    parser.add_argument("--profile", default="Prop-Robotics-Neutral")
-    parser.add_argument("--profile-version", default="1.0.0")
+    parser.add_argument("--profile", default=DEFAULT_PROFILE)
+    parser.add_argument("--profile-version", default=DEFAULT_PROFILE_VERSION)
     parser.add_argument("--fet004-variant", default="FET004_BASE_NEUTRAL@0.1.0")
     parser.add_argument("--validation-report", type=Path)
     parser.add_argument("--report", type=Path)

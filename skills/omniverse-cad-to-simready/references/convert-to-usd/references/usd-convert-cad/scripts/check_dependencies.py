@@ -17,6 +17,8 @@ from script_utils import check_result as _check, emit_json_report
 from run import (
     CONVERTER_PYTHON_ENV,
     EXPECTED_WHEEL_VERSION,
+    compatible_version,
+    compatible_range,
     INSTALL_HINT,
     SKILL,
     UPSTREAM_REPO_URL,
@@ -45,7 +47,7 @@ def check_dependencies(
 
     python = resolve_converter_python(converter_python)
     version, version_error = wheel_version(python)
-    version_matches = version == EXPECTED_WHEEL_VERSION
+    version_matches = compatible_version(EXPECTED_WHEEL_VERSION, version)
     checks = [
         _check("orchestrator_python_available", True, f"Orchestrator Python: {sys.executable}"),
         _check(
@@ -64,7 +66,7 @@ def check_dependencies(
         _check(
             "usd_convert_cad_wheel_version",
             version_matches,
-            f"usd-convert-cad requires version {EXPECTED_WHEEL_VERSION}, found {version or 'not installed'}",
+            f"usd-convert-cad requires version {compatible_range(EXPECTED_WHEEL_VERSION)}, found {version or 'not installed'}",
         ),
     ]
     errors = [check["message"] for check in checks if not check["passed"]]
