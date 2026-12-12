@@ -1,0 +1,25 @@
+license: MIT OR Apache-2.0
+copyright: Copyright (c) 2026 The AyvuForge Authors.
+name: AyvuForge
+repo: cardosop/ayvuforge-skills
+description: "The AyvuForge methodology skills \u2014 the record-integrity, premise-verification,\
+  \ and owner-interaction practices."
+skills:
+- path: skills/author-package/
+  catalog_dir: author-package
+- path: skills/red-first-drill/
+  catalog_dir: red-first-drill
+- path: skills/premise-drift-check/
+  catalog_dir: premise-drift-check
+- path: skills/record-evidence/
+  catalog_dir: record-evidence
+- path: skills/qa-matrix/
+  catalog_dir: qa-matrix
+- path: skills/git-discipline/
+  catalog_dir: git-discipline
+- path: skills/consult-collaboration/
+  catalog_dir: consult-collaboration
+- path: skills/skill-authoring/
+  catalog_dir: skill-authoring
+- path: skills/owner-interaction/
+  catalog_dir: owner-interaction
