@@ -1,7 +1,8 @@
 # compute-sanitizer — Tier 3 eval dataset
 
-This is the NVCARPS Tier 3 (live agent A/B) dataset for the `compute-sanitizer`
-meta-skill. Each case is run twice — **with** the skill staged and **without** —
+This Tier 3 (live agent A/B) dataset for the `compute-sanitizer` meta-skill is
+designed for [NVIDIA SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator).
+Each case is run twice — **with** the skill staged and **without** —
 and the "Skill Lift" is the difference in pass rate.
 
 ## What these cases test (and what they don't)

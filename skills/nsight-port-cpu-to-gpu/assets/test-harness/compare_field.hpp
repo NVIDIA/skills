@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
 /// Numerical comparison harness for Nsight AI Porting Agent standalone tests.
 ///

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
 # GPU environment check for Nsight AI Porting Agent.
 # Usage: gpu-check.sh [flavor-id]
