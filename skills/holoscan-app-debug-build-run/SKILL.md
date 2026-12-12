@@ -1,10 +1,10 @@
 ---
 name: holoscan-app-debug-build-run
-description: "Use when a concrete holoscan command in holoscan-applications or a standalone Module fails, hangs, regresses, or returns wrong output."
+description: "Use when a concrete holoscan command fails, hangs, regresses, or returns wrong output in holoscan-applications or a standalone Module or app. Non-failing Module work: holoscan-module-lifecycle."
 license: Apache-2.0
 metadata:
   author: "Holoscan Team <holoscan-team@nvidia.com>"
-  compatibility: "Holoscan CLI 5.x (verified with 5.0.0); Python 3.12–3.14; nvidia-holoscan/holoscan-applications checkout or standalone Holoscan Module"
+  compatibility: "Verified with holoscan-cli 5.1.0 on Python 3.12; nvidia-holoscan/holoscan-applications checkout, standalone Holoscan Module, or standalone application"
   github-url: "https://github.com/nvidia-holoscan/holoscan-applications"
   tags:
     - holoscan
@@ -21,10 +21,10 @@ command with focused regression proof.
 
 ## Inputs
 
-Required, from the user's report or the affected checkout:
+Required, from the user's report or the affected project:
 
-- the affected user-provided holoscan-applications checkout or standalone
-  Module repository;
+- the affected user-provided holoscan-applications checkout, standalone
+  Module repository, or standalone application;
 - one exact failing, hanging, regressed, or semantically wrong `holoscan`
   command;
 - expected and observed results, relevant inputs, and the point where progress
@@ -38,7 +38,8 @@ Route non-failing Module work to `holoscan-module-lifecycle` and first-time
 SDK installation to `holoscan-setup`. If the matching skill is unavailable,
 preserve the handoff context and name the skill to install. Non-failing
 application work is outside this skill; follow the checkout's `README.md`,
-`CONTRIBUTING.md`, and `docs/ci.md` instead. Do not manufacture a failure.
+`CONTRIBUTING.md`, and `docs/ci.md`, or a generated application's
+`README.md`, instead. Do not manufacture a failure.
 
 ## Prerequisites
 
@@ -54,9 +55,9 @@ application work is outside this skill; follow the checkout's `README.md`,
   than proceeding without its guidance.
 
 The affected checkout's `README.md`, `CONTRIBUTING.md`, and `docs/ci.md`, or a
-generated Module's own guidance, plus local help, exact reproduction, schemas,
-and source are the live technical authority where they do not conflict with
-user, system, or safety constraints.
+generated Module's or application's own guidance, plus local help, exact
+reproduction, schemas, and source are the live technical authority where they
+do not conflict with user, system, or safety constraints.
 
 ## Instructions
 
@@ -71,10 +72,13 @@ caches, artifacts, privileges, or environments.
    input/image/SDK/artifact identities.
 2. **Identify syntax and environment.** In holoscan-applications, run
    `holoscan` from the checkout root; in a standalone Module, use
-   `uv run holoscan` or the activated CLI. Read subcommand help; never copy a
-   launcher into either repository. Capture `version --json`,
+   `uv run --only-group dev holoscan` or the activated CLI; for a standalone
+   application, use the CLI version recorded for it. Read subcommand help;
+   never copy a launcher into any project. Capture `version --json`,
    `env-info --json`, relevant `env-check --json`, and `status --json`, and
-   compare the CLI version with the committed pin. Before sharing, apply the
+   compare the CLI version with the committed pin or recorded version; when
+   they differ, check which version produced the failure before diagnosing
+   further. Before sharing, apply the
    diagnostic redaction procedure in
    [debug workflow](references/debug-workflow.md#sharing-diagnostics): never
    paste raw environment or credential-bearing output.
@@ -130,15 +134,19 @@ caches, artifacts, privileges, or environments.
    `python .github/scripts/holoscan_ci.py` after metadata, mode,
    registration, or test changes. In a standalone Module, `test` is
    repository-wide, so also check declared operators, demos, and the consumer.
-   Run `git diff --check`.
+   For a standalone application, rerun its finite `ci` mode when it declares
+   one, otherwise its documented finite acceptance check, and its focused
+   tests. Run `git diff --check` in a Git project.
 10. **Validate requested commits.** In a dirty checkout, restrict auto-fixing
     lint to task paths. Before a requested commit, validate the exact candidate
-    change with the repository-required full lint in a clean disposable
-    checkout. If it passes without changing files, this check is complete.
-    Otherwise inspect its auto-fixes and rerun the same full lint at most
-    once; if that rerun fails or changes files again, stop and report the
-    remaining diff and failures. Sign off holoscan-applications commits with
-    `git commit -s`. Do not commit or push unless requested.
+    change, with new files staged, using the repository-required full lint in
+    a clean disposable checkout. If it passes without changing files, this
+    check is complete. Otherwise inspect its auto-fixes, apply them to the
+    candidate, restage it, rerun the focused test, and validate the updated
+    candidate the same way at most once more; if that run fails or changes
+    files again, stop and report the remaining diff and failures. Sign off
+    holoscan-applications commits with `git commit -s`. Do not commit or push
+    unless requested.
 11. **Check before returning.** Report a fix only when the identical command
     and the focused test pass; otherwise report the unresolved state. Confirm
     that every diagnostic in the response or a shared excerpt follows the

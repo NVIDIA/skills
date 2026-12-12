@@ -4,12 +4,12 @@ Use this after capturing one exact failing command.
 
 ## Baseline and reproduction
 
-Read the applicable repository guidance (`README.md`, `CONTRIBUTING.md`, and
-`docs/ci.md` in holoscan-applications, or a generated Module's `README.md`,
-`DEVELOPER.md`, and `AGENTS.md`), plus the project's metadata, schemas, and
-local help. Record project, mode, language, build type, base image, SDK root,
-input, display/headless state, devices, output path, full HEAD, and concise
-status.
+Read the applicable project guidance (`README.md`, `CONTRIBUTING.md`, and
+`docs/ci.md` in holoscan-applications, a generated Module's `README.md`,
+`DEVELOPER.md`, and `AGENTS.md`, or a generated application's `README.md`),
+plus the project's metadata, schemas, and local help. Record project, mode,
+language, build type, base image, SDK root, input, display/headless state,
+devices, output path, CLI version, full HEAD, and concise status.
 
 If the request is planning-only or forbids execution, return only the proposed
 diagnostic command order, inspection points, approval boundaries, and proof
@@ -18,9 +18,10 @@ caches or artifacts, install or repair an environment, or perform setup.
 Continue below only for an execution-authorized request.
 
 The command runs whichever `holoscan` comes first on `PATH`: a checkout
-`.venv`, a `uv tool` installation, a module's `uv run` environment, or, inside
-a container, the image's own installation. Use `version --json` and
-`env-info --json` to identify it and compare it with the committed pin,
+`.venv`, a `uv tool` installation, a module's `uv run` environment, an
+isolated `uvx` run, or, inside a container, the image's own installation. Use
+`version --json` and `env-info --json` to identify it and compare it with the
+committed pin or the version recorded for a standalone application,
 `env-check --json` for host/GPU/Docker/display/device/SDK health, and
 `status --json` for image/build facts. Compare outer and container
 `env-info --json` when their behavior differs.
@@ -78,14 +79,14 @@ instead of manufacturing a change.
 
 | Layer | Check first |
 | --- | --- |
-| CLI environment | `holoscan` on `PATH`, CLI version versus `requirements.txt` or module pins, Python version, root discovery |
-| Create/setup/lint | Template selection, unattended inputs, privileges, pre-commit environment, hook auto-fixes |
+| CLI environment | `holoscan` on `PATH`, CLI version versus `requirements.txt`, module pins, or the recorded version, Python version, root discovery |
+| Create/setup/lint | Template name or directory, CLI version and `create` extra, unattended inputs, registration edit, privileges, pre-commit environment, hook auto-fixes |
 | Discovery/metadata | Project/language/mode, schema, registration, `list --json`, `modes --json` |
 | Host | `env-check --json`, platform, driver, Docker, disk, display, devices/permissions |
-| Image/container | Base image and its SDK, Dockerfile, image age and its CLI pin, mounts, workdir, user, display |
+| Image/container | Base image and its SDK, selected Dockerfile and whether it exists, image age and its CLI pin, mounts, workdir, user, display |
 | Configure/build | Selected SDK root, first CMake/compiler error, targets, include/link paths, bindings, cache |
-| Test | Selected CTest driver, `--cmake-options`, language, xvfb, registration, first failure |
-| Module install/package | Selected Python, build dir/hook, metadata, generator, artifact/consumer |
+| Test | Selected CTest driver, `--cmake-options` and `--ctest-options` as the shell receives them, language, xvfb, registration, first failure |
+| Module install/package | Selected Python, build dir, development registration or legacy hook, metadata, generator, `CMAKE_ARGS`/`--configure-args`, artifact/consumer |
 | Data/model | Origin/license, exact path/hash, container path translation, permissions, format, engine compatibility |
 | Application | Ports, tensors, conditions, resources, scheduler, termination, CUDA streams |
 | Visual/recording | Mode, Holoviz layers, render path, display/headless, decoded pixels |
@@ -137,10 +138,15 @@ changes, run `git diff --check`, compare final status with the baseline, and
 follow the current checkout's lint workflow before a requested commit. In a
 dirty checkout, keep auto-fixing lint scoped to task paths, for example
 `holoscan lint <path>`, and run the required full lint for an exact commit
-candidate in a clean disposable checkout.
+candidate, with new files staged, in a clean disposable checkout. If it
+changes files, apply those fixes to the candidate, rerun the focused test,
+and validate the updated candidate once more; if that run fails or changes
+files again, stop and report the remaining diff.
 
 In holoscan-applications, rerun `python .github/scripts/holoscan_ci.py` and the
 hosted SDK-free tests after metadata, mode, registration, or test changes;
 they do not replace the SDK build proof. In a standalone Module, `test` runs
 the repository-wide suite; validate declared operators, demo apps, and
-consumer behavior as well.
+consumer behavior as well. For a standalone application, rerun its finite
+`ci` mode when it declares one, otherwise its documented finite acceptance
+check, and its focused tests, with the recorded CLI version.
