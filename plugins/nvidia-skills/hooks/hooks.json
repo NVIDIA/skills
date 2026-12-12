@@ -6,8 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 session_start",
-            "timeout": 5
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-session-start.cmd\"); exit 0",
+            "timeout": 8
           }
         ]
       }
@@ -17,20 +17,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 prompt",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -B \"${CLAUDE_PLUGIN_ROOT}/scripts/launch.py\" --host claude-code --schema 1 guard",
-            "timeout": 3
+            "command": "(. \"${CLAUDE_PLUGIN_ROOT}/scripts/claude-prompt.cmd\"); exit 0",
+            "timeout": 8
           }
         ]
       }

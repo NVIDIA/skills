@@ -4,17 +4,17 @@
 """Check that Skill Finder is installed, enabled and working on every host found on this machine.
 
 Usage:
-    python3 doctor.py [--json] [--host ID ...] [--cwd DIR] [--no-codex]
+    python3 doctor.py [--json] [--host ID ...] [--cwd DIR] [--work-dir DIR] [--no-codex]
     python3 doctor.py --fix [--host codex] [--cwd DIR]
 
 For Claude Code, Codex, Cursor and Hermes Agent, when the host's home folder exists, it reports:
 - whether the plugin is installed, from which marketplace, at which version, and whether it is enabled;
-- whether the plugin data folder exists with mode 0700;
+- whether the plugin data folder exists with private permissions;
 - whether the host's hooks file for the plugin is in place, and on Codex how many of the plugin's hooks are trusted;
 - a dry run of the prompt hook in a temporary HOME (``selftest.turn``): a pandas GPU prompt must get a note and a
   haiku prompt must not.
-It also checks the Python version and that ``fcntl`` is available (native Windows lacks it, so the hooks stay silent).
-Every problem comes with the one command that fixes it.
+It also checks the Python version and the platform's file-locking backend.
+Use ``--work-dir DIR`` to run the temporary hook checks under an existing directory of your choice.
 
 It is read-only by default, and the plugin's own code makes no network request.
 On Codex it reads hook trust from ``codex app-server`` (``hooks/list``, a local call with no model request) through
@@ -29,11 +29,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import stat
 import sys
-import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True   # never write __pycache__ into an installed plugin copy
@@ -58,9 +58,9 @@ NOTE_PROMPT = "speed up this pandas groupby on my GPU"
 NOTE_SKILL = "accelerated-computing-cudf"
 QUIET_PROMPT = "write a haiku about autumn"
 EXPECTED_EVENTS = {
-    "claude-code": ("hooks/hooks.json", ("SessionStart", "UserPromptSubmit", "PreToolUse")),
-    "codex": ("hooks/codex-hooks.json", ("SessionStart", "UserPromptSubmit", "PreToolUse")),
-    "cursor": ("hooks/cursor-hooks.json", ("sessionStart", "beforeSubmitPrompt", "postToolUse")),
+    "claude-code": ("hooks/hooks.json", ("SessionStart", "UserPromptSubmit")),
+    "codex": ("hooks/codex-hooks.json", ("SessionStart", "UserPromptSubmit")),
+    "cursor": ("hooks/cursor-hooks.json", ("sessionStart", "beforeSubmitPrompt", "postToolUse", "postToolUseFailure")),
 }
 
 # One-line commands the report prints; the install and use guide (docs/install.md) shows the same ones.
@@ -70,7 +70,7 @@ INSTALL = {
     "hermes": "hermes plugins install NVIDIA/skills/plugins/nvidia-skills --enable",
 }
 
-HERMES_HOOKS = ("on_session_start", "pre_llm_call", "pre_tool_call")
+HERMES_HOOKS = ("on_session_start", "pre_llm_call")
 
 OK, WARN, FAIL, INFO = "ok", "warn", "fail", "info"
 
@@ -96,7 +96,8 @@ class Report:
 
 # ------------------------------------------------------------------ small readers
 def _home(env):
-    return Path(env.get("HOME") or str(Path.home())).expanduser()
+    home = env.get("USERPROFILE") if os.name == "nt" else env.get("HOME")
+    return Path(home or str(Path.home())).expanduser()
 
 
 def _dir_from_env(env, name, default):
@@ -176,22 +177,51 @@ def _former(plugin_id):
 
 
 def check_hooks_file(report, host, root, fix=None):
-    """The plugin copy at ``root`` carries the host's hooks file, with every event calling ``scripts/launch.py``.
+    """The plugin copy at ``root`` carries the host's hooks file, with every event calling the host launcher.
 
     ``fix`` replaces the host's install command as the suggested fix."""
-    fix = fix or INSTALL[host]
+    fix = fix or INSTALL.get(host)
     rel, events = EXPECTED_EVENTS[host]
     data = _read_json(Path(root) / rel)
-    hooks = (data or {}).get("hooks")
+    hooks = data.get("hooks") if isinstance(data, dict) else None
     if not isinstance(hooks, dict):
         report.add(host, "hooks registered", FAIL, "%s is missing or unreadable in %s" % (rel, root), fix)
         return
-    text = json.dumps(hooks)
-    missing = [e for e in events if e not in hooks]
-    if missing or "scripts/launch.py" not in text:
-        report.add(host, "hooks registered", FAIL, "%s lacks %s" % (rel, ", ".join(missing) or "scripts/launch.py"),
-                   fix)
+    unexpected = sorted(hooks.keys() - set(events))
+    missing = [event for event in events if event not in hooks]
+    if missing or unexpected:
+        changes = (["missing " + ", ".join(missing)] if missing else [])
+        if unexpected:
+            changes.append("unexpected " + ", ".join(unexpected))
+        report.add(host, "hooks registered", FAIL, "%s: %s" % (rel, "; ".join(changes)), fix)
         return
+
+    scripts = Path(root) / "scripts"
+    for filename in ("run-hook.cmd", "launch.py"):
+        if not (scripts / filename).is_file():
+            report.add(host, "hooks registered", FAIL, "missing %s in %s" % (filename, scripts), fix)
+            return
+
+    for event in events:
+        groups = hooks[event]
+        entries = []
+        if isinstance(groups, list):
+            for group in groups:
+                commands = group.get("hooks") if isinstance(group, dict) and host != "cursor" else [group]
+                if not isinstance(commands, list) or not commands:
+                    entries = []
+                    break
+                entries.extend(commands)
+        launcher = "run-hook.cmd"
+        if host == "claude-code":
+            launcher = "claude-session-start.cmd" if event == "SessionStart" else "claude-prompt.cmd"
+        keys = ("command", "commandWindows") if host == "codex" else ("command",)
+        valid = entries and all(isinstance(entry, dict) and all(
+            "scripts/" + launcher in str(entry.get(key, "")).replace("\\", "/") for key in keys)
+            for entry in entries)
+        if not valid or not (scripts / launcher).is_file():
+            report.add(host, "hooks registered", FAIL, "%s lacks a working launcher for %s" % (rel, event), fix)
+            return
     report.add(host, "hooks registered", OK, "%d hooks in %s (%s)" % (len(events), rel, ", ".join(events)))
 
 
@@ -207,8 +237,24 @@ def check_bytecode(report, host, root):
 
 
 def check_data_dir(report, host, path, created_by="the first session"):
-    """The plugin data folder exists, is a real folder (not a link) and has mode 0700."""
+    """Check the data folder's type and private permissions without creating or changing it."""
     path = Path(path)
+    if os.name == "nt":
+        try:
+            from compass import windows_fs
+            exists = windows_fs.check_directory(path)
+        except (AttributeError, ImportError, OSError) as error:
+            fix = ("Use a private directory for HERMES_HOME." if host == "hermes"
+                   else "Choose a host data location under a private directory.")
+            detail = ("%s (%s)" % (error.filename, error.strerror)
+                      if isinstance(error, OSError) and error.filename else str(error))
+            report.add(host, "data folder", FAIL, "The hooks cannot use %s for state. %s" % (path, detail), fix)
+            return
+        if exists:
+            report.add(host, "data folder", OK, "%s (private Windows ACL)" % path)
+        else:
+            report.add(host, "data folder", INFO, "%s does not exist yet. Existing parent permissions passed." % path)
+        return
     if not os.path.lexists(path):
         report.add(host, "data folder", INFO, "%s does not exist yet; %s creates it" % (path, created_by))
         return
@@ -232,31 +278,34 @@ def _q(path):
 def check_python(report, host, version=None, has_fcntl=None, platform=None):
     version = version or sys.version_info[:3]
     platform = platform or sys.platform
-    if has_fcntl is None:
-        try:
-            import fcntl  # noqa: F401
-            has_fcntl = True
-        except ImportError:
-            has_fcntl = False
+    backend = "LockFileEx" if platform == "win32" else "fcntl"
     shown = ".".join(str(v) for v in version)
     if tuple(version[:2]) < MIN_PYTHON:
-        report.add(host, "python", FAIL, "python3 is %s; the hooks need 3.9 or later" % shown,
+        report.add(host, "python", FAIL, "Python is %s; the hooks need 3.9 or later" % shown,
                    "install Python 3.9 or later and put it first on PATH")
-    elif not has_fcntl:
-        hint = "native Windows: the hooks print {} and stay silent; use WSL 2" if platform.startswith("win") \
-            else "this Python has no fcntl module, so the hooks print {} and stay silent"
-        report.add(host, "python", FAIL, "python3 %s without fcntl (%s)" % (shown, hint),
-                   "wsl --install  # then install the plugin inside WSL 2" if platform.startswith("win") else None)
+        return
+    try:
+        if platform == "win32":
+            from compass import windows_fs  # noqa: F401 - loads the Win32 functions used by the hooks
+        elif has_fcntl is False:
+            raise ImportError
+        elif has_fcntl is None:
+            import fcntl  # noqa: F401
+    except (AttributeError, ImportError, OSError):
+        report.add(host, "python", FAIL, "Python %s could not load %s" % (shown, backend))
     else:
-        report.add(host, "python", OK, "python3 %s with fcntl (%s)" % (shown, sys.executable))
+        report.add(host, "python", OK, "Python %s with %s (%s)" % (shown, backend, sys.executable))
 
 
-def check_routing(report, host):
+def check_routing(report, host, work_dir=None):
     """Dry run of the host's prompt hook in a temporary HOME, reusing the self-test's ``turn``."""
     try:
-        with tempfile.TemporaryDirectory(prefix="skill-finder-doctor-") as tmp:
-            _, note = selftest.turn(host, NOTE_PROMPT, Path(tmp), 1)
-            _, quiet = selftest.turn(host, QUIET_PROMPT, Path(tmp), 2)
+        with selftest.temporary_home(work_dir, prefix="skill-finder-doctor-") as home:
+            _, note = selftest.turn(host, NOTE_PROMPT, home, 1)
+            _, quiet = selftest.turn(host, QUIET_PROMPT, home, 2)
+    except selftest.WorkspaceError as exc:
+        report.add(host, "routing dry run", FAIL, str(exc))
+        return
     except Exception as exc:  # noqa: BLE001
         report.add(host, "routing dry run", FAIL, "the prompt hook did not run: %s: %s" % (type(exc).__name__, exc),
                    "python3 %s" % _q(SCRIPTS / "selftest.py"))
@@ -430,10 +479,14 @@ def check_codex_trust(report, env, cwd, pid, config, text, use_codex=True, fix=F
         hooks = codex_hook_trust.list_hooks(codex, str(cwd), pid, env=child_env)
     except Exception as exc:  # noqa: BLE001
         report.add("codex", "hook trust", FAIL, "codex app-server hooks/list failed: %s: %s" % (type(exc).__name__, exc),
-                   "codex  # then choose Review hooks and trust the three from %s" % PLUGIN)
+                   "codex  # then choose Review hooks and trust the hooks from %s" % PLUGIN)
         return
     trusted = [h for h in hooks if h.get("trustStatus") == "trusted"]
-    if hooks and len(trusted) == len(hooks):
+    if len(hooks) != expected:
+        report.add("codex", "hook trust", FAIL, "Codex lists %d hooks for %s; expected %d" % (len(hooks), pid, expected),
+                   INSTALL["codex"])
+        return
+    if len(trusted) == len(hooks):
         report.add("codex", "hook trust", OK, "%d of %d hooks trusted" % (len(trusted), len(hooks)))
         return
     detail = "%d of %d hooks trusted; Codex skips the others" % (len(trusted), len(hooks)) if hooks \
@@ -517,7 +570,7 @@ def check_cursor(report, env):
 # ------------------------------------------------------------------ Hermes
 def hermes_enabled(config_text):
     """True, False or None (unknown) for this plugin in Hermes's config.yaml ``plugins.enabled`` list."""
-    in_plugins = in_list = False
+    in_plugins = in_list = saw_plugins = False
     listed = []
     for raw in config_text.splitlines():
         if not raw.strip() or raw.lstrip().startswith("#"):
@@ -525,7 +578,8 @@ def hermes_enabled(config_text):
         indent = len(raw) - len(raw.lstrip())
         line = raw.strip()
         if indent == 0:
-            in_plugins, in_list = line.startswith("plugins:"), False
+            in_plugins, in_list = line.partition("#")[0].rstrip() == "plugins:", False
+            saw_plugins |= in_plugins
             continue
         if not in_plugins:
             continue
@@ -540,7 +594,7 @@ def hermes_enabled(config_text):
             listed.append(line[2:].strip().strip("'\""))
         elif in_list and not line.startswith("-"):
             in_list = False
-    return PLUGIN in listed if in_plugins else None
+    return PLUGIN in listed if saw_plugins else None
 
 
 def check_hermes(report, env, which=shutil.which):
@@ -579,16 +633,19 @@ def check_hermes(report, env, which=shutil.which):
         report.add("hermes", "enabled", FAIL, "%s is not in plugins.enabled in %s" % (PLUGIN, config),
                    "hermes plugins enable %s" % PLUGIN)
     provided = (target / "plugin.yaml").read_text(encoding="utf-8", errors="replace")
-    missing = [h for h in HERMES_HOOKS if h not in provided]
-    report.add("hermes", "hooks registered", FAIL if missing else OK,
-               "plugin.yaml lacks %s" % ", ".join(missing) if missing
-               else "plugin.yaml provides %s" % ", ".join(HERMES_HOOKS),
-               INSTALL["hermes"] + " --force" if missing else None)
+    # Both bundled manifests declare a top-level block list of callback names.
+    block = re.search(r"(?m)^provides_hooks:[ \t]*\n((?:[ \t]*-[ \t]+[^\n]+\n?)+)", provided)
+    hooks = [line.lstrip()[1:].strip() for line in block.group(1).splitlines()] if block else []
+    matches = sorted(hooks) == sorted(HERMES_HOOKS)
+    report.add("hermes", "hooks registered", OK if matches else FAIL,
+               "plugin.yaml provides %s" % (", ".join(hooks) or "no callbacks") +
+               ("" if matches else "; expected " + ", ".join(HERMES_HOOKS)),
+               None if matches else INSTALL["hermes"] + " --force")
     check_data_dir(report, "hermes", base / "plugin-data" / names.DATA_FOLDER)
 
 
 # ------------------------------------------------------------------ driver
-def run(hosts=HOSTS, env=None, cwd=None, use_codex=True, fix=False, out=sys.stdout, which=shutil.which):
+def run(hosts=HOSTS, env=None, cwd=None, use_codex=True, fix=False, out=sys.stdout, which=shutil.which, work_dir=None):
     env = dict(os.environ if env is None else env)
     cwd = Path(cwd or os.getcwd())
     report = Report()
@@ -604,7 +661,7 @@ def run(hosts=HOSTS, env=None, cwd=None, use_codex=True, fix=False, out=sys.stdo
         if info["installed"]:
             if host != "hermes":  # Hermes runs the hooks with its own Python
                 check_python(report, host)
-            check_routing(report, host)
+            check_routing(report, host, work_dir)
     return report
 
 
@@ -628,6 +685,7 @@ def main(argv=None, env=None, out=sys.stdout, err=sys.stderr, which=shutil.which
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--host", action="append", choices=HOSTS, help="check only this host (repeatable)")
     ap.add_argument("--cwd", default=None, help="project folder for Codex hook listing and Claude Code project settings")
+    ap.add_argument("--work-dir", metavar="DIR", help="existing parent directory for temporary routing dry runs")
     ap.add_argument("--json", action="store_true", help="print one JSON object")
     ap.add_argument("--no-codex", action="store_true", help="never start the codex binary; count saved trust entries")
     ap.add_argument("--fix", action="store_true", help="trust this plugin's Codex hooks (the only change it makes)")
@@ -638,7 +696,8 @@ def main(argv=None, env=None, out=sys.stdout, err=sys.stderr, which=shutil.which
     if a.fix and a.no_codex:
         print("doctor: --fix needs the codex binary, so it cannot be combined with --no-codex", file=err)
         return 2
-    report = run(tuple(a.host or HOSTS), env=env, cwd=a.cwd, use_codex=not a.no_codex, fix=a.fix, out=out, which=which)
+    report = run(tuple(a.host or HOSTS), env=env, cwd=a.cwd, use_codex=not a.no_codex, fix=a.fix, out=out, which=which,
+                 work_dir=a.work_dir)
     if a.json:
         out.write(json.dumps({"healthy": report.healthy, "plugin_root": str(PLUGIN_ROOT), "hosts": report.hosts},
                              sort_keys=True) + "\n")

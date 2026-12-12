@@ -37,6 +37,7 @@ HOST_NAME = re.compile(r"[a-z][a-z0-9_-]{0,63}")
 SCHEMA_MAJORS = ("1",)
 # Entries the launcher runs: scripts/lib/compass/entry_<name>.py (contract.ENTRY_EVENTS).
 ENTRY_EVENTS = ("session_start", "prompt", "guard", "post_tool")
+CLAUDE_ENTRIES = {"SessionStart": "session_start", "UserPromptSubmit": "prompt", "PreToolUse": "guard"}
 LIB = Path(__file__).resolve().parent / "lib"
 
 
@@ -59,6 +60,8 @@ def parse_args(argv):
 
 
 def run(argv, stdin):
+    if sys.version_info < (3, 9):
+        return {}
     parsed = parse_args(argv)
     if parsed is None:
         return {}
@@ -71,10 +74,13 @@ def run(argv, stdin):
         return {}
     if not isinstance(event, dict):
         return {}
-    if str(LIB) not in sys.path:
-        sys.path.insert(0, str(LIB))
+    if host == "claude-code" and entry == "claude_event":
+        name = event.get("hook_event_name")
+        entry = CLAUDE_ENTRIES.get(name) if isinstance(name, str) else None
     if entry not in ENTRY_EVENTS:
         return {}
+    if str(LIB) not in sys.path:
+        sys.path.insert(0, str(LIB))
     with contextlib.redirect_stdout(sys.stderr):
         module = importlib.import_module("compass.entry_" + entry)
         adapters = importlib.import_module("compass.adapters")

@@ -87,7 +87,7 @@ class HermesAdapter(Adapter):
         Adapter.capabilities,
         can_advise_tool=False,   # no tool-result channel; advice is dropped, never appended
         can_reload_skills=False,
-        timeout_s={"session_start": 5, "prompt": 5, "guard": 3},
+        timeout_s={"session_start": 5, "prompt": 5},
         tested_versions=("0.23.3",),
     )
     tool_kinds = HERMES_TOOL_KINDS

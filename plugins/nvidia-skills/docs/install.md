@@ -11,12 +11,14 @@ Use this guide to install NVIDIA Skill Finder in a local project, check that you
 
 ## Before you start
 
-- Use macOS or Linux with Python 3.9 or later on the path your agent gives its hooks.
+- On macOS and Linux, install Python 3.9 or later on the path your agent gives its hooks.
   Hermes Agent uses its own Python.
-- The examples use the default configuration folders and the 2.0.1 cache path.
+- For native Windows, use Claude Code 2.1.295 or later with Python 3.9 or later. In PowerShell, run `py -3 --version` to check the Windows Python launcher. The hooks can also use a Python installation that provides `python.exe` on PATH. A Microsoft Store shortcut alone cannot run them. The native launcher uses the Windows PowerShell included with Windows to collect the hook’s response. If policy blocks that executable, the agent can still continue. Git Bash is optional.
+- The examples use the default configuration folders and the 2.0.2 cache path.
   If you set `CLAUDE_CONFIG_DIR` or `CODEX_HOME`, use the configured folder where the examples show `~/.claude` or `~/.codex`.
   Use the version reported by your host if it differs from the example.
 - Use one copy of the plugin per host to avoid duplicate recommendations.
+- Without Python, you can still ask the bundled Finder skill directly on hosts that load skills. In Claude Code, enter `/nvidia-skills:nvidia-skill-finder` followed by your question. In Codex, select `nvidia-skill-finder` from the skills picker.
 - Skill suggestions run locally and need no GPU.
   Your agent and skill installation may need a network connection.
 
@@ -57,8 +59,10 @@ To read them first, see [Where to read the hooks](#where-to-read-the-hooks).
 1. Run the doctor for Claude Code
 
     ```bash
-    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host claude-code
+    python3 ~/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py --host claude-code
     ```
+
+    In Windows PowerShell, use `py -3 "$HOME/.claude/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py" --host claude-code`.
 
     Look for `doctor: healthy`
     The data folder may be absent until the first session.
@@ -128,8 +132,8 @@ Trust is tied to a hash of each hook, so you may need to trust the hooks again a
 
 1. In the CLI, start `codex` in your project and choose **Review hooks** when prompted.
    In Codex Desktop, open **Review hooks** in the chat or **Settings > Hooks**.
-2. Review `SessionStart`, `UserPromptSubmit`, and `PreToolUse` from `nvidia-skills`.
-   Each runs `scripts/launch.py`.
+2. Review `SessionStart` and `UserPromptSubmit` from `nvidia-skills`.
+   Each starts the shared launcher in `scripts/run-hook.cmd`.
    Trust the hooks to enable them.
 
 **Trust all and continue** also trusts other plugins' waiting hooks, so use it only if you have reviewed them all.
@@ -137,13 +141,13 @@ Later, `/hooks` in the CLI, or **Settings > Hooks** in the desktop app, shows th
 
 **Headless use (`codex exec`).**
 `codex exec` and other headless setups skip untrusted hooks without a message.
-There, let the doctor trust this plugin's three hooks and nothing else:
+There, let the doctor trust this plugin's two hooks:
 
 ```bash
-python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host codex --fix
+python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py --host codex --fix
 ```
 
-Look for `trusted by --fix: 3 of 3 hooks` or `3 of 3 hooks trusted` if the hooks were already trusted.
+Look for `trusted by --fix: 2 of 2 hooks` or `2 of 2 hooks trusted` if the hooks were already trusted.
 [Codex trust written by the doctor](#codex-trust-written-by-the-doctor) explains exactly what it writes.
 
 ### Check it works
@@ -151,10 +155,10 @@ Look for `trusted by --fix: 3 of 3 hooks` or `3 of 3 hooks trusted` if the hooks
 1. Run the doctor for Codex.
 
     ```bash
-    python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/doctor.py --host codex
+    python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/doctor.py --host codex
     ```
 
-    You should see a `hook trust` line saying `3 of 3 hooks trusted`, and `doctor: healthy`.
+    You should see a `hook trust` line saying `2 of 2 hooks trusted`, and `doctor: healthy`.
 
 2. In a fresh local chat in Codex Desktop or the CLI, ask `How can I speed up this pandas groupby on my GPU?`.
    Look for `accelerated-computing-cudf` in the Skill Finder note.
@@ -172,10 +176,10 @@ Look for `trusted by --fix: 3 of 3 hooks` or `3 of 3 hooks trusted` if the hooks
 - To remove, delete the saved trust first and then the plugin, because `codex plugin remove` leaves the trust in `config.toml`.
 
     1. Remove the saved trust.
-       You should see `"tables_removed": 3` if the hooks were trusted.
+       You should see `"tables_removed": 2` if the hooks were trusted.
 
         ```bash
-        python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.1/scripts/codex_hook_trust.py remove --plugin nvidia-skills@nvidia-official
+        python3 ~/.codex/plugins/cache/nvidia-official/nvidia-skills/2.0.2/scripts/codex_hook_trust.py remove --plugin nvidia-skills@nvidia-official
         ```
 
     2. Once that succeeds, remove the plugin.
@@ -369,16 +373,16 @@ Add `--prompt "your prompt" --host codex` to print the exact note that host woul
 
 Skill Finder works through hooks: small commands your agent runs on your machine, as you, at fixed moments such as each time you send a prompt.
 Any hook can run arbitrary local code, so every host gives you a point where you decide to allow a plugin's hooks, and a way to read what they run.
-Skill Finder's hooks all run one command, `python3 -B scripts/launch.py`, which reads the current prompt, makes no network request and prints either a note or `{}` ([How it works](how-it-works.md#hooks)).
+Skill Finder passes each hook event to `scripts/launch.py` using Python 3. It processes the event locally and returns its response as JSON. [How it works](how-it-works.md#hooks).
 Codex runs trusted hooks outside its sandbox, so it asks you to [review and trust each exact hook definition](https://learn.chatgpt.com/docs/hooks) before it runs; Claude Code, Cursor and Hermes treat installing or enabling the plugin as that decision.
 
 ### Where to read the hooks
 
 - **Claude Code:** type `/hooks` in a session.
-  The [hooks browser](https://code.claude.com/docs/en/hooks) is read-only, labels each hook with its source, and shows the full command when you select one; you should see three hooks from this plugin (`SessionStart`, `UserPromptSubmit` and `PreToolUse`).
+  The [hooks browser](https://code.claude.com/docs/en/hooks) is read-only, labels each hook with its source, and shows the full command when you select one; you should see two hooks from this plugin (`SessionStart` and `UserPromptSubmit`).
 - **Codex:** **Review hooks** when Codex starts, and later `/hooks` in the CLI or **Settings > Hooks** in the desktop app.
 - **Cursor:** read `hooks/cursor-hooks.json` in the Claude Code cache for an import or in `~/.cursor/plugins/local/nvidia-skills/` for a local copy.
-- **Hermes Agent:** the hooks are listed under `provides_hooks` in `plugin.yaml` (`on_session_start`, `pre_llm_call`, `pre_tool_call`), and `hermes/__init__.py` shows how each calls `scripts/launch.py`.
+- **Hermes Agent:** the hooks are listed under `provides_hooks` in `plugin.yaml` (`on_session_start` and `pre_llm_call`), and `hermes/__init__.py` shows how each calls `scripts/launch.py`.
 
 ## Troubleshooting
 
@@ -386,10 +390,10 @@ Codex runs trusted hooks outside its sandbox, so it asks you to [review and trus
 |---|---|
 | No note on a prompt | Prompts that are not NVIDIA work get no note by design. Try the first prompt in [Use it](#use-it), and run the [doctor](#check-your-setup-with-the-doctor). |
 | No note in Codex, or only in some runs | Codex skips untrusted hooks; `codex exec` skips them without a message. The doctor shows how many are trusted; trust them as in [Codex](#codex), and again if an update changes them. |
-| Codex says hooks need review | The count covers every hook Codex has loaded, not only this plugin's three. Review each source before trusting it. |
-| No note in Cursor Desktop | Confirm that the plugin is enabled, then ask Agent to read a file before answering. The note arrives with the first tool result. |
+| Codex says hooks need review | The count covers every hook Codex has loaded, not only this plugin's two. Review each source before trusting it. |
+| No note in Cursor Desktop | Confirm that the plugin is enabled, then ask Agent to read a file before answering. The first tool result can deliver the note once if Cursor supplied a generation ID and the plugin data folder is private and writable. With a refused folder, the edit still proceeds and the note is skipped. |
 | No note on Claude Code under managed settings | An organization setting `allowManagedHooksOnly` blocks plugin hooks. Ask your administrator. |
-| No note on native Windows | The hooks need POSIX file locks. Run the plugin on macOS or Linux. |
+| No note in Claude Code on Windows | Run `py -3 --version` in the shell that starts Claude. Use the Claude Code doctor command above to check routing and the plugin data folder. |
 | A new NVIDIA skill is never suggested | The catalog is pinned to one commit; skills added later appear when a release moves the pin. |
 
 To see why a prompt did or did not get a note, turn on the local decision log (`stage_log`, see [Options](how-it-works.md#options)) and run `python3 scripts/compass_ctl.py last --data-dir "<plugin data folder>"` from the plugin folder.
@@ -421,7 +425,7 @@ That two-command form and `claude plugin list` need Claude Code 2.1.8 or later; 
 ### Codex trust written by the doctor
 
 `doctor.py --host codex --fix` prints each hook it will trust, then writes one `[hooks.state."nvidia-skills@nvidia-official:..."]` table per hook into `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) through the bundled `codex_hook_trust.py`.
-It trusts this plugin's three hooks and nothing else.
+It trusts this plugin's two hooks.
 It is safe to rerun after an update, and on any failure it restores `config.toml` byte for byte.
 
 ### Cursor updates and team accounts
