@@ -34,6 +34,8 @@ Install individual **skills** with the [`skills` CLI](https://github.com/vercel-
 | **Claude Code** | `npx skills add nvidia/skills --agent claude-code` | `/plugin marketplace add NVIDIA/skills`<br>`/plugin install <plugin>@nvidia-official` |
 | **Codex** | `npx skills add nvidia/skills --agent codex` | `codex plugin marketplace add NVIDIA/skills`<br>`codex plugin add <plugin>@nvidia-official` |
 | **Cursor** | `npx skills add nvidia/skills --agent cursor` | [Cursor Marketplace](https://cursor.com/marketplace), or add the `NVIDIA/skills` marketplace |
+| **Gemini CLI** | `npx skills add nvidia/skills --agent gemini-cli` | — |
+| **Google Antigravity** | `npx skills add nvidia/skills --agent antigravity` | — |
 | **OpenClaw** | [ClawHub](https://clawhub.ai) | [ClawHub](https://clawhub.ai) |
 | **Hermes** | Hermes Hub | [Hermes plugin marketplace](https://hermes-agent.nousresearch.com/docs/plugins) |
 | **Other agents** (Kiro, Snowflake CoCo, …) | `npx skills add nvidia/skills --agent <agent>` | — |
@@ -90,6 +92,18 @@ npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent cu
 npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent kiro-cli
 ```
 
+**Gemini CLI**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent gemini-cli
+```
+
+**Google Antigravity**
+
+```bash
+npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent antigravity
+```
+
 Use `--agent` more than once to install the same skill into multiple agents.
 
 ```bash
@@ -98,6 +112,8 @@ npx skills add nvidia/skills \
   --agent claude-code \
   --agent codex \
   --agent cursor \
+  --agent gemini-cli \
+  --agent antigravity \
   --agent kiro-cli
 ```
 
