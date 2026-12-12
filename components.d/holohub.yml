@@ -10,5 +10,7 @@ links:
 skills:
   - path: skills/holoscan-app-debug-build-run/
     catalog_dir: holoscan-app-debug-build-run
+  - path: skills/holoscan-app-lifecycle/
+    catalog_dir: holoscan-app-lifecycle
   - path: skills/holoscan-module-lifecycle/
     catalog_dir: holoscan-module-lifecycle
