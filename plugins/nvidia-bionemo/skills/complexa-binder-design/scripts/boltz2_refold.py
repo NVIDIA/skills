@@ -58,7 +58,11 @@ def post_with_retry(url: str, body: dict, headers: dict, max_retries: int = 5,
         try:
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec B310 - scheme validated above
-                return json.loads(r.read().decode())
+                raw = r.read().decode()
+                try:
+                    return json.loads(raw)
+                except json.JSONDecodeError as e:
+                    raise ValueError(f"Invalid JSON response from {url}: {e}") from e
         except urllib.error.HTTPError as e:
             last = e
             if e.code not in (429, 500, 502, 503, 504) or attempt == max_retries:
