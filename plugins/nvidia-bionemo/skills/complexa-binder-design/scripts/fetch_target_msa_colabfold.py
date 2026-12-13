@@ -76,13 +76,19 @@ def _post(path: str, data: dict) -> dict:
                                  data=urllib.parse.urlencode(data).encode(),
                                  headers={"User-Agent": UA}, method="POST")
     with urllib.request.urlopen(req, timeout=120) as r:  # nosec B310 - HOST is a fixed https literal
-        return json.loads(r.read().decode())
+        try:
+            return json.loads(r.read().decode())
+        except json.JSONDecodeError as e:
+            raise ValueError(f"Invalid JSON response from {HOST}/{path}: {e}") from e
 
 
 def _get_json(path: str) -> dict:
     req = urllib.request.Request(f"{HOST}/{path}", headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=120) as r:  # nosec B310 - HOST is a fixed https literal
-        return json.loads(r.read().decode())
+        try:
+            return json.loads(r.read().decode())
+        except json.JSONDecodeError as e:
+            raise ValueError(f"Invalid JSON response from {HOST}/{path}: {e}") from e
 
 
 def _download(ticket: str) -> bytes:
