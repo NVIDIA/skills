@@ -54,9 +54,12 @@ def all_skill_dirs() -> list[Path]:
 
 def signed_resources(sig_path: Path) -> list[dict]:
     """Decode the DSSE/in-toto payload and return its resource list."""
-    bundle = json.loads(sig_path.read_text())
-    payload = base64.b64decode(bundle["dsseEnvelope"]["payload"])
-    statement = json.loads(payload)
+    try:
+        bundle = json.loads(sig_path.read_text())
+        payload = base64.b64decode(bundle["dsseEnvelope"]["payload"])
+        statement = json.loads(payload)
+    except (json.JSONDecodeError, KeyError, TypeError, ValueError) as e:
+        raise ValueError(f"Invalid signature bundle at {sig_path}: {e}") from e
     return statement["predicate"]["resources"]
 
 
