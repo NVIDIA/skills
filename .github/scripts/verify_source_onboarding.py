@@ -206,7 +206,10 @@ def added_paths(base_text: str | None, head_text: str) -> set[str]:
 
 def product_enum(schema_text: str) -> list[str]:
     """The ``product.primary`` values the metadata schema accepts."""
-    schema = json.loads(schema_text)
+    try:
+        schema = json.loads(schema_text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"Invalid metadata schema JSON: {e}") from e
     return schema["$defs"]["metadata"]["properties"]["product.primary"]["enum"]
 
 
