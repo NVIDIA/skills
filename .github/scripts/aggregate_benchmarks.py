@@ -572,7 +572,10 @@ def main() -> int:
         return 0
 
     if target.exists() and not args.allow_null_regressions:
-        previous = json.loads(target.read_text(encoding="utf-8"))
+        try:
+            previous = json.loads(target.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            raise ValueError(f"Invalid benchmarks JSON at {target}: {e}") from e
         generated = json.loads(payload)
 
         # Catalog dirs still on disk but no longer registered are orphans:
