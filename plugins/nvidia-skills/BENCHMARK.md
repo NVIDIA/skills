@@ -1,84 +1,54 @@
-# NVIDIA Skill Finder · Benchmark
+# nvidia-skills · Benchmark
 
-**Package version:** 2.0.0.
-
-> ✅ **PASS** — measured quality
-> Quality scored 95.95/100 and average paired lift was +9.75 points, using recorded, applicable measurements.
-> Tested 27 November 2026 · Codex · 32 tasks × 1 attempt · Concurrency 30 · Self-assessed
-
-Summary of completed captures and recorded measurements.
+> ⚠️ **PASS WITH WARNINGS**
+> Best-agent average lift is between 0 and less than +5 points.
+> Tested Date not recorded · v2.0.2 · Codex · 32 tasks × 1 attempt · Self-assessed
 
 ## Does it help?
 
-Yes, on the measured comparable dimensions. Codex achieved **+9.75 points average paired lift** and a recorded with-plugin quality score of **95.95/100**.
+Yes. Average lift is +0.7 points on Codex (best agent).
 
-| Dimension | Codex score with plugin | Measured observations |
-| --- | --- | --- |
-| Security | ✅ 100.00 | 22 |
-| Correctness | ✅ 94.44 | 30 |
-| Effectiveness | ✅ 90.91 | 22 |
-| Efficiency | ✅ 94.41 | 29 |
-| Discoverability | ✅ 100.00 | 30 |
-| **Overall score** | **95.95** | — |
-| **Average paired score lift** | **+9.75 points** | — |
+| Dimension | Codex: score with plugin (lift) |
+|---|---|
+| Security | ✅ 100.0 (+12.9) |
+| Correctness | ✅ 91.7 (+20.8) |
+| Effectiveness | ✅ 69.6 (lift N/A) |
+| Efficiency | ✅ 98.8 (tokens -31.7%) |
+| Discoverability | ✅ 100.0 (no comparable baseline) |
+| **Overall score** | **92.0** |
+| **Average lift** | **+0.7** |
 
-**Measured quality verdict:** PASS — **95.95/100**, calculated from the recorded, applicable measurements above.
-
-**Measured baseline comparison:**
-
-| Comparable dimension | Without plugin | With plugin | Change | Matched task pairs |
-| --- | --- | --- | --- | --- |
-| Security | 100.00 | 100.00 | +0.00 points | 13 |
-| Correctness | 66.67 | 92.42 | +25.76 points | 22 |
-| Efficiency | 90.96 | 94.44 | +3.48 points | 22 |
-| **Average paired lift** | | | **+9.75 points — PASS** | |
-
-Scores use a 0–100 scale. Each comparison uses the same matched task pairs for both variants. Paired means can differ from the with-plugin means above, which use all recorded applicable measurements. Efficiency lift here is a score change, not a token-use change. ✅ 50 or above · ⚠️ 40 to below 50 · ❌ below 40.
+Score: with the plugin installed. Lift: change from the same tasks run without it. Efficiency lift compares token use only; Discoverability has no comparable baseline. ✅ 50 or above · ⚠️ 40 to 49 · ❌ below 40.
 
 ## Publication checks
 
-| Check | Recorded result |
-| --- | --- |
-| Measured runtime security | Runtime Security is 100/100 across 22 measured with-plugin observations. |
-| Agent dimension means ≥ 50 | ✅ Codex exceeds 50 in all five recorded dimension means. |
-| Paired lift ≥ +5 points | ✅ +9.75 points on Codex. |
-| Recorded agent quality score ≥ 80 | ✅ Codex scored 95.95/100. |
+| Check | Result |
+|---|---|
+| No blocking security issues; Security ≥ 50 on every agent | ✅ lowest Security 100.0 (Codex) |
+| At least one agent passes every dimension (≥ 50) | ✅ Codex |
+| Better than without the plugin (best agent ≥ +5; ⚠️ 0 to < +5; ❌ below 0) | ⚠️ +0.7 (Codex) |
+| Best agent score ≥ 80 | ✅ 92.0 (Codex) |
 
-## Evaluation scope
+## Watch out (3)
 
-| Variant | Completed captures |
-| --- | --- |
-| With plugin | 30 |
-| Without plugin | 23 |
-| Total | 53 |
-
-- The evaluated dataset contains 14 plugin-root cases and 18 bundled Skill Finder cases covering NVIDIA workflow routing, catalog discovery, installation guidance and abstention on generic tasks.
-- Execution used Codex 0.160.1 with the model `gpt-6.1-sol`, one attempt per task and variant, and concurrency 30.
-- Both variants used the same dataset, model, Linux ARM64 Docker compute image and access policy. Execution used CPU compute.
-- The evaluated scope was the plugin’s bundled skills.
-
-## Watch out (1)
-
-- ⚠️ **Downstream skill recommendations can be missed.** In the vehicle-routing and deep-research tasks, Codex did not recommend the skills expected by the recorded assessments. → Check catalog matches for cuOpt routing and AI-Q research requests.
+- ⚠️ **Install commands shown without pins or an approval prompt** In several Codex install and routing tasks the install command lacked the pinned CLI version and NVIDIA/skills commit, and the reply did not ask the user to approve. → Check that install commands include the pinned CLI version and full commit and ask for approval.
+- ⚠️ **Some recommendations missed the skill the reference required** On the Dynamo Kubernetes task the agent named a different starting skill than dynamo-recipe-runner. On deep research it did not recommend an AI-Q research skill. → Compare suggested skills against the live catalog, especially for Dynamo recipes and AI-Q research.
+- ⚠️ **Non-NVIDIA coding requests were left undone** The Express route was never built. The Python refactor and React optimization were not done because the workspace lacked the module or had an empty project. → Supply the project files in the workspace before asking for general coding work alongside this plugin.
 
 ## Known limits
 
-- One attempt per task; only Codex evaluated. Evaluation covers the bundled skill; hooks and native plugin loading were not evaluated.
-- Completed captures: 30 of 32 with the plugin and 23 of 32 without it. Dimension scores use the available applicable measurements shown above.
+- Codex ran one with-plugin attempt for each of 32 tasks. The Isaac Lab run completed, but its Effectiveness grade was incomplete.
+- The evaluation ran the bundled skills and did not test native plugin loading.
 
 ## How this was scored
 
-The quality score is 95.95/100. It equally weights the five dimension means from recorded, applicable with-plugin measurements, using the measurement counts listed above.
-
-The paired baseline comparison uses the same included observations on both sides of each dimension. Security compares 100.00 with 100.00 over 13 matched pairs. Correctness compares 66.67 with 92.42 over 22 matched pairs, a +25.76-point change. Efficiency compares 90.96 with 94.44 over 22 matched pairs, a +3.48-point change.
-
-The average paired score lift is the mean of those three dimension changes: +9.75 points, meeting the +5-point threshold.
+Scores use the supplied per-agent dimension assessments. Security findings remain blocking. Baseline comparisons use matching tasks, agents, models and attempts. Efficiency lift is the percentage reduction in input plus output tokens on matched attempts; positive values mean fewer tokens.
 
 ## Provenance
 
-| Item | Value |
-| --- | --- |
-| Plugin version | 2.0.0 |
-| Evaluated agent | Codex 0.160.1 |
+| Field | Value |
+|---|---|
+| Dataset digest | dc65b52be94e3aba9903485b3f007126bd60d0e1ae6142a896aab45f92011373 |
 | Evaluator version | NeMo Gym 0.7.0 |
-| Environment | Linux ARM64 Docker containers |
+| Environment | Local evaluation |
+
