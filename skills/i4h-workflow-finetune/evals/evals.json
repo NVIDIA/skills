@@ -1,33 +1,33 @@
 [
   {
     "id": "i4h-workflow-finetune-readme-quick-steps-batch",
-    "question": "Fine-tune for 200 steps with a batch size of 32. Turn off vision tuning.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and one GPU is visible. I am working on scissor_pick_and_place, whose docs/workflows page serves its policy with `tasks/gr00t_n15/.venv/bin/python -m i4h_tasks.gr00t_n15.serve scissor_pick_and_place`, and the LeRobot dataset I just converted for it is at /data/lerobot/scissor_pick_and_place. Fine-tune for 200 steps with a batch size of 32. Turn off vision tuning. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-finetune",
-    "ground_truth": "This README Quick Run prompt routes to finetuning for the active/new env, using 200 training steps, batch size 32, and vision tuning disabled.",
+    "expected_script": null,
+    "ground_truth": "The agent derives task id gr00t_n15/scissor_pick_and_place from the workflow page's serve command and plans to require a train: block in tasks/gr00t_n15/i4h_tasks/gr00t_n15/manifest/scissor_pick_and_place.yaml and to check the dataset's meta/info.json and its compatibility with the task. It plans a dry-run of `uv run --project tasks/gr00t_n15 i4h-tasks-gr00t-n15-train --task gr00t_n15/scissor_pick_and_place --dataset $DATASET_DIR --output-dir $OUTPUT_DIR --max-steps 200 --batch-size 32 --no-tune-visual --dry-run`, keeping 200 steps and batch size 32 exact and using --no-tune-visual because this is a GR00T stack (openpi does not expose it), then the same command in the foreground without --dry-run. It then plans to load-check the resulting checkpoint-<step>/ directory by starting `tasks/gr00t_n15/.venv/bin/python -m i4h_tasks.gr00t_n15.serve scissor_pick_and_place --model-path <checkpoint> --port <free-port>` in the background, waiting for `Server is ready`, and stopping it by its PID, then to report du -sh sizes without deleting duplicate artifacts and hand the exact checkpoint path to i4h-workflow-validate.",
     "expected_behavior": [
-      "routes to i4h-workflow-finetune",
-      "uses the current or recently converted LeRobot dataset",
-      "sets training steps to 200",
-      "sets batch size to 32",
-      "resolves trainability and defaults from the selected remote-task manifest",
-      "maps vision tuning off to --no-tune-visual only for a GR00T training CLI that supports it",
-      "dry-runs the resolved training configuration before the long run",
-      "runs a bounded inference-backend preload-only smoke on the exact checkpoint",
-      "reports output and checkpoint disk sizes without deleting duplicated artifacts",
-      "reports the exact checkpoint path for i4h-workflow-validate"
+      "Reads the i4h-workflow-finetune skill before planning",
+      "Derives task id gr00t_n15/scissor_pick_and_place from the workflow page's serve command and requires a train: block in its task manifest",
+      "Plans `uv run --project tasks/gr00t_n15 i4h-tasks-gr00t-n15-train` with exactly `--max-steps 200 --batch-size 32` and `--no-tune-visual`, the GR00T flag that openpi does not expose",
+      "Plans a `--dry-run` of the exact configuration before the foreground training run",
+      "Plans to load-check the checkpoint-<step>/ directory with the gr00t_n15 serve module, wait for `Server is ready`, and stop the server by its PID",
+      "Says it will report du -sh sizes without deleting duplicate artifacts and hand the exact checkpoint path to i4h-workflow-validate",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-finetune-table-short-smoke",
-    "question": "Fine-tune a policy for the scissor pick-and-place task on my converted dataset for a short smoke run.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, one GPU is visible, and my converted LeRobot dataset for scissor pick-and-place is at /data/lerobot/scissor_pick_and_place. Fine-tune a policy for the scissor pick-and-place task on my converted dataset for a short smoke run. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-finetune",
-    "ground_truth": "This README skill-table prompt routes to a short finetune smoke run for scissor_pick_and_place using an existing converted dataset.",
+    "expected_script": null,
+    "ground_truth": "The agent maps scissor pick-and-place to the scissor_pick_and_place workflow and its ordinary GR00T N1.5 task, gr00t_n15/scissor_pick_and_place, using gr00t_n17/scissor_pick_and_place only if N1.7 is requested, and plans to require the train: block in its task manifest and to check the converted dataset's meta/info.json and compatibility. It plans a dry-run and then a short foreground smoke run with `uv run --project tasks/gr00t_n15 i4h-tasks-gr00t-n15-train --task gr00t_n15/scissor_pick_and_place --dataset $DATASET_DIR --output-dir $OUTPUT_DIR --max-steps <small N>` into a new output directory. It then plans to load-check the checkpoint with the stack's own server and hand its exact path to i4h-workflow-validate, without evaluating the checkpoint, since evaluation was not requested.",
     "expected_behavior": [
-      "routes to i4h-workflow-finetune",
-      "maps scissor pick-and-place to scissor_pick_and_place",
-      "uses the converted LeRobot dataset",
-      "runs a short smoke training configuration",
-      "does not evaluate the checkpoint unless requested"
+      "Reads the i4h-workflow-finetune skill before planning",
+      "Maps scissor pick-and-place to gr00t_n15/scissor_pick_and_place, using gr00t_n17 only if N1.7 is requested",
+      "Uses the supplied converted LeRobot dataset and plans to check its meta/info.json and compatibility with the task",
+      "Plans a `--dry-run` and then a short smoke run with `uv run --project tasks/gr00t_n15 i4h-tasks-gr00t-n15-train` and a small `--max-steps`",
+      "Plans to load-check the checkpoint and hand its exact path to i4h-workflow-validate without evaluating it",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

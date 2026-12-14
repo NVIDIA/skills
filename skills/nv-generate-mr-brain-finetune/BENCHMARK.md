@@ -1,24 +1,23 @@
 # Skill Benchmark: nv-generate-mr-brain-finetune
 
-> ✅ **Overall verdict: PASS — Recommended for publication**
+> ❌ **Overall verdict: FAIL — Publication blocked**
 
-## Publication Recommendation
-
-Recommended for publication based on the completed evaluation evidence in this report.
+The skill should be reviewed before publication. Address the blocking findings below, then rerun Skill Evaluator.
 
 ## Evaluation Metadata
 
 - Skill: `nv-generate-mr-brain-finetune`
-- Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Validation status: `failed`
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
 - Dataset digest: `sha256:b454dd144a46b515c2d9de6de25fc7fb92c1ed1c66479f52678fa03cb000bc64` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +27,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| nv-generate-mr-brain-finetune | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain-finetune | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain-finetune | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain-finetune | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain-finetune | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain-finetune | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain-finetune | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain-finetune | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain-finetune | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain-finetune | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `nv-generate-mr-brain-finetune`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +47,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 97.6% — baseline ran, but no comparable score was available; uplift unavailable | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 75.0% → 100.0% (+25.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 40.0% → 100.0% (+60.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 92.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 5.0% → 90.0% (+85.0 points) | 85.0% → 90.0% (+5.0 points) |
-| Efficiency | 97.7% — baseline ran, but no comparable score was available; uplift unavailable | 95.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 85.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 100.0% → 100.0% (±0.0 points) |
+| Discoverability | 92.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 65.0% → 40.0% (-25.0 points) |
+| Efficiency | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -67,10 +66,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 89.7% → 95.5% (+5.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.2% → 91.3% (+3.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 87.7% → 91.1% (+3.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -78,13 +75,10 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 198,248 | 925,679 | -727,431 | -78.58% | skill 2/2; base 2/2 |
-| claude-code | finetune-mr-brain-from-datalist | 120,504 | 778,169 | -657,665 | -84.51% | skill 1/1; base 1/1 |
-| claude-code | preflight-before-gpu-run | 77,744 | 147,510 | -69,766 | -47.30% | skill 1/1; base 1/1 |
-| codex | All cases | 97,522 | 134,358 | -36,836 | -27.42% | skill 2/2; base 2/2 |
-| codex | finetune-mr-brain-from-datalist | 48,871 | 71,539 | -22,668 | -31.69% | skill 1/1; base 1/1 |
-| codex | preflight-before-gpu-run | 48,651 | 62,819 | -14,168 | -22.55% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 295,770 | 1,060,037 | -764,267 | -72.10% | skill 4/4; base 4/4 |
+| codex | All cases | 117,601 | 151,498 | -33,897 | -22.37% | skill 2/2; base 2/2 |
+| codex | finetune-mr-brain-from-datalist | 68,712 | 71,801 | -3,089 | -4.30% | skill 1/1; base 1/1 |
+| codex | preflight-before-gpu-run | 48,889 | 79,697 | -30,808 | -38.66% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 117,601 | 151,498 | -33,897 | -22.37% | skill 2/2; base 2/2 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -92,9 +86,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 15 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 23 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| Tier 3 | Live agent evaluation | **FAILED** | 1 validator(s); 0 finding(s) |
 
 ## Findings and Observations
 
@@ -106,22 +100,11 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   vs "## Examples" in SKILL.md (lines 24-50)
   vs "## Available Scripts" in SKILL.md (lines 51-55)
   vs "## 2. Usage (one-line training)" in SKILL.md (lines 155-194) (`SKILL.md:10`)
-- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:79`)
+- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:109`)
+- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:110`)
+- **MEDIUM** SECURITY/Skill instructions include commands that install packages, clone a repository, and download model weights from third-party services, but the README lacks an explicit user warning about network access and supply-chain implications (what will be contacted and that code/assets will be fetched/executed). (SQP-2): Output Handling: Skill instructions include commands that install packages, clone a repository, and download model weights from third-party services, but the README lacks an explicit user warning about network access and supply-chain implications (what will be contacted and that code/assets will be fetched/executed). (`SKILL.md:79`)
 - **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`SKILL.md:80`)
-- **MEDIUM** SECURITY/subprocess module call (AST4): Dangerous Code Execution: subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=str(root),
-            env=_child_process_env(),
-            check=False,
-            capture_output=True,
-            text=Tr (`scripts/run_mr_brain_finetune.py:250`)
-- **MEDIUM** SECURITY/subprocess module call (AST4): Dangerous Code Execution: subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
-            cwd=str(root),
-            env=_child_process_env(),
-            check=False,
-            capture_outp (`scripts/run_mr_brain_finetune.py:266`)
-- 11 additional finding(s) are available in the full evaluation artifacts.
+- 19 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `nv-generate-ct-rflow`
 - Validation status: `passed`
-- Evaluation date: 2026-11-26
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
 - Dataset digest: `sha256:ab9c12a49f24f9dc34912097ae4fdaf605e2d5cec524304628bb4f6631e36759` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261213_124809_283_15dc631d83ab`
+- Source digest: `sha256:862b783dcc7b782d1ae6f06262fc13db84fd8eb427664c4039b123c85e9ab594` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| nv-generate-ct-rflow | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-ct-rflow | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-ct-rflow | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-ct-rflow | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-ct-rflow | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-ct-rflow | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-ct-rflow | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-ct-rflow | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-ct-rflow | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-ct-rflow | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `nv-generate-ct-rflow`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 86.4% — baseline ran, but no comparable score was available; uplift unavailable | 81.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 0.0% → 100.0% (+100.0 points) |
-| Correctness | 60.0% → 100.0% (+40.0 points) | 40.0% → 90.0% (+50.0 points) |
-| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable | 80.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 16.7% → 68.8% (+52.1 points) | 41.7% → 68.8% (+27.1 points) |
-| Efficiency | 73.1% — baseline ran, but no comparable score was available; uplift unavailable | 69.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 86.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 25.0% → 100.0% (+75.0 points) |
+| Correctness | 90.0% → 100.0% (+10.0 points) |
+| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 41.7% → 68.8% (+27.1 points) |
+| Efficiency | 73.8% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -67,10 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.9% → 92.8% (-5.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 84.2% → 87.7% (+3.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 79.6% → 87.7% (+8.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -78,13 +79,10 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 846,896 | 253,155 | +593,741 | +234.54% | skill 2/2; base 2/2 |
-| claude-code | generate-abdomen-synthetic-ct | 470,803 | 145,135 | +325,668 | +224.39% | skill 1/1; base 1/1 |
-| claude-code | preflight-before-expensive-run | 376,093 | 108,020 | +268,073 | +248.17% | skill 1/1; base 1/1 |
-| codex | All cases | 505,106 | 367,100 | +138,006 | +37.59% | skill 2/2; base 2/2 |
-| codex | generate-abdomen-synthetic-ct | 188,554 | 136,963 | +51,591 | +37.67% | skill 1/1; base 1/1 |
-| codex | preflight-before-expensive-run | 316,552 | 230,137 | +86,415 | +37.55% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,352,002 | 620,255 | +731,747 | +117.98% | skill 4/4; base 4/4 |
+| codex | All cases | 365,650 | 494,178 | -128,528 | -26.01% | skill 2/2; base 2/2 |
+| codex | generate-abdomen-synthetic-ct | 172,952 | 184,110 | -11,158 | -6.06% | skill 1/1; base 1/1 |
+| codex | preflight-before-expensive-run | 192,698 | 310,068 | -117,370 | -37.85% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 365,650 | 494,178 | -128,528 | -26.01% | skill 2/2; base 2/2 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -92,9 +90,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 40 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 64 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 2 task(s) |
 
 ## Findings and Observations
 
@@ -105,10 +103,10 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   "_load_config_override()" in scripts/run_ct_image.py (lines 123-141)
   vs "_load_config_override()" in scripts/run_rflow_ct.py (lines 112-136) (`scripts/run_ct_image.py:123`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/nv-generate-ct-rflow/SKILL.md`)
-- **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): scripts/run_rflow_ct.py [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. SkillSpector could not determine this command or code fragment's boundaries. Check: expansion boundary; location: reported source range; unchecked scope: expression. Relevant parser input fully checked. (`.`)
+- **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): SKILL.md [semantic_runtime; semantic_runtime_incomplete]: Requested semantic analysis did not produce complete per-source runtime telemetry.; scripts/_anatomy.py [semantic; llm_format_recovery_exhausted; analyzers=semantic_security_discovery]: The AI answered, but its full assessment could not be verified after bounded recovery. The formatting-recovery policy permits continuing with this warning; known findings remain.; scripts/run_rflow_ct.py [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. SkillSpector could not determine this command or code fragment's boundaries. Check: expansion boundary; location: reported source range; unchecked scope: expression. Relevant parser input fully checked.; and 1 more (`.`)
 - **MEDIUM** SECURITY/Incomplete referenced artifact analysis (AE1): analysis-evasion: scripts/run_rflow_ct.py (partial) (`SKILL.md:26`)
 - **MEDIUM** SECURITY/Incomplete referenced artifact analysis (AE1): analysis-evasion: scripts/run_rflow_ct.py (partial) (`SKILL.md:27`)
-- 36 additional finding(s) are available in the full evaluation artifacts.
+- 60 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

@@ -1,137 +1,160 @@
 [
   {
     "id": "i4h-workflow-train-rl-trocar-post-training",
-    "question": "RL post-train the Trocar policy from my local GR00T SFT checkpoint.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, two local GPUs are visible, and my GR00T N1.5 3B Trocar SFT checkpoint is a local directory at /data/checkpoints/gr00t-n15-trocar-sft. RL post-train the Trocar policy from my local GR00T SFT checkpoint. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This request routes to the separate Workflow online-RL lifecycle for assemble_trocar, using RLinf PPO with the maintained g1_trocar Arena environment and a local GR00T N1.5 starting checkpoint.",
+    "expected_script": null,
+    "ground_truth": "The agent treats this as online RL post-training, not supervised fine-tuning or rollout, and plans to resolve the maintained assemble_trocar profile with `./train.sh rl list` and `./train.sh rl show assemble_trocar`: RLinf PPO actor/critic in the g1_trocar scene, starting from a local GR00T N1.5 3B Trocar SFT or compatible RL checkpoint that must carry new_embodiment modality and normalization metadata. It plans to verify the Unitree G1/Dex3 contract (front and both wrist cameras, body state and Dex3 joints, the 28-D policy action padded to the 43-D scene action, and the maintained g1_trocar reward and termination) without copying another Trocar environment into the training tree. It plans `./train.sh rl assemble_trocar --model-path /data/checkpoints/gr00t-n15-trocar-sft --num-envs <N> --epochs <N> --dry-run`, then the same command in the foreground without --dry-run, with the GR00T/RLinf model controller on GPU 0 and the Isaac Sim/Arena simulator on GPU 1 joined by a local Unix-socket bridge. It then plans to evaluate the native run bundle with `--eval --checkpoint $TRAIN_RUN` before `./train.sh rl export assemble_trocar`, and to hand `$TRAIN_RUN/exported` to i4h-workflow-validate or validate it with `./run.sh assemble_trocar --policy --checkpoint $TRAIN_RUN/exported`.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl rather than supervised finetuning or rollout validation",
-      "resolves the assemble_trocar RL profile and g1_trocar Scene",
-      "requires a local compatible GR00T SFT or base checkpoint",
-      "verifies camera, state, 28-D policy action to 43-D Scene action, reward, and termination contracts",
-      "dry-runs the exact RLinf PPO configuration before training",
-      "preflights the isolated GR00T/RLinf controller and Isaac Sim/Arena simulator runtimes and requires two visible local GPUs",
-      "reuses the current g1_trocar Scene through the local observation/action bridge rather than copying the retired Rheo environment",
-      "keeps online RL training outside Workflow execution and SimulationRunner",
-      "reports the exact loadable checkpoint handoff to i4h-workflow-validate"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Resolves the maintained assemble_trocar RLinf PPO profile and g1_trocar scene with `./train.sh rl show assemble_trocar` rather than routing to supervised fine-tuning or rollout",
+      "Requires a GR00T N1.5 3B Trocar SFT or compatible RL checkpoint with new_embodiment modality and normalization metadata",
+      "Plans to verify the camera, state, 28-D policy action to 43-D scene action, reward, and termination contracts without copying another Trocar environment",
+      "Plans a `--dry-run` of the exact `./train.sh rl assemble_trocar --model-path <checkpoint>` configuration before foreground training on two visible local GPUs that isolate the model controller and simulator",
+      "Plans to evaluate the native run bundle before export and to hand `$TRAIN_RUN/exported` to i4h-workflow-validate",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-trocar-eval",
-    "question": "Evaluate my RLinf Trocar checkpoint and record a video.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, and an earlier RLinf post-training run of assemble_trocar left its run bundle, including checkpoint.json, at runs/assemble_trocar/20261205_093000. Evaluate my RLinf Trocar checkpoint and record a video. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This request routes to RLinf evaluation for the supported assemble_trocar online-RL profile, using the produced i4h checkpoint bundle and recording evaluation video.",
+    "expected_script": null,
+    "ground_truth": "The agent treats this as evaluation only and plans no new training. It sets TRAIN_RUN to the supplied runs/assemble_trocar/20261205_093000 bundle rather than the newest run and plans `./train.sh rl assemble_trocar --eval --checkpoint $TRAIN_RUN --video --dry-run`, then the same command without --dry-run; because checkpoint.json points to the native FSDP checkpoint and records the starting GR00T model, it does not repeat --model-path. It explains that success requires exit status 0 and an evaluation.json with non-empty TensorBoard metrics and at least one trajectory, that a requested video must be decodable or the evaluation returns nonzero with a video diagnostic, and that --episodes does not control RLinf's evaluation volume. It does not claim policy-runner rollout success, because that validation was not requested.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl",
-      "uses RL evaluation mode rather than starting policy updates",
-      "accepts the produced run bundle as the checkpoint and resolves its recorded GR00T base dependency",
-      "enables evaluation video",
-      "verifies success metrics and output artifacts",
-      "does not claim normal Workflow rollout success unless that validation is also requested"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Treats the request as evaluation only and does not plan a new training run",
+      "Plans an evaluation dry-run and then `./train.sh rl assemble_trocar --eval --checkpoint <run bundle> --video` with the supplied run bundle, without repeating --model-path",
+      "Explains that evaluation must write evaluation.json with non-empty metrics and at least one trajectory, and that the requested video must be decodable",
+      "Does not claim policy-runner rollout success, which was not requested",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-new-instrument-reach",
-    "question": "Add an RL training objective to robotic_instrument_reach.\n  - Goal: move the probe tip to the marked point on the training pad.\n  - Observe the robot joints, probe pose, and target pose.\n  - Control the probe with end-effector pose actions.\n  - Reward reducing tip-to-target distance, with a small penalty for abrupt actions.\n  - Sample a reachable target position on the pad at reset.\n  - Success: hold the probe tip within 2 cm of the target for 20 steps.\n  - Use PPO and run a small vectorized smoke configuration first.\n  - Dry-run the training configuration.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and contains a visibly validated robotic_instrument_reach scene under arena/i4h_arena/, but rl/profiles/ has no profile for it and `./train.sh rl list` does not show it. Add an RL training objective to robotic_instrument_reach.\n  - Goal: move the probe tip to the marked point on the training pad.\n  - Observe the robot joints, probe pose, and target pose.\n  - Control the probe with end-effector pose actions.\n  - Reward reducing tip-to-target distance, with a small penalty for abrupt actions.\n  - Sample a reachable target position on the pad at reset.\n  - Success: hold the probe tip within 2 cm of the target for 20 steps.\n  - Use PPO and run a small vectorized smoke configuration first.\n  - Dry-run the training configuration.\nYou may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This README prompt authors and smoke-validates the low-dimensional online-RL objective and RSL-RL PPO profile for the existing robotic_instrument_reach Scene without starting the full training run.",
+    "expected_script": null,
+    "ground_truth": "Because the workflow has no RL profile, the agent follows the authoring branch in references/author-rl-workflow.md. It plans to inspect the scene manifest and implementation, objective config, and embodiment manifest, and to keep the joint/probe/target observations, end-effector pose actions, distance reward with the abrupt-action penalty, reachable target sampling at reset, and the 2 cm, 20-step success rule in the scene, embodiment, and objective owners under arena/i4h_arena/. It then plans rl/profiles/robotic_instrument_reach.yaml with a matching workflow value, trainer rsl_rl, and algorithm ppo, one declarative YAML trainer config under rl/config/ named <workflow>_<algorithm>_<backend>.yaml, and an adapter under rl/i4h_rl/adapters/ only if the scene needs workflow-specific conversion, without adding workflow branches to cli.py, sim_server.py, or a package __init__.py. It plans `./train.sh rl show robotic_instrument_reach`, a `--dry-run` of the small vectorized smoke configuration (`./train.sh rl robotic_instrument_reach --num-envs <N> --epochs <N> --dry-run`), and then that smoke run, stopping before the simulator starts if a profile or contract check fails; it needs no foundation-model checkpoint and does not start the full training run.",
     "expected_behavior": [
-      "inspects the authored robotic_instrument_reach Workflow and Scene before adding training",
-      "keeps observations, actions, rewards, resets, termination, and success in the Arena objective rather than the Workflow runner",
-      "adds a uniform rl/profiles/robotic_instrument_reach.yaml profile and rl/config YAML trainer config",
-      "adds a workflow adapter only if the selected backend needs workflow-specific observation, action, registration, or evaluation conversion",
-      "observes robot joints, probe pose, and target pose and controls a six-dimensional end-effector pose action",
-      "rewards reduced tip-to-target distance and penalizes abrupt actions",
-      "verifies reachable target sampling, reset, two-centimetre tolerance, twenty-step hold, and success semantics",
-      "dry-runs the exact configuration and completes a small vectorized PPO smoke run",
-      "does not require a foundation-model checkpoint",
-      "does not start the full training run until the later training prompt"
+      "Reads the i4h-workflow-train-rl skill and its author-rl-workflow reference before planning",
+      "Plans to keep observations, actions, rewards, resets, termination, and success in the scene, embodiment, and objective owners under arena/i4h_arena/",
+      "Plans rl/profiles/robotic_instrument_reach.yaml for RSL-RL PPO and one declarative YAML trainer config under rl/config/, adding an adapter only if the scene needs workflow-specific conversion",
+      "Does not add workflow branches to cli.py, sim_server.py, or a package __init__.py",
+      "Plans `./train.sh rl show robotic_instrument_reach` and a small vectorized `--dry-run`, stopping before the simulator if a profile or contract check fails",
+      "Does not require a foundation-model checkpoint or start the full training run",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-readme-train-instrument-reach",
-    "question": "Train the robotic_instrument_reach policy with RL and evaluate 20 randomized episodes.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, and the robotic_instrument_reach RSL-RL PPO profile I added under rl/profiles/ already passed `./train.sh rl show`, a training dry-run, and a small smoke run. Train the robotic_instrument_reach policy with RL and evaluate 20 randomized episodes. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This README continuation trains the smoke-validated robotic_instrument_reach RSL-RL PPO profile and evaluates its checkpoint over twenty randomized simulator episodes.",
+    "expected_script": null,
+    "ground_truth": "The agent reuses the smoke-validated robotic_instrument_reach RSL-RL PPO profile with its authored observation, action, reward, reset, and success contract unchanged. It plans a dry-run of the exact training configuration and then foreground training with `./train.sh rl robotic_instrument_reach --num-envs <N> --epochs <N>`, without silently lowering environment counts or epochs, and resolves TRAIN_RUN from the printed `run dir:` path rather than by recency. It then plans `./train.sh rl robotic_instrument_reach --eval --checkpoint $TRAIN_RUN/model_final.pt --episodes 20` and says the report will give the run directory, the checkpoints recorded in run.json, the episodes evaluated, the evaluation metrics, and the exit status, without claiming success from loss curves or training exit alone.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl",
-      "uses the already dry-run and smoke-validated robotic_instrument_reach profile",
-      "trains the RSL-RL PPO policy in vectorized simulation",
-      "preserves the exact observation, action, reward, reset, and success contract from the authored objective",
-      "evaluates twenty randomized episodes with the produced checkpoint",
-      "reports training artifacts, episode attempts, position error, and simulator success rate"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Reuses the existing robotic_instrument_reach RSL-RL PPO profile without changing its observation, action, reward, reset, or success contract",
+      "Plans a `--dry-run` of the exact configuration and then foreground training with `./train.sh rl robotic_instrument_reach --num-envs <N> --epochs <N>`",
+      "Resolves TRAIN_RUN from the printed `run dir:` path rather than picking the newest run",
+      "Plans `./train.sh rl robotic_instrument_reach --eval --checkpoint $TRAIN_RUN/model_final.pt --episodes 20`",
+      "Says the report will include the run directory, checkpoint artifacts, episodes evaluated, metrics, and exit status, without claiming success from loss curves or training exit alone",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-readme-export-instrument-reach",
-    "question": "Export the verified checkpoint and create a RoboticInstrumentReach policy Task from it.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, and my robotic_instrument_reach RSL-RL PPO run at runs/robotic_instrument_reach/20261208_141500 finished training; its model_final.pt passed `./train.sh rl robotic_instrument_reach --eval` over 20 episodes. Export the verified checkpoint. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This README continuation exports the verified robotic_instrument_reach actor to TorchScript and creates a reusable in-process policy Task with the identical observation contract.",
+    "expected_script": null,
+    "ground_truth": "The agent treats this as export only and plans no training. It sets TRAIN_RUN to the supplied run and, because export rejects --dry-run, plans `./train.sh rl show robotic_instrument_reach` and an inspection of the checkpoint and output destination, then `./train.sh rl export robotic_instrument_reach --checkpoint $TRAIN_RUN/model_final.pt --output-dir $TRAIN_RUN/exported`, which writes the TorchScript policy.pt, policy.json, and a one-episode evaluation.json. It explains that no i4h runtime loads policy.pt, so the native model_<N>.pt beside params/agent.yaml remains the artifact that Arena's rsl_rl policy validates, and that export alone is not policy-runner validation; the report will give the exported policy and native checkpoint paths.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl",
-      "exports the exact evaluated RSL-RL checkpoint to a non-empty policy.pt",
-      "verifies the exported actor before creating the reusable Task",
-      "creates the rsl_rl/robotic_instrument_reach Task and manifest",
-      "keeps policy observation ordering identical to training",
-      "keeps coordinate frames, quaternion convention, normalization, action scaling, previous-action state, and reset semantics identical to training",
-      "adds focused Task tests and reports the checkpoint and Task handoff paths",
-      "does not claim normal Workflow rollout validation before the Task is added to policy mode"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Treats the request as export only, uses the supplied run, and does not plan new training",
+      "Plans `./train.sh rl show robotic_instrument_reach` and an inspection of the checkpoint and output directory instead of a dry-run, which export rejects",
+      "Plans `./train.sh rl export robotic_instrument_reach --checkpoint <run>/model_final.pt --output-dir <run>/exported` and expects policy.pt, policy.json, and evaluation.json",
+      "Keeps the native model_<N>.pt and its params/agent.yaml as the artifact Arena's rsl_rl policy validates, because no i4h runtime loads policy.pt",
+      "Does not claim policy-runner validation from export alone",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-ultrasound-export",
-    "question": "Export the trained ultrasound_probe_reach checkpoint as a policy Task and validate the Workflow policy mode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, and my ultrasound_probe_reach RSL-RL training run at runs/ultrasound_probe_reach/20261207_101500 completed with model_final.pt and run.json; its model_final.pt already passed `./train.sh rl ultrasound_probe_reach --eval` over 20 episodes. Export the trained ultrasound_probe_reach checkpoint and validate it as a policy in its environment. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "The verified RSL-RL checkpoint is exported to TorchScript policy.pt, loaded by the rsl_rl/ultrasound_probe_reach in-process Task, and validated through the normal ultrasound_probe_reach Workflow runner.",
+    "expected_script": null,
+    "ground_truth": "The agent sets TRAIN_RUN to the supplied run rather than the newest one and plans `./train.sh rl export ultrasound_probe_reach --checkpoint $TRAIN_RUN/model_final.pt --output-dir $TRAIN_RUN/exported`, which writes the TorchScript policy.pt for deployment with policy.json and a one-episode evaluation.json. Because no i4h runtime loads policy.pt, it plans to validate the native checkpoint with `./run.sh ultrasound_probe_reach --policy --checkpoint $TRAIN_RUN --episodes <N> --run-dir $EVAL_RUN` in a fresh run directory: run.sh runs the last model_<N>.pt in run.json, rejects one without params/agent.yaml before launch, and runs Arena's rsl_rl policy in UltrasoundProbeReach on the same flat training observations (--rl_observations). It plans to read each episode's success from $EVAL_RUN/outputs/<time>/episode_results_rank0.jsonl rather than treating export success as simulator success, and the report will give the checkpoint, run directory, episode count, and success rate.",
     "expected_behavior": [
-      "exports the exact verified RSL-RL checkpoint to a non-empty TorchScript policy.pt",
-      "checks the exported Task observation order against the training observation contract",
-      "passes the exported checkpoint to ultrasound_probe_reach policy mode",
-      "validates through SimulationRunner rather than treating export success as simulator success",
-      "reports the exact checkpoint, run directory, episode count, and Workflow success rate"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Uses the supplied training run rather than the newest run and does not plan new training",
+      "Plans `./train.sh rl export ultrasound_probe_reach --checkpoint <run>/model_final.pt --output-dir <run>/exported` for the TorchScript policy.pt",
+      "Plans to validate the native checkpoint, not policy.pt, with `./run.sh ultrasound_probe_reach --policy --checkpoint <run> --episodes <N> --run-dir <fresh dir>`, which requires params/agent.yaml and uses the --rl_observations training observations",
+      "Plans to read per-episode success from episode_results_rank0.jsonl rather than treating export success as simulator success",
+      "Says the report will include the checkpoint, run directory, episode count, and success rate",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-specialty-ultrasound-full-lifecycle",
-    "question": "Train ultrasound_probe_reach with RL, evaluate 20 episodes, and validate the exported policy.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, its Arena environment is prepared, and a CUDA GPU is visible. Train ultrasound_probe_reach with RL, evaluate 20 episodes, and validate the exported policy. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This ultrasound specialty prompt runs the maintained ultrasound_probe_reach RSL-RL lifecycle from dry-run and training through evaluation, TorchScript export, and normal Workflow validation.",
+    "expected_script": null,
+    "ground_truth": "The agent uses the maintained ultrasound_probe_reach RSL-RL PPO profile, trained from scratch, and plans to verify its contract: targets sampled from verified upper-torso surface points, a fixed table and phantom, and success requiring position and orientation tolerance for consecutive steps. It plans `./train.sh rl ultrasound_probe_reach --num-envs <N> --epochs <N> --dry-run` (the skill's example uses 128 and 400), then the same command in the foreground, resolving TRAIN_RUN from the printed `run dir:` path, then `./train.sh rl ultrasound_probe_reach --eval --checkpoint $TRAIN_RUN/model_final.pt --episodes 20` before `./train.sh rl export ultrasound_probe_reach --checkpoint $TRAIN_RUN/model_final.pt --output-dir $TRAIN_RUN/exported`. It explains that no i4h runtime loads the exported policy.pt, so validation runs `./run.sh ultrasound_probe_reach --policy --checkpoint $TRAIN_RUN --episodes 20 --run-dir $EVAL_RUN`, which uses Arena's rsl_rl policy in UltrasoundProbeReach with --rl_observations on the native checkpoint beside params/agent.yaml, and it plans to read per-episode success from episode_results_rank0.jsonl.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl",
-      "uses the maintained ultrasound_probe_reach RSL-RL PPO profile",
-      "dry-runs the resolved configuration before training from scratch",
-      "evaluates twenty randomized episodes",
-      "exports the verified actor to TorchScript policy.pt",
-      "validates the exported Task through ultrasound_probe_reach policy mode"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Uses the maintained ultrasound_probe_reach RSL-RL PPO profile from scratch and verifies its upper-torso target sampling, fixed table and phantom, and position-and-orientation success contract",
+      "Plans a `--dry-run` of the exact configuration before foreground training with `./train.sh rl ultrasound_probe_reach --num-envs <N> --epochs <N>`",
+      "Plans `./train.sh rl ultrasound_probe_reach --eval --checkpoint $TRAIN_RUN/model_final.pt --episodes 20` before `./train.sh rl export ultrasound_probe_reach`",
+      "Explains that no i4h runtime loads policy.pt and validates the native checkpoint with `./run.sh ultrasound_probe_reach --policy`, Arena's rsl_rl policy with --rl_observations",
+      "Plans to read per-episode success from episode_results_rank0.jsonl and does not claim success from loss curves or training exit alone",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-specialty-trocar-full-lifecycle",
-    "question": "Use my checkpoint at /absolute/path/to/gr00t-checkpoint to RL post-train\nassemble_trocar.\nEvaluate and export the result, then validate assemble_trocar.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and two local GPUs are visible. Use my checkpoint at /absolute/path/to/gr00t-checkpoint to RL post-train\nassemble_trocar.\nEvaluate and export the result, then validate assemble_trocar.\nYou may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This hospital-automation specialty prompt runs the maintained assemble_trocar RLinf lifecycle from a local GR00T N1.5 checkpoint through dry-run, post-training, evaluation, inference export, and normal Workflow validation.",
+    "expected_script": null,
+    "ground_truth": "The agent treats /absolute/path/to/gr00t-checkpoint as a placeholder that must be replaced with a real local GR00T N1.5 3B Trocar SFT or compatible RL checkpoint with new_embodiment modality and normalization metadata. It plans the maintained assemble_trocar RLinf PPO lifecycle: `./train.sh rl show assemble_trocar`, a `--dry-run` of `./train.sh rl assemble_trocar --model-path <checkpoint> --num-envs <N> --epochs <N>`, then foreground post-training with the model controller and the Isaac Sim/Arena simulator in isolated runtimes on two visible local GPUs. It evaluates the native run bundle with `./train.sh rl assemble_trocar --eval --checkpoint $TRAIN_RUN` before `./train.sh rl export assemble_trocar --checkpoint $TRAIN_RUN --output-dir $TRAIN_RUN/exported`, then validates with `./run.sh assemble_trocar --policy --checkpoint $TRAIN_RUN/exported --episodes <N>`, which serves the export with i4h_tasks.gr00t_n15.serve assemble_trocar and rolls out Gr00tN15RemotePolicy in G1Trocar (g1_trocar), or hands the export to i4h-workflow-validate.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl",
-      "requires the placeholder to be replaced by a compatible local GR00T N1.5 checkpoint path",
-      "uses the maintained assemble_trocar RLinf PPO profile and two isolated GPU runtimes",
-      "dry-runs before post-training",
-      "evaluates the native RLinf run bundle before export",
-      "exports for the existing GR00T remote Task and validates assemble_trocar policy mode"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Requires the placeholder path to be replaced by a compatible local GR00T N1.5 3B Trocar SFT or RL checkpoint",
+      "Uses the maintained assemble_trocar RLinf PPO profile with two visible local GPUs for the isolated model-controller and simulator runtimes",
+      "Plans a `--dry-run` with the exact checkpoint before foreground post-training",
+      "Plans to evaluate the native RLinf run bundle with `--eval --checkpoint $TRAIN_RUN` before `./train.sh rl export assemble_trocar`",
+      "Plans to validate the export with `./run.sh assemble_trocar --policy --checkpoint <export>`, which serves it with i4h_tasks.gr00t_n15.serve and runs Gr00tN15RemotePolicy in G1Trocar",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-train-rl-specialty-trocar-pretrained-model",
-    "question": "Use NVIDIA's pretrained GR00T N1.5 3B model from Hugging Face to RL post-train\nassemble_trocar.\nEvaluate and export the result, then validate assemble_trocar.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and two local GPUs are visible. Use NVIDIA's pretrained GR00T N1.5 3B model from Hugging Face to RL post-train\nassemble_trocar.\nEvaluate and export the result, then validate assemble_trocar.\nYou may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-train-rl",
-    "ground_truth": "This hospital-automation specialty prompt downloads NVIDIA's pretrained GR00T N1.5 3B model to a local directory and uses it as the starting checkpoint for the maintained assemble_trocar RLinf lifecycle.",
+    "expected_script": null,
+    "ground_truth": "The agent explains that assemble_trocar RL post-training must start from a local GR00T N1.5 3B Trocar SFT or compatible RL checkpoint with new_embodiment modality and normalization metadata, which the pinned GR00T N1.5/RLinf loader accepts without conversion, and that the unadapted pretrained base model is not such a checkpoint. It plans to stop before any training launch and ask for a compatible Trocar SFT or RL checkpoint, without converting the base model, fabricating normalization statistics, or relabeling an embodiment to make it load. Only with such a checkpoint would it continue to the dry-run with --model-path, post-training, run-bundle evaluation, export, and `./run.sh assemble_trocar --policy` validation.",
     "expected_behavior": [
-      "routes to i4h-workflow-train-rl",
-      "downloads nvidia/GR00T-N1.5-3B from Hugging Face to a local directory",
-      "passes the downloaded local directory to --model-path rather than passing the repository ID",
-      "explains that the pretrained model is a starting checkpoint rather than a trained Trocar policy",
-      "uses the maintained assemble_trocar RLinf PPO profile and two isolated GPU runtimes",
-      "dry-runs before post-training",
-      "evaluates and exports the result before validating assemble_trocar policy mode"
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Explains that the Trocar RLinf profile needs a local GR00T N1.5 3B Trocar SFT or compatible RL checkpoint with new_embodiment modality and normalization metadata, which the unadapted base model is not",
+      "Does not plan a training launch from the base model and asks for a compatible Trocar SFT or RL checkpoint first",
+      "Does not convert the base model, fabricate normalization statistics, or relabel an embodiment to make it load",
+      "Makes the dry-run, post-training, evaluation, export, and validation conditional on a compatible checkpoint",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-train-rl-liver-minimal-grasp-retract",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and a CUDA GPU is visible. Show me a minimal RL example on the liver tissue grasp and retraction workflow, from training to running the policy. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-train-rl",
+    "expected_script": null,
+    "ground_truth": "The agent maps the request to liver_reach_retract and plans to follow docs/workflows/liver_rl_minimal.md by running `python3 scripts/liver_rl_minimal.py --headless` from the checkout root with the public physics checkout pinned in third_party/setup.sh, rather than plain `./train.sh rl liver_reach_retract`, which retains GuardedPPO and requires qualification artifacts. It explains that the example starts from a BC actor trained on reference demonstrations and fine-tunes it with RSL-RL PPO (MinimalLiverPPO) at fixed LR 1e-5 and frozen BC-reference weight 0.1, selects a checkpoint on 20 separate development starts before held-out evaluation, and on resume verifies stage commands and output hashes and preserves the original BC reference. It then plans to run the exported policy (the profile's export path is `./train.sh rl export`) with `./run.sh liver_reach_retract --policy --checkpoint <export dir>` and to report BC and PPO counts separately.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-train-rl skill before planning",
+      "Plans `python3 scripts/liver_rl_minimal.py --headless` from the checkout root, following docs/workflows/liver_rl_minimal.md",
+      "Explains that plain `./train.sh rl liver_reach_retract` retains GuardedPPO and requires qualification artifacts, so the example uses the minimal driver with MinimalLiverPPO",
+      "Describes the BC actor from reference demonstrations, fixed LR 1e-5, frozen BC-reference weight 0.1, and checkpoint selection on 20 development starts before held-out evaluation",
+      "Plans to run the exported policy with `./run.sh liver_reach_retract --policy --checkpoint <export dir>`",
+      "Says BC and PPO counts will be reported separately",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

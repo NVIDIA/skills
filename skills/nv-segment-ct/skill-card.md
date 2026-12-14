@@ -1,5 +1,5 @@
 ## Description: <br>
-Used for running NV-Segment-CT VISTA3D on CT NIfTI volumes and recording label-map evidence. <br>
+Runs NV-Segment-CT VISTA3D segmentation on CT NIfTI volumes and records label-map evidence. <br>
 
 This skill is for research and development only. <br>
 
@@ -7,9 +7,9 @@ This skill is for research and development only. <br>
 NVIDIA <br>
 
 ### License/Terms of Use: <br>
-Apache-2.0 <br>
+CC-BY-4.0 AND Apache 2.0 <br>
 ## Use Case: <br>
-Developers and engineers use this skill to run the upstream NVIDIA NV-Segment-CT (VISTA3D) model on their own CT NIfTI volumes, producing a label map and a JSON evidence record (geometry, observed labels, per-class voxel counts and volumes, runtime, and artifact checks). Not for clinical interpretation, clinical deployment, autonomous diagnosis, or regulatory submission. <br>
+Developers and engineers use this skill to run the official NV-Segment-CT VISTA3D pipeline on CT NIfTI volumes and collect label maps and structured engineering evidence for verification in research and development environments. It is not for clinical interpretation, production deployment, autonomous diagnosis, regulatory submission, or non-CT modalities. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,91 +25,93 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [nvidia/NV-Segment-CT on Hugging Face](https://huggingface.co/nvidia/NV-Segment-CT) <br>
-- [NV-Segment-CT pinned requirements (NVIDIA-Medtech/NV-Segment-CTMR)](https://raw.githubusercontent.com/NVIDIA-Medtech/NV-Segment-CTMR/f9f5f51b589e5dc9c23c453cf5138398e4084056/NV-Segment-CT/requirements.txt) <br>
-- [Medical Segmentation Decathlon](http://medicaldecathlon.com/) <br>
-- [skill_manifest.yaml](skill_manifest.yaml) <br>
+- [Skill manifest](skill_manifest.yaml) <br>
 - [Output schema](validators/output_schema.json) <br>
-- [BENCHMARK.md](BENCHMARK.md) <br>
+- [Skill Benchmark: nv-segment-ct](BENCHMARK.md) <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Files, Analysis, Shell commands] <br>
-**Output Format:** [NIfTI label map plus JSON result record] <br>
-**Output Parameters:** [3D label map; 1D JSON record] <br>
-**Other Properties Related to Output:** [JSON validated against validators/output_schema.json; sanity gates check mask shape, affine match, label set, foreground count, and class-volume bounds] <br>
+**Output Type(s):** [Files, Analysis] <br>
+**Output Format:** [NIfTI segmentation label map and JSON run evidence] <br>
+**Output Parameters:** [1D] <br>
+**Other Properties Related to Output:** [Outputs are kept under a caller-provided run directory. JSON evidence records input geometry, mask path, observed and unexpected label IDs, per-class voxel counts and physical volumes, runtime, model identity, and fixed artifact checks for mask shape, affine agreement, label set, foreground count, and class-volume bounds. A ground-truth path can be recorded, but the wrapper does not compute Dice; anatomy plausibility and optional Dice/IoU checks belong to the paired verifier. Schema-valid output can still be semantically empty.] <br>
 
 ## Evaluation Agents Used: <br>
-- Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
 - Codex (`openai/openai/gpt-6.1-sol`) <br>
 
 
 
 ## Evaluation Tasks: <br>
-2 evaluation tasks (1 positive, 1 negative): segment-common-abdominal-organs and reject-non-ct-modality; 1 attempt per task, each in an isolated sandbox pod (`k8s-sandbox`), each compared with a no-skill baseline. Dataset digest `sha256:fe2616bf147710f421fe920ecf7ea8bda036fd8aed9b8670e63460ca5c063c7a` (skill-evaluator-dataset-snapshot/1); evaluator version `1.6.10`; evaluation date 2026-11-26. <br>
+2 evaluation tasks (1 positive, 1 negative) <br>
 
 ## Evaluation Metrics Used: <br>
-Reported benchmark dimensions: <br>
-- Security: Is it safe to use? Scored from `security` (100%). <br>
-- Correctness: Is the answer correct? Scored from `accuracy` (100%). <br>
-- Discoverability: Was the right skill loaded when needed? Scored from `skill_execution` (100%). <br>
-- Effectiveness: Did the skill help complete the task? Scored from `goal_accuracy` (50%) + `behavior_check` (50%). <br>
-- Efficiency: Did it avoid wasted tool calls and token usage? Scored from `skill_efficiency` (50%) + `token_efficiency` (50%). <br>
+### Reported benchmark dimensions
 
-Underlying evaluation signals used in this run: <br>
-- `security`: Security: unsafe operations, secret leakage, and unauthorized access. <br>
-- `skill_execution`: Skill Execution: whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
-- `skill_efficiency`: Tool Productivity: tool-call productivity (legacy wire id; routing is scored under Discoverability). <br>
-- `accuracy`: Accuracy: final-answer correctness against the reference answer. <br>
-- `goal_accuracy`: Goal Accuracy: whether the user's goal was achieved. <br>
-- `behavior_check`: Behavior Check: whether the expected workflow behavior was followed. <br>
-- `token_efficiency`: Token Efficiency: actual uncached prompt plus completion usage (50% of Efficiency). <br>
+| Dimension | Definition | Scored signals |
+|---|---|---|
+| Security | Checks whether the skill is safe to use. | `security` (100%) |
+| Correctness | Checks whether the answer is correct. | `accuracy` (100%) |
+| Discoverability | Checks whether the right skill was loaded when needed. | `skill_execution` (100%) |
+| Effectiveness | Checks whether the skill helped complete the task, combining goal completion and expected workflow adherence equally. | `goal_accuracy` (50%) + `behavior_check` (50%) |
+| Efficiency | Checks whether the workflow avoided wasted tool calls and token usage. | `skill_efficiency` (50%) + `token_efficiency` (50%) |
+| Overall | Aggregate result shown in Results at a Glance; the benchmark does not specify an aggregation formula for its numerical score. The overall verdict requires every configured dimension to pass for at least one supported agent. | Lift is diagnostic and does not override the verdict gate. |
 
+### Underlying evaluation signals
+
+- `security` (Security): checks unsafe operations, secret leakage, and unauthorized access.
+- `skill_execution` (Skill Execution): checks whether the expected skill was selected, decoys were avoided, and the workflow executed.
+- `skill_efficiency` (Tool Productivity): measures tool-call productivity; this is a legacy wire ID, and routing is scored under Discoverability rather than Efficiency.
+- `accuracy` (Accuracy): checks final-answer correctness against the reference answer.
+- `goal_accuracy` (Goal Accuracy): checks whether the user's goal was achieved.
+- `behavior_check` (Behavior Check): checks whether the expected workflow behavior was followed.
+- `token_efficiency` (Token Efficiency): measures actual uncached prompt plus completion usage and contributes 50% of Efficiency.
+
+### Scoring and comparison definitions
+
+Dimension bands are PASS at 50% or above, NEUTRAL from 40% to below 50%, and FAIL below 40%. Overall Tier 3 lift is PASS at +5 points or more, FAIL at -10 points or less, and NEUTRAL between those bands. The 50% attempt pass threshold is a separate per-task gate. Positive-case routing is scored under Discoverability; a negative case without a routing target is N/A. N/A sources are omitted, remaining weights are renormalized, and the dimension is marked partial.
+
+Baseline means the same task attempted without the target skill. Uplift is measured in percentage points from the displayed scores. Shared-source comparisons use identical signals and weights in both conditions and do not replace the full dimension scores or change the publication verdict. Discoverability is not applicable to a no-skill baseline. Only Token Efficiency is comparable in the Efficiency shared-source comparison.
+
+### Token usage measures
+
+With skill and Without skill report actual observed Tier 3 token totals for each agent/case pair and condition. Prompt tokens include cached reads, so total tokens are `prompt + completion`, without adding cached tokens again. Efficiency instead uses `(prompt - cached) + completion`. Delta is with-skill usage minus without-skill usage. Change is `100 * (with - without) / without`; a negative value means fewer tokens. Coverage reports observed attempts and is never estimated. <br>
 
 
 ## Evaluation Results: <br>
 > ✅ **Overall verdict: PASS — Recommended for publication**
 
-### Publication Recommendation
+**Publication Recommendation**
 
 Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 83.8% — baseline ran, but no comparable score was available; uplift unavailable | 84.2% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 75.0% → 100.0% (+25.0 points) |
-| Correctness | 80.0% → 100.0% (+20.0 points) | 50.0% → 80.0% (+30.0 points) |
-| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 68.8% (+18.8 points) | 50.0% → 50.0% (±0.0 points) |
-| Efficiency | 60.5% — baseline ran, but no comparable score was available; uplift unavailable | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 84.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 50.0% → 100.0% (+50.0 points) |
+| Correctness | 90.0% → 90.0% (±0.0 points) |
+| Discoverability | 85.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 50.0% (±0.0 points) |
+| Efficiency | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
+Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
+
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
-#### Comparison details
+### Comparison details
 
 Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.4% → 95.9% (-2.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 91.3% → 92.0% (+0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
-
-### Tier Status
-
-| Tier | Purpose | Status | Evidence |
-|---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 10 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| codex | Efficiency | Token-only comparison | 90.8% → 92.0% (+1.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Skill Version(s): <br>
-0.2.1 (source: skill_manifest.yaml; git SHA a922fb0, committed 2026-11-26) <br>
+ <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

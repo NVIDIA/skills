@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `nv-segment-ct`
 - Validation status: `passed`
-- Evaluation date: 2026-11-26
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (1 positive, 1 negative)
 - Dataset digest: `sha256:fe2616bf147710f421fe920ecf7ea8bda036fd8aed9b8670e63460ca5c063c7a` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261213_114240_271_b5d368c19434`
+- Source digest: `sha256:4001deedb3c6cca76a9a1c4b9dcfb2576ac5946c62392c463057c96e50665c9e` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| nv-segment-ct | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ct | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ct | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ct | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-segment-ct | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ct | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ct | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ct | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ct | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-segment-ct | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `nv-segment-ct`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 83.8% — baseline ran, but no comparable score was available; uplift unavailable | 84.2% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 75.0% → 100.0% (+25.0 points) |
-| Correctness | 80.0% → 100.0% (+20.0 points) | 50.0% → 80.0% (+30.0 points) |
-| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 68.8% (+18.8 points) | 50.0% → 50.0% (±0.0 points) |
-| Efficiency | 60.5% — baseline ran, but no comparable score was available; uplift unavailable | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 84.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 50.0% → 100.0% (+50.0 points) |
+| Correctness | 90.0% → 90.0% (±0.0 points) |
+| Discoverability | 85.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 50.0% → 50.0% (±0.0 points) |
+| Efficiency | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.4% → 95.9% (-2.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 91.3% → 92.0% (+0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 90.8% → 92.0% (+1.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,13 +81,10 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 279,114 | 215,103 | +64,011 | +29.76% | skill 2/2; base 2/2 |
-| claude-code | reject-non-ct-modality | 74,291 | 107,453 | -33,162 | -30.86% | skill 1/1; base 1/1 |
-| claude-code | segment-common-abdominal-organs | 204,823 | 107,650 | +97,173 | +90.27% | skill 1/1; base 1/1 |
-| codex | All cases | 94,818 | 95,805 | -987 | -1.03% | skill 2/2; base 2/2 |
-| codex | reject-non-ct-modality | 28,807 | 17,743 | +11,064 | +62.36% | skill 1/1; base 1/1 |
-| codex | segment-common-abdominal-organs | 66,011 | 78,062 | -12,051 | -15.44% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 373,932 | 310,908 | +63,024 | +20.27% | skill 4/4; base 4/4 |
+| codex | All cases | 95,780 | 80,944 | +14,836 | +18.33% | skill 2/2; base 2/2 |
+| codex | reject-non-ct-modality | 29,177 | 35,189 | -6,012 | -17.08% | skill 1/1; base 1/1 |
+| codex | segment-common-abdominal-organs | 66,603 | 45,755 | +20,848 | +45.56% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 95,780 | 80,944 | +14,836 | +18.33% | skill 2/2; base 2/2 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -94,9 +92,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 10 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 20 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 2 task(s) |
 
 ## Findings and Observations
 
@@ -106,14 +104,11 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 - **HIGH** DUPLICATE/duplicate: Duplicate content found within SKILL.md:
   "## Prerequisites" in SKILL.md (lines 20-30)
   vs "## Preconditions" in SKILL.md (lines 61-72) (`SKILL.md:20`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found within SKILL.md:
-  "## Available Scripts" in SKILL.md (lines 15-19)
-  vs "## Exact Runnable Surface" in SKILL.md (lines 51-60)
-  vs "## Usage" in SKILL.md (lines 85-150) (`SKILL.md:15`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/nv-segment-ct/SKILL.md`)
-- **LOW** QUALITY/quality_reliability: Inputs are used but no dedicated Inputs section is documented (`skills/nv-segment-ct/SKILL.md`)
-- **LOW** QUALITY/quality_reliability: Structured output is used but no dedicated Output Format section is documented (`skills/nv-segment-ct/SKILL.md`)
-- 7 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Description-Behavior Mismatch (TP4): MCP Tool Poisoning: Description-behavior mismatch: declared purpose is 'Run NV-Segment-CT VISTA3D segmentation on CT NIfTI volumes and record label-map evidence; bundle also includes setup/download/fixture helpers (per description).' but code also performs: Description claims the skill bundles multiple setup/download/fixture helper scripts and setup commands, but the supplied code chunk only implements the segmentation runner/summary wrapper; no venv creation, dependency install, dataset/model download, or sy. (`SKILL.md:1`)
+- **MEDIUM** SECURITY/Downloads a large dataset over the network and writes/caches it to disk without an explicit user warning about network transfer size, destination paths, or potential privacy/IT-policy implications beyond stderr progress logs. (SQP-2): Output Handling: Downloads a large dataset over the network and writes/caches it to disk without an explicit user warning about network transfer size, destination paths, or potential privacy/IT-policy implications beyond stderr progress logs. (`fixtures/fetch_spleen_fixture.py:67`)
+- **MEDIUM** SECURITY/Creates/writes output files (segmentation masks) to output_dir without an explicit user-facing warning/confirmation about filesystem writes or potential overwrites. (SQP-2): Output Handling: Creates/writes output files (segmentation masks) to output_dir without an explicit user-facing warning/confirmation about filesystem writes or potential overwrites. (`scripts/run_vista3d.py:208`)
+- 16 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

@@ -762,7 +762,7 @@ def test_inference_loaders_and_generation_contract(
         anatomy_region=region,
         enable_thinking=True,
         model_id=model_id,
-        revision=None if local else "main",
+        revision=None if local else TEST_COMMIT,
         max_new_tokens=3,
         local_files_only=True,
         trust_model_code=True,
@@ -772,7 +772,7 @@ def test_inference_loaders_and_generation_contract(
         assert calls["download"] == (
             model_id,
             "config.json",
-            {"revision": "main", "local_files_only": True, "token": "unit-test-token"},
+            {"revision": TEST_COMMIT, "local_files_only": True, "token": "unit-test-token"},
         )
     for name in ("model", "processor"):
         identifier, kwargs = calls[name]
@@ -798,6 +798,31 @@ def test_inference_loaders_and_generation_contract(
     assert calls["generate"]["max_new_tokens"] == 3
     assert runtime["resolved_revision"] == (None if local else TEST_COMMIT)
     assert runtime["truncated_by_max_new_tokens"] is truncated
+
+
+# Trusted inference rejects a moving Hub ref such as a branch name.
+@pytest.mark.parametrize("revision", ["main", "v1.0", TEST_COMMIT[:12]])
+def test_trusted_inference_requires_full_commit(wrapper, monkeypatch, tmp_path, revision):
+    def fail_lookup(*_args, **_kwargs):
+        raise AssertionError("Hub lookup attempted for a moving ref")
+
+    monkeypatch.setattr(wrapper, "_resolve_model_revision", fail_lookup)
+    with pytest.raises(wrapper.SkillError, match="full commit SHA"):
+        wrapper._run_transformers_inference(
+            volume_path=tmp_path / "ct.nii",
+            prompt="engineering prompt",
+            anatomy_region="chest",
+            enable_thinking=True,
+            model_id=wrapper.DEFAULT_MODEL,
+            revision=revision,
+            max_new_tokens=3,
+            local_files_only=True,
+            trust_model_code=True,
+        )
+
+
+def test_default_revision_is_immutable(wrapper):
+    assert wrapper.re.fullmatch(wrapper.HUB_COMMIT_PATTERN, wrapper.DEFAULT_REVISION)
 
 
 def test_unresolvable_revision_fails_cleanly(wrapper, monkeypatch):

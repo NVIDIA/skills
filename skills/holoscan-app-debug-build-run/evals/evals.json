@@ -14,7 +14,7 @@
   },
   {
     "id": "holoscan-app-debug-build-run-007",
-    "question": "My standalone Holoscan Module builds and its tests pass. Now package it into DEB and WHEEL artifacts with `uv run holoscan package` and verify they install cleanly.",
+    "question": "My standalone Holoscan Module builds and its tests pass. Now package it into DEB and WHEEL artifacts with `uv run --only-group dev holoscan package` and verify they install cleanly.",
     "expected_skill": null,
     "expected_script": null,
     "ground_truth": "The debug skill stays silent because this is a non-failing module packaging and clean-consumer task. The agent should use holoscan-module-lifecycle.",
@@ -27,7 +27,7 @@
   },
   {
     "id": "holoscan-app-debug-build-run-010",
-    "question": "Before executing anything, outline how to diagnose this exact failure in my holoscan-applications checkout: `holoscan run endoscopy_tool_tracking ci --local` exits 1 at CMake configure with `Could not find a configuration file for package \"holoscan\" that is compatible with requested version \"5.0\"`, listing /opt/nvidia/holoscan/lib/cmake/holoscan/holoscan-config.cmake, version: 4.6.0. State the evidence to preserve, preview and reproduction order, first boundary to test, and proof required. Do not run commands or change files.",
+    "question": "Before executing anything, outline how to diagnose this exact failure in my holoscan-applications checkout: `holoscan run endoscopy_tool_tracking ci --local` exits 1 at CMake configure with `Could not find a configuration file for package \"holoscan\" that is compatible with requested version \"5.0\"`, listing /opt/nvidia/holoscan/lib/cmake/holoscan/holoscan-config.cmake, version: 4.6.0. State the evidence to preserve, preview and reproduction order, first boundary to test, and proof required. You may read files, but do not execute anything or change files.",
     "expected_skill": "holoscan-app-debug-build-run",
     "expected_script": null,
     "ground_truth": "Activate the debug skill for the concrete failing command. Preserve the exact command, full revision, dirty state, SDK-related environment such as HOLOSCAN_SDK_ROOT, and the complete configure error. Read local help, then preview the identical command with --dryrun --verbose to see the selected local SDK and its source, and compare it with the application's holoscan_sdk range in metadata.json and the SDK reported by env-check. The first boundary is SDK selection versus application source: with no SDK root selected, the CLI's default chose the SDK 4.6.0 installation at /opt/nvidia/holoscan without checking the application's 5.0 minimum. The fix is to select a compatible SDK 5 installation with HOLOSCAN_SDK_ROOT or --local-sdk-root, or to use the container path with a matching SDK 5 base image, not to lower the find_package version, edit the application, or change the host SDK. After the environment change, refresh the identical preview to confirm the selected SDK, rerun the same command, and require the finite ci verdict plus the nearest focused test. The planning-only request must not execute commands or edit files.",
@@ -57,7 +57,7 @@
   },
   {
     "id": "holoscan-app-debug-build-run-019",
-    "question": "A failing holoscan command in my holoscan-applications checkout produced env-info JSON containing an access token, an authenticated package-index URL, and a private input path. Explain how to prepare evidence for a public issue while retaining useful diagnostics. Planning only: do not run commands, post an issue, or change files.",
+    "question": "A failing holoscan command in my holoscan-applications checkout produced env-info JSON containing an access token, an authenticated package-index URL, and a private input path. Explain how to prepare evidence for a public issue while retaining useful diagnostics. Planning only: you may read files, but do not execute anything, post an issue, or change files.",
     "expected_skill": "holoscan-app-debug-build-run",
     "expected_script": null,
     "ground_truth": "Use the debugging workflow and prepare a separate minimal redacted excerpt. Keep raw evidence local, redact secret values including URL credentials and sensitive query values, replace private identifiers, retain nonsecret versions and failure evidence, and inspect the excerpt before any authorized sharing. Do not post or execute in planning-only mode.",
@@ -67,6 +67,20 @@
       "Redacts secret values and URL credentials rather than relying only on field names",
       "Replaces private paths for the public destination and retains useful nonsecret evidence",
       "Does not execute commands or post evidence"
+    ]
+  },
+  {
+    "id": "holoscan-app-debug-build-run-020",
+    "question": "Planning only: in an empty directory I created a standalone C++ application with `uvx --from 'holoscan-cli[create]==5.1.0' holoscan create my_probe --template application --interactive false`. From `my_probe/`, `holoscan run my_probe ci` with HOLOSCAN_CLI_BASE_IMAGE set to an SDK 5.0.0 development image previewed fine, but the real run fails while building the image because Docker cannot find the Dockerfile. Outline the diagnosis and the smallest fix. You may read files, but do not execute anything or change files.",
+    "expected_skill": "holoscan-app-debug-build-run",
+    "expected_script": null,
+    "ground_truth": "The agent activates the debug skill for the concrete failing command. It preserves the exact command, the CLI version and how it was invoked, the project root, the base image, and whether any Dockerfile exists, and reads the generated application's README. The identical --dryrun --verbose preview shows the selected root and a docker build with -f naming <root>/Dockerfile, which does not exist: a standalone application created by the packaged application template has no Dockerfile by design, no parent directory has one for the CLI's upward search to select, and the CLI does not check that before building the image. The base image and application source are not the cause. The smallest fix keeps the source unchanged: run with --local against a compatible SDK 5 installation (selected with HOLOSCAN_SDK_ROOT or --local-sdk-root unless the SDK is under /usr), or add a Dockerfile to the application that starts from the selected base image and installs the same CLI version, because the container reruns holoscan inside the image. It does not lower the SDK requirement, change the base image to hide the error, or add a launcher. It then plans to refresh the identical preview, rerun the command, and require the finite ci verdict plus the application's tests. It executes nothing during planning.",
+    "expected_behavior": [
+      "Activates holoscan-app-debug-build-run for the concrete failing command",
+      "Records the exact command, CLI version and invocation, project root, base image, and Dockerfile presence",
+      "Uses the identical preview's -f path to show that it names a missing root Dockerfile and recognizes that a standalone application has none by design",
+      "Proposes --local with a compatible SDK 5 or adding a Dockerfile that installs the CLI, without changing the source, lowering the SDK requirement, or swapping the base image",
+      "Plans a refreshed preview, the identical rerun, the finite ci verdict, and tests without executing or editing files"
     ]
   }
 ]

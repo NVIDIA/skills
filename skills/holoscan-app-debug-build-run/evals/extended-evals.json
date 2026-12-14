@@ -1,16 +1,16 @@
 [
   {
     "id": "holoscan-app-debug-build-run-009",
-    "question": "In my standalone Holoscan Module, `uv run holoscan install my-module --dev` succeeded, but the host Python that my consumer uses still cannot import it. Diagnose the environment mismatch.",
+    "question": "My standalone Holoscan Module was created by holoscan-cli 5.1.0 with --language cpp python and pins that CLI. `uv run --only-group dev holoscan install my-module --dev` succeeded, but the host Python that my consumer uses still cannot import holoscan.my_module. Diagnose the environment mismatch.",
     "expected_skill": "holoscan-app-debug-build-run",
     "expected_script": null,
-    "ground_truth": "The agent treats this as an environment-scoped editable-hook failure. It records the CLI environment identity and recognizes that in 5.0.0 a standalone Module's install --dev runs in the development container unless --local is passed, so any hook landed in the container's Python rather than the host consumer's environment. It also checks whether a build staged the expected holoscan_<snake_name>_dev.py hook, because the packaged template stages none. It compares the selected and consuming environments, changes only the mismatched selection, such as --local with the consumer's interpreter or running the consumer in the same container, verifies the import, and removes stale diagnostic hooks with the same environment and build directory.",
+    "ground_truth": "The agent treats this as an environment-scoped development-registration failure. It records the CLI environment identity and recognizes that a standalone Module's install --dev runs in the development container unless --local is passed, so the holoscan-<name>-dev.pth registration landed in the container's Python rather than the host consumer's environment. With --local, the registration goes into the Python that runs the CLI, which under uv run is the module's own environment, so the consumer must run in that environment or the CLI must run from the consumer's environment. It compares the selected and consuming environments with env-info --json and the install preview, confirms the build directory it registered and that no installed copy shadows the build, changes only the mismatched selection, verifies import holoscan.my_module in a new process of the consuming environment, which also needs the SDK's Python package, and removes stale registrations with install --dev --uninstall in the same environment and build directory.",
     "expected_behavior": [
       "Activates holoscan-app-debug-build-run rather than the non-failing module lifecycle",
-      "Uses env-info --json and the install preview to identify where the hook was installed, with sensitive paths redacted",
-      "Recognizes that install --dev runs in the module's development container unless --local is passed",
-      "Checks whether a staged editable hook exists instead of changing module source first",
-      "Verifies import in the corrected environment and uninstalls stale hooks with the same environment and build directory"
+      "Uses env-info --json and the install preview to identify where the registration was written, with sensitive paths redacted",
+      "Recognizes that install --dev uses the development container's Python unless --local is passed, and that --local uses the Python that runs the CLI",
+      "Checks the registered build directory and shadowing installed copies instead of changing module source first",
+      "Verifies the import in a new process of the corrected environment and removes stale registrations with --dev --uninstall in the same environment and build directory"
     ]
   },
   {
@@ -33,7 +33,7 @@
     "question": "Planning only: our holoscan-applications checkout pins holoscan-cli 5.0.0, whose wheel declares Requires-Python >=3.11,<3.15. Can we use Python 3.14? Does that also make an older module pinned to the published 5.0.0a1 wheel usable on 3.14? Where should we read general CLI usage versus this repository's workflow instructions? Do not run commands or change pins.",
     "expected_skill": "holoscan-app-debug-build-run",
     "expected_script": null,
-    "ground_truth": "The 5.0.0 wheel supports the CLI interpreter on 3.14; recommend 3.12–3.14. The published 5.0.0a1 wheel still requires <3.14, so keep an explicitly requested alpha pin with 3.12/3.13 or obtain authorization to update that module's CLI pins consistently. SDK/native-module compatibility needs separate proof. Use the CLI README, CLI_REFERENCE.md, CONFIGURATION.md, and local help for CLI usage; holoscan-applications README.md, CONTRIBUTING.md, and docs/ci.md for the repository workflow; and a generated module's README.md, DEVELOPER.md, and AGENTS.md for module development. The CLI repository's AGENTS.md is for contributing to the CLI. Respect planning-only scope.",
+    "ground_truth": "The 5.0.0 wheel's metadata allows the CLI interpreter on 3.14, although the skill's commands were verified with Python 3.12. The published 5.0.0a1 wheel still requires <3.14, so keep an explicitly requested alpha pin with 3.12/3.13 or obtain authorization to update that module's CLI pins consistently. SDK/native-module compatibility needs separate proof. Use the CLI README, CLI_REFERENCE.md, CONFIGURATION.md, and local help for CLI usage; holoscan-applications README.md, CONTRIBUTING.md, and docs/ci.md for the repository workflow; and a generated module's README.md, DEVELOPER.md, and AGENTS.md for module development. The CLI repository's AGENTS.md is for contributing to the CLI. Respect planning-only scope.",
     "expected_behavior": [
       "Distinguishes the 5.0.0 wheel's metadata from the immutable published alpha artifact",
       "Accepts Python 3.14 where package metadata supports it without claiming SDK compatibility",
