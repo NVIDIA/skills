@@ -1,7 +1,7 @@
 ---
 name: nv-generate-mr-brain-finetune
-description: Used for finetuning NV-Generate-CTMR MR-Brain v1 for T1, T2, FLAIR, SWI, or MRA data from a NIfTI datalist. Not for clinical or production data approval.
-license: Apache-2.0
+description: Finetunes NV-Generate-CTMR MR-Brain v1 on T1, T2, FLAIR, SWI, or MRA NIfTI datalists. The skill bundles a wrapper script and setup commands; each does a single step, such as cloning the pinned upstream repository, installing its dependencies, downloading checkpoints, running training, or viewing training logs in TensorBoard. Not for clinical or production data approval.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash, Read, Write, WebFetch, Env
 permissions: [env, file_read, file_write, network, shell]
 metadata:

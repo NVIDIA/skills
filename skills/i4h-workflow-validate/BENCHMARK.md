@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `i4h-workflow-validate`
-- Evaluation date: 2026-10-01
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
-- Tasks: 20 evaluation tasks (20 positive)
-- Dataset digest: `sha256:7edc28d803fd2c43a71c294c0692be370df7cb366c30d019a04cae5ee0ff15d2` (skill-evaluator-dataset-snapshot/1)
+- Validation status: `passed`
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Tasks: 21 evaluation tasks (21 positive)
+- Dataset digest: `sha256:8f151f62365132a251d026594817ce0e24726116b754e7e6e8835e553deed041` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261213_104610_295_4e6f87ff85f8`
+- Source digest: `sha256:5c08cbe281c95cbe2e72773a8981a3ea21d1e3562b1c895814f651bbf0754263` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| i4h-workflow-validate | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-validate | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-validate | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-validate | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-validate | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `i4h-workflow-validate`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,18 +53,27 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 73.0% — baseline ran, but no comparable score was available; uplift unavailable | 58.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 90.0% → 80.0% (-10.0 points) | 25.0% → 22.5% (-2.5 points) |
-| Correctness | 4.0% → 88.0% (+84.0 points) | 63.0% → 91.0% (+28.0 points) |
-| Discoverability | 94.8% — baseline ran, but no comparable score was available; uplift unavailable | 80.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 2.7% → 26.2% (+23.5 points) | 24.4% → 42.8% (+18.4 points) |
-| Efficiency | 75.9% — baseline ran, but no comparable score was available; uplift unavailable | 55.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 95.9% — baseline ran, but no comparable score was available; uplift unavailable | 94.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 95.2% → 100.0% (+4.8 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 57.1% → 100.0% (+42.9 points) | 80.0% → 99.1% (+19.1 points) |
+| Discoverability | 95.6% — baseline ran, but no comparable score was available; uplift unavailable | 94.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 30.7% → 87.0% (+56.3 points) | 56.6% → 83.9% (+27.3 points) |
+| Efficiency | 96.8% — baseline ran, but no comparable score was available; uplift unavailable | 95.2% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 94.1% → 93.6% (-0.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 85.6% → 90.5% (+4.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -54,59 +81,61 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 11,228,344 | 6,977,680 | N/A | N/A | skill 6/20; base 6/20 |
-| claude-code | i4h-workflow-validate-readme-new-env-rule-based-record | 318,822 | 321,012 | -2,190 | -0.68% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-validate-readme-quick-locomanip-cart | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-locomanip-tray | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-new-checkpoint | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-scissor-two | 4,522,475 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-surgical-lift-needle-rule-based | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-surgical-reach-newton | N/A | 3,260,419 | N/A | N/A | skill 0/1; base 1/1 |
-| claude-code | i4h-workflow-validate-readme-quick-surgical-reach-rule-based | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-trocar | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-quick-ultrasound | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-readme-robotic-instrument-reach | 207,894 | 447,313 | -239,419 | -53.52% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-validate-specialty-endoluminal-demo | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-specialty-endoluminal-total-segmentator | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-specialty-scissor-policy | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-specialty-surgical-dual-psm | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-specialty-surgical-lift-block | 5,555,783 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| claude-code | i4h-workflow-validate-specialty-surgical-lift-needle-organs | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| claude-code | i4h-workflow-validate-specialty-surgical-star | N/A | 1,973,749 | N/A | N/A | skill 0/1; base 1/1 |
-| claude-code | i4h-workflow-validate-table-scissor-three | 375,917 | 280,652 | +95,265 | +33.94% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-validate-ultrasound-probe-reach | 247,453 | 694,535 | -447,082 | -64.37% | skill 1/1; base 1/1 |
-| codex | All cases | 31,730,638 | 41,836,769 | N/A | N/A | skill 6/20; base 6/20 |
-| codex | i4h-workflow-validate-readme-new-env-rule-based-record | 440,339 | 3,329,185 | -2,888,846 | -86.77% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-validate-readme-quick-locomanip-cart | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-locomanip-tray | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-new-checkpoint | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-scissor-two | 14,773,729 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-surgical-lift-needle-rule-based | N/A | 15,747,712 | N/A | N/A | skill 0/1; base 1/1 |
-| codex | i4h-workflow-validate-readme-quick-surgical-reach-newton | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-surgical-reach-rule-based | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-trocar | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-quick-ultrasound | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-readme-robotic-instrument-reach | 410,174 | 590,738 | -180,564 | -30.57% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-validate-specialty-endoluminal-demo | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-specialty-endoluminal-total-segmentator | 13,249,921 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| codex | i4h-workflow-validate-specialty-scissor-policy | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-specialty-surgical-dual-psm | N/A | 17,174,793 | N/A | N/A | skill 0/1; base 1/1 |
-| codex | i4h-workflow-validate-specialty-surgical-lift-block | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-specialty-surgical-lift-needle-organs | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-specialty-surgical-star | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-validate-table-scissor-three | 2,067,679 | 3,561,756 | -1,494,077 | -41.95% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-validate-ultrasound-probe-reach | 788,796 | 1,432,585 | -643,789 | -44.94% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 42,958,982 | 48,814,449 | N/A | N/A | skill 12/40; base 12/40 |
+| claude-code | All cases | 2,354,255 | 3,532,854 | -1,178,599 | -33.36% | skill 21/21; base 21/21 |
+| claude-code | i4h-workflow-validate-readme-new-env-rule-based-record | 89,027 | 102,170 | -13,143 | -12.86% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-locomanip-cart | 185,127 | 76,204 | +108,923 | +142.94% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-locomanip-tray | 119,715 | 74,483 | +45,232 | +60.73% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-new-checkpoint | 90,192 | 167,318 | -77,126 | -46.10% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-scissor-two | 119,456 | 386,312 | -266,856 | -69.08% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-surgical-lift-needle-rule-based | 88,941 | 74,219 | +14,722 | +19.84% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-surgical-reach-newton | 119,216 | 158,116 | -38,900 | -24.60% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-surgical-reach-rule-based | 120,045 | 74,695 | +45,350 | +60.71% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-trocar | 120,675 | 74,999 | +45,676 | +60.90% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-quick-ultrasound | 119,783 | 186,865 | -67,082 | -35.90% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-readme-robotic-instrument-reach | 58,371 | 254,860 | -196,489 | -77.10% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-recording-provenance | 84,346 | 376,116 | -291,770 | -77.57% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-endoluminal-demo | 120,139 | 329,217 | -209,078 | -63.51% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-endoluminal-total-segmentator | 113,737 | 76,988 | +36,749 | +47.73% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-scissor-policy | 120,318 | 99,367 | +20,951 | +21.08% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-surgical-dual-psm | 118,726 | 99,035 | +19,691 | +19.88% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-surgical-lift-block | 150,991 | 99,298 | +51,693 | +52.06% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-surgical-lift-needle-organs | 119,417 | 74,133 | +45,284 | +61.08% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-specialty-surgical-star | 119,056 | 102,575 | +16,481 | +16.07% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-table-scissor-three | 119,092 | 304,168 | -185,076 | -60.85% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-validate-ultrasound-probe-reach | 57,885 | 341,716 | -283,831 | -83.06% | skill 1/1; base 1/1 |
+| codex | All cases | 1,325,000 | 1,297,799 | +27,201 | +2.10% | skill 21/21; base 21/21 |
+| codex | i4h-workflow-validate-readme-new-env-rule-based-record | 49,092 | 45,354 | +3,738 | +8.24% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-locomanip-cart | 49,724 | 83,675 | -33,951 | -40.57% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-locomanip-tray | 49,986 | 77,032 | -27,046 | -35.11% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-new-checkpoint | 95,187 | 101,973 | -6,786 | -6.65% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-scissor-two | 49,551 | 43,719 | +5,832 | +13.34% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-surgical-lift-needle-rule-based | 48,908 | 46,388 | +2,520 | +5.43% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-surgical-reach-newton | 71,363 | 43,086 | +28,277 | +65.63% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-surgical-reach-rule-based | 49,296 | 41,175 | +8,121 | +19.72% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-trocar | 72,310 | 83,009 | -10,699 | -12.89% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-quick-ultrasound | 71,266 | 57,295 | +13,971 | +24.38% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-readme-robotic-instrument-reach | 73,015 | 53,741 | +19,274 | +35.86% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-recording-provenance | 93,747 | 89,792 | +3,955 | +4.40% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-endoluminal-demo | 91,160 | 50,596 | +40,564 | +80.17% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-endoluminal-total-segmentator | 94,548 | 61,102 | +33,446 | +54.74% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-scissor-policy | 49,609 | 61,283 | -11,674 | -19.05% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-surgical-dual-psm | 48,204 | 36,000 | +12,204 | +33.90% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-surgical-lift-block | 48,980 | 58,491 | -9,511 | -16.26% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-surgical-lift-needle-organs | 48,747 | 49,994 | -1,247 | -2.49% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-specialty-surgical-star | 48,687 | 55,255 | -6,568 | -11.89% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-table-scissor-three | 49,003 | 74,682 | -25,679 | -34.38% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-validate-ultrasound-probe-reach | 72,617 | 84,157 | -11,540 | -13.71% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 3,679,255 | 4,830,653 | -1,151,398 | -23.84% | skill 42/42; base 42/42 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 3 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 1 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 20 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 21 task(s) |
 
 ## Findings and Observations
 
@@ -114,8 +143,6 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <summary>Show detailed findings and successful checks</summary>
 
 - **LOW** QUALITY/quality_reliability: Inputs are used but no dedicated Inputs section is documented (`team-skills/holoscan/i4h-workflows/i4h-workflow-validate/SKILL.md`)
-- **LOW** QUALITY/quality_reliability: Structured output is used but no dedicated Output Format section is documented (`team-skills/holoscan/i4h-workflows/i4h-workflow-validate/SKILL.md`)
-- **LOW** SECURITY/Unknown (SQP-2): The skill silently clones a remote repository into the user's home directory ($HOME/$I4H_REPO_DIR_NAME) without explicit (`SKILL.md:40`)
 
 </details>
 
@@ -147,6 +174,7 @@ Signals present in this run:
 - `accuracy` (Accuracy): final-answer correctness against the reference answer.
 - `goal_accuracy` (Goal Accuracy): whether the user's goal was achieved.
 - `behavior_check` (Behavior Check): whether the expected workflow behavior was followed.
+- `token_efficiency` (Token Efficiency): actual uncached prompt plus completion usage (50% of Efficiency).
 
 </details>
 

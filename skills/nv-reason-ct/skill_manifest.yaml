@@ -3,7 +3,7 @@
 
 id: medagent.nv_reason_ct
 version: 0.3.1
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 upstream_refs:
   - kind: huggingface_repo
     name: nvidia/NV-Reason-CT

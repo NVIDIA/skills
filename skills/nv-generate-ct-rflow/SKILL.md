@@ -1,7 +1,7 @@
 ---
 name: nv-generate-ct-rflow
-description: Used for generating synthetic CT volumes and masks with NV-Generate-CTMR rflow-ct. Not for production training data without review.
-license: Apache-2.0
+description: Generates synthetic CT volumes and anatomy label masks with NV-Generate-CTMR rflow-ct. The skill bundles several wrapper scripts and setup commands; each does a single step, such as generating paired CT and labels, a mask alone, a CT image from a mask, or a CT image without labels, listing anatomy labels, cloning the pinned upstream repository, installing its dependencies, or downloading weights and mask data. Not for production training data without review.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash
 permissions: [env, file_read, file_write, network, shell]
 metadata:

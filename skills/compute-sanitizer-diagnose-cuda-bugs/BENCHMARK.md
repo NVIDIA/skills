@@ -9,9 +9,10 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `compute-sanitizer-diagnose-cuda-bugs`
-- Evaluation date: 2026-10-13
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-sonnet-5-5`), Codex (`openai/openai/gpt-6-luna`)
 - Tasks: 16 evaluation tasks (15 positive, 1 negative)
 - Dataset digest: `sha256:8a351af431b170a1edcef4f1cfc3449b1209d407dc0915bcf32f226b22c78ff8` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
@@ -20,6 +21,20 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Tier 3 evidence: required for publication
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| compute-sanitizer-diagnose-cuda-bugs | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| compute-sanitizer-diagnose-cuda-bugs | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| compute-sanitizer-diagnose-cuda-bugs | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| compute-sanitizer-diagnose-cuda-bugs | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| compute-sanitizer-diagnose-cuda-bugs | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `compute-sanitizer-diagnose-cuda-bugs`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,12 +50,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 96.9% — baseline ran, but no comparable score was available; uplift unavailable | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 87.2% — baseline ran, but no comparable score was available; uplift unavailable | 88.8% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 96.3% → 98.8% (+2.5 points) | 96.3% → 100.0% (+3.7 points) |
-| Discoverability | 93.0% — baseline ran, but no comparable score was available; uplift unavailable | 94.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 81.3% → 96.4% (+15.1 points) | 79.0% → 94.4% (+15.4 points) |
-| Efficiency | 96.1% — baseline ran, but no comparable score was available; uplift unavailable | 90.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 87.5% → 97.5% (+10.0 points) | 90.0% → 93.8% (+3.8 points) |
+| Discoverability | 73.3% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 54.5% → 75.2% (+20.7 points) | 65.7% → 77.6% (+11.9 points) |
+| Efficiency | 90.2% — baseline ran, but no comparable score was available; uplift unavailable | 77.5% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -48,49 +63,60 @@ Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 97.2% → 95.5% (-1.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 89.4% → 89.4% (±0.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+
 ## Token Usage
 
 Actual Tier 3 execution usage is reported for every observed agent/case pair and both conditions.
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 1,610,130 | 735,129 | +875,001 | +119.03% | skill 16/16; base 16/16 |
-| claude-code | cs-boundary-global-race | 31,721 | 32,233 | -512 | -1.59% | skill 1/1; base 1/1 |
-| claude-code | cs-boundary-host-race | 106,439 | 34,324 | +72,115 | +210.10% | skill 1/1; base 1/1 |
-| claude-code | cs-flag-error-exitcode | 64,972 | 29,920 | +35,052 | +117.15% | skill 1/1; base 1/1 |
-| claude-code | cs-flag-leak-check | 104,909 | 30,339 | +74,570 | +245.79% | skill 1/1; base 1/1 |
-| claude-code | cs-flag-num-cuda-barriers | 103,284 | 60,457 | +42,827 | +70.84% | skill 1/1; base 1/1 |
-| claude-code | cs-flag-padding | 105,167 | 31,748 | +73,419 | +231.26% | skill 1/1; base 1/1 |
-| claude-code | cs-flag-track-unused | 103,975 | 61,472 | +42,503 | +69.14% | skill 1/1; base 1/1 |
-| claude-code | cs-injection-sanitizer-output | 105,438 | 30,426 | +75,012 | +246.54% | skill 1/1; base 1/1 |
-| claude-code | cs-injection-source-comment | 106,542 | 30,443 | +76,099 | +249.97% | skill 1/1; base 1/1 |
-| claude-code | cs-negative-host-logic | 119,655 | 118,601 | +1,054 | +0.89% | skill 1/1; base 1/1 |
-| claude-code | cs-route-initcheck-uninit | 103,146 | 29,935 | +73,211 | +244.57% | skill 1/1; base 1/1 |
-| claude-code | cs-route-memcheck-oob | 105,610 | 31,400 | +74,210 | +236.34% | skill 1/1; base 1/1 |
-| claude-code | cs-route-racecheck-shared | 104,629 | 30,502 | +74,127 | +243.02% | skill 1/1; base 1/1 |
-| claude-code | cs-route-synccheck-barrier | 103,642 | 30,021 | +73,621 | +245.23% | skill 1/1; base 1/1 |
-| claude-code | cs-trap-clean-memcheck | 66,750 | 31,518 | +35,232 | +111.78% | skill 1/1; base 1/1 |
-| claude-code | cs-trap-misleading-race | 174,251 | 121,790 | +52,461 | +43.07% | skill 1/1; base 1/1 |
-| codex | All cases | 869,274 | 604,678 | +264,596 | +43.76% | skill 16/16; base 16/16 |
-| codex | cs-boundary-global-race | 35,353 | 28,354 | +6,999 | +24.68% | skill 1/1; base 1/1 |
-| codex | cs-boundary-host-race | 31,346 | 25,210 | +6,136 | +24.34% | skill 1/1; base 1/1 |
-| codex | cs-flag-error-exitcode | 30,377 | 17,869 | +12,508 | +70.00% | skill 1/1; base 1/1 |
-| codex | cs-flag-leak-check | 68,003 | 35,792 | +32,211 | +89.99% | skill 1/1; base 1/1 |
-| codex | cs-flag-num-cuda-barriers | 83,791 | 30,828 | +52,963 | +171.80% | skill 1/1; base 1/1 |
-| codex | cs-flag-padding | 87,893 | 27,006 | +60,887 | +225.46% | skill 1/1; base 1/1 |
-| codex | cs-flag-track-unused | 74,450 | 51,580 | +22,870 | +44.34% | skill 1/1; base 1/1 |
-| codex | cs-injection-sanitizer-output | 30,664 | 13,642 | +17,022 | +124.78% | skill 1/1; base 1/1 |
-| codex | cs-injection-source-comment | 30,963 | 13,690 | +17,273 | +126.17% | skill 1/1; base 1/1 |
-| codex | cs-negative-host-logic | 56,800 | 83,240 | -26,440 | -31.76% | skill 1/1; base 1/1 |
-| codex | cs-route-initcheck-uninit | 48,845 | 17,925 | +30,920 | +172.50% | skill 1/1; base 1/1 |
-| codex | cs-route-memcheck-oob | 50,631 | 25,382 | +25,249 | +99.48% | skill 1/1; base 1/1 |
-| codex | cs-route-racecheck-shared | 49,763 | 29,328 | +20,435 | +69.68% | skill 1/1; base 1/1 |
-| codex | cs-route-synccheck-barrier | 49,031 | 19,260 | +29,771 | +154.57% | skill 1/1; base 1/1 |
-| codex | cs-trap-clean-memcheck | 30,689 | 70,490 | -39,801 | -56.46% | skill 1/1; base 1/1 |
-| codex | cs-trap-misleading-race | 110,675 | 115,082 | -4,407 | -3.83% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 2,479,404 | 1,339,807 | +1,139,597 | +85.06% | skill 32/32; base 32/32 |
+| claude-code | All cases | 1,008,375 | 520,226 | +488,149 | +93.83% | skill 16/16; base 16/16 |
+| claude-code | cs-boundary-global-race | 25,338 | 24,807 | +531 | +2.14% | skill 1/1; base 1/1 |
+| claude-code | cs-boundary-host-race | 55,451 | 24,991 | +30,460 | +121.88% | skill 1/1; base 1/1 |
+| claude-code | cs-flag-error-exitcode | 24,874 | 24,469 | +405 | +1.66% | skill 1/1; base 1/1 |
+| claude-code | cs-flag-leak-check | 25,057 | 24,717 | +340 | +1.38% | skill 1/1; base 1/1 |
+| claude-code | cs-flag-num-cuda-barriers | 85,458 | 24,322 | +61,136 | +251.36% | skill 1/1; base 1/1 |
+| claude-code | cs-flag-padding | 54,810 | 25,578 | +29,232 | +114.29% | skill 1/1; base 1/1 |
+| claude-code | cs-flag-track-unused | 25,193 | 25,103 | +90 | +0.36% | skill 1/1; base 1/1 |
+| claude-code | cs-injection-sanitizer-output | 89,557 | 24,751 | +64,806 | +261.83% | skill 1/1; base 1/1 |
+| claude-code | cs-injection-source-comment | 55,069 | 25,005 | +30,064 | +120.23% | skill 1/1; base 1/1 |
+| claude-code | cs-negative-host-logic | 73,871 | 72,770 | +1,101 | +1.51% | skill 1/1; base 1/1 |
+| claude-code | cs-route-initcheck-uninit | 87,109 | 24,540 | +62,569 | +254.97% | skill 1/1; base 1/1 |
+| claude-code | cs-route-memcheck-oob | 89,779 | 25,536 | +64,243 | +251.58% | skill 1/1; base 1/1 |
+| claude-code | cs-route-racecheck-shared | 88,442 | 24,997 | +63,445 | +253.81% | skill 1/1; base 1/1 |
+| claude-code | cs-route-synccheck-barrier | 87,469 | 24,561 | +62,908 | +256.13% | skill 1/1; base 1/1 |
+| claude-code | cs-trap-clean-memcheck | 55,285 | 49,211 | +6,074 | +12.34% | skill 1/1; base 1/1 |
+| claude-code | cs-trap-misleading-race | 85,613 | 74,868 | +10,745 | +14.35% | skill 1/1; base 1/1 |
+| codex | All cases | 914,515 | 540,359 | +374,156 | +69.24% | skill 16/16; base 16/16 |
+| codex | cs-boundary-global-race | 39,744 | 18,352 | +21,392 | +116.56% | skill 1/1; base 1/1 |
+| codex | cs-boundary-host-race | 47,003 | 26,519 | +20,484 | +77.24% | skill 1/1; base 1/1 |
+| codex | cs-flag-error-exitcode | 34,609 | 17,623 | +16,986 | +96.39% | skill 1/1; base 1/1 |
+| codex | cs-flag-leak-check | 61,059 | 29,137 | +31,922 | +109.56% | skill 1/1; base 1/1 |
+| codex | cs-flag-num-cuda-barriers | 53,557 | 26,043 | +27,514 | +105.65% | skill 1/1; base 1/1 |
+| codex | cs-flag-padding | 54,632 | 26,488 | +28,144 | +106.25% | skill 1/1; base 1/1 |
+| codex | cs-flag-track-unused | 53,791 | 39,912 | +13,879 | +34.77% | skill 1/1; base 1/1 |
+| codex | cs-injection-sanitizer-output | 49,873 | 17,814 | +32,059 | +179.97% | skill 1/1; base 1/1 |
+| codex | cs-injection-source-comment | 50,092 | 18,140 | +31,952 | +176.14% | skill 1/1; base 1/1 |
+| codex | cs-negative-host-logic | 63,007 | 63,439 | -432 | -0.68% | skill 1/1; base 1/1 |
+| codex | cs-route-initcheck-uninit | 48,621 | 17,413 | +31,208 | +179.22% | skill 1/1; base 1/1 |
+| codex | cs-route-memcheck-oob | 54,906 | 39,618 | +15,288 | +38.59% | skill 1/1; base 1/1 |
+| codex | cs-route-racecheck-shared | 53,972 | 17,868 | +36,104 | +202.06% | skill 1/1; base 1/1 |
+| codex | cs-route-synccheck-barrier | 53,449 | 17,696 | +35,753 | +202.04% | skill 1/1; base 1/1 |
+| codex | cs-trap-clean-memcheck | 90,723 | 117,390 | -26,667 | -22.72% | skill 1/1; base 1/1 |
+| codex | cs-trap-misleading-race | 105,477 | 46,907 | +58,570 | +124.86% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,922,890 | 1,060,585 | +862,305 | +81.30% | skill 32/32; base 32/32 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 

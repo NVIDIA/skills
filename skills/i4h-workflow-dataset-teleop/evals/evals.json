@@ -1,43 +1,50 @@
 [
   {
     "id": "i4h-workflow-dataset-teleop-g1-keyboard-five",
-    "question": "Record 5 keyboard teleop demonstrations for locomanip tray pick and place.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh. Record 5 keyboard teleop demonstrations for locomanip tray pick and place. Tell me the exact commands and what happens at each step. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-teleop",
-    "ground_truth": "This G1 teleop prompt routes to visible keyboard_23d demonstration recording with a human operator for five episodes.",
+    "expected_script": null,
+    "ground_truth": "The agent maps the request to the locomanip_tray_pick_and_place workflow (environment G1Tray, scene g1_tray) and its keyboard_23d device, plans to confirm them with ./run.sh list and ./run.sh show locomanip_tray_pick_and_place --teleop keyboard_23d, and relies on the workflow declaration to supply --embodiment g1_locomanip_wbc_pink, which keyboard_23d needs. It plans RUN_DIR=$PWD/runs/locomanip_tray_pick_and_place/<timestamp> and ./run.sh locomanip_tray_pick_and_place --teleop keyboard_23d --episodes 5 --record --run-dir $RUN_DIR, which runs Isaac Lab's record_demos.py visibly in the foreground (run.sh refuses --headless) while a human operator drives with the controls from the workflow's docs page, saving only demos that reach the success term. Afterwards it plans to require the Recording session completed and Demonstrations saved to lines, inspect $RUN_DIR/demos.hdf5 with i4h-dataset inspect and actions, and report the HDF5 path, saved demo count, action width, and cameras.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-teleop",
-      "maps the prompt to locomanip_tray_pick_and_place",
-      "selects the supported keyboard_23d device",
-      "keeps the simulator visible and requires a human operator",
-      "runs five episodes through the normal teleop action path",
-      "records the demonstrations to HDF5",
-      "inspects segments, action motion, cameras, and target progress after recording",
-      "reports the output HDF5 path"
+      "Reads the i4h-workflow-dataset-teleop skill before planning",
+      "Maps the request to locomanip_tray_pick_and_place (G1Tray, scene g1_tray) and the keyboard_23d device",
+      "Plans `./run.sh locomanip_tray_pick_and_place --teleop keyboard_23d --episodes 5 --record` with a fresh runs/locomanip_tray_pick_and_place/<timestamp> run directory",
+      "Relies on the workflow declaration for `--embodiment g1_locomanip_wbc_pink`",
+      "Keeps the session visible without `--headless` and requires a human operator to drive it",
+      "Plans to inspect the saved demos with `i4h-dataset inspect` and `i4h-dataset actions` and report the HDF5 path and saved demo count",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-dataset-teleop-table-keyboard-five",
-    "question": "Record 5 keyboard teleop demos for the scissor pick-and-place task.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh. There, ./run.sh list shows scissor_pick_and_place running SoarmScissors (scene soarm_scissors), and its workflow declaration lists keyboard among its teleop devices. Record 5 keyboard teleop demos for the scissor pick-and-place task. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-teleop",
-    "ground_truth": "This README skill-table prompt routes to keyboard teleop recording for scissor_pick_and_place with five demos.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to confirm the device with ./run.sh show scissor_pick_and_place --teleop keyboard, choose a fresh RUN_DIR=$PWD/runs/scissor_pick_and_place/<timestamp>, and run ./run.sh scissor_pick_and_place --teleop keyboard --episodes 5 --record --run-dir $RUN_DIR, which runs Isaac Lab's record_demos.py on SoarmScissors (soarm_scissors) with the scene's cameras and writes $RUN_DIR/demos.hdf5. It keeps the simulator visible and in the foreground (run.sh refuses --headless) and requires a human operator to complete the task with the keyboard controls from the workflow's docs page. It explains that only demonstrations whose success term holds for --num_success_steps consecutive steps (default 10) are saved, while time-outs and R resets are discarded, and it plans to inspect the saved demos with i4h-dataset inspect and actions.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-teleop",
-      "maps scissor pick-and-place to scissor_pick_and_place",
-      "selects keyboard teleoperation",
-      "records five demos to HDF5"
+      "Reads the i4h-workflow-dataset-teleop skill before planning",
+      "Plans `./run.sh scissor_pick_and_place --teleop keyboard --episodes 5 --record` with a fresh run directory",
+      "Says the demonstrations go to demos.hdf5 under runs/scissor_pick_and_place/<timestamp>/",
+      "Keeps the simulator visible and requires a human operator",
+      "States that only demonstrations reaching the success term are saved",
+      "Plans to inspect the saved demos with `i4h-dataset inspect` and `i4h-dataset actions`",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-dataset-teleop-specialty-endoluminal-patient-twin",
-    "question": "Start endoluminal_navigation teleop with the prepared s0011 patient twin.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh, and I prepared the s0011 patient twin at ./data/TotalSegmentator/s0011/patient_twin.yaml. Start endoluminal_navigation teleop with the prepared s0011 patient twin. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-teleop",
-    "ground_truth": "This endoluminal specialty prompt launches the declared keyboard teleop mode with the prepared s0011 patient-twin manifest and leaves control to the human operator.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to confirm that ./data/TotalSegmentator/s0011/patient_twin.yaml exists before launching, and to stop and ask for it to be built with tools/patient_twin if it does not. It plans RUN_DIR=$PWD/runs/endoluminal_navigation/<timestamp> and ./run.sh endoluminal_navigation --teleop catheter_keyboard --patient-twin ./data/TotalSegmentator/s0011/patient_twin.yaml --record --run-dir $RUN_DIR, using the workflow's catheter_keyboard device, adding --record because this recording skill always does, and relying on the declaration for Newton physics; without --episodes the session stays open until stopped. It keeps the simulator visible and in the foreground, surfaces the catheter keyboard controls from docs/workflows/endoluminal-robotics.md (L clears a stuck command), and leaves the driving to a human operator without pretending to provide keyboard input. It explains that only demonstrations that reach the goal's success term are saved, which is why the patient twin is required.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-teleop",
-      "requires the generated s0011 patient_twin.yaml to exist",
-      "uses endoluminal_navigation teleop mode with its default keyboard device",
-      "keeps the simulator visible and in the foreground",
-      "requires a human operator and never pretends to provide keyboard input"
+      "Reads the i4h-workflow-dataset-teleop skill before planning",
+      "Plans to confirm that ./data/TotalSegmentator/s0011/patient_twin.yaml exists before launching",
+      "Plans `./run.sh endoluminal_navigation --teleop` with the catheter_keyboard device, `--patient-twin ./data/TotalSegmentator/s0011/patient_twin.yaml`, `--record`, and a fresh run directory, relying on the declaration for Newton",
+      "Keeps the simulator visible and in the foreground and surfaces the catheter keyboard controls",
+      "Requires a human operator and never pretends to provide keyboard input",
+      "States that only demonstrations reaching the goal are saved",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `i4h-workflow-scene-edit`
-- Evaluation date: 2026-10-01
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 12 evaluation tasks (12 positive)
-- Dataset digest: `sha256:2eb07663502630273976ed2758a993f26bbb4e8c8f3da3251a802b98aa12329c` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:42dadec6f28d96e5ff10bb50cf1db8963e1b7fb83dbf7a5f3f18cf73bed56191` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261213_104605_288_319dd83d8289`
+- Source digest: `sha256:2e9b5ab1da2fbdfca68f4f013e7ab4ab38a88eb6f9fbfbbe3097d2860534e25d` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| i4h-workflow-scene-edit | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-scene-edit | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-scene-edit | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-scene-edit | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-scene-edit | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `i4h-workflow-scene-edit`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,18 +53,27 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | Not available | 62.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | Not available | 33.3% → 45.8% (+12.5 points) |
-| Correctness | Not available | 38.3% → 76.7% (+38.4 points) |
-| Discoverability | Not available | 76.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | Not available | 15.4% → 39.1% (+23.7 points) |
-| Efficiency | Not available | 75.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 93.2% — baseline ran, but no comparable score was available; uplift unavailable | 88.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 38.3% → 96.7% (+58.4 points) | 23.3% → 86.7% (+63.4 points) |
+| Discoverability | 97.9% — baseline ran, but no comparable score was available; uplift unavailable | 90.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 22.3% → 76.2% (+53.9 points) | 14.0% → 70.8% (+56.8 points) |
+| Efficiency | 95.4% — baseline ran, but no comparable score was available; uplift unavailable | 94.7% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 95.5% → 90.7% (-4.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 93.1% → 89.3% (-3.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -54,35 +81,35 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 12,267,301 | 11,916,188 | N/A | N/A | skill 10/12; base 10/12 |
-| claude-code | i4h-workflow-scene-edit-compound-live-cadence | 452,931 | 221,284 | +231,647 | +104.68% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-deterministic-bake | 396,175 | 155,704 | +240,471 | +154.44% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-g1-head-camera-regression | 826,911 | 288,534 | +538,377 | +186.59% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-live-session-no-bake | 484,026 | 187,854 | +296,172 | +157.66% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-readme-add-modes | N/A | 1,674,874 | N/A | N/A | skill 0/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-readme-add-robotic-policy-mode | 2,681,268 | N/A | N/A | N/A | skill 1/1; base 0/0 |
-| claude-code | i4h-workflow-scene-edit-readme-define-behavior | N/A | N/A | N/A | N/A | skill 0/1; base 0/0 |
-| claude-code | i4h-workflow-scene-edit-readme-define-goal | 1,307,277 | 2,552,340 | -1,245,063 | -48.78% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-readme-g1-surgical-layout | 1,035,329 | 470,114 | +565,215 | +120.23% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-readme-robotic-instrument-reach | 1,273,330 | 778,268 | +495,062 | +63.61% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-reuse-known-scene-scale | 409,796 | 4,849,820 | -4,440,024 | -91.55% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-scene-edit-table-red-cube | 3,400,258 | 737,396 | +2,662,862 | +361.12% | skill 1/1; base 1/1 |
-| codex | All cases | 23,431,914 | 6,891,601 | N/A | N/A | skill 10/12; base 10/12 |
-| codex | i4h-workflow-scene-edit-compound-live-cadence | 1,582,864 | 570,548 | +1,012,316 | +177.43% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-deterministic-bake | 456,832 | 593,856 | -137,024 | -23.07% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-g1-head-camera-regression | 1,604,360 | 630,519 | +973,841 | +154.45% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-live-session-no-bake | 354,214 | 86,515 | +267,699 | +309.42% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-readme-add-modes | 5,106,088 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| codex | i4h-workflow-scene-edit-readme-add-robotic-policy-mode | N/A | 410,779 | N/A | N/A | skill 0/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-readme-define-behavior | 3,755,528 | 2,085,695 | +1,669,833 | +80.06% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-readme-define-goal | N/A | N/A | N/A | N/A | skill 0/1; base 0/1 |
-| codex | i4h-workflow-scene-edit-readme-g1-surgical-layout | 3,433,351 | 1,274,077 | +2,159,274 | +169.48% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-readme-robotic-instrument-reach | 3,527,894 | 838,869 | +2,689,025 | +320.55% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-reuse-known-scene-scale | 2,695,989 | 141,676 | +2,554,313 | +1802.93% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-scene-edit-table-red-cube | 914,794 | 259,067 | +655,727 | +253.11% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 35,699,215 | 18,807,789 | N/A | N/A | skill 20/24; base 20/24 |
+| claude-code | All cases | 1,825,418 | 1,344,043 | +481,375 | +35.82% | skill 12/12; base 12/12 |
+| claude-code | i4h-workflow-scene-edit-compound-live-cadence | 133,952 | 75,489 | +58,463 | +77.45% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-deterministic-bake | 196,317 | 75,533 | +120,784 | +159.91% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-g1-head-camera-regression | 128,546 | 76,061 | +52,485 | +69.00% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-live-session-no-bake | 163,863 | 76,046 | +87,817 | +115.48% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-readme-add-modes | 120,100 | 78,209 | +41,891 | +53.56% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-readme-define-behavior | 168,471 | 476,308 | -307,837 | -64.63% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-readme-define-goal | 166,142 | 77,472 | +88,670 | +114.45% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-readme-g1-surgical-layout | 138,897 | 101,859 | +37,038 | +36.36% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-readme-robotic-instrument-reach | 135,378 | 76,423 | +58,955 | +77.14% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-reuse-known-scene-scale | 127,319 | 76,281 | +51,038 | +66.91% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-robotic-rl-policy-runner | 186,429 | 78,504 | +107,925 | +137.48% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-scene-edit-table-red-cube | 160,004 | 75,858 | +84,146 | +110.93% | skill 1/1; base 1/1 |
+| codex | All cases | 1,253,573 | 732,578 | +520,995 | +71.12% | skill 12/12; base 12/12 |
+| codex | i4h-workflow-scene-edit-compound-live-cadence | 95,577 | 82,957 | +12,620 | +15.21% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-deterministic-bake | 139,081 | 55,050 | +84,031 | +152.64% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-g1-head-camera-regression | 114,961 | 55,142 | +59,819 | +108.48% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-live-session-no-bake | 92,099 | 68,370 | +23,729 | +34.71% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-readme-add-modes | 104,642 | 41,827 | +62,815 | +150.18% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-readme-define-behavior | 83,438 | 83,369 | +69 | +0.08% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-readme-define-goal | 84,209 | 54,909 | +29,300 | +53.36% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-readme-g1-surgical-layout | 124,801 | 56,248 | +68,553 | +121.88% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-readme-robotic-instrument-reach | 122,595 | 55,281 | +67,314 | +121.77% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-reuse-known-scene-scale | 96,172 | 69,249 | +26,923 | +38.88% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-robotic-rl-policy-runner | 100,347 | 55,308 | +45,039 | +81.43% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-scene-edit-table-red-cube | 95,651 | 54,868 | +40,783 | +74.33% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 3,078,991 | 2,076,621 | +1,002,370 | +48.27% | skill 24/24; base 24/24 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
@@ -131,6 +158,7 @@ Signals present in this run:
 - `accuracy` (Accuracy): final-answer correctness against the reference answer.
 - `goal_accuracy` (Goal Accuracy): whether the user's goal was achieved.
 - `behavior_check` (Behavior Check): whether the expected workflow behavior was followed.
+- `token_efficiency` (Token Efficiency): actual uncached prompt plus completion usage (50% of Efficiency).
 
 </details>
 

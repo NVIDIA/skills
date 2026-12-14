@@ -1,8 +1,9 @@
 ---
 name: nv-segment-ct-finetune
-description: Runs standard or fixed-channel softmax finetuning of NV-Segment-CT VISTA3D on CT NIfTI image/label datasets, with optional MONAI-native MLflow tracking and checkpoint evidence. Uses softmax for predefined, mutually exclusive classes; keeps the standard workflow when point prompts or runtime-variable classes are needed. Not for clinical validation.
-license: Apache-2.0
+description: Runs standard or fixed-channel softmax finetuning of NV-Segment-CT VISTA3D on labeled CT NIfTI datasets, with optional MLflow tracking and checkpoint evidence. The skill bundles a wrapper script and setup commands; each does a single step, such as installing dependencies, cloning the pinned upstream source, downloading the model bundle and label dictionary, training, or evaluating. Not for clinical validation.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash, Read, Write, WebFetch, Env
+permissions: [env, file_read, file_write, network, shell]
 metadata:
   author: 'NVIDIA MedTech <noreply@nvidia.com>'
   tags:
@@ -241,13 +242,3 @@ Decision rule: prefer formal original-spacing pre/post scores when present; reje
 | No validation cases | Datalist lacks `fold: 0`. | Provide at least one validation entry. |
 | `--softmax requires the pinned ... checkout` | The August softmax config/implementation is absent or the checkout is at a different commit. | Check out `cb921f5c58837c0f42a713855d68b32af88e1cdd` and set `NV_SEGMENT_CT_ROOT` or `NV_SEGMENT_CTMR_ROOT`. |
 | MLflow tracking fails | MLflow is absent, credentials are invalid, or the experiment is inaccessible. | Inspect `finetune.log`, fix the MLflow client configuration, and rerun; omit `--mlflow-experiment-name` to disable tracking. |
-
-## Verification
-
-Run the implemented verifier when quality gates matter:
-
-```bash
-python -m eval_engine.run_trusted skills/nv-segment-ct-finetune \
-  --fixture skills/nv-segment-ct-finetune/fixtures/spleen_micro \
-  --out runs/nvseg_trusted
-```
