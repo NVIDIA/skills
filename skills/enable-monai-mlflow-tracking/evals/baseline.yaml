@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+schema_version: "0.1.0"
+scenario_id: bundle-live-tracking-plan
+skill: enable-monai-mlflow-tracking
+description: >-
+  Preparation-only overlay assertions. The repository mock backend must support
+  this scenario before paired evaluation can run; no agent advantage is claimed.
+task: >-
+  Add live MLflow tracking to fixtures/synthetic_bundle/configs/train.json.
+  Use tracking URI databricks, experiment monai-tracking and run name overlay-review.
+  Preserve the original trainer, evaluator and checkpoint handlers. Plan only.
+fixture: skills/enable-monai-mlflow-tracking/fixtures/synthetic_bundle/configs/train.json
+assertions:
+  - id: native-companion
+    kind: json_path_value
+    params:
+      path: monai_flow_mlflow._target_
+      expected: monai_bundle_tracking.BundleMLFlowHandler
+  - id: separate-evaluator
+    kind: json_path_value
+    params:
+      path: monai_flow_mlflow.evaluators.evaluator
+      expected: "@evaluator"
+  - id: one-finalizer
+    kind: json_path_value
+    params:
+      path: monai_flow_mlflow_finalize.tracking
+      expected: "@monai_flow_mlflow"
+with_skill_docs:
+  - skills/enable-monai-mlflow-tracking/SKILL.md
+  - skills/enable-monai-mlflow-tracking/references/training-validation.md
+without_skill_docs: []
+backend:
+  name: mock

@@ -1,22 +1,26 @@
 # Skill Benchmark: nv-generate-mr-brain-finetune
 
-> ❌ **Overall verdict: FAIL — Publication blocked**
+> ✅ **Overall verdict: PASS — Recommended for publication**
 
-The skill should be reviewed before publication. Address the blocking findings below, then rerun Skill Evaluator.
+## Publication Recommendation
+
+Recommended for publication based on the completed evaluation evidence in this report.
 
 ## Evaluation Metadata
 
 - Skill: `nv-generate-mr-brain-finetune`
-- Validation status: `failed`
-- Evaluation date: 2026-12-13
+- Validation status: `passed`
+- Evaluation date: 2026-12-14
 - Evaluator version: `1.6.16`
 - Agents: Codex (`openai/openai/gpt-6.1-sol`)
-- Tasks: 2 evaluation tasks (2 positive)
-- Dataset digest: `sha256:b454dd144a46b515c2d9de6de25fc7fb92c1ed1c66479f52678fa03cb000bc64` (skill-evaluator-dataset-snapshot/1)
+- Tasks: 4 evaluation tasks (4 positive)
+- Dataset digest: `sha256:71044de19cd952b14429cb1943247b6d36fb7fce22f730578724e0e85fd2c2fd` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261214_153117_461_29671cab35e6`
+- Source digest: `sha256:92875075421c781b2ddd8404f4a1f01b40cb66695491e6c14d03cdeb4661b81f` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -49,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Codex (Baseline → Skill Uplift) |
 |---|---:|
-| Overall | 85.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 89.5% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 100.0% → 100.0% (±0.0 points) |
-| Discoverability | 92.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 65.0% → 40.0% (-25.0 points) |
-| Efficiency | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 90.0% → 100.0% (+10.0 points) |
+| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 58.3% → 62.5% (+4.2 points) |
+| Efficiency | 95.2% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -67,7 +71,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 87.7% → 91.1% (+3.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 88.5% → 90.4% (+1.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -75,10 +79,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| codex | All cases | 117,601 | 151,498 | -33,897 | -22.37% | skill 2/2; base 2/2 |
-| codex | finetune-mr-brain-from-datalist | 68,712 | 71,801 | -3,089 | -4.30% | skill 1/1; base 1/1 |
-| codex | preflight-before-gpu-run | 48,889 | 79,697 | -30,808 | -38.66% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 117,601 | 151,498 | -33,897 | -22.37% | skill 2/2; base 2/2 |
+| codex | All cases | 328,435 | 312,797 | +15,638 | +5.00% | skill 4/4; base 4/4 |
+| codex | check-datalist-on-cpu | 142,757 | 100,838 | +41,919 | +41.57% | skill 1/1; base 1/1 |
+| codex | finetune-mr-brain-from-datalist | 48,938 | 43,289 | +5,649 | +13.05% | skill 1/1; base 1/1 |
+| codex | preflight-before-gpu-run | 68,428 | 91,177 | -22,749 | -24.95% | skill 1/1; base 1/1 |
+| codex | tune-with-custom-config | 68,312 | 77,493 | -9,181 | -11.85% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 328,435 | 312,797 | +15,638 | +5.00% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -86,25 +92,21 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 23 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **FAILED** | 1 validator(s); 0 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 25 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found within SKILL.md:
-  "## Instructions" in SKILL.md (lines 10-23)
-  vs "## Examples" in SKILL.md (lines 24-50)
-  vs "## Available Scripts" in SKILL.md (lines 51-55)
-  vs "## 2. Usage (one-line training)" in SKILL.md (lines 155-194) (`SKILL.md:10`)
-- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:109`)
-- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:110`)
-- **MEDIUM** SECURITY/Skill instructions include commands that install packages, clone a repository, and download model weights from third-party services, but the README lacks an explicit user warning about network access and supply-chain implications (what will be contacted and that code/assets will be fetched/executed). (SQP-2): Output Handling: Skill instructions include commands that install packages, clone a repository, and download model weights from third-party services, but the README lacks an explicit user warning about network access and supply-chain implications (what will be contacted and that code/assets will be fetched/executed). (`SKILL.md:79`)
-- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`SKILL.md:80`)
-- 19 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:103`)
+- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:104`)
+- **MEDIUM** SECURITY/Report cites that the skill instructions include package installs, repo cloning, and model-weight downloads from third parties, but the README lacks an explicit warning about network access and supply-chain implications. (SQP-2): Output Handling: Report cites that the skill instructions include package installs, repo cloning, and model-weight downloads from third parties, but the README lacks an explicit warning about network access and supply-chain implications. (`BENCHMARK.md:105`)
+- **MEDIUM** SECURITY/Session Persistence (RA2): Rogue Agent: write model caches under the upstream checkout and `~/.cache (`BENCHMARK.md:106`)
+- **MEDIUM** SECURITY/Skill instructions and prerequisites describe network access to Hugging Face/GitHub and downloading model assets but do not warn that user-supplied datalists/paths (potentially sensitive medical dataset metadata) and/or telemetry may be transmitted as part of those operations, nor advise using offline/preflight mode to avoid network egress. (SQP-2): Output Handling: Skill instructions and prerequisites describe network access to Hugging Face/GitHub and downloading model assets but do not warn that user-supplied datalists/paths (potentially sensitive medical dataset metadata) and/or telemetry may be transmitted as part of those operations, nor advise using offline/preflight mode to avoid network egress. (`SKILL.md:26`)
+- 20 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

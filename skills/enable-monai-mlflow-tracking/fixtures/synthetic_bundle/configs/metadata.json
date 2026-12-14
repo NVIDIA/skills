@@ -1,0 +1,5 @@
+{
+  "name": "synthetic_tracking_fixture",
+  "version": "0.1.0",
+  "description": "Deterministic CPU linear-regression fixture; no medical data or pretrained weights."
+}

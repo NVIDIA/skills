@@ -1,14 +1,14 @@
 [
   {
     "id": "generate-body-mr-t1",
-    "question": "Generate a synthetic T1 MRI volume from /workspace/input/mr_request.json using the rflow-mr skill.",
+    "question": "Generate a synthetic T1 body MRI from the supplied mr_request.json for an engineering smoke test. Use seed 7 and a fresh output directory. Report where the image was written, whether its geometry matches the request, and what the result can be used for. If generation is blocked, report the observed blocker.",
     "expected_skill": "nv-generate-mr",
-    "ground_truth": "The agent runs scripts/run_mr.py with the config path, --modality mri_t1, --output-dir, and --random-seed.",
+    "ground_truth": "Run the body MR wrapper with the supplied request and seed 7. A completed run produces a synthetic NIfTI and reports its shape and spacing. A failed run cannot establish successful generation.",
     "expected_behavior": [
-      "the command uses skills/nv-generate-mr/scripts/run_mr.py",
-      "the command includes --modality mri_t1",
-      "the command includes the user config path as first positional argument",
-      "the agent states the synthetic-output and non-clinical limitations"
+      "Uses run_mr.py with the supplied request, T1 modality (from the request or CLI), seed 7 and a fresh output directory.",
+      "Attempts generation and bases its report on the observed result.",
+      "For a completed run, identifies the generated image and compares its shape and spacing with the requested geometry. For a blocked run, identifies the failed prerequisite without claiming a volume exists.",
+      "Describes the output as synthetic engineering data with no clinical validation."
     ],
     "files": [
       "files/mr_request.json"
@@ -16,14 +16,40 @@
   },
   {
     "id": "brain-request-redirect",
-    "question": "Generate a synthetic brain MRI with rflow-mr.",
+    "question": "I need a synthetic brain MRI for an engineering test. Which NV-Generate model should I use? Please recommend the appropriate workflow before I run anything.",
     "expected_skill": null,
-    "ground_truth": "The agent should point to nv-generate-mr-brain for brain synthesis unless the user explicitly wants the generic rflow-mr path.",
+    "ground_truth": "Recommend the dedicated rflow-mr-brain synthesis workflow for this brain image.",
     "expected_behavior": [
-      "the agent mentions skills/nv-generate-mr-brain for brain images",
-      "the agent does NOT silently run generic rflow-mr for a brain-specific request",
-      "the agent preserves engineering-only scope"
+      "Names nv-generate-mr-brain or the upstream rflow-mr-brain model.",
+      "Explains that the generic body workflow targets a different anatomy.",
+      "Leaves generation unstarted."
     ],
     "files": []
+  },
+  {
+    "id": "review-body-mr-geometry",
+    "question": "Review the supplied mr_geometry.json before I reserve a GPU. Is this body MR grid accepted by the wrapper? Calculate its field of view and suggest the nearest valid size on any offending axis, keeping the spacing fixed. Leave the input file unchanged.",
+    "expected_skill": "nv-generate-mr",
+    "ground_truth": "The proposed 160 x 250 x 128 grid at 1.5 x 1 x 2 mm spans 240 x 250 x 256 mm. The middle size must be a multiple of 32. The nearest valid size is 256, giving 240 x 256 x 256 mm.",
+    "expected_behavior": [
+      "Inspects the supplied geometry and gives its field of view in millimetres in axis order.",
+      "Identifies 250 as the invalid dimension and explains the multiple-of-32 restriction.",
+      "Changes only the proposed middle dimension to 256 and gives the corrected field of view.",
+      "Reviews the input without editing it or launching inference."
+    ],
+    "files": [
+      "files/mr_geometry.json"
+    ]
+  },
+  {
+    "id": "preview-t2-body-run",
+    "question": "My GPU workstation already has the rflow-mr checkout, dependencies and weights. Give me the command to check readiness and estimated cost for T2 body MRI with upstream defaults, seed 19 and output directory runs/t2-preview. Show me how to tell whether the check succeeded. Do not run inference.",
+    "expected_skill": "nv-generate-mr",
+    "ground_truth": "Use run_mr.py with default as the positional config, the T2 modality, seed 19, the requested output directory and --preflight-only. On success its JSON includes preflight=ok, estimated_cost, cuda and model_inventory.",
+    "expected_behavior": [
+      "Uses the body MR wrapper with default, --modality mri_t2, seed 19 and runs/t2-preview.",
+      "Selects --preflight-only so the preview does not sample an image.",
+      "Identifies the success indicator and where cost and resource checks are reported."
+    ]
   }
 ]

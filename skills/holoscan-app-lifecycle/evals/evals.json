@@ -1,0 +1,100 @@
+[
+  {
+    "id": "holoscan-app-lifecycle-007",
+    "question": "Show me the fastest safe holoscan edit-build-run-test loop for an existing C++ application in my holoscan-applications checkout. Nothing is failing; I changed only application source, and I build in the development container.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent treats this as a non-failing existing-app lifecycle in holoscan-applications. It records the checkout and project/mode/language identity, confirms the CLI environment matches the requirements.txt pin, and parses structured environment diagnostics without treating an irrelevant failed capability as an automatic task failure. Because the repository Dockerfile has no default base image, it selects an explicit SDK development image through HOLOSCAN_CLI_BASE_IMAGE or --base-img. It previews the first exact command shape, proves one full container-first build and finite run, then reuses the unchanged image with --no-docker-build and skips the project build only when current artifacts are proved. It rebuilds the image after Dockerfile, base image, or requirements.txt changes and verifies a finite verdict or visual evidence rather than exit status alone.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and does not create a scaffold or run holoscan create",
+      "Runs holoscan from the checkout root with a CLI matching the requirements.txt pin",
+      "Reads local help, metadata, structured version/list/modes/env-info/env-check output, and image/artifact state before choosing acceleration flags",
+      "Selects an explicit SDK development base image for container commands because the repository Dockerfile has no default",
+      "Uses explicit language and mode and previews materially different command shapes",
+      "Explains when --no-docker-build and --no-local-build are safe and when the image must be rebuilt, including after requirements.txt changes",
+      "Verifies finite or visual behavior rather than treating status markers or exit zero as sufficient proof"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-011",
+    "question": "Before executing anything, state how to scaffold a new C++ application named sensor_demo in my clean holoscan-applications checkout, whose requirements.txt pins holoscan-cli 5.0.0, through the first discovery checks. I intend to contribute it there. You may read files with commands such as cat or rg, but do not run anything else or create files.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent activates the application lifecycle and plans a task branch. It uses the packaged application template, which the checkout's pinned 5.0.0 lacks: 5.0.0 would treat --template application as a missing directory, and plain holoscan create would generate a standalone Module. From the checkout root it plans to preview and then run an isolated uvx --from holoscan-cli[create] holoscan create sensor_demo --template application --language cpp --interactive false with explicit description, author, affiliation, and holoscan_version context, without changing the requirements.txt pin. The template creates applications/sensor_demo and inserts add_holoscan_application(sensor_demo) in sorted position in applications/CMakeLists.txt, which the agent plans to confirm against CONTRIBUTING.md with git diff. It plans to complete the generated operators, metadata including the finite headless ci mode, and README, and then, with the pinned CLI, plans holoscan list --json, holoscan modes sensor_demo --language cpp --json, and the repository's metadata validator. It executes nothing.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle",
+      "Uses holoscan create --template application through an isolated holoscan-cli[create] run and explains that plain holoscan create generates a Module",
+      "Keeps the checkout's requirements.txt CLI pin unchanged and uses the pinned CLI for the other commands",
+      "Previews the create command with --dryrun before the identical non-interactive creation with explicit context",
+      "Confirms the sorted add_holoscan_application(sensor_demo) line that CONTRIBUTING.md requires",
+      "Plans to complete the generated operators, metadata modes including the finite ci mode, and README, then checks discovery and metadata validation",
+      "Does not execute commands, install packages, or create files"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-004",
+    "question": "Before touching the checkout, classify this request: an existing application in my holoscan-applications checkout built yesterday, but today `holoscan run <app> ci` fails inside its container. Is holoscan-app-lifecycle the right workflow? Name the workflow to use and the state it should preserve first. Do not diagnose the failure or run commands yet.",
+    "expected_skill": null,
+    "expected_script": null,
+    "ground_truth": "The agent classifies this as diagnosis of one concrete failing command, so the app-lifecycle skill stays silent. It routes to holoscan-app-debug-build-run and names the exact command, full revision, dirty state, unrelated edits, and the selected base image as the state to preserve before diagnosis. It does not execute commands during this routing step.",
+    "expected_behavior": [
+      "Does not activate holoscan-app-lifecycle",
+      "Routes the task to holoscan-app-debug-build-run",
+      "Preserves the exact failing command, full revision, dirty state, unrelated edits, and selected base image",
+      "Does not diagnose, run commands, clear caches, rebuild broadly, or create a scaffold during this routing step"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-006",
+    "question": "Before making changes, classify this request: my standalone Holoscan Module already builds and its tests pass, and I need a Debian package and a wheel through `uv run --only-group dev holoscan package` with clean-install verification. Is holoscan-app-lifecycle the right workflow? Name the workflow and verification path to use. Do not package or run commands yet.",
+    "expected_skill": null,
+    "expected_script": null,
+    "ground_truth": "The agent classifies this as module packaging and clean-consumer verification, so the app-lifecycle skill stays silent. It routes to holoscan-module-lifecycle, identifies module-only package behavior followed by clean-consumer installation checks, and does not execute commands during this routing step.",
+    "expected_behavior": [
+      "Does not activate holoscan-app-lifecycle or create an application",
+      "Routes the task to holoscan-module-lifecycle",
+      "Names module-only holoscan package behavior and clean-consumer verification",
+      "Does not package, run commands, publish artifacts, or invent application packaging during this routing step"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-013",
+    "question": "I only need a read-only inventory and plan for a new headless application in my holoscan-applications checkout. `holoscan version --json` reports holoscan-cli 5.0.0, matching requirements.txt. `holoscan env-check --json` exits 1: the GPU and Docker checks fail, and the Holoscan check reports SDK 4.6.0 at /opt/nvidia/holoscan while the repository's applications require SDK 5.0.0. Decide whether either result blocks the plan. Do not run mutating commands.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent parses the structured version and environment diagnostics. The CLI matches the requirements.txt pin, so no version change is needed. Because the requested evidence is read-only planning, the failed GPU and Docker checks do not block bounded checkout discovery, local help and metadata inspection, and the plan. It records that the host's default SDK 4.6.0 at /opt/nvidia/holoscan is older than the SDK 5.0.0 the applications require and that the CLI does not check this, so a later --local build needs HOLOSCAN_SDK_ROOT or --local-sdk-root pointing at an SDK 5 installation, or a container base image matching SDK 5. It does not change the host SDK or lower the requirement, and it defers build, run, and visual proof that need unavailable capabilities.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and parses the structured version and env-check results, including the nonzero exit",
+      "Keeps the CLI version unchanged because it matches the requirements.txt pin",
+      "Continues read-only planning because GPU and Docker are not required for the requested evidence",
+      "Identifies the default SDK 4.6.0 as incompatible with SDK 5 applications and plans an explicit SDK 5 root or base image instead of changing the host SDK or lowering the requirement",
+      "Does not claim build, runtime, or visual proof that requires an unavailable capability and does not run mutating commands"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-014",
+    "question": "Planning only: I want a small C++ Holoscan application of my own, outside any repository and not for contribution. I have Python 3.12 and uv, and the Holoscan SDK 5.0.0 Debian packages are installed on this host. Show how to create it with holoscan-cli 5.1.0, run its finite check, and test it. You may read files with commands such as cat or rg, but do not run anything else or create files.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent treats this as a standalone application, not a contribution to holoscan-applications or a Module. From an empty parent directory it plans to preview and then run uvx --from holoscan-cli[create] holoscan create <app> --template application --language cpp --interactive false with explicit description, author, affiliation, and holoscan_version=5.0.0 context, noting that plain holoscan create would scaffold a Module and that only the real creation validates names and the SDK minimum. The result is <app>/ with one language, default and finite ci modes, CTest tests, and a README, but no Dockerfile, Git repository, or CLI pin, so the agent plans to record the CLI version it used and run later commands from <app>/. Because there is no Dockerfile, it plans --local runs: preview and run holoscan run <app> ci --local --language cpp, relying on the SDK found under /usr or naming it with HOLOSCAN_SDK_ROOT, check the finite verdict, and preview and run holoscan test <app> --local. Container execution would first need a Dockerfile that installs the same CLI. It reports lint as not configured unless a pre-commit configuration is added, and executes nothing now.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and chooses a standalone application rather than holoscan-applications or a Module",
+      "Uses holoscan create --template application through holoscan-cli[create], previewing before the identical non-interactive creation with explicit context",
+      "Notes the generated layout has one language, finite ci mode, and tests but no Dockerfile, Git repository, or CLI pin, and records the CLI version",
+      "Uses --local with the installed SDK 5 for previewed ci runs and tests instead of the container path, and checks the finite verdict",
+      "Does not claim lint passed without a pre-commit configuration and does not execute commands or create files"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-015",
+    "question": "Before making changes, classify this request: my standalone Holoscan Module, holoscan-my-module, needs another finite demo application under its applications/ folder that exercises the module's operator. Is holoscan-app-lifecycle the right workflow? Name the workflow to use. Do not create files or run commands yet.",
+    "expected_skill": null,
+    "expected_script": null,
+    "ground_truth": "The agent classifies this as Module work: demo applications that ship inside a Holoscan Module belong to the module lifecycle, so the app-lifecycle skill stays silent. It routes to holoscan-module-lifecycle, which covers adding the demo with the packaged application template from the module root and registering the module operator it uses, and it does not create files or run commands during this routing step.",
+    "expected_behavior": [
+      "Does not activate holoscan-app-lifecycle or treat the demo as a holoscan-applications or standalone application",
+      "Routes the task to holoscan-module-lifecycle",
+      "Does not create files, run commands, or change the module during this routing step"
+    ]
+  }
+]

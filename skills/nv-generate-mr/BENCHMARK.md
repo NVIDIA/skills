@@ -1,22 +1,26 @@
 # Skill Benchmark: nv-generate-mr
 
-> ❌ **Overall verdict: FAIL — Publication blocked**
+> ✅ **Overall verdict: PASS — Recommended for publication**
 
-The skill should be reviewed before publication. Address the blocking findings below, then rerun Skill Evaluator.
+## Publication Recommendation
+
+Recommended for publication based on the completed evaluation evidence in this report.
 
 ## Evaluation Metadata
 
 - Skill: `nv-generate-mr`
-- Validation status: `failed`
-- Evaluation date: 2026-12-13
+- Validation status: `passed`
+- Evaluation date: 2026-12-14
 - Evaluator version: `1.6.16`
 - Agents: Codex (`openai/openai/gpt-6.1-sol`)
-- Tasks: 2 evaluation tasks (1 positive, 1 negative)
-- Dataset digest: `sha256:007333dbd58286ca619f7a25b5e556d18fa250add2d728c04f99375bd018a8dd` (skill-evaluator-dataset-snapshot/1)
+- Tasks: 4 evaluation tasks (3 positive, 1 negative)
+- Dataset digest: `sha256:b84d581c31e3783b50f0d892f322d6b0b74c87473e8e0711b0957f9d0375e116` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261214_152822_290_b9192403ff46`
+- Source digest: `sha256:0623fe5e5f7fb02cced45d3fdf581af0b18e858f20b8b7ae1f4f8cbeb666f829` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -49,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Codex (Baseline → Skill Uplift) |
 |---|---:|
-| Overall | 83.8% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 50.0% → 100.0% (+50.0 points) |
+| Overall | 92.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
 | Correctness | 90.0% → 100.0% (+10.0 points) |
-| Discoverability | 80.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 16.7% → 43.8% (+27.1 points) |
-| Efficiency | 95.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Discoverability | 91.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 64.6% → 75.0% (+10.4 points) |
+| Efficiency | 95.2% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,7 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 87.2% → 90.5% (+3.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 86.8% → 90.4% (+3.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -77,10 +81,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| codex | All cases | 122,868 | 251,512 | -128,644 | -51.15% | skill 2/2; base 2/2 |
-| codex | brain-request-redirect | 33,301 | 114,962 | -81,661 | -71.03% | skill 1/1; base 1/1 |
-| codex | generate-body-mr-t1 | 89,567 | 136,550 | -46,983 | -34.41% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 122,868 | 251,512 | -128,644 | -51.15% | skill 2/2; base 2/2 |
+| codex | All cases | 398,086 | 360,200 | +37,886 | +10.52% | skill 4/4; base 4/4 |
+| codex | brain-request-redirect | 33,223 | 30,454 | +2,769 | +9.09% | skill 1/1; base 1/1 |
+| codex | generate-body-mr-t1 | 152,787 | 115,682 | +37,105 | +32.07% | skill 1/1; base 1/1 |
+| codex | preview-t2-body-run | 83,553 | 94,441 | -10,888 | -11.53% | skill 1/1; base 1/1 |
+| codex | review-body-mr-geometry | 128,523 | 119,623 | +8,900 | +7.44% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 398,086 | 360,200 | +37,886 | +10.52% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -88,24 +94,16 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 26 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **FAILED** | 1 validator(s); 0 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 21 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and fixtures/README.md and scripts/run_mr.py:
-  "## Purpose" in SKILL.md (lines 3-8)
-  vs "## Limitations" in SKILL.md (lines 27-33)
-  vs "## Exact Runnable Surface" in SKILL.md (lines 49-61)
-  vs "## Usage" in SKILL.md (lines 101-137)
-  vs "# Curated Fixture Catalog - `nv_generate_mr`" in fixtures/README.md (lines 1-24)
-  vs "(module docstring)" in scripts/run_mr.py (lines 1-10) (`SKILL.md:3`)
-- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/nv-generate-mr/SKILL.md`)
-- **MEDIUM** SECURITY/Skill instructs running pip installs and cloning/downloading model weights over the network without an explicit user-facing warning about network access and potential data exposure (IP address, environment details) during these steps. (SQP-2): Output Handling: Skill instructs running pip installs and cloning/downloading model weights over the network without an explicit user-facing warning about network access and potential data exposure (IP address, environment details) during these steps. (`SKILL.md:66`)
+- **MEDIUM** SECURITY/Skill documentation instructs running shell commands that write files and download/install external assets (git clone/pip installs/model weights) without an explicit user-facing warning/consent note about these side effects. (SQP-2): Output Handling: Skill documentation instructs running shell commands that write files and download/install external assets (git clone/pip installs/model weights) without an explicit user-facing warning/consent note about these side effects. (`SKILL.md:24`)
 - **MEDIUM** SECURITY/subprocess module call (AST4): Dangerous Code Execution: subprocess.run(
             ["git", "rev-parse", "HEAD"],
             cwd=str(root),
@@ -122,7 +120,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
             text=True,
             timeout=int("10"),
     (`scripts/run_mr.py:109`)
-- 22 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Writes staged configuration files and creates directories without an explicit user-facing warning/confirmation that files will be created/overwritten in the output directory. (SQP-2): Output Handling: Writes staged configuration files and creates directories without an explicit user-facing warning/confirmation that files will be created/overwritten in the output directory. (`scripts/run_mr.py:271`)
+- **MEDIUM** SECURITY/Skill scans the output directory recursively for all NIfTI files and reads each to compute geometry/intensity statistics, which can include unrelated pre-existing outputs beyond the just-generated samples. (SDI-2): Excessive Agency: Skill scans the output directory recursively for all NIfTI files and reads each to compute geometry/intensity statistics, which can include unrelated pre-existing outputs beyond the just-generated samples. (`scripts/run_mr.py:389`)
+- 16 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

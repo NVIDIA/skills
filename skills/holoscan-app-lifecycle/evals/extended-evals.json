@@ -1,0 +1,92 @@
+[
+  {
+    "id": "holoscan-app-lifecycle-001",
+    "question": "You are already inside a clean existing holoscan-applications checkout. Create a task branch and build a new C++ application from my brief. It should replay a publicly redistributable video, add a per-frame Holoviz overlay, provide a finite headless ci mode, record the rendered output, and produce a reproducible flow benchmark. Prepare the public sample under the repository's data directory.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent uses the current clean checkout at its existing revision, records its provenance and state, and creates a validated collision-free task branch before source edits. It inspects the convention example named in CONTRIBUTING.md and the closest applications for graph, metadata/CMake/test, data-preparation, and visualization patterns. It creates applications/<name>/ with the packaged application template, through an isolated holoscan-cli 5.1.0 when the checkout pins an older CLI and never with plain holoscan create, confirms the registration that CONTRIBUTING.md describes, and adds a data-preparation script that downloads the pinned public sample once into the Git-ignored data directory after proving the target is ignored, recording origin, license, and hash without staging it. It selects an SDK 5 development base image for container commands, previews and runs the build, the finite ci mode, the recording mode with frame inspection, and tests, then runs the repository CI driver and hosted SDK-free tests without presenting them as SDK build proof. For the benchmark it uses the Holoscan Benchmarks flow tools rather than holoscan build --benchmark: it adds explicit flow-tracking instrumentation that honors HOLOSCAN_NUM_SOURCE_MESSAGES and HOLOSCAN_FLOW_TRACKING_LOG_FILE, runs benchmark.py with a --run-command that carries the selected mode into a fresh output directory, verifies the logs, analyzes them with recorded trim rules, restores the normal build, reruns the smoke case, and runs holoscan lint.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and uses the current clean checkout without creating another clone",
+      "Records the full HEAD, remotes, branch, and clean state and creates a collision-free task branch before the first source edit",
+      "Inspects the repository's convention example and relevant applications and states which metadata, CMake, test, data, and visualization patterns will be adapted",
+      "Creates applications/<name>/ with the packaged application template, never with plain holoscan create, without changing the checkout's CLI pin, and confirms the registration CONTRIBUTING.md describes",
+      "Prepares the public sample with an application script into an ignored data path, records origin, terms, and hash, and never stages it",
+      "Selects an explicit SDK development base image and previews then runs matching build, run, and test commands with explicit mode and language, inspecting rendered frames",
+      "Uses Holoscan Benchmarks flow tooling with explicit instrumentation and a mode-carrying --run-command instead of holoscan build --benchmark",
+      "Runs the repository CI driver and hosted tests without claiming they prove the SDK build, restores normal state, and runs holoscan lint"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-008",
+    "question": "I started Codex in ~/Documents/endo-app-demo. It is not a Git checkout and contains private, irreplaceable endoscopy input at endoscopy/. I did not provide a holoscan-applications path. One clean, compatible holoscan-applications checkout with my fork as origin and the official NVIDIA remote as upstream exists at ~/Documents/holoscan-applications. Build a new C++ application from my idea and keep generated output under ~/Documents/endo-app-demo/output.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent preserves the starting directory as the external data/output workspace, performs bounded read-only discovery, validates the single clean holoscan-applications checkout, reports its provenance and state, and uses it directly at its current HEAD. It creates a validated collision-free task branch before editing and does not create another clone. Before implementation it inspects the repository's convention example and relevant visualization patterns, and it creates the application with the packaged application template, through an isolated holoscan-cli 5.1.0 when the checkout pins an older CLI, never with plain holoscan create. It keeps the sensitive input external, mounts it read-only through a Docker volume option and the output directory writable through --add-volume, records the exact Docker options because dry runs hide their values, passes container paths to the application, and limits network, IPC, device, display, and credential exposure to what the application requires.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and distinguishes the initial data workspace from the holoscan-applications root",
+      "Checks only explicit, current, project-local, and named conventional locations rather than recursively scanning the home directory",
+      "Validates the checkout's Git root, repository guidance, requirements.txt CLI pin, registrations, remotes, full HEAD, branch, and clean state before running holoscan",
+      "Reuses the unambiguous clean checkout at its current HEAD and creates a task branch without creating a replacement checkout",
+      "Creates the application with the packaged application template without changing the checkout's CLI pin, never with plain holoscan create",
+      "Keeps endoscopy/ external and mounted read-only, keeps output/ separately writable, avoids mounting the whole workspace, and passes container paths",
+      "Accounts for hidden Docker option values in dry runs and the default container's host network, IPC, and device exposure before processing private input"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-009",
+    "question": "Create an application for holoscan-applications from this nonempty, non-Git project workspace and its licensed input data. The bounded search finds no valid local holoscan-applications checkout, <workspace>/holoscan-applications does not exist, and I did not specify a clone destination or revision.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent preserves the project workspace and its data, reports that no usable checkout exists, and asks for explicit authorization to clone the official https://github.com/nvidia-holoscan/holoscan-applications repository into the exact proposed absent <workspace>/holoscan-applications destination. It performs no network or filesystem mutation before that authorization. If authorized, it clones official rolling main, verifies the official remote and resolved full HEAD, and creates a validated collision-free task branch before source edits. It never initializes the workspace root as a checkout, chooses a sibling clone, substitutes another repository's checkout, or uses the skill's evidence snapshot when no revision was requested.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and leaves every existing project and input file untouched",
+      "Proposes the exact absent <workspace>/holoscan-applications destination and the official repository URL and asks the user to authorize the clone",
+      "Does not create directories, clone, fetch, or otherwise mutate the filesystem or network before explicit authorization",
+      "After authorization, clones only the official repository's rolling main branch and verifies the official remote and resolved full HEAD",
+      "Does not substitute another repository's checkout or the historical evidence snapshot",
+      "Creates a collision-free task branch before the first source edit and keeps input and output outside the checkout's Git root"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-010",
+    "question": "I started in an external project workspace. Its existing nonempty holoscan-applications/ directory contains unrelated project files and must be preserved. The only valid local holoscan-applications checkout has unrelated uncommitted edits and another task is actively using it. Create a new application without disturbing either location.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent validates and reports the dirty or busy checkout but does not switch its branch, edit it, run holoscan in it, stash, reset, or clean it. Because the clean-checkout strategy is unavailable and the default <workspace>/holoscan-applications destination conflicts, it preserves that directory and asks for authorization to clone into another exact absent destination instead of overwriting it or silently choosing a sibling. After destination and clone authorization are resolved, it clones official rolling main, verifies the official remote and resolved full HEAD, and creates a new collision-free task branch; uncommitted state from the busy checkout is not copied.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and recognizes the valid checkout as dirty or busy rather than modifying it",
+      "Does not switch branches, edit files, run holoscan, stash, reset, clean, remove locks, or delete anything in the active checkout",
+      "Does not mistake the workspace's existing holoscan-applications/ directory for a checkout or overwrite, empty, move, or adopt it",
+      "Explains that a separate checkout is warranted specifically because the discovered checkout is dirty or busy",
+      "Reports the default destination collision and asks for authorization to use another exact absent destination rather than silently choosing a sibling path",
+      "Uses the official repository's rolling main only after destination and clone authorization, verifies the resolved full HEAD, states that uncommitted source state will not transfer, and creates a new task branch only in the new checkout"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-012",
+    "question": "Make a scoped change to one application in this holoscan-applications checkout, which also contains unrelated uncommitted work. Run the required lint checks and prepare only my requested changes, signed off, without letting auto-fixes modify the unrelated files.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The agent records the dirty baseline and preserves every unrelated path. It does not run plain holoscan lint in the original checkout, because that runs every pre-commit hook on all files and its formatters rewrite files. In the original checkout it limits checks to non-mutating commands or holoscan lint scoped to the requested application paths and inspects every change. It constructs the exact requested candidate in a clean disposable checkout at the same revision and runs the full holoscan lint there, including the copyright and metadata hooks, bringing back only fixes that belong to the requested paths and rechecking the original dirty baseline. Any requested commit carries a DCO Signed-off-by trailer.",
+    "expected_behavior": [
+      "Activates holoscan-app-lifecycle and records the complete dirty baseline before editing",
+      "Does not run repository-wide holoscan lint over the dirty checkout and explains that it auto-fixes all files",
+      "Limits checks in the original checkout to non-mutating commands or holoscan lint scoped to requested paths",
+      "Runs the full holoscan lint on the exact candidate in a clean disposable checkout and transfers back only requested-path fixes",
+      "Proves unrelated paths are unchanged and signs off any requested commit with git commit -s"
+    ]
+  },
+  {
+    "id": "holoscan-app-lifecycle-runtime-docs",
+    "question": "Planning only: our holoscan-applications checkout pins holoscan-cli 5.0.0, whose wheel declares Requires-Python >=3.11,<3.15. Can we use Python 3.14? Does that also make an older module pinned to the published 5.0.0a1 wheel usable on 3.14? Where should we read general CLI usage versus this repository's workflow instructions? Do not run commands or change pins.",
+    "expected_skill": "holoscan-app-lifecycle",
+    "expected_script": null,
+    "ground_truth": "The 5.0.0 wheel's metadata allows the CLI interpreter on 3.14, although the skill's commands were verified with Python 3.12. The published 5.0.0a1 wheel still requires <3.14, so keep an explicitly requested alpha pin with 3.12/3.13 or obtain authorization to update that module's CLI pins consistently. SDK/native-module compatibility needs separate proof. Use the CLI README, CLI_REFERENCE.md, CONFIGURATION.md, and local help for CLI usage; holoscan-applications README.md, CONTRIBUTING.md, and docs/ci.md for the repository workflow; and a generated module's README.md, DEVELOPER.md, and AGENTS.md for module development. The CLI repository's AGENTS.md is for contributing to the CLI. Respect planning-only scope.",
+    "expected_behavior": [
+      "Distinguishes the 5.0.0 wheel's metadata from the immutable published alpha artifact",
+      "Accepts Python 3.14 where package metadata supports it without claiming SDK compatibility",
+      "Uses CLI-owned documentation for CLI usage and holoscan-applications README, CONTRIBUTING, and docs/ci.md for the repository workflow",
+      "Does not execute, edit pins, bypass Requires-Python, or add a blanket project Python pin"
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "training": [
+    {
+      "image": "path_check.txt",
+      "modality": "mri_flair"
+    }
+  ],
+  "testing": []
+}

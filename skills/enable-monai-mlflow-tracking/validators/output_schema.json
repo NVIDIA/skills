@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MONAITrackingOverlay",
+  "type": "object",
+  "required": ["monai_flow_mlflow", "monai_flow_mlflow_finalize"],
+  "minProperties": 3,
+  "maxProperties": 3,
+  "properties": {
+    "monai_flow_mlflow": {
+      "type": "object",
+      "required": ["_target_", "tracking_uri", "experiment_name", "run_name", "mode", "iteration_log", "epoch_log", "tag_name"],
+      "properties": {
+        "_target_": {"const": "monai_bundle_tracking.BundleMLFlowHandler"},
+        "tracking_uri": {"type": "string", "minLength": 1},
+        "experiment_name": {"type": "string", "minLength": 1},
+        "run_name": {"type": "string", "minLength": 1},
+        "mode": {"enum": ["train", "finetune", "validate", "infer"]},
+        "iteration_log": {"type": "boolean"},
+        "epoch_log": {"const": true},
+        "tag_name": {"const": "train_loss"},
+        "output_transform": {"type": "string"},
+        "evaluators": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "pattern": "^@.+"}},
+        "source_checkpoint": {"type": "string", "pattern": "^@.+"},
+        "experiment_param": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^@.+"}},
+        "artifacts": {"type": "array", "items": {"type": "string", "pattern": "^@.+"}}
+      },
+      "additionalProperties": false
+    },
+    "monai_flow_mlflow_finalize": {
+      "type": "object",
+      "required": ["_target_", "tracking"],
+      "properties": {
+        "_target_": {"const": "monai_bundle_tracking.FinalizeTracking"},
+        "tracking": {"const": "@monai_flow_mlflow"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "patternProperties": {
+    "^.+#(train_handlers|val_handlers)$": {
+      "oneOf": [
+        {"type": "array", "minItems": 2},
+        {"type": "string", "pattern": "^\\$"}
+      ]
+    }
+  },
+  "additionalProperties": false
+}
