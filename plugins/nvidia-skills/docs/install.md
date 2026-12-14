@@ -426,7 +426,8 @@ That two-command form and `claude plugin list` need Claude Code 2.1.8 or later; 
 
 `doctor.py --host codex --fix` prints each hook it will trust, then writes one `[hooks.state."nvidia-skills@nvidia-official:..."]` table per hook into `~/.codex/config.toml` (or `$CODEX_HOME/config.toml`) through the bundled `codex_hook_trust.py`.
 It trusts this plugin's two hooks.
-It is safe to rerun after an update, and on any failure it restores `config.toml` byte for byte.
+If a hook changes during review, the doctor stops. Rerun it to review the new commands and hashes.
+If verification fails after the write, the doctor restores its previous configuration unless another process has edited the file.
 
 ### Cursor updates and team accounts
 

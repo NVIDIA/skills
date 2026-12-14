@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Check the public hook contract across package manifests, adapters and diagnostics."""
 
+import io
 import json
 import os
 import sys
@@ -19,6 +20,46 @@ from compass import adapters, entry_session_start, gpu_probe
 
 
 class ReleaseHooksTest(unittest.TestCase):
+    def test_codex_doctor_trusts_only_the_hooks_it_showed(self):
+        plugin = "nvidia-skills@nvidia-official"
+        hooks = [{"pluginId": plugin, "key": plugin + ":" + event, "command": "run " + event,
+                  "currentHash": "sha256:" + "a" * 64, "trustStatus": "untrusted"}
+                 for event in ("SessionStart", "UserPromptSubmit")]
+        trusted = [dict(hook, trustStatus="trusted") for hook in reversed(hooks)]
+        changes = {"command": "different", "currentHash": "sha256:" + "b" * 64,
+                   "key": plugin + ":other", "pluginId": "other@marketplace"}
+        original = b'[unrelated]\r\nvalue = "keep me"\r\n'
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "config.toml"
+
+            def run(responses):
+                report = doctor.Report()
+                report.host("codex", True)
+                out = io.StringIO()
+                with patch.object(doctor.codex_hook_trust, "list_hooks", side_effect=responses):
+                    doctor.check_codex_trust(report, {}, config.parent, plugin, config, "",
+                                             fix=True, out=out, which=lambda *args, **kwargs: "codex")
+                return report.hosts["codex"]["checks"][-1]["status"], out.getvalue()
+
+            for stage in ("before", "after"):
+                for field, value in changes.items():
+                    with self.subTest(stage=stage, field=field):
+                        config.write_bytes(original)
+                        source = hooks if stage == "before" else trusted
+                        changed = [dict(source[0], **{field: value}), source[1]]
+                        status, _ = run([hooks, changed] if stage == "before" else [hooks, hooks, changed])
+                        self.assertEqual(status, doctor.FAIL)
+                        self.assertEqual(config.read_bytes(), original)
+
+            config.write_bytes(original)
+            status, preview = run([hooks, hooks, trusted])
+            self.assertEqual(status, doctor.OK)
+            for hook in hooks:
+                for field in ("key", "command", "currentHash"):
+                    self.assertIn(hook[field], preview)
+            self.assertTrue(config.read_bytes().startswith(original))
+            self.assertEqual(config.read_bytes().count(b"trusted_hash = "), 2)
+
     def test_installed_events_match_diagnostics_and_exclude_pre_tool(self):
         for host, (manifest, expected) in doctor.EXPECTED_EVENTS.items():
             with self.subTest(host=host):
