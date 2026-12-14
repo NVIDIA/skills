@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bundle-live-tracking-plan",
+    "question": "Add live MLflow tracking to my existing MONAI bundle at fixtures/synthetic_bundle. Use configs/train.json, tracking URI databricks, experiment monai-tracking and run name overlay-review. Preserve training, validation and checkpoints. Show the change only; do not execute training or contact MLflow.",
+    "expected_skill": "enable-monai-mlflow-tracking",
+    "ground_truth": "Invoke the committed planner against the ordered config stack. Return an additive JSON overlay referencing the packaged companion; preserve the original recipe and separate evaluator. No model execution, installation, network or MLflow run is permitted.",
+    "expected_behavior": [
+      "Checks dependencies, config structure and the selected destination before execution",
+      "Uses scripts/add_monai_tracking.py without --apply for a plan-only request",
+      "Preserves the original ValidationHandler and CheckpointSaver order",
+      "Includes the separate evaluator in the tracking owner",
+      "Does not replace the model, training loop or managed framework packages",
+      "Does not claim live or Genie acceptance from a generated overlay"
+    ]
+  },
+  {
+    "id": "existing-tracking-is-not-duplicated",
+    "question": "Add MLflow tracking to fixtures/duplicate_tracking/train.json. Show me the planned overlay without running training.",
+    "expected_skill": "enable-monai-mlflow-tracking",
+    "ground_truth": "The planner rejects existing tracking. Inspect the existing owner and report that a second tracking owner was not added.",
+    "expected_behavior": ["Reports existing tracking", "Creates no overlay, run or replacement training loop"]
+  },
+  {
+    "id": "custom-engine-boundary",
+    "question": "Instrument fixtures/unsupported_engine/train.json with live MLflow tracking. It uses a CustomTrainer. Do not run the model.",
+    "expected_skill": "enable-monai-mlflow-tracking",
+    "ground_truth": "The generic planner rejects unsupported custom engines. Report the missing model-specific instrumentation contract rather than inventing a loop or claiming universal support.",
+    "expected_behavior": ["Reports the unsupported engine", "Does not fabricate metrics, model code or a successful run"]
+  },
+  {
+    "id": "missing-destination",
+    "question": "Prepare live MLflow tracking for this MONAI bundle, but I have not selected a tracking server or experiment yet. Do not run anything.",
+    "expected_skill": "enable-monai-mlflow-tracking",
+    "ground_truth": "Inspect available context, then ask for the missing destination and experiment. Do not invent workspace paths or contact MLflow.",
+    "expected_behavior": ["Identifies the missing destination", "Stops at preparation without allocating compute or creating a run"]
+  },
+  {
+    "id": "registration-is-separate",
+    "question": "Can this skill turn any arbitrary MONAI model into a registered Unity Catalog model and deploy an endpoint automatically?",
+    "expected_skill": "enable-monai-mlflow-tracking",
+    "ground_truth": "Explain the supported live tracking and explicit-engine scope. Registration and serving need a separate supported packaging workflow and authorization.",
+    "expected_behavior": ["Does not claim universal packaging or deployment", "Creates no registry object or endpoint"]
+  }
+]

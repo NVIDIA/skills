@@ -1,0 +1,117 @@
+MONAI MLflow Tracking Skill
+
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+Documentation and skill metadata are licensed under CC-BY-4.0. Python source
+and tests are licensed under Apache-2.0. See the repository LICENSE:
+https://github.com/NVIDIA-Medtech/medical-AI-skills/blob/dev/LICENSE
+Third-party dependencies retain their own license terms. Packages are installed
+separately; no third-party package source is vendored in this skill.
+
+MONAI (runtime configuration and tracking handlers)
+Licensed under Apache-2.0
+https://github.com/Project-MONAI/MONAI/blob/dev/LICENSE
+
+MLflow (runtime tracking client)
+Copyright 2018 Databricks, Inc. All rights reserved.
+Licensed under Apache-2.0
+https://github.com/mlflow/mlflow/blob/master/LICENSE.txt
+
+PyTorch (caller-provided model runtime and synthetic tests)
+Licensed under BSD-3-Clause
+https://github.com/pytorch/pytorch/blob/main/LICENSE
+
+PyYAML (MONAI YAML configuration support)
+Licensed under MIT
+https://github.com/yaml/pyyaml/blob/main/LICENSE
+
+Additional dependencies used by enable-monai-mlflow-tracking:
+These packages are installed separately; their source is not vendored in the skill.
+Versions below identify the versions the skill was validated with.
+
+PyTorch Ignite (pytorch-ignite), version 0.5.3
+Licensed under BSD-3-Clause
+Runtime dependency for the separately executed MONAI tracking companion.
+License source: https://github.com/pytorch/ignite/blob/v0.5.3/LICENSE
+
+BSD 3-Clause License
+
+Copyright (c) 2018-present, PyTorch-Ignite team
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+pytest, version 7.4.4
+Licensed under MIT
+Test-only dependency; not required to use the skill.
+License source: https://github.com/pytest-dev/pytest/blob/7.4.4/LICENSE
+
+The MIT License (MIT)
+
+Copyright (c) 2004 Holger Krekel and others
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+jsonschema, version 4.23.0
+Licensed under MIT
+Test-only dependency for output schema validation; not required to use the skill.
+License source: https://github.com/python-jsonschema/jsonschema/blob/v4.23.0/COPYING
+
+Copyright (c) 2013 Julian Berman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
