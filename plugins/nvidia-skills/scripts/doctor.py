@@ -496,11 +496,11 @@ def check_codex_trust(report, env, cwd, pid, config, text, use_codex=True, fix=F
         return
     out.write("doctor --fix: trusting %d hooks of %s in %s through codex_hook_trust.apply_trust:\n" % (len(hooks), pid, config))
     for h in hooks:
-        out.write("  %s  %s\n" % (h.get("key"), h.get("command")))
+        out.write("  %s  %s  %s\n" % (h.get("key"), h.get("command"), h.get("currentHash")))
     try:
-        summary = codex_hook_trust.apply_trust(codex, str(cwd), pid, config, env=child_env)
+        summary = codex_hook_trust.apply_trust(codex, str(cwd), pid, config, env=child_env, reviewed_hooks=hooks)
     except Exception as exc:  # noqa: BLE001
-        report.add("codex", "hook trust", FAIL, "%s; --fix failed and left config.toml unchanged: %s: %s"
+        report.add("codex", "hook trust", FAIL, "%s; --fix failed: %s: %s"
                    % (detail, type(exc).__name__, exc), _trust_fix(pid))
         return
     report.add("codex", "hook trust", OK, "trusted by --fix: %d of %d hooks (%s)"
