@@ -46,17 +46,17 @@ Install individual **skills** with the [`skills` CLI](https://github.com/vercel-
 
 > **Requires a current `skills` CLI (v1.5.16 or newer).** Installing via `npx skills@latest add nvidia/skills` always uses the latest. On older CLIs (v1.5.15 and earlier), skills may install but not appear in Claude Code — see [Troubleshooting](docs/advanced-install.mdx#troubleshooting).
 
-A skill is available the next time your agent loads skills and encounters a relevant task. For example, ask your agent to "explore the cost versus service-level trade-off with cuOpt" and the skill guides it through tracing the Pareto frontier with repeated cuOpt solves. In Claude Code, run `/reload-skills` to load newly installed skills in your current session.
+A skill is available the next time your agent loads skills and encounters a relevant task. For example, ask your agent to "solve a linear programming problem with cuOpt" and the skill guides it through the cuOpt Python API. In Claude Code, run `/reload-skills` to load newly installed skills in your current session.
 
 ### Install One Skill Without Prompts
 
 Use this when you already know the skill name and want to skip prompts.
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --yes
+npx skills add nvidia/skills --skill cuopt --yes
 ```
 
-Replace `cuopt-multi-objective-exploration` with any skill name from the [Skill Catalog](#skill-catalog).
+Replace `cuopt` with any skill name from the [Skill Catalog](#skill-catalog).
 
 ### Install for a Specific Agent
 
@@ -65,50 +65,50 @@ Use `--agent` to target a specific AI coding agent. Initially, we'll support com
 **Claude Code**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent claude-code
+npx skills add nvidia/skills --skill cuopt --agent claude-code
 ```
 
 **Codex**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent codex
+npx skills add nvidia/skills --skill cuopt --agent codex
 ```
 
 **Snowflake CoCo**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent cortex
+npx skills add nvidia/skills --skill cuopt --agent cortex
 ```
 
 **Cursor**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent cursor
+npx skills add nvidia/skills --skill cuopt --agent cursor
 ```
 
 **Kiro**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent kiro-cli
+npx skills add nvidia/skills --skill cuopt --agent kiro-cli
 ```
 
 **Gemini CLI**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent gemini-cli
+npx skills add nvidia/skills --skill cuopt --agent gemini-cli
 ```
 
 **Google Antigravity**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-multi-objective-exploration --agent antigravity
+npx skills add nvidia/skills --skill cuopt --agent antigravity
 ```
 
 Use `--agent` more than once to install the same skill into multiple agents.
 
 ```bash
 npx skills add nvidia/skills \
-  --skill cuopt-multi-objective-exploration \
+  --skill cuopt \
   --agent claude-code \
   --agent codex \
   --agent cursor \
