@@ -40,3 +40,9 @@ external_contributors:
     reviewed_by: mosheabr
     review_date: "2026-12-14"
     notes: Docs-only addition of Gemini CLI and Google Antigravity install instructions. Review passed on all criteria.
+  - email: pushkarpanwar0001@gmail.com
+    github: TheVoidJulius
+    prs: [1058]
+    reviewed_by: mosheabr
+    review_date: "2026-12-14"
+    notes: One-line skills/README.md link fix (closes #1030). Review passed on all criteria.
