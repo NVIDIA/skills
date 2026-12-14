@@ -2,7 +2,7 @@
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
   "skill_count": 536,
-  "result_row_count": 4595,
+  "result_row_count": 4555,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -1535,11 +1535,11 @@
     },
     {
       "skill": "compute-sanitizer-diagnose-cuda-bugs",
-      "evaluation_date": "2026-10-13",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:8a351af431b170a1edcef4f1cfc3449b1209d407dc0915bcf32f226b22c78ff8",
-      "validation_status": null,
+      "validation_status": "passed",
       "tasks": 16,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
@@ -1552,7 +1552,7 @@
       "catalog_dir": "compute-sanitizer-diagnose-cuda-bugs",
       "component": "Nsight",
       "has_results": true,
-      "average_uplift_pct": 6.12
+      "average_uplift_pct": 7.73
     },
     {
       "skill": "convert-hf-to-te",
@@ -2158,9 +2158,9 @@
     },
     {
       "skill": "dicom-metadata-extract",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:1c4acd30852c7efd65d9d439bca3bcb67f590e7024f3e1cdfbbfc3f6660f1771",
       "validation_status": "passed",
       "tasks": 2,
@@ -2168,20 +2168,19 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "dicom-metadata-extract",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 15.83
+      "average_uplift_pct": 17.23
     },
     {
       "skill": "dicom-series-preflight",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:6a9c1991fda1f2a40a2bc2257509ff06567cbde7ceb769c0946856326899f30f",
       "validation_status": "passed",
       "tasks": 3,
@@ -2189,14 +2188,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "dicom-series-preflight",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 24.58
+      "average_uplift_pct": 31.47
     },
     {
       "skill": "dicom-series-to-volume",
@@ -4180,12 +4178,12 @@
     },
     {
       "skill": "holoscan-app-debug-build-run",
-      "evaluation_date": "2026-10-20",
+      "evaluation_date": "2026-12-12",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:0d2761be85f364648c039823ecf9f9224d7994dac4d21483df744795dbe7bda0",
-      "validation_status": null,
-      "tasks": 5,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:9ccb08ff7af091ac56678099090d4b5618b2268e4f6222845d377c65da2ca3e3",
+      "validation_status": "passed",
+      "tasks": 6,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4197,7 +4195,7 @@
       "catalog_dir": "holoscan-app-debug-build-run",
       "component": "HoloHub",
       "has_results": true,
-      "average_uplift_pct": 13.47
+      "average_uplift_pct": 19.6
     },
     {
       "skill": "holoscan-install-conda",
@@ -4306,12 +4304,12 @@
     },
     {
       "skill": "holoscan-module-lifecycle",
-      "evaluation_date": "2026-10-20",
+      "evaluation_date": "2026-12-12",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:e4d70204e72ae37b649556e34cec480522ea05caa65ad65f6e267f4cbfc30ef5",
-      "validation_status": null,
-      "tasks": 8,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:0ee39ef42e134668f0b253174d9f5a2d2878f5e20481a4ce100a1b77033ae054",
+      "validation_status": "passed",
+      "tasks": 10,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4323,7 +4321,7 @@
       "catalog_dir": "holoscan-module-lifecycle",
       "component": "HoloHub",
       "has_results": true,
-      "average_uplift_pct": 20.03
+      "average_uplift_pct": 34.2
     },
     {
       "skill": "holoscan-setup",
@@ -4495,13 +4493,13 @@
     },
     {
       "skill": "i4h-lerobot-viz",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:93ad31732f601b7ae680a17624f8f898357d09fcbc3494f057ea035e226ab28c",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:837f6bf8e27898a5ff0e88d929014632bce2ea780f658322b50c33020bf704d2",
+      "validation_status": "passed",
       "tasks": 2,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4512,17 +4510,17 @@
       "catalog_dir": "i4h-lerobot-viz",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 19.58
+      "average_uplift_pct": 36.43
     },
     {
       "skill": "i4h-workflow",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:00d6d45e6392054493752474bd5ee6e1196f7ad41810fa6da95eb645ed1ac583",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:dc353fbf55e9653425d449f3ae9bc3275509437dd6c95fb22452417d361f00e4",
+      "validation_status": "passed",
       "tasks": 2,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4533,17 +4531,17 @@
       "catalog_dir": "i4h-workflow",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 4.75
+      "average_uplift_pct": 11.52
     },
     {
       "skill": "i4h-workflow-create",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:5cc46d1f852070edff4a32347f96e7887fbdf3302ea6f9adbee8c105bd2f2e8a",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:08cb094af467d12bd155d572a69cab84f738add1203bf7b67397bc20a6298155",
+      "validation_status": "passed",
       "tasks": 5,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4554,17 +4552,17 @@
       "catalog_dir": "i4h-workflow-create",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 22.6
+      "average_uplift_pct": 29.38
     },
     {
       "skill": "i4h-workflow-dataset-annotate",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:b1d50c74acaec1cdd719c0e683f299d8e8a0538cbe903efc0c052cbb9318fb9e",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:aaa208de1d7b82553bcef1948900c56493e4b62fdafc75406d2fe416ef9e6aaf",
+      "validation_status": "passed",
       "tasks": 2,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4575,17 +4573,17 @@
       "catalog_dir": "i4h-workflow-dataset-annotate",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 25.47
+      "average_uplift_pct": 40.58
     },
     {
       "skill": "i4h-workflow-dataset-convert",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:c419f87fbbf11d2b03666ba2d679b84bd034853994f033900031bf092b0ce801",
-      "validation_status": null,
-      "tasks": 3,
-      "attempts_per_task": 3,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:66ed23166d7a09a1de1740d41046268830e0d06004ddea464331d4aedded7c7e",
+      "validation_status": "passed",
+      "tasks": 4,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4596,17 +4594,17 @@
       "catalog_dir": "i4h-workflow-dataset-convert",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 25.77
+      "average_uplift_pct": 23.68
     },
     {
       "skill": "i4h-workflow-dataset-mimic",
-      "evaluation_date": "2026-09-15",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:26e64d6309ea0d85ebda82fbe5e6c44c2789e399a1a2bbf4ffc90b73dd488c46",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:3f5d7b15f23cc074ff47e31a731c85b71cefec237c3085b149c0da64e411c790",
+      "validation_status": "passed",
       "tasks": 2,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4617,17 +4615,17 @@
       "catalog_dir": "i4h-workflow-dataset-mimic",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 35.18
+      "average_uplift_pct": 0.95
     },
     {
       "skill": "i4h-workflow-dataset-replay",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:bb1ca36274d90171e49695a74ff3163120054f3fe62cc2897af88e299c50455b",
-      "validation_status": null,
-      "tasks": 2,
-      "attempts_per_task": 3,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:07e3bb926c27114446fa9f054ced6b8a1dccb99bbad3da1f0810f79a3a0592cb",
+      "validation_status": "passed",
+      "tasks": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4638,17 +4636,17 @@
       "catalog_dir": "i4h-workflow-dataset-replay",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 34.13
+      "average_uplift_pct": 40.8
     },
     {
       "skill": "i4h-workflow-dataset-teleop",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:7e5d819eae66b55ccd3c97e712d134cb73d73d8e5a746f5c03faf7907c3d98c9",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:10f60df3ae2713942c5d6345966637ba343d870e658f45158b60c33788148ea5",
+      "validation_status": "passed",
       "tasks": 3,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4659,17 +4657,17 @@
       "catalog_dir": "i4h-workflow-dataset-teleop",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 26.28
+      "average_uplift_pct": 30.78
     },
     {
       "skill": "i4h-workflow-e2e",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:df688f31b369fdc7f19cf4212dec493696ea1df04dd7347724dcfc0dea93a4dc",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:b33849ea8e3506230efb5d2128baff70c783816d9522de78264e51690a8f03b0",
+      "validation_status": "passed",
       "tasks": 2,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4680,17 +4678,17 @@
       "catalog_dir": "i4h-workflow-e2e",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 14.67
+      "average_uplift_pct": 23.7
     },
     {
       "skill": "i4h-workflow-finetune",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:b170a81b7e415375da232ea323fc52b67bb8b05c5682e964f08a4882fc8d6964",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:a5ad7779cd4ce510b4cad647e312daff7f54efad887b42aace0f855932f67efa",
+      "validation_status": "passed",
       "tasks": 2,
-      "attempts_per_task": 3,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4701,15 +4699,15 @@
       "catalog_dir": "i4h-workflow-finetune",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 22.58
+      "average_uplift_pct": 45.45
     },
     {
       "skill": "i4h-workflow-scene-edit",
-      "evaluation_date": "2026-10-01",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:2eb07663502630273976ed2758a993f26bbb4e8c8f3da3251a802b98aa12329c",
-      "validation_status": null,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:42dadec6f28d96e5ff10bb50cf1db8963e1b7fb83dbf7a5f3f18cf73bed56191",
+      "validation_status": "passed",
       "tasks": 12,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
@@ -4722,17 +4720,17 @@
       "catalog_dir": "i4h-workflow-scene-edit",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 24.87
+      "average_uplift_pct": 38.75
     },
     {
       "skill": "i4h-workflow-setup",
-      "evaluation_date": "2026-09-15",
+      "evaluation_date": "2026-12-11",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:ade31484d3ac5633cdb8008746e2b20803e31832a7c5b577d8bff9bb02a55354",
-      "validation_status": null,
-      "tasks": 1,
-      "attempts_per_task": 3,
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:fdf53a4415377d00ec2c805d0d5b6d32a51e75f92c0354bf2f96d976efd48b0b",
+      "validation_status": "passed",
+      "tasks": 2,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4743,17 +4741,17 @@
       "catalog_dir": "i4h-workflow-setup",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 10.18
+      "average_uplift_pct": 45.97
     },
     {
       "skill": "i4h-workflow-train-rl",
-      "evaluation_date": "2026-09-21",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:eaab434eabd6b5ea5e26065aef290992f9fb29cbadea578299cbb70d56828b94",
-      "validation_status": null,
-      "tasks": 9,
-      "attempts_per_task": 3,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:03a1cd42e9d57522e4f6173f0eb8fc28b0ba1846a8d5ce59731747d4f6a10227",
+      "validation_status": "passed",
+      "tasks": 10,
+      "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
@@ -4764,16 +4762,16 @@
       "catalog_dir": "i4h-workflow-train-rl",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 11.77
+      "average_uplift_pct": 30.47
     },
     {
       "skill": "i4h-workflow-validate",
-      "evaluation_date": "2026-10-01",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.5.6",
-      "dataset_digest": "sha256:7edc28d803fd2c43a71c294c0692be370df7cb366c30d019a04cae5ee0ff15d2",
-      "validation_status": null,
-      "tasks": 20,
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:8f151f62365132a251d026594817ce0e24726116b754e7e6e8835e553deed041",
+      "validation_status": "passed",
+      "tasks": 21,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4785,7 +4783,7 @@
       "catalog_dir": "i4h-workflow-validate",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 23.57
+      "average_uplift_pct": 25.07
     },
     {
       "skill": "isaac-cable-insertion-policy-deployment",
@@ -7376,9 +7374,9 @@
     },
     {
       "skill": "nsight-port-cpu-to-gpu",
-      "evaluation_date": "2026-11-03",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.6",
+      "evaluator_version": "1.6.15",
       "dataset_digest": "sha256:97f95413fa7e0482cf071499e79e15bb4c6ff0faf6e060796259828e2200b27c",
       "validation_status": "passed",
       "tasks": 21,
@@ -7393,13 +7391,13 @@
       "catalog_dir": "nsight-port-cpu-to-gpu",
       "component": "Nsight",
       "has_results": true,
-      "average_uplift_pct": 12.68
+      "average_uplift_pct": 11.37
     },
     {
       "skill": "nv-generate-ct-rflow",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:ab9c12a49f24f9dc34912097ae4fdaf605e2d5cec524304628bb4f6631e36759",
       "validation_status": "passed",
       "tasks": 2,
@@ -7407,35 +7405,33 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-generate-ct-rflow",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 44.87
+      "average_uplift_pct": 37.37
     },
     {
       "skill": "nv-generate-mr",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:007333dbd58286ca619f7a25b5e556d18fa250add2d728c04f99375bd018a8dd",
-      "validation_status": "passed",
+      "validation_status": "failed",
       "tasks": 2,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-generate-mr",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 75.0
+      "average_uplift_pct": 29.03
     },
     {
       "skill": "nv-generate-mr-brain",
@@ -7459,30 +7455,29 @@
     },
     {
       "skill": "nv-generate-mr-brain-finetune",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:b454dd144a46b515c2d9de6de25fc7fb92c1ed1c66479f52678fa03cb000bc64",
-      "validation_status": "passed",
+      "validation_status": "failed",
       "tasks": 2,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
-      "verdict": "PASS",
+      "verdict": "FAIL",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-generate-mr-brain-finetune",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 29.17
+      "average_uplift_pct": -8.33
     },
     {
       "skill": "nv-generate-vae-finetune",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:1a2909b018143dc21ade7709cd49693ed1d59d232eea4816759d87b8fa6e5a21",
       "validation_status": "passed",
       "tasks": 2,
@@ -7490,14 +7485,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-generate-vae-finetune",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 48.9
+      "average_uplift_pct": 37.23
     },
     {
       "skill": "nv-monai-autoresearch",
@@ -7521,9 +7515,9 @@
     },
     {
       "skill": "nv-reason-ct",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:df577b70bec14f79cd9d434a2db86fd8aaab1d9fda79314f3d42d6e9494e6ab9",
       "validation_status": "passed",
       "tasks": 9,
@@ -7531,20 +7525,19 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-reason-ct",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 27.1
+      "average_uplift_pct": 17.9
     },
     {
       "skill": "nv-reason-cxr",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:08944917dc0d23754e03ca4acaff8bf472ec84c4ffda92342aa551027a6ea7d7",
       "validation_status": "passed",
       "tasks": 2,
@@ -7552,14 +7545,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-reason-cxr",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 39.6
+      "average_uplift_pct": 24.57
     },
     {
       "skill": "nv-reason-pathwsi",
@@ -7583,9 +7575,9 @@
     },
     {
       "skill": "nv-segment-ct",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:fe2616bf147710f421fe920ecf7ea8bda036fd8aed9b8670e63460ca5c063c7a",
       "validation_status": "passed",
       "tasks": 2,
@@ -7593,20 +7585,19 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-segment-ct",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 15.63
+      "average_uplift_pct": 16.67
     },
     {
       "skill": "nv-segment-ct-finetune",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-13",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:d41af257bcccc6bfdc4eeff8f516d55c89024acd4b8ebe5452e2c34717040a83",
       "validation_status": "passed",
       "tasks": 4,
@@ -7614,14 +7605,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nv-segment-ct-finetune",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 27.13
+      "average_uplift_pct": 5.53
     },
     {
       "skill": "nv-segment-ctmr",
@@ -17460,8 +17450,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 98.8,
-      "uplift_pct": 2.5
+      "score_pct": 97.5,
+      "uplift_pct": 10.0
     },
     {
       "catalog_dir": "compute-sanitizer-diagnose-cuda-bugs",
@@ -17469,8 +17459,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 3.7
+      "score_pct": 93.8,
+      "uplift_pct": 3.8
     },
     {
       "catalog_dir": "compute-sanitizer-diagnose-cuda-bugs",
@@ -17478,7 +17468,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 93.0,
+      "score_pct": 73.3,
       "uplift_pct": null
     },
     {
@@ -17487,7 +17477,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 94.9,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -17496,8 +17486,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 96.4,
-      "uplift_pct": 15.1
+      "score_pct": 75.2,
+      "uplift_pct": 20.7
     },
     {
       "catalog_dir": "compute-sanitizer-diagnose-cuda-bugs",
@@ -17505,8 +17495,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 94.4,
-      "uplift_pct": 15.4
+      "score_pct": 77.6,
+      "uplift_pct": 11.9
     },
     {
       "catalog_dir": "compute-sanitizer-diagnose-cuda-bugs",
@@ -17514,7 +17504,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 96.1,
+      "score_pct": 90.2,
       "uplift_pct": null
     },
     {
@@ -17523,7 +17513,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.8,
+      "score_pct": 77.5,
       "uplift_pct": null
     },
     {
@@ -19826,15 +19816,6 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "dicom-metadata-extract",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -19844,27 +19825,9 @@
       "component": "Medical AI Skills",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 70.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "dicom-metadata-extract",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 60.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "dicom-metadata-extract",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.5,
-      "uplift_pct": null
+      "score_pct": 80.0,
+      "uplift_pct": 10.0
     },
     {
       "catalog_dir": "dicom-metadata-extract",
@@ -19872,17 +19835,8 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.5,
+      "score_pct": 87.5,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dicom-metadata-extract",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 55.0,
-      "uplift_pct": 33.3
     },
     {
       "catalog_dir": "dicom-metadata-extract",
@@ -19891,16 +19845,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 60.0,
-      "uplift_pct": 21.7
-    },
-    {
-      "catalog_dir": "dicom-metadata-extract",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.1,
-      "uplift_pct": null
+      "uplift_pct": 41.7
     },
     {
       "catalog_dir": "dicom-metadata-extract",
@@ -19908,7 +19853,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.3,
+      "score_pct": 95.8,
       "uplift_pct": null
     },
     {
@@ -19916,25 +19861,7 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "dicom-series-preflight",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "dicom-series-preflight",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
       "score_pct": 100.0,
       "uplift_pct": 33.3
     },
@@ -19945,16 +19872,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 26.7
-    },
-    {
-      "catalog_dir": "dicom-series-preflight",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.7,
-      "uplift_pct": null
+      "uplift_pct": 33.3
     },
     {
       "catalog_dir": "dicom-series-preflight",
@@ -19962,7 +19880,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 86.7,
+      "score_pct": 80.0,
       "uplift_pct": null
     },
     {
@@ -19970,27 +19888,9 @@
       "component": "Medical AI Skills",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.9,
-      "uplift_pct": 20.8
-    },
-    {
-      "catalog_dir": "dicom-series-preflight",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 88.9,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "dicom-series-preflight",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 80.6,
-      "uplift_pct": null
+      "score_pct": 72.2,
+      "uplift_pct": 27.8
     },
     {
       "catalog_dir": "dicom-series-preflight",
@@ -19998,7 +19898,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.7,
+      "score_pct": 80.0,
       "uplift_pct": null
     },
     {
@@ -27888,29 +27788,11 @@
     {
       "catalog_dir": "holoscan-app-debug-build-run",
       "component": "HoloHub",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "holoscan-app-debug-build-run",
-      "component": "HoloHub",
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "holoscan-app-debug-build-run",
-      "component": "HoloHub",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 76.0,
-      "uplift_pct": 16.0
+      "score_pct": 93.3,
+      "uplift_pct": 26.6
     },
     {
       "catalog_dir": "holoscan-app-debug-build-run",
@@ -27918,16 +27800,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-app-debug-build-run",
-      "component": "HoloHub",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 56.7,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -27936,17 +27809,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 78.0,
-      "uplift_pct": 21.0
-    },
-    {
-      "catalog_dir": "holoscan-app-debug-build-run",
-      "component": "HoloHub",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 61.8,
-      "uplift_pct": 3.8
+      "score_pct": 74.3,
+      "uplift_pct": 32.2
     },
     {
       "catalog_dir": "holoscan-app-debug-build-run",
@@ -27954,16 +27818,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 94.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-app-debug-build-run",
-      "component": "HoloHub",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 89.6,
+      "score_pct": 93.8,
       "uplift_pct": null
     },
     {
@@ -28423,15 +28278,6 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "holoscan-module-lifecycle",
-      "component": "HoloHub",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
@@ -28440,17 +28286,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 32.5
-    },
-    {
-      "catalog_dir": "holoscan-module-lifecycle",
-      "component": "HoloHub",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": 25.0
+      "score_pct": 96.0,
+      "uplift_pct": 48.0
     },
     {
       "catalog_dir": "holoscan-module-lifecycle",
@@ -28458,16 +28295,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-module-lifecycle",
-      "component": "HoloHub",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 78.6,
+      "score_pct": 98.3,
       "uplift_pct": null
     },
     {
@@ -28476,17 +28304,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 82.0,
-      "uplift_pct": 33.1
-    },
-    {
-      "catalog_dir": "holoscan-module-lifecycle",
-      "component": "HoloHub",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.9,
-      "uplift_pct": 17.1
+      "score_pct": 73.5,
+      "uplift_pct": 54.6
     },
     {
       "catalog_dir": "holoscan-module-lifecycle",
@@ -28494,16 +28313,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 93.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "holoscan-module-lifecycle",
-      "component": "HoloHub",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 86.5,
+      "score_pct": 94.2,
       "uplift_pct": null
     },
     {
@@ -29241,8 +29051,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 66.7,
-      "uplift_pct": -33.3
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "i4h-lerobot-viz",
@@ -29251,7 +29061,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 65.0
+      "uplift_pct": 60.0
     },
     {
       "catalog_dir": "i4h-lerobot-viz",
@@ -29260,7 +29070,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 55.0
+      "uplift_pct": 30.0
     },
     {
       "catalog_dir": "i4h-lerobot-viz",
@@ -29268,196 +29078,196 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-lerobot-viz",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
       "score_pct": 95.0,
       "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-lerobot-viz",
       "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-lerobot-viz",
-      "component": "Isaac for Healthcare Workflows",
       "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 16.3,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "i4h-lerobot-viz",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 23.3,
-      "uplift_pct": 20.8
-    },
-    {
-      "catalog_dir": "i4h-lerobot-viz",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-lerobot-viz",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 87.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": -12.5
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": -12.5
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 25.0,
-      "uplift_pct": 18.3
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 50.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 30.6,
-      "uplift_pct": 19.8
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 41.7,
-      "uplift_pct": 15.4
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 99.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-create",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 20.8
+      "uplift_pct": 85.7
     },
     {
-      "catalog_dir": "i4h-workflow-create",
+      "catalog_dir": "i4h-lerobot-viz",
       "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
+      "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "score_pct": 92.9,
+      "uplift_pct": 42.9
     },
     {
-      "catalog_dir": "i4h-workflow-create",
+      "catalog_dir": "i4h-lerobot-viz",
       "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 80.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-create",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 72.0,
-      "uplift_pct": 37.4
-    },
-    {
-      "catalog_dir": "i4h-workflow-create",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
+      "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
       "score_pct": 98.2,
       "uplift_pct": null
     },
     {
+      "catalog_dir": "i4h-lerobot-viz",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 30.0
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 75.0,
+      "uplift_pct": 21.4
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 71.4,
+      "uplift_pct": 7.7
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-create",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-create",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-create",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 32.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-create",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 36.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-create",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "i4h-workflow-create",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.0,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -29466,8 +29276,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 37.0,
-      "uplift_pct": 23.2
+      "score_pct": 98.6,
+      "uplift_pct": 65.2
     },
     {
       "catalog_dir": "i4h-workflow-create",
@@ -29475,8 +29285,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 34.0,
-      "uplift_pct": 9.2
+      "score_pct": 97.1,
+      "uplift_pct": 43.1
     },
     {
       "catalog_dir": "i4h-workflow-create",
@@ -29484,7 +29294,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 89.0,
+      "score_pct": 97.9,
       "uplift_pct": null
     },
     {
@@ -29493,7 +29303,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 97.3,
+      "score_pct": 96.3,
       "uplift_pct": null
     },
     {
@@ -29511,8 +29321,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 0.0,
-      "uplift_pct": -66.7
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "i4h-workflow-dataset-annotate",
@@ -29521,196 +29331,196 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 90.0
+      "uplift_pct": 40.0
     },
     {
       "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 100.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 50.0,
+      "uplift_pct": 17.8
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 85.7
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-annotate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 50.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 85.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 99.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 83.9
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 58.9,
+      "uplift_pct": -1.8
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-convert",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-mimic",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-mimic",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-mimic",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-mimic",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 80.0,
-      "uplift_pct": 63.3
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-annotate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-annotate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-annotate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 52.5,
-      "uplift_pct": 46.2
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-annotate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 26.3,
       "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-annotate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-annotate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": -12.5
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 7.1
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 37.9
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 62.9
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 34.2,
-      "uplift_pct": 22.1
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 45.0,
-      "uplift_pct": 37.1
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-convert",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 88.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-mimic",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-mimic",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 50.0,
-      "uplift_pct": -33.3
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-mimic",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 92.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-mimic",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 76.7
     },
     {
       "catalog_dir": "i4h-workflow-dataset-mimic",
@@ -29727,7 +29537,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 89.0,
+      "score_pct": 77.5,
       "uplift_pct": null
     },
     {
@@ -29736,8 +29546,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 57.5,
-      "uplift_pct": 46.5
+      "score_pct": 71.4,
+      "uplift_pct": -25.0
     },
     {
       "catalog_dir": "i4h-workflow-dataset-mimic",
@@ -29745,8 +29555,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 35.0,
-      "uplift_pct": 29.2
+      "score_pct": 67.9,
+      "uplift_pct": 10.7
     },
     {
       "catalog_dir": "i4h-workflow-dataset-mimic",
@@ -29754,7 +29564,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 85.5,
+      "score_pct": 98.0,
       "uplift_pct": null
     },
     {
@@ -29763,7 +29573,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 87.7,
+      "score_pct": 95.8,
       "uplift_pct": null
     },
     {
@@ -29781,8 +29591,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": -25.0
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "i4h-workflow-dataset-replay",
@@ -29791,150 +29601,150 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 75.0
+      "uplift_pct": 60.0
     },
     {
       "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 76.7
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 50.0,
-      "uplift_pct": 46.9
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 37.5,
-      "uplift_pct": 31.2
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-replay",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 77.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 66.7,
-      "uplift_pct": -22.2
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 11.9
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 66.7,
-      "uplift_pct": 62.3
-    },
-    {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 93.3,
-      "uplift_pct": 61.9
+      "uplift_pct": 80.0
     },
     {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "catalog_dir": "i4h-workflow-dataset-replay",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 91.7,
+      "score_pct": 98.3,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "catalog_dir": "i4h-workflow-dataset-replay",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.0,
+      "score_pct": 93.3,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "catalog_dir": "i4h-workflow-dataset-replay",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 21.7,
-      "uplift_pct": 18.4
+      "score_pct": 100.0,
+      "uplift_pct": 76.2
     },
     {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "catalog_dir": "i4h-workflow-dataset-replay",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 36.3,
-      "uplift_pct": 25.4
+      "score_pct": 42.9,
+      "uplift_pct": 28.6
     },
     {
-      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "catalog_dir": "i4h-workflow-dataset-replay",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-replay",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.3,
+      "uplift_pct": 33.3
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": 46.7
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
       "score_pct": 83.3,
+      "uplift_pct": 66.6
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 78.6,
+      "uplift_pct": 38.1
+    },
+    {
+      "catalog_dir": "i4h-workflow-dataset-teleop",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.5,
       "uplift_pct": null
     },
     {
@@ -29943,101 +29753,11 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 71.2,
+      "score_pct": 95.6,
       "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 33.3,
-      "uplift_pct": -50.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 0.0,
-      "uplift_pct": -75.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 93.3
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 75.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 20.2,
-      "uplift_pct": 13.9
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 52.9,
-      "uplift_pct": 30.8
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-e2e",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 58.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-finetune",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Security",
       "num": null,
@@ -30046,13 +29766,103 @@
       "uplift_pct": 0.0
     },
     {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 50.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 39.3
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 42.9
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-e2e",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-finetune",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 25.0
+    },
+    {
       "catalog_dir": "i4h-workflow-finetune",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 25.0,
-      "uplift_pct": -75.0
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "i4h-workflow-finetune",
@@ -30060,8 +29870,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 70.0,
-      "uplift_pct": 60.0
+      "score_pct": 100.0,
+      "uplift_pct": 40.0
     },
     {
       "catalog_dir": "i4h-workflow-finetune",
@@ -30070,7 +29880,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 96.7
+      "uplift_pct": 50.0
     },
     {
       "catalog_dir": "i4h-workflow-finetune",
@@ -30078,26 +29888,26 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
+      "score_pct": 99.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-finetune",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
       "score_pct": 95.0,
       "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-workflow-finetune",
       "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-finetune",
-      "component": "Isaac for Healthcare Workflows",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 35.0,
-      "uplift_pct": 30.0
+      "score_pct": 100.0,
+      "uplift_pct": 83.9
     },
     {
       "catalog_dir": "i4h-workflow-finetune",
@@ -30105,8 +29915,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 28.8,
-      "uplift_pct": 23.8
+      "score_pct": 96.4,
+      "uplift_pct": 73.8
     },
     {
       "catalog_dir": "i4h-workflow-finetune",
@@ -30114,7 +29924,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 76.1,
+      "score_pct": 84.5,
       "uplift_pct": null
     },
     {
@@ -30123,7 +29933,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 69.5,
+      "score_pct": 96.0,
       "uplift_pct": null
     },
     {
@@ -30131,9 +29941,27 @@
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Security",
       "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-scene-edit",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
       "agent": "codex",
-      "score_pct": 45.8,
-      "uplift_pct": 12.5
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-scene-edit",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.7,
+      "uplift_pct": 58.4
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30141,8 +29969,17 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.7,
-      "uplift_pct": 38.4
+      "score_pct": 86.7,
+      "uplift_pct": 63.4
+    },
+    {
+      "catalog_dir": "i4h-workflow-scene-edit",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.9,
+      "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30150,7 +29987,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.3,
+      "score_pct": 90.8,
       "uplift_pct": null
     },
     {
@@ -30158,9 +29995,27 @@
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Effectiveness",
       "num": null,
+      "agent": "claude-code",
+      "score_pct": 76.2,
+      "uplift_pct": 53.9
+    },
+    {
+      "catalog_dir": "i4h-workflow-scene-edit",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
       "agent": "codex",
-      "score_pct": 39.1,
-      "uplift_pct": 23.7
+      "score_pct": 70.8,
+      "uplift_pct": 56.8
+    },
+    {
+      "catalog_dir": "i4h-workflow-scene-edit",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 95.4,
+      "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30168,7 +30023,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.6,
+      "score_pct": 94.7,
       "uplift_pct": null
     },
     {
@@ -30186,7 +30041,7 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 0.0,
+      "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
@@ -30196,7 +30051,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 20.0
+      "uplift_pct": 40.0
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30205,7 +30060,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "uplift_pct": 100.0
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30213,26 +30068,26 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-setup",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
       "score_pct": 95.0,
       "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-workflow-setup",
       "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-setup",
-      "component": "Isaac for Healthcare Workflows",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 71.1,
-      "uplift_pct": 31.8
+      "score_pct": 71.4,
+      "uplift_pct": 50.0
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30240,8 +30095,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 9.3
+      "score_pct": 92.9,
+      "uplift_pct": 85.8
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30249,7 +30104,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 77.9,
+      "score_pct": 97.8,
       "uplift_pct": null
     },
     {
@@ -30258,97 +30113,142 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 58.7,
+      "score_pct": 96.1,
       "uplift_pct": null
     },
     {
       "catalog_dir": "i4h-workflow-train-rl",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 37.5,
-      "uplift_pct": -41.7
-    },
-    {
-      "catalog_dir": "i4h-workflow-train-rl",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.7,
-      "uplift_pct": 54.2
-    },
-    {
-      "catalog_dir": "i4h-workflow-train-rl",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 77.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-train-rl",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 33.4,
-      "uplift_pct": 22.8
-    },
-    {
-      "catalog_dir": "i4h-workflow-train-rl",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 71.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "i4h-workflow-validate",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Security",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 80.0,
-      "uplift_pct": -10.0
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "i4h-workflow-validate",
+      "catalog_dir": "i4h-workflow-train-rl",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 22.5,
-      "uplift_pct": -2.5
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "i4h-workflow-validate",
+      "catalog_dir": "i4h-workflow-train-rl",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 88.0,
-      "uplift_pct": 84.0
-    },
-    {
-      "catalog_dir": "i4h-workflow-validate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.0,
+      "score_pct": 98.0,
       "uplift_pct": 28.0
     },
     {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": 64.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 99.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 89.3,
+      "uplift_pct": 37.6
+    },
+    {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 77.9,
+      "uplift_pct": 53.2
+    },
+    {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-train-rl",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-validate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 4.8
+    },
+    {
+      "catalog_dir": "i4h-workflow-validate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-validate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 42.9
+    },
+    {
+      "catalog_dir": "i4h-workflow-validate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 99.1,
+      "uplift_pct": 19.1
+    },
+    {
       "catalog_dir": "i4h-workflow-validate",
       "component": "Isaac for Healthcare Workflows",
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 94.8,
+      "score_pct": 95.6,
       "uplift_pct": null
     },
     {
@@ -30357,7 +30257,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
+      "score_pct": 94.5,
       "uplift_pct": null
     },
     {
@@ -30366,8 +30266,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 26.2,
-      "uplift_pct": 23.5
+      "score_pct": 87.0,
+      "uplift_pct": 56.3
     },
     {
       "catalog_dir": "i4h-workflow-validate",
@@ -30375,8 +30275,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 42.8,
-      "uplift_pct": 18.4
+      "score_pct": 83.9,
+      "uplift_pct": 27.3
     },
     {
       "catalog_dir": "i4h-workflow-validate",
@@ -30384,7 +30284,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 75.9,
+      "score_pct": 96.8,
       "uplift_pct": null
     },
     {
@@ -30393,7 +30293,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 55.1,
+      "score_pct": 95.2,
       "uplift_pct": null
     },
     {
@@ -40770,8 +40670,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 60.0,
-      "uplift_pct": 6.7
+      "score_pct": 62.9,
+      "uplift_pct": 9.6
     },
     {
       "catalog_dir": "nsight-port-cpu-to-gpu",
@@ -40779,8 +40679,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 74.3,
-      "uplift_pct": 27.6
+      "score_pct": 73.3,
+      "uplift_pct": 23.8
     },
     {
       "catalog_dir": "nsight-port-cpu-to-gpu",
@@ -40788,7 +40688,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 9.9,
+      "score_pct": 22.0,
       "uplift_pct": null
     },
     {
@@ -40797,7 +40697,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.8,
+      "score_pct": 77.2,
       "uplift_pct": null
     },
     {
@@ -40806,8 +40706,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 32.3,
-      "uplift_pct": 9.4
+      "score_pct": 35.1,
+      "uplift_pct": 12.7
     },
     {
       "catalog_dir": "nsight-port-cpu-to-gpu",
@@ -40815,8 +40715,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 55.1,
-      "uplift_pct": 32.4
+      "score_pct": 51.4,
+      "uplift_pct": 22.1
     },
     {
       "catalog_dir": "nsight-port-cpu-to-gpu",
@@ -40824,7 +40724,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 80.4,
+      "score_pct": 77.8,
       "uplift_pct": null
     },
     {
@@ -40833,17 +40733,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 84.4,
+      "score_pct": 86.6,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-generate-ct-rflow",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-generate-ct-rflow",
@@ -40852,34 +40743,16 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 100.0
+      "uplift_pct": 75.0
     },
     {
       "catalog_dir": "nv-generate-ct-rflow",
       "component": "Medical AI Skills",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "nv-generate-ct-rflow",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "nv-generate-ct-rflow",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": null
+      "uplift_pct": 10.0
     },
     {
       "catalog_dir": "nv-generate-ct-rflow",
@@ -40887,17 +40760,8 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
+      "score_pct": 90.0,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-generate-ct-rflow",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 68.8,
-      "uplift_pct": 52.1
     },
     {
       "catalog_dir": "nv-generate-ct-rflow",
@@ -40913,17 +40777,8 @@
       "component": "Medical AI Skills",
       "dimension": "Efficiency",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 73.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-generate-ct-rflow",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
       "agent": "codex",
-      "score_pct": 69.9,
+      "score_pct": 73.8,
       "uplift_pct": null
     },
     {
@@ -40933,7 +40788,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 75.0
+      "uplift_pct": 50.0
     },
     {
       "catalog_dir": "nv-generate-mr",
@@ -40942,7 +40797,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 100.0
+      "uplift_pct": 10.0
     },
     {
       "catalog_dir": "nv-generate-mr",
@@ -40959,8 +40814,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 66.7,
-      "uplift_pct": 50.0
+      "score_pct": 43.8,
+      "uplift_pct": 27.1
     },
     {
       "catalog_dir": "nv-generate-mr",
@@ -40968,7 +40823,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 94.8,
+      "score_pct": 95.3,
       "uplift_pct": null
     },
     {
@@ -41021,15 +40876,6 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -41039,27 +40885,9 @@
       "component": "Medical AI Skills",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
     },
     {
       "catalog_dir": "nv-generate-mr-brain-finetune",
@@ -41075,27 +40903,9 @@
       "component": "Medical AI Skills",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": 85.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 5.0
-    },
-    {
-      "catalog_dir": "nv-generate-mr-brain-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.7,
-      "uplift_pct": null
+      "score_pct": 40.0,
+      "uplift_pct": -25.0
     },
     {
       "catalog_dir": "nv-generate-mr-brain-finetune",
@@ -41103,7 +40913,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.7,
+      "score_pct": 95.6,
       "uplift_pct": null
     },
     {
@@ -41112,7 +40922,7 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.0,
+      "score_pct": 100.0,
       "uplift_pct": 50.0
     },
     {
@@ -41122,7 +40932,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 30.0
+      "uplift_pct": 20.0
     },
     {
       "catalog_dir": "nv-generate-vae-finetune",
@@ -41130,7 +40940,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 85.0,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -41139,8 +40949,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 66.7
+      "score_pct": 68.8,
+      "uplift_pct": 41.7
     },
     {
       "catalog_dir": "nv-generate-vae-finetune",
@@ -41148,7 +40958,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.5,
+      "score_pct": 85.4,
       "uplift_pct": null
     },
     {
@@ -41201,27 +41011,9 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 5.6
-    },
-    {
-      "catalog_dir": "nv-reason-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-reason-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 46.7
     },
     {
       "catalog_dir": "nv-reason-ct",
@@ -41230,16 +41022,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 95.6,
-      "uplift_pct": 37.8
-    },
-    {
-      "catalog_dir": "nv-reason-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.0,
-      "uplift_pct": null
+      "uplift_pct": 26.7
     },
     {
       "catalog_dir": "nv-reason-ct",
@@ -41247,7 +41030,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.8,
+      "score_pct": 91.7,
       "uplift_pct": null
     },
     {
@@ -41255,27 +41038,9 @@
       "component": "Medical AI Skills",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.7,
-      "uplift_pct": 30.5
-    },
-    {
-      "catalog_dir": "nv-reason-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 89.8,
-      "uplift_pct": 42.0
-    },
-    {
-      "catalog_dir": "nv-reason-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.0,
-      "uplift_pct": null
+      "score_pct": 75.9,
+      "uplift_pct": 27.0
     },
     {
       "catalog_dir": "nv-reason-ct",
@@ -41283,17 +41048,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 88.8,
+      "score_pct": 89.5,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-reason-cxr",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-reason-cxr",
@@ -41309,27 +41065,9 @@
       "component": "Medical AI Skills",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "nv-reason-cxr",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "nv-reason-cxr",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 47.5,
-      "uplift_pct": null
+      "uplift_pct": 30.0
     },
     {
       "catalog_dir": "nv-reason-cxr",
@@ -41337,7 +41075,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
+      "score_pct": 87.5,
       "uplift_pct": null
     },
     {
@@ -41345,27 +41083,9 @@
       "component": "Medical AI Skills",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 68.8
-    },
-    {
-      "catalog_dir": "nv-reason-cxr",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 68.8
-    },
-    {
-      "catalog_dir": "nv-reason-cxr",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.6,
-      "uplift_pct": null
+      "score_pct": 75.0,
+      "uplift_pct": 43.7
     },
     {
       "catalog_dir": "nv-reason-cxr",
@@ -41373,7 +41093,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.1,
+      "score_pct": 95.2,
       "uplift_pct": null
     },
     {
@@ -41426,63 +41146,27 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 100.0,
+      "uplift_pct": 50.0
+    },
+    {
+      "catalog_dir": "nv-segment-ct",
+      "component": "Medical AI Skills",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
       "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-segment-ct",
       "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "nv-segment-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "nv-segment-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "nv-segment-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-segment-ct",
-      "component": "Medical AI Skills",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
+      "score_pct": 85.0,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-segment-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 68.8,
-      "uplift_pct": 18.8
     },
     {
       "catalog_dir": "nv-segment-ct",
@@ -41498,15 +41182,6 @@
       "component": "Medical AI Skills",
       "dimension": "Efficiency",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 60.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nv-segment-ct",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
       "agent": "codex",
       "score_pct": 96.0,
       "uplift_pct": null
@@ -41516,15 +41191,6 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "nv-segment-ct-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -41534,27 +41200,9 @@
       "component": "Medical AI Skills",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 95.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "nv-segment-ct-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 15.0
-    },
-    {
-      "catalog_dir": "nv-segment-ct-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-segment-ct-finetune",
@@ -41570,27 +41218,9 @@
       "component": "Medical AI Skills",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.9,
-      "uplift_pct": 61.6
-    },
-    {
-      "catalog_dir": "nv-segment-ct-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
       "score_pct": 82.9,
-      "uplift_pct": 31.2
-    },
-    {
-      "catalog_dir": "nv-segment-ct-finetune",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.1,
-      "uplift_pct": null
+      "uplift_pct": 16.6
     },
     {
       "catalog_dir": "nv-segment-ct-finetune",
@@ -41598,7 +41228,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 89.2,
+      "score_pct": 95.6,
       "uplift_pct": null
     },
     {
