@@ -508,9 +508,9 @@
     {
       "name": "compute-sanitizer-diagnose-cuda-bugs",
       "path": "skills/compute-sanitizer-diagnose-cuda-bugs",
-      "content_digest": "sha256:f60e527e8be3030f85cde7bdf40e8ebad093cc7462542e307839867f2f3e912a",
-      "last_commit": "8a7430653e0d7c26e17642b03cc9297213fc16ac",
-      "last_modified": "2026-10-19"
+      "content_digest": "sha256:661a352ff433b2e5a018fe2578b1f2c416da71c3238b18043ab3d4be36d59f8e",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "convert-hf-to-te",
@@ -718,16 +718,16 @@
     {
       "name": "dicom-metadata-extract",
       "path": "skills/dicom-metadata-extract",
-      "content_digest": "sha256:8e1dd16c08be81979b12dad90bfb515d2b0e593123b7ff3e5d4f1215dc56d361",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:e45c98f3771b7891dbd141595c6e7671fc5861313b2b5fd5becace79df1469d2",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "dicom-series-preflight",
       "path": "skills/dicom-series-preflight",
-      "content_digest": "sha256:be665b60c6def220bf4b07edd556a1235c3d12eba5b2fc58eb41bede65f12bc7",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:45c4a0b115492ec69d37b9e8df81dcbafac26143884e7c6d6a5137621b19d09a",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "dicom-series-to-volume",
@@ -1397,9 +1397,9 @@
     {
       "name": "holoscan-app-debug-build-run",
       "path": "skills/holoscan-app-debug-build-run",
-      "content_digest": "sha256:03c6040ba40c069d0bc71d25b2f6d1c4a6207768c1db481110d1efa3e8928b7f",
-      "last_commit": "781a6c23d2f271b55ebd1fce9db456c1c484cab1",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:b321c47471169df7b3cebaa9bbf38754eb63ba4501ad2362ffc1be6300b61b49",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "holoscan-install-conda",
@@ -1439,9 +1439,9 @@
     {
       "name": "holoscan-module-lifecycle",
       "path": "skills/holoscan-module-lifecycle",
-      "content_digest": "sha256:9d4ecea9eadb2d2e99e2ec98a38cf12d1cf46362b6ef0616d7a54d65a3b27d0d",
-      "last_commit": "781a6c23d2f271b55ebd1fce9db456c1c484cab1",
-      "last_modified": "2026-10-20"
+      "content_digest": "sha256:c6768e271d3757862ce92246d2c93a0970bd428fb94f38201023025df31df118",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "holoscan-setup",
@@ -1502,100 +1502,100 @@
     {
       "name": "i4h-lerobot-viz",
       "path": "skills/i4h-lerobot-viz",
-      "content_digest": "sha256:5403d1a0f6dbc354676700506df1ff2a7a623b31e9feb81ce980c1b521b1cd49",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:6da0380620887bb58655d562970d9938cd02fd42a06f4f255f8f339a366ff254",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow",
       "path": "skills/i4h-workflow",
-      "content_digest": "sha256:4100ab9100d9417caf93c61b3bb70aef33b2b5099757ef1c147a9edfb42842c0",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:aff03a3859ee3f8c46008814678d8b7e11ca2a57fd0647252f0d62303017757e",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-create",
       "path": "skills/i4h-workflow-create",
-      "content_digest": "sha256:1172e04c046f7d1f6bfe31830f0d24fd9d6c55de75583fe2012accf3709b1310",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:7e8ba96658ad9d1512003c0a11988ee3af42c8ab1787843469fbf55e3c544daf",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-dataset-annotate",
       "path": "skills/i4h-workflow-dataset-annotate",
-      "content_digest": "sha256:67f638ddf672f4670eef3c4f9a24346f7bcd1ed21eb95044babcd3426096c2ce",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:b3ba22125d0fc229d414c27af1f3c2700cf70cb9714b1885f477ce660867032f",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-dataset-convert",
       "path": "skills/i4h-workflow-dataset-convert",
-      "content_digest": "sha256:717dfe50901515651a1fc94fd08c938ce029d9196ad5a254f3c840068a75f32b",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:34689c8f614f0571babd21785461eaa7e81dfa3a126edf10345ebdeca3ba828e",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-dataset-mimic",
       "path": "skills/i4h-workflow-dataset-mimic",
-      "content_digest": "sha256:5252646bac6770069736cbe80a432e01832e40ca35e8d8599855af0558167a9e",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:afd08bef2adca9015e2d8c862a799e3ffd457b2ff8687828ab17722c08b69f8e",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-dataset-replay",
       "path": "skills/i4h-workflow-dataset-replay",
-      "content_digest": "sha256:66c1469160ceb282d5038fdc01ae0e0e29996a0a62573f693c87fb0aa0bbfeee",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:cbb65f315a73c39f319a3bc4ddb69515d81e9328116c2f02cdd30ac848010cb4",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-dataset-teleop",
       "path": "skills/i4h-workflow-dataset-teleop",
-      "content_digest": "sha256:a32ba3481b83093a4d015f5bf6db73b9c4617dea8620c7165eb5ea5c997d4b41",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:204a7c9b2fa17c43987e0bd6fa16cccbc7de65413b218ad904d4cd8df2e1764f",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-e2e",
       "path": "skills/i4h-workflow-e2e",
-      "content_digest": "sha256:0e28b303c4e50b553e573e1ab128be1ea7aa4d71419e2564f3469a9f22ba6e25",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:0da18db2a944b85674b5a745133ba5d5b7f47ec042b57ba9d5f766c86ccc412a",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-finetune",
       "path": "skills/i4h-workflow-finetune",
-      "content_digest": "sha256:673c1053ceff69767ec39e36f904ba3a99af9508a6717b54173b9d72fa016dc6",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:7ae542f38ce86a84f82f6d32bcdc5de56a04de1d6d09a0bd38c77d167ec4e467",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-scene-edit",
       "path": "skills/i4h-workflow-scene-edit",
-      "content_digest": "sha256:b2e347ac121c5d7be01b6ef7c5ad8b0513070b1dbe91a2797cb2e9146452321c",
-      "last_commit": "4aa3fd218f072597f804184967a7f1e4ed950042",
-      "last_modified": "2026-10-01"
+      "content_digest": "sha256:0a69345f06fc37fcaa47aa4673a76e4c3280b83a300360d58519c6989aaee8af",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-setup",
       "path": "skills/i4h-workflow-setup",
-      "content_digest": "sha256:f9dd21dd6a24364ea3c13e84d67075f76848faa11c9d17c64fe538f262be41b3",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:07084bc1577cf5ff5fe050b4d077ca7ab53884b79fbcf442b29ca074a32a3ef4",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-train-rl",
       "path": "skills/i4h-workflow-train-rl",
-      "content_digest": "sha256:84d22047348647013a8a21eae979934bd28a3f6b1ade87ce47bb2b56bc9b1802",
-      "last_commit": "79f18736a4a6b80f347f0b8461d48e40338c0f4c",
-      "last_modified": "2026-09-30"
+      "content_digest": "sha256:857ee0b5639ca1d766fac71a23e139d46db7b0d8ec3f3bb4eaf3778f32f4ffd0",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "i4h-workflow-validate",
       "path": "skills/i4h-workflow-validate",
-      "content_digest": "sha256:6f5d7cfdc21939358ab17ca4ee6a35b1a3cc26e4f808a1af9ac62d3fd4a71ada",
-      "last_commit": "4aa3fd218f072597f804184967a7f1e4ed950042",
-      "last_modified": "2026-10-01"
+      "content_digest": "sha256:a7f7f66d9024311db8d5fe80b64b5c06fb58d5b98b569044396bf256ffeae342",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "isaac-cable-insertion-policy-deployment",
@@ -2468,23 +2468,23 @@
     {
       "name": "nsight-port-cpu-to-gpu",
       "path": "skills/nsight-port-cpu-to-gpu",
-      "content_digest": "sha256:b24c80cdb437080ac1b356866a774d80773eaedb4ac9da2ede611ca621be31b0",
-      "last_commit": "41b57aa9652c613e09c2ab8cd20d6b017cc3007e",
-      "last_modified": "2026-11-16"
+      "content_digest": "sha256:b06fb6d568587d5504c991e9e6e9e5e4e49f99b75741f559809f536022a9de28",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-generate-ct-rflow",
       "path": "skills/nv-generate-ct-rflow",
-      "content_digest": "sha256:1ff955f12a72a23b3e8fbc815de2928a03a583941e25185fdc6c7c944c6eb2bb",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:aa1adb2c2fa5883e429e545f821e03e82b56288ac7ab87e4f04117ace92cffe7",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-generate-mr",
       "path": "skills/nv-generate-mr",
-      "content_digest": "sha256:945430d88a4685f58bf332f64e5c45abf792828b40f0a572c7af18af6a7b5f1b",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:02424b0a78eb9b39e2bd8d6ff1849f9c44c5a1113ca35489c068a4faf5fe3063",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-generate-mr-brain",
@@ -2496,16 +2496,16 @@
     {
       "name": "nv-generate-mr-brain-finetune",
       "path": "skills/nv-generate-mr-brain-finetune",
-      "content_digest": "sha256:f77d2c58d5e95f36facd55df1a76fa41227ec5be1b8b74d3930ecb7dabafe964",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:873ddc662d024c130cb310709e32c567278f5918b9eb232e35a637d6da335b8d",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-generate-vae-finetune",
       "path": "skills/nv-generate-vae-finetune",
-      "content_digest": "sha256:77edfbd79ed6e357a4236fcff3976cdebe492bbe57227389d224078e46f8ffd3",
-      "last_commit": "4fb25bc7003f5e5fb4f539ddbd68ff54828409e8",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:c82d33130f6e4504bb369ef7a476f4f6ef0ae607a617b240a3a63fc5e0161a8b",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-monai-autoresearch",
@@ -2517,16 +2517,16 @@
     {
       "name": "nv-reason-ct",
       "path": "skills/nv-reason-ct",
-      "content_digest": "sha256:ef5f11474304785cac2e097fb31bc8596cb2a57c1e25761eff93f47851c21a13",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:2d04188f7058ead94ccad3ba68de6f51e39a501c8657b170916cc2adea77d31a",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-reason-cxr",
       "path": "skills/nv-reason-cxr",
-      "content_digest": "sha256:e4ae5054318326b87fbf4ae368043d775b9ff14c44651ad295fea3845a9fd427",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:57346ebe3462f18021c41cf48e8270e650d9ea7ad45efca9e4b59bdfb4a32a53",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-reason-pathwsi",
@@ -2538,16 +2538,16 @@
     {
       "name": "nv-segment-ct",
       "path": "skills/nv-segment-ct",
-      "content_digest": "sha256:0c7f2993c9225021963afa0733be975f939f73af1ddc8a7be4c775bd049158ff",
-      "last_commit": "815794985317c45b2cd8cf70e63d50241423e248",
-      "last_modified": "2026-11-26"
+      "content_digest": "sha256:c8bc254e534a866568f4e9e2067cff5f2723eaa6cb8703c0531d400e241282de",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-segment-ct-finetune",
       "path": "skills/nv-segment-ct-finetune",
-      "content_digest": "sha256:b1db159c64037fa171e3ff4f5b9f927aa9b82a78c86df84946f8a428a974d6a2",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:e21d05b7f3a0b5c48b86f8bff0bd8633409c89a973e622e2ccd7640e5685b877",
+      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
     },
     {
       "name": "nv-segment-ctmr",
