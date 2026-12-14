@@ -5,7 +5,7 @@ description: >-
   Use when an object detection workflow needs to identify weak images by comparing model predictions
   against ground truth using per-class recall, precision, and AP50 thresholds.
   Use when the user asks to "analyze OD gaps", "find weak OD images", or "run mAP gap analysis".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -60,9 +60,9 @@ Do not hand-write the spec. Copy the template and fill in the `null`s — every
 tuning value it already carries is the one this stage wants — then validate:
 
 ```bash
-cp skills/data/tao-analyze-gaps-od-map/assets/default_object_detection.yaml "$SPEC"
+cp skills/tao-analyze-gaps-od-map/assets/default_object_detection.yaml "$SPEC"
 # fill ground_truth_ann_path, inference_ann_path, images_dir, results_dir, kpi, input_format
-python3 skills/data/tao-analyze-gaps-od-map/scripts/verify_object_detection_spec.py --spec "$SPEC"
+python3 skills/tao-analyze-gaps-od-map/scripts/verify_object_detection_spec.py --spec "$SPEC"
 ```
 
 `verify` rejects the spellings that fail — uppercase `input_format`, relative or
@@ -73,7 +73,7 @@ warns when a fallback is above zero, since that gates classes you did not list.
 
 ## Quick Start
 
-Run from the `tao-skill-bank` repo root.
+Run from the bank root, the plugin folder that `$TAO_SKILL_BANK_PATH` names.
 
 **Write the spec into the results directory.** The run emits four artifacts and
 does not retain the spec, so a completed gap analysis otherwise cannot tell you
@@ -102,7 +102,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
   gap_analysis object_detection -e "$SPEC"
 ```
 
-Keep `--user` and the identity env block above. TAO DS images call `getpass.getuser()` at startup; without `USER`/`LOGNAME` they fail with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no `/etc/passwd` entry. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
+Keep `--user` and the identity env block above. TAO DS images call `getpass.getuser()` at startup; without `USER`/`LOGNAME` they fail with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no entry in the image's passwd file. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
 
 ## Preflight
 

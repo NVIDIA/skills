@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 from __future__ import annotations
@@ -21,14 +21,16 @@ def _docker_blocks(path: pathlib.Path) -> list[str]:
 
 
 class ApplicationDockerIdentityTests(unittest.TestCase):
+    # The identity comes from --user plus USER, LOGNAME and HOME. The host
+    # group file is mounted read-only; the host passwd file is never mounted.
     def _assert_mapped_identity(self, block: str) -> None:
         self.assertIn("--user", block)
         self.assertIn("$(id -u):$(id -g)", block)
         self.assertIn("USER=", block)
         self.assertIn("LOGNAME=", block)
         self.assertIn("HOME=/tmp", block)
-        self.assertIn("/etc/passwd:/etc/passwd:ro", block)
         self.assertIn("/etc/group:/etc/group:ro", block)
+        self.assertNotIn("/etc/passwd", block)
 
     def test_all_anomalygen_launches_map_the_host_identity(self) -> None:
         reference = SKILL_ROOT / "references/tao-generate-anomalies.md"
@@ -56,7 +58,8 @@ class ApplicationDockerIdentityTests(unittest.TestCase):
         self.assertIn("VCN_IDENTITY_ARGS", reference)
         self.assertIn('--user "$(id -u):$(id -g)"', reference)
         self.assertIn('LOGNAME="$(id -un)"', reference)
-        self.assertIn("/etc/passwd:/etc/passwd:ro", reference)
+        self.assertIn("/etc/group:/etc/group:ro", reference)
+        self.assertNotIn("/etc/passwd", reference)
         self.assertIn("train, evaluate, inference, export, and quantize", reference)
         self.assertIn("including resumed actions", reference)
 
@@ -70,8 +73,8 @@ class ApplicationDockerIdentityTests(unittest.TestCase):
         self.assertIn("HOME=/tmp", reference)
 
     def test_cosmos3_maps_or_delegates_every_writable_launch(self) -> None:
-        applications = SKILL_ROOT.parent
-        cosmos3_root = applications / "tao-run-deft-aoi-cosmos3"
+        skills = SKILL_ROOT.parent
+        cosmos3_root = skills / "tao-run-deft-aoi-cosmos3"
         direct_launches = []
         for reference in sorted((cosmos3_root / "references").glob("*.md")):
             direct_launches.extend(
@@ -96,28 +99,30 @@ class ApplicationDockerIdentityTests(unittest.TestCase):
         self.assertIn("CR3_IDENTITY_ARGS", cosmos_reason)
         self.assertIn('--user "$(id -u):$(id -g)"', cosmos_reason)
         self.assertIn('LOGNAME="$(id -un)"', cosmos_reason)
-        self.assertIn("/etc/passwd:/etc/passwd:ro", cosmos_reason)
+        self.assertIn("/etc/group:/etc/group:ro", cosmos_reason)
+        self.assertNotIn("/etc/passwd", cosmos_reason)
         self.assertIn("Train, Proxy evaluate", cosmos_reason)
         self.assertIn("including resumed actions", cosmos_reason)
         self.assertIn(".tao-write-probe", cosmos_reason)
         self.assertIn("--user $(id -u):$(id -g)", cosmos_mining)
         self.assertIn('LOGNAME="$(id -un)"', cosmos_mining)
-        self.assertIn("/etc/passwd:/etc/passwd:ro", cosmos_mining)
+        self.assertIn("/etc/group:/etc/group:ro", cosmos_mining)
+        self.assertNotIn("/etc/passwd", cosmos_mining)
         self.assertIn("never launch mining as root", cosmos_mining.lower())
         self.assertIn(
-            "skills/applications/tao-run-deft-aoi/references/"
+            "skills/tao-run-deft-aoi/references/"
             "tao-generate-anomalies.md",
             cosmos_anomalygen,
         )
         self.assertIn("Do not duplicate them here", cosmos_anomalygen)
 
     def test_other_deft_variants_already_map_writable_launches(self) -> None:
-        applications = SKILL_ROOT.parent
+        skills = SKILL_ROOT.parent
         pas_runner = (
-            applications / "tao-run-deft-pas/scripts/run_deft_container.py"
+            skills / "tao-run-deft-pas/scripts/run_deft_container.py"
         ).read_text(encoding="utf-8")
         object_detection = (
-            applications
+            skills
             / "tao-run-deft-object-detection/references/pipeline-and-state.md"
         ).read_text(encoding="utf-8")
 

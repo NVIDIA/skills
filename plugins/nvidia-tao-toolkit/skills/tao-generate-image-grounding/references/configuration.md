@@ -96,7 +96,7 @@ image_grounding:
     openai:
       base_url: "http://your-endpoint:8000/v1"
       model_name: "Qwen/Qwen3-VL-235B-A22B-Instruct"
-      api_key: "EMPTY"
+      api_key: "EMPTY"                      # keep "EMPTY" in this file; pass a key the server requires at run time (references/vllm_server.md, Section 6)
       temperature: 0.3
       max_tokens: 8192
 ```

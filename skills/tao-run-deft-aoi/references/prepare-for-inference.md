@@ -108,7 +108,7 @@ probe="$HOST_RESULTS/.tao-write-probe.$$"
 docker run --pull=never --rm --gpus all --shm-size=8g \
     --user "$(id -u):$(id -g)" \
     -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-    -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+    -v /etc/group:/etc/group:ro \
     -v <your_csv_dir>:/data/infer \
     -v "$(jq -er .images_dir "$HANDOFF"):/data/images:ro" \
     -v "$(jq -er .checkpoint "$HANDOFF"):/model/best.pth:ro" \

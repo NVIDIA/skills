@@ -10,3 +10,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers continual self-supervised pre-training of a DINOv3 backbone and conversion of the trained teacher for downstream use, and the skill ships only instructions, spec templates and schemas. The findings point at the Docker quick start in SKILL.md (shared run settings with data and specs mounted read-only, plus the inference, export and convert commands), which SKILL.md documents as the follow-on steps for a trained checkpoint and which write only to the user's results folder."
+# Flat layout: this skill sits at skills/tao-train-dinov3/.

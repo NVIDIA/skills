@@ -4,7 +4,7 @@ description: >-
   Validate a user AnomalyGenNext dataset and recipe, freeze its validation set,
   and prepare a canonical texture fine-tuning recipe. Use when AnomalyGenNext
   task weights do not yet exist. Do not use for ordinary defect generation.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires the AnomalyGenNext 1.1 container, Pillow, and its model checkpoints.
 metadata:
   author: NVIDIA Corporation

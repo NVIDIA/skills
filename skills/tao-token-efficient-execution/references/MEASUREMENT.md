@@ -27,7 +27,7 @@ Per-session turn budgets do not apply to the long-conversation arm
   `NV_PCB_Siamese`, KPI target `FAR < 0.5 %`, `--max-iterations 3`, 1 GPU,
   10 epochs, batch size 8, 1 SDG, `--min-similarity 0.9`.
 - **Dataset:** the NV_PCB_Siamese workspace layout described in
-  `skills/applications/tao-run-deft-aoi/SKILL.md`, with the C-RADIOv2-B
+  `skills/tao-run-deft-aoi/SKILL.md`, with the C-RADIOv2-B
   backbone staged at `$WS/augmentation/backbone/c_radio_v2_b.safetensors`.
 - **Outcome check (both arms):** `deft_context.py --state <RD>/deft_state.json`
   reports `next_stage == "complete"`, `deft_state.json` has
@@ -46,7 +46,7 @@ Per-session turn budgets do not apply to the long-conversation arm
   `model.classify.train_margin_euclid [1.0, 3.0]`, no WandB, plus the zero-LR
   baseline eval (the parameters baked into the pack's cards 10 and 20).
 - **Dataset:** the AOI workspace in
-  `skills/applications/tao-run-automl/cards/README.md` ("Workspace layout") —
+  `skills/tao-run-automl/cards/README.md` ("Workspace layout") —
   `train/base/training_set.csv` (210 rows), `train/base/validation_set.csv`
   (249 rows), images under `kpi/images/`, `specs/baseline_spec.yaml`.
 - **Outcome check (both arms):** a baseline `val_loss` is recorded, and the
@@ -67,7 +67,7 @@ ratio exceeds its threshold. Report the per-arm numbers either way.
 Set up once (no secrets in `kit.env`; export the provider key in the shell):
 
 ```bash
-KIT=$TAO_SKILL_BANK_PATH/skills/core/tao-token-efficient-execution
+KIT=$TAO_SKILL_BANK_PATH/skills/tao-token-efficient-execution
 ADAPTER=$KIT/adapters/pi
 . ~/.tao-kit/kit.env
 . "$KIT/scripts/model_preflight.sh"; kit_prepare_model_env; kit_check_model_key "[measure]"
@@ -84,7 +84,7 @@ skill and runs the whole workflow:
 ```bash
 PI_KIT_WS=$WS PI_KIT_TURN_BUDGET=0 \
 pi -p -na --tools read,bash,edit,write --no-context-files --no-skills --no-extensions \
-  --skill "$TAO_SKILL_BANK_PATH/skills/applications/<tao-run-deft-aoi|tao-run-automl>" \
+  --skill "$TAO_SKILL_BANK_PATH/skills/<tao-run-deft-aoi|tao-run-automl>" \
   -e "$ADAPTER/nvidia-provider.ts" -e "$ADAPTER/guard.ts" -e "$ADAPTER/recorder.ts" \
   --session-dir "$MEAS/long" --model "$MODEL" "$(cat "$MEAS/long_prompt.txt")" \
   > "$MEAS/long/stdout.log" 2>&1

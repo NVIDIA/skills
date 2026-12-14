@@ -10,3 +10,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is training, evaluation, export and inference of a TAO action-recognition model, all of which run inside the TAO container. The skill bundles no scripts; the five flagged fragments are the documented docker run arguments (GPU access, read-only data and spec mounts, a results mount) and example spec overrides for dataset paths, label map and export output in SKILL.md, which configure that workflow and are not a separate behaviour."
+# Flat layout: this skill sits at skills/tao-train-action-recognition/.

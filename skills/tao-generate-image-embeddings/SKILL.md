@@ -5,7 +5,7 @@ description: >-
   using CLIP, SigLIP, or a TAO checkpoint. Use when a workflow needs embeddings before nearest-neighbor
   or unique-neighbor mining, or when the user asks to "embed images", "compute image embeddings",
   or "generate SigLIP embeddings".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, one or more CUDA GPUs, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -68,7 +68,7 @@ When embeddings feed a mining step, every parquet compared against another must 
 
 ## Quick Start
 
-Run from the `tao-skill-bank` repo root.
+Run from the bank root, the plugin folder that `$TAO_SKILL_BANK_PATH` names.
 
 **Write the spec beside the output parquet.** The run does not retain it, so the
 embeddings otherwise carry no record of the encoder that produced them. That
@@ -82,7 +82,7 @@ SPEC="$OUT_DIR/image_embeddings.yaml"            # spec lives beside its output
 RUN_ROOT=/absolute/path/that/contains/parquets/images/and/results
 GPU_COUNT=1
 
-python3 skills/data/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py \
+python3 skills/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py \
   --spec "$SPEC"
 
 DS_IMAGE="$(scripts/resolve_versions_key.py images.tao_toolkit.data_services)"
@@ -103,7 +103,7 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
   embedding image_embeddings -e "$SPEC"
 ```
 
-Keep `--user` and the identity env block above. The image imports `transformers` at startup, which calls `getpass.getuser()`; without `USER`/`LOGNAME` it fails with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no `/etc/passwd` entry. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
+Keep `--user` and the identity env block above. The image imports `transformers` at startup, which calls `getpass.getuser()`; without `USER`/`LOGNAME` it fails with `KeyError: 'getpwuid(): uid not found: <uid>'` because the UID has no entry in the image's passwd file. Do not work around it by running the container as root; that leaves root-owned outputs. This follows the launch contract in `tao-run-on-docker`.
 
 To embed several parquets with one encoder, reuse the same spec and override the two paths per run:
 
@@ -122,14 +122,14 @@ the template and fill in the `null`s. Every tuning value it already carries is
 the one this stage wants — change one only deliberately.
 
 ```bash
-cp skills/data/tao-generate-image-embeddings/assets/default_image_embeddings.yaml "$SPEC"
+cp skills/tao-generate-image-embeddings/assets/default_image_embeddings.yaml "$SPEC"
 ```
 
 Fill `input_parquet`, `output_parquet` and — if not using the default encoder —
 `model` and `model_path`, all as absolute paths, then validate:
 
 ```bash
-python3 skills/data/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py --spec "$SPEC"
+python3 skills/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py --spec "$SPEC"
 ```
 
 ```yaml
@@ -167,7 +167,7 @@ docker image inspect "$DS_IMAGE" > /dev/null || docker pull "$DS_IMAGE"
 3. Validate the spec:
 
 ```bash
-python3 skills/data/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py \
+python3 skills/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py \
   --spec "$SPEC"
 ```
 

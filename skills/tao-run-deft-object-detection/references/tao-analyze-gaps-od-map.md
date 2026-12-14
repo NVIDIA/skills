@@ -1,6 +1,6 @@
 # DEFT OD — Gap Analysis Stage Overlay
 
-Layers loop conventions on top of `tao-skill-bank:tao-analyze-gaps-od-map`. Read that skill's `SKILL.md` for the full field reference.
+Layers loop conventions on top of `nvidia-tao-toolkit:tao-analyze-gaps-od-map`. Read that skill's `SKILL.md` for the full field reference.
 
 ## When to invoke
 
@@ -114,7 +114,7 @@ class_mapping: {}
 ## Invocation
 
 ```bash
-<skill_root>/scripts/deft_python.sh <skill_bank>/skills/data/tao-analyze-gaps-od-map/scripts/verify_object_detection_spec.py \
+<skill_root>/scripts/deft_python.sh <skill_bank>/skills/tao-analyze-gaps-od-map/scripts/verify_object_detection_spec.py \
   --spec "$OD_GAP_SPEC"
 
 docker run --rm --name "deft_iter${N}_gap" --gpus all --shm-size=8g --user "$(id -u):$(id -g)" $DOCKER_IDENTITY \

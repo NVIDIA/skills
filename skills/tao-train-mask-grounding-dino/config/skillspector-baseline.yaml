@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description says the skill guides training, evaluating, exporting, quantizing and running inference for Mask Grounding DINO; the skill ships only instructions, spec templates and schemas (no scripts or hooks), and the work runs in the version-pinned TAO containers the agent launches. All six findings point at documented examples (the placeholder `s3://bucket/...` dataset constants and the train, evaluate, inference and quantize override dictionaries in SKILL.md, and the pinned deploy image variable in the deploy reference) and fault each snippet for not being the whole workflow, so nothing undeclared is executed, sent or deleted. Reviewer note, outside the findings: the generated spec templates keep the toolkit default `wandb.enable: true`, which the shared setup skill documents as optional logging driven by the user's own key."
+# Flat layout: this skill sits at skills/tao-train-mask-grounding-dino/.

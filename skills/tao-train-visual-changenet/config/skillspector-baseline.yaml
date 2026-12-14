@@ -13,3 +13,10 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers training, evaluating, exporting and running inference with Visual ChangeNet on inspection image pairs. The 13 findings are spec-override examples with placeholder storage paths, the pinned deploy image variable, the read-only dataset pre-flight validator and its unit test, and two backbone-staging steps (scripts/stage_backbone.py and the DINOv3 command in references/dinov3-backbones.md) that download public pretrained backbone weights from Hugging Face into the user's workspace and use a Hugging Face token only if one is already set in the environment; all of these are documented in SKILL.md and the references and are preparation steps for the described workflow."
+  - id: "SQP-2"
+    path: "eval.config"
+    reason: "Reviewed FP: the cleanup commands are steps of the live-evaluation prompt, which runs in the evaluation harness and removes that run's own workspace folder and stopped containers. The file is a test prompt, not an instruction of the skill."
+# Flat layout: this skill sits at skills/tao-train-visual-changenet/.

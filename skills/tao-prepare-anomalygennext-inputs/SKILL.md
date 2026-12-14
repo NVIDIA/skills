@@ -4,7 +4,7 @@ description: >-
   Prepare normalized object-detection false negatives, source masks, and clean-image
   embedding inputs for AnomalyGenNext. Use when turning box-level FN gaps into a
   frozen, pair-preserving preparation plan. Do not use for training or generation.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires the AnomalyGenNext 1.1 image, pandas, pyarrow, NumPy, Pillow, and PyYAML.
 metadata:
   author: NVIDIA Corporation

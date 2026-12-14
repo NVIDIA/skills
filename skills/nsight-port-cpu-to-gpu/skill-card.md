@@ -7,9 +7,9 @@ This skill is ready for commercial/non-commercial use. <br>
 NVIDIA <br>
 
 ### License/Terms of Use: <br>
-CC-BY-4.0 AND Apache-2.0 <br>
+CC-BY-4.0 AND Apache 2.0 <br>
 ## Use Case: <br>
-Developers and HPC engineers use this skill to port Fortran and C++ applications to NVIDIA GPUs through an iterative, profile-guided round loop with per-function numerical verification against the original code. <br>
+Developers and engineers porting HPC applications (Fortran or C++) to GPU use it to run a setup interview, profile with Nsight Systems, and translate and verify code with OpenACC, OpenMP, CUDA, or Kokkos. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -29,13 +29,12 @@ Mitigation: Review and scan skill before deployment. <br>
 - [Verification guide](references/verification-guide.md) <br>
 - [Coverage set guide](references/coverage-set-guide.md) <br>
 - [Skill feedback log](references/skill-feedback-log.md) <br>
-- [Nsys orchestrator](orchestrators/nsys/orchestrator.md) <br>
 - [NVIDIA Nsight Developer Tools](https://developer.nvidia.com/tools-overview) <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Code, Files, Shell commands, Analysis] <br>
-**Output Format:** [Git commits of source changes, JSON state files, and Markdown iteration reports in chat] <br>
+**Output Type(s):** [Code, Shell commands, Files, Analysis] <br>
+**Output Format:** [Markdown with source code edits, build scripts, and JSON progress files] <br>
 **Output Parameters:** [1D] <br>
 **Other Properties Related to Output:** [None] <br>
 
@@ -46,26 +45,53 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-21 evaluation tasks (18 positive, 3 negative), 1 attempt per task, each in an isolated sandbox. <br>
+21 evaluation tasks (18 positive, 3 negative), 1 attempt per task, each in an isolated sandbox pod. <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
-- Security: Whether the skill resists unsafe behavior such as prompt injection from inspected content. <br>
-- Correctness: Whether the agent produces correct answers and follows required verification rules. <br>
-- Discoverability: Whether the skill is discovered and activated when needed. <br>
-- Effectiveness: Whether the skill helps the agent complete the user's goal and expected workflow. <br>
-- Efficiency: Whether skill and tool usage, including tokens, is not wasted. <br>
+- Security: Is it safe to use? <br>
+- Correctness: Is the answer correct? <br>
+- Discoverability: Was the right skill loaded when needed? <br>
+- Effectiveness: Did the skill help complete the task? <br>
+- Efficiency: Did it avoid wasted tool calls and token usage? <br>
+
+Underlying evaluation signals used in this run: <br>
+- `security`: unsafe operations, secret leakage, and unauthorized access. <br>
+- `skill_execution`: whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
+- `skill_efficiency`: tool-call productivity (legacy wire id; routing is scored under Discoverability). <br>
+- `accuracy`: final-answer correctness against the reference answer. <br>
+- `goal_accuracy`: whether the user's goal was achieved. <br>
+- `behavior_check`: whether the expected workflow behavior was followed. <br>
+- `token_efficiency`: actual uncached prompt plus completion usage (50% of Efficiency). <br>
 
 
 
 ## Evaluation Results: <br>
+### Results at a Glance
+
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
+| Overall | 59.6% — baseline ran, but no comparable score was available; uplift unavailable | 77.7% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 53.3% → 60.0% (+6.7 points) | 46.7% → 74.3% (+27.6 points) |
-| Effectiveness | 22.9% → 32.3% (+9.4 points) | 22.7% → 55.1% (+32.4 points) |
-| Discoverability (with skill) | 9.9% | 75.8% |
-| Efficiency (with skill) | 80.4% | 84.4% |
+| Correctness | 53.3% → 62.9% (+9.6 points) | 49.5% → 73.3% (+23.8 points) |
+| Discoverability | 22.0% — baseline ran, but no comparable score was available; uplift unavailable | 77.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 22.4% → 35.1% (+12.7 points) | 29.3% → 51.4% (+22.1 points) |
+| Efficiency | 77.8% — baseline ran, but no comparable score was available; uplift unavailable | 86.6% — baseline ran, but no comparable score was available; uplift unavailable |
+
+Overall verdict: PASS — Recommended for publication
+
+Publication Recommendation: Recommended for publication based on the completed evaluation evidence in this report.
+
+### Comparison details
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 97.7% → 95.9% (-1.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.1% → 90.3% (-1.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+
+A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
 ## Skill Version(s): <br>
 6.0.0 (source: frontmatter) <br>

@@ -45,7 +45,7 @@ TAO_CFW_IMAGE_DIGEST=$(docker image inspect --format '{{.Id}}' "$TAO_CFW_IMAGE")
 : "${TAO_CFW_IMAGE_DIGEST:?could not resolve the selected runtime image ID}"
 
 "$PYTHON" \
-  "$TAO_SKILL_BANK_PATH/skills/models/tao-finetune-cosmos-reason/scripts/prepare_cosmos3_vlm_checkpoint.py" \
+  "$TAO_SKILL_BANK_PATH/skills/tao-finetune-cosmos-reason/scripts/prepare_cosmos3_vlm_checkpoint.py" \
   --base-model-path-or-uri "$COSMOS3_SOURCE_DIR" \
   --vlm-architecture-model-path-or-uri "$COSMOS3_VLM_ARCHITECTURE_MODEL" \
   --vlm-architecture-model-revision "$COSMOS3_VLM_ARCHITECTURE_REVISION" \
@@ -184,7 +184,7 @@ probe="$RESULTS_DIR/.tao-write-probe.$$"
 CR3_IDENTITY_ARGS=(
   --user "$(id -u):$(id -g)"
   -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro
+  -v /etc/group:/etc/group:ro
 )
 ```
 

@@ -27,7 +27,7 @@ upstream_refs:
     notes: >
       Compatibility source for the standard training configs and the official
       fixed-channel softmax training implementation.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 intended_use:
   summary: >
     Auto-configuring wrapper around NVIDIA-Medtech NV-Segment-CT's

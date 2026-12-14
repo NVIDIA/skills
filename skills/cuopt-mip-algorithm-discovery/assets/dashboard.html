@@ -1,0 +1,879 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIP auto-research dashboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --green: #76b900;
+  --bg: #f6f8f4;
+  --card: #fff;
+  --line: #dce2d7;
+  --muted: #596353;
+  --ink: #20261c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+header { background: var(--card); border-top: 4px solid var(--green); border-bottom: 1px solid var(--line); padding: 24px max(4vw, calc((100vw - 1280px) / 2)); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.brand { font-size: 12px; letter-spacing: 1.5px; font-weight: 700; color: #486f00; }
+h1 { font-size: 28px; letter-spacing: -.6px; margin: 6px 0; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+p { color: var(--muted); margin: 6px 0; }
+button, select, input[type="search"] { border: 1px solid #a2ab9c; border-radius: 6px; background: var(--card); color: var(--ink); padding: 8px 12px; font: inherit; }
+button { cursor: pointer; }
+button:hover { border-color: #486f00; background: #f2f6ec; }
+:focus-visible { outline: 2px solid #486f00; outline-offset: 3px; }
+button.primary { background: var(--green); border-color: var(--green); color: #182400; font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.icon-button { display: inline-flex; align-items: center; gap: 7px; }
+.icon-button svg { display: block; width: 18px; height: 18px; flex: none; }
+.metric-info { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 5px; padding: 0; border: 1px solid currentColor; border-radius: 50%; color: var(--muted); font: 600 11px/1 system-ui, sans-serif; vertical-align: middle; }
+.metric-definition { width: min(460px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: 13px/1.6 system-ui, sans-serif; box-shadow: 0 8px 28px #20261c26; }
+.metric-definition::backdrop { background: #0002; }
+main { max-width: 1380px; margin: auto; padding: 24px 4vw 60px; }
+.file-row { position: relative; }
+.file-row + .file-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+#campaign-files summary { min-height: 36px; padding: 5px 48px 5px 0; cursor: pointer; font-size: 16px; font-weight: 600; }
+.file-unavailable { display: inline-block; margin-left: 10px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.file-download { position: absolute; top: 0; right: 0; width: 36px; height: 36px; justify-content: center; padding: 8px; }
+.file-row + .file-row .file-download { top: 14px; }
+.campaign-summary { max-height: 36rem; overflow: auto; padding-top: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.campaign-summary h1 { font-size: 23px; }
+.campaign-summary h2 { font-size: 19px; margin: 22px 0 10px; }
+.campaign-summary h3 { font-size: 16px; margin: 18px 0 8px; }
+.campaign-summary p, .campaign-summary ul, .campaign-summary ol { margin: 10px 0; }
+.campaign-summary li + li { margin-top: 4px; }
+.campaign-summary a { color: #386500; text-underline-offset: 3px; }
+.campaign-summary blockquote { margin: 14px 0; padding: 4px 16px; border-left: 3px solid var(--green); background: var(--bg); }
+.campaign-summary table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 16px 0; }
+.campaign-summary th, .campaign-summary td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; }
+.campaign-summary th, .campaign-summary tbody tr:nth-child(even) { background: var(--bg); }
+.campaign-summary :not(pre) > code { background: #edf1e8; padding: 2px 5px; border-radius: 4px; font-size: .9em; }
+.solver-source, .campaign-summary pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow: auto; white-space: pre; overflow-wrap: normal; tab-size: 4; font-size: 13px; }
+.solver-source { max-height: 32rem; padding: 12px 0; counter-reset: code-line; }
+.solver-source > code { display: block; min-width: max-content; }
+.code-line { display: block; min-height: 1.6em; padding-right: 16px; counter-increment: code-line; }
+.code-line::before { content: counter(code-line); display: inline-block; width: 4.5em; padding-right: 1.2em; margin-right: 1.2em; border-right: 1px solid var(--line); text-align: right; color: #788471; user-select: none; }
+.code-line:hover { background: #edf1e8; }
+/* Highlight.js tokens, styled locally so saved snapshots need no external CSS. */
+.hljs { color: #24292f; }
+.hljs-keyword, .hljs-selector-tag { color: #a62653; }
+.hljs-string, .hljs-doctag, .hljs-regexp { color: #216032; }
+.hljs-comment { color: #66727e; font-style: italic; }
+.hljs-title, .hljs-title.function_, .hljs-title.class_ { color: #6f42c1; }
+.hljs-number, .hljs-literal, .hljs-built_in, .hljs-type { color: #075a9c; }
+.hljs-meta, .hljs-attr, .hljs-variable, .hljs-params { color: #854600; }
+.experiment-link { border: 0; padding: 0; background: transparent; color: #486f00; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+#hover-detail { position: fixed; z-index: 10; width: min(520px, calc(100vw - 24px)); max-height: min(620px, 75vh); overflow: auto; pointer-events: none; padding: 12px; background: var(--card); border: 1px solid #b7c4ac; border-radius: 10px; box-shadow: 0 8px 28px #20261c26; }
+.experiment-details { font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
+.experiment-details strong { display: block; font-size: 14px; margin-bottom: 8px; }
+.experiment-details pre { margin: 8px 0; font-size: 12px; line-height: 1.4; white-space: pre-wrap; }
+.experiment-details p { margin: 8px 0 0; white-space: pre-wrap; }
+.experiment-details .source { margin-bottom: 8px; }
+.source { overflow-wrap: anywhere; font-family: monospace; font-size: 12px; }
+.status { font-size: 12px; color: var(--muted); margin-top: 10px; max-width: 560px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px; }
+.stat, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.stat { padding: 18px; }
+.stat span { color: var(--muted); font-size: 12px; display: block; margin-bottom: 8px; }
+.stat strong { font-size: 25px; font-weight: 600; overflow-wrap: anywhere; }
+#best { color: #1e1e1e; }
+#best-primal { color: #76b900; }
+#best-dual { color: #235b35; }
+.stat .experiment-link { color: inherit; }
+.stat .experiment-id { display: inline-block; margin: 0; color: inherit; font: inherit; white-space: nowrap; }
+.panel { padding: 22px; margin-bottom: 20px; }
+.panel-top { display: flex; align-items: start; justify-content: space-between; gap: 15px; }
+.chart { width: 100%; min-width: 0; }
+.canvas-frame { position: relative; height: 320px; width: 100%; }
+.plot-toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; margin: 12px 0; }
+.plot-toolbar button { padding: 4px 10px; font-size: 12px; }
+.outlier-toggle { display: inline-flex; align-items: center; gap: 5px; margin: 0 8px; cursor: pointer; }
+.plot-toolbar span { color: var(--muted); font-size: 12px; margin-left: 8px; }
+.plot-toolbar button[aria-pressed="true"] { background: #e9f3d9; border-color: #76b900; }
+.plot-mode { display: inline-flex; margin-right: auto; }
+.plot-mode button:first-child { border-radius: 6px 0 0 6px; }
+.plot-mode button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+.plot-mode button[aria-pressed="true"] { position: relative; }
+.instance-name { font-family: monospace; font-size: 14px; overflow-wrap: anywhere; margin-bottom: 8px; }
+.instance-bests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0; padding: 12px 0; border-block: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.instance-bests > div { padding-inline: 18px; }
+.instance-bests > div:first-child { padding-left: 0; }
+.instance-bests > div + div { border-left: 1px solid var(--line); }
+.instance-bests dt { color: var(--muted); font-size: 12px; }
+.instance-bests dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; margin: 2px 0 0; }
+.instance-bests strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.instance-bests .experiment-id { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.instance-bests .experiment-link { color: inherit; }
+@media (max-width: 600px) {
+  .instance-bests { grid-template-columns: 1fr; gap: 6px; }
+  .instance-bests > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0; }
+  .instance-bests > div + div { border: 0; }
+  .instance-bests dd { margin: 0; justify-content: flex-end; }
+  .instance-bests strong { font-size: 16px; }
+}
+.chart-note { font-size: 12px; color: var(--muted); }
+.chart-note { min-height: 20px; }
+.instance-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0 16px; }
+.instance-nav input { flex: 1; min-width: 160px; }
+.instance-nav button { font-size: 20px; padding: 3px 13px; }
+#instance-position { font-size: 12px; color: var(--muted); }
+.chart-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 10px; }
+.legend-item { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 3px 0; font-size: 12px; color: #394332; }
+.legend-item[aria-pressed="false"] { opacity: .5; text-decoration: line-through; }
+.legend-marker { display: block; width: 7px; height: 7px; min-width: 7px; flex: 0 0 7px; border-radius: 50%; }
+.legend-marker.legend-line { width: 18px; min-width: 18px; height: 0; flex-basis: 18px; border-radius: 0; border-top: 2px dashed currentColor; background: none !important; }
+.legend-marker.legend-outline { border: 1.5px solid currentColor; }
+.legend-marker.legend-triangle { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+dialog { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; width: min(780px, 94vw); max-height: 85vh; padding: 24px; }
+dialog::backdrop { background: #0008; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #394332; line-height: 1.6; }
+#warnings { color: #885000; white-space: pre-wrap; font-size: 12px; }
+label { color: var(--muted); font-size: 12px; }
+input { accent-color: #486f00; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) {
+  header { padding: 18px 4vw; gap: 12px; }
+  h1 { font-size: 24px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { padding: 14px; }
+  .stat strong { font-size: 21px; }
+  .panel { padding: 14px; }
+  .panel-top { flex-direction: column; }
+  .canvas-frame { height: 280px; }
+  .instance-nav input { flex-basis: 100%; }
+}
+</style>
+</head>
+<body id="top">
+<header><div><div class="brand">NVIDIA / cuOpt</div><h1>MIP auto-research dashboard</h1><p>Track solution quality and solver progress across experiments.</p></div><div><div class="actions"><span><label><input id="symmetric" type="checkbox"> Use symmetric metrics</label><button class="metric-info" type="button" popovertarget="symmetric-help" aria-label="About symmetric metrics">i</button></span><button id="download" class="icon-button" aria-label="Save snapshot" title="Save an offline snapshot"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Save snapshot</button></div><div id="status" class="status" role="status">Connecting to experiments…</div></div></header>
+<main>
+<section id="campaign-files" class="panel" aria-label="Summary and solver">
+<div id="campaign-summary" class="file-row">
+<details>
+<summary>Summary <span id="summary-availability" class="file-unavailable">Not available yet</span></summary>
+<div id="summary-content" class="campaign-summary">Not available yet.</div>
+</details>
+<button id="save-summary" class="icon-button file-download" type="button" aria-label="Download summary.md" title="Download summary.md" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+</div>
+<div id="campaign-solver" class="file-row">
+<details>
+<summary id="solver-heading">Selected <code>solve.py</code> <span id="solver-availability" class="file-unavailable">Not available yet</span></summary>
+<pre class="solver-source"><code id="solver-content" class="language-python">Not available yet.</code></pre>
+</details>
+<button id="save-solver" class="icon-button file-download" type="button" aria-label="Download solve.py" title="Download solve.py" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+</div>
+</section>
+<section id="empty-state" class="panel">
+<h2>Waiting for experiments</h2>
+<p>Results will appear as experiments finish. This page checks for updates every five minutes.</p>
+</section>
+<div class="stats"><div class="stat"><span>Experiments loaded</span><strong id="count">—</strong></div><div class="stat"><span>Completed experiments</span><strong id="completed">—</strong></div><div class="stat"><span>Best average optimality gap <button class="metric-info" type="button" data-metric="gap" popovertarget="gap-definition" aria-label="Optimality gap definition">i</button></span><strong id="best">—</strong></div><div class="stat"><span>Best average objective improvement <button class="metric-info" type="button" data-metric="objective" popovertarget="objective-definition" aria-label="Objective improvement definition">i</button></span><strong id="best-primal">—</strong></div><div class="stat"><span>Best average dual bound improvement <button class="metric-info" type="button" data-metric="dual" popovertarget="dual-definition" aria-label="Dual bound improvement definition">i</button></span><strong id="best-dual">—</strong></div><div class="stat"><span>Instances</span><strong id="instances-count">—</strong></div></div>
+
+<section class="panel"><h2>Average optimality gap <button class="metric-info" type="button" data-metric="gap" popovertarget="gap-definition" aria-label="Optimality gap definition">i</button></h2><p>Lower is better. The dashed line tracks improvements. Click a point for details.</p><div id="aggregate" class="chart"></div><p id="aggregate-note" class="chart-note"></p></section>
+<section class="panel"><h2>Average objective improvement <button class="metric-info" type="button" data-metric="objective" popovertarget="objective-definition" aria-label="Objective improvement definition">i</button></h2><p>Higher is better. Compared with the baseline run. The dashed line tracks the best improvement so far.</p><div id="objective-improvement" class="chart"></div><p id="objective-improvement-note" class="chart-note"></p></section>
+<section class="panel"><h2>Average dual bound improvement <button class="metric-info" type="button" data-metric="dual" popovertarget="dual-definition" aria-label="Dual bound improvement definition">i</button></h2><p>Higher is better. Compared with the baseline run. The dashed line tracks the best improvement so far.</p><div id="dual-bound-improvement" class="chart"></div><p id="dual-bound-improvement-note" class="chart-note"></p></section>
+<section class="panel"><div class="panel-top"><h2 id="availability-heading">Experiments completed over time</h2><select id="availability-mode" aria-label="Time axis"><option value="elapsed">Elapsed time</option><option value="clock">Clock time (UTC)</option></select></div><div id="availability" class="chart"></div><p id="availability-note" class="chart-note"></p></section>
+<h2 id="instance-heading">Instance performance</h2><div class="instance-nav" aria-label="Instance navigation"><input id="instance-filter" type="search" placeholder="Filter by name…" aria-label="Filter instances by name"><button id="instance-prev" type="button" aria-label="Previous page" title="Previous 10 instances">‹</button><select id="instance-select" aria-label="Instance page"></select><button id="instance-next" type="button" aria-label="Next page" title="Next 10 instances">›</button><span id="instance-position" aria-live="polite"></span></div><div id="instances"></div><details id="warning-box" hidden><summary>Some results could not be loaded</summary><p id="warnings"></p></details></main>
+<div id="hover-detail" class="experiment-details" role="tooltip" hidden></div>
+<div id="symmetric-help" class="metric-definition" popover aria-label="About symmetric metrics"><p>Autoresearch ranks experiments using symmetric gaps and improvements. With classic scoring, a tiny change from a near-zero baseline can produce a huge improvement percentage and dominate the average across instances. When the objective and dual bound have opposite signs, the classic gap can grow even as the absolute gap shrinks. For example, with a dual bound of −1, improving a minimization objective from 2 to 1 shrinks the absolute gap from 3 to 2 but raises the classic gap from 150% to 200%.</p><p>Symmetric scoring divides the difference by the sum of both magnitudes. For finite values, this caps gaps at 100% and improvements between −100% and +100%, so each instance has a bounded effect on the ranking. When the values have opposite signs, the symmetric score reaches its limit, so inspect the underlying values to see further progress.</p><p>Select the checkbox to see the scores autoresearch uses in the summary cards and charts. Clear it to see classic scores.</p></div>
+<div id="gap-definition" class="metric-definition" popover aria-label="Optimality gap definition"></div>
+<div id="objective-definition" class="metric-definition" popover aria-label="Objective improvement definition"></div>
+<div id="dual-definition" class="metric-definition" popover aria-label="Dual bound improvement definition"></div>
+<dialog id="detail"><div class="panel-top"><h2 id="detail-title">Experiment details</h2><button id="close">Close</button></div><p id="detail-path" class="source"></p><div id="detail-content" class="experiment-details"></div></dialog>
+<script id="snapshot" type="application/json">null</script>
+<script id="view-state" type="application/json">{}</script>
+<!-- Pinned charting dependencies; users do not need to install anything. -->
+<script data-library="chartjs" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script data-library="hammer" integrity="sha384-Cs3dgUx6+jDxxuqHvVH8Onpyj2LF1gKZurLDlhqzuJmUqVYMJ0THTWpxK5Z086Zm" src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" crossorigin="anonymous"></script>
+<script data-library="zoom" integrity="sha384-dwwI6ICEN/0ZQlS5owhUa/6ZzvwUPmjH45bFVCAcjgjTulbHJvlE+TGU3g1k0N3R" src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" crossorigin="anonymous"></script>
+<!-- Markdown is sanitized before insertion; source highlighting never executes Python. -->
+<script data-library="marked" integrity="sha384-tp/syYhgK+FeVVrz2SPmgKX5atVZ8P8hReAvOPUn58M265VNy1IbdmZAY7Jmd0gF" src="https://cdn.jsdelivr.net/npm/marked@18.1.3/lib/marked.umd.js" crossorigin="anonymous"></script>
+<script data-library="dompurify" integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx" src="https://cdn.jsdelivr.net/npm/dompurify@3.4.17/dist/purify.min.js" crossorigin="anonymous"></script>
+<script data-library="highlight" integrity="sha384-wjfDDhOPPdjtva8vWBhWeVprSpmxisEu5aYT3q1JyACqXpdKpo3PWZTMVq24MBix" src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.12.0/highlight.min.js" crossorigin="anonymous"></script>
+<script id="app">
+
+'use strict';
+const $=id=>document.getElementById(id);
+const viewState=JSON.parse($('view-state').textContent||'{}');
+const symmetric=$('symmetric');
+symmetric.checked=Boolean(viewState.symmetric);
+function updateDefinitions(){
+const metricDefinitions={
+ gap:`Average optimality gap: mean of |P − D| / ${symmetric.checked?'(|P| + |D|)':'|P|'} across instances, where P is the primal objective and D the dual bound. Lower is better. With a denominator ≤ 10⁻⁶, differences within 10⁻⁶ score 0 and larger differences give signed infinity. Missing solutions, non-finite bounds, or evaluation time-limit failures score ∞; proven infeasibility scores 0.`,
+ objective:`Average objective improvement: mean of s × (P − P₀) / ${symmetric.checked?'(|P| + |P₀|)':'|P₀|'}, where P₀ is the baseline objective and s is −1 for minimization, +1 for maximization. Higher is better; positive means improvement. With a denominator ≤ 10⁻⁶, differences within 10⁻⁶ score 0 and larger differences give signed infinity. Baseline improvement is 0. A run succeeds with status Optimal, FeasibleFound, or Infeasible. If only the candidate succeeds, score +1; if only the baseline succeeds, −1; if both fail, 0. Two infeasibility proofs score 0. When both return solutions, a finite objective versus a missing or non-finite objective scores +1; the reverse scores −1; neither finite scores 0.`,
+ dual:`Average dual bound improvement: mean of s × (D − D₀) / ${symmetric.checked?'(|D| + |D₀|)':'|D₀|'}, where D₀ is the baseline dual bound and s is +1 for minimization, −1 for maximization. Higher is better; positive means a tighter bound. With a denominator ≤ 10⁻⁶, differences within 10⁻⁶ score 0 and larger differences give signed infinity. Baseline improvement is 0. A run succeeds with status Optimal, FeasibleFound, or Infeasible. If only the candidate succeeds, score +1; if only the baseline succeeds, −1; if both fail, 0. Two infeasibility proofs score 0. When both return solutions, a finite dual bound versus a missing or non-finite dual bound scores +1; the reverse scores −1; neither finite scores 0.`
+};
+for(const [metric,definition] of Object.entries(metricDefinitions)){
+ $(metric+'-definition').textContent=definition;
+ for(const button of document.querySelectorAll(`[data-metric="${metric}"]`))button.title=definition;
+}
+}
+updateDefinitions();
+symmetric.addEventListener('change',()=>{
+ viewState.symmetric=symmetric.checked;
+ for(const key of ['aggregate','objective-improvement','dual-bound-improvement']){
+  if(viewState[key])viewState[key].yRange=null;
+ }
+ for(const state of Object.values(viewState))if(state?.mode==='gap')state.yRange=null;
+ updateDefinitions();revision++;scheduleRender();
+});
+// The skill copies this file beside the experiments directory.
+const EXPERIMENTS_PATH='./experiments/';
+const FILE_HINT='Live updates are unavailable in a local file. Open the live dashboard to refresh results.';
+const SCHEMA=6, CACHE_KEY='cuopt-observatory-v6:'+location.pathname;
+
+const panels=new Map(),pendingReads=new Map();
+let data={schema:SCHEMA,source:'',loadedAt:null,experiments:[],warnings:[],campaignFiles:{}};
+let root=null,busy=false,downloading=false,revision=0,lastRendered=-1,renderTimer=null,rendering=null;
+let listingSupported=null,discoveryCursor=1;
+let refreshAbort=null;
+function num(value) {
+ if(value===null||value===undefined)return NaN;
+ if(typeof value==='string') {
+  const text=value.trim();if(!text)return NaN;
+  // pandas CSV uses ±inf; Python JSON uses ±Infinity. Both mean the same bound.
+  if(/^\+?inf(?:inity)?$/i.test(text))return Infinity;
+  if(/^-inf(?:inity)?$/i.test(text))return -Infinity;
+  return Number(text);
+ }
+ return Number(value);
+}
+const fmt=v=>Number.isFinite(num(v))?new Intl.NumberFormat('en-US',{maximumFractionDigits:4,notation:Math.abs(num(v))>=1e6?'compact':'standard'}).format(num(v)):String(v??'unavailable');
+const fmtPercent=value=>{
+ const score=num(value);
+ if(score===Infinity)return '+∞';
+ if(score===-Infinity)return '−∞';
+ return Number.isFinite(score)?new Intl.NumberFormat('en-US',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:4}).format(score):'—';
+};
+const chartColors={primal:'#76b900',dual:'#235b35',time:'#64748b',gap:'#1e1e1e'};
+const instanceStem=name=>name.slice(0,name.lastIndexOf('.'));
+function metricValue(report,field){
+ if(!report)return null;
+ // Older reports stored only symmetric scores under the unprefixed names.
+ const alternate=field.replace('average_','average_symmetric_');
+ if(!(alternate in report))return symmetric.checked?report[field]:null;
+ return report[symmetric.checked?alternate:field];
+}
+const reportPoints=(field='average_optimality_gap')=>data.experiments.map(e=>({id:e.id,value:metricValue(e.report,field),path:e.reportPath,kind:'report'})).filter(p=>p.value!=null);
+function parseMetricsJSON(text){return JSON.parse(text.replace(/"(?:[^"\\]|\\.)*"|-?Infinity|NaN/g,t=>t.startsWith('"')?t:JSON.stringify(t)));}
+function parseCSV(text){
+ const rows=[];let row=[],value='',quoted=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){value+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(value);value='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value);if(row.some(v=>v!==''))rows.push(row);row=[];value='';}else value+=c;}
+ if(quoted)throw Error('Incomplete CSV quoted field');if(value||row.length){row.push(value);rows.push(row);}const headers=rows.shift()||[];
+ return rows.map(values=>{if(values.length!==headers.length)throw Error('Incomplete CSV row');return Object.fromEntries(headers.map((h,i)=>[h,values[i]]));});
+}
+async function readText(url,optional=true){
+ const key=url.href;if(pendingReads.has(key))return pendingReads.get(key);
+ const promise=(async()=>{if(busy)$('status').textContent='Updating results · '+data.experiments.length+' experiments loaded';const requestSignal=AbortSignal.timeout(12000),signal=refreshAbort?AbortSignal.any([requestSignal,refreshAbort.signal]):requestSignal;const response=await fetch(url,{cache:'no-store',signal});if(optional&&response.status===404)return null;if(!response.ok)throw Error(url.pathname+': HTTP '+response.status);return response.text();})();
+ pendingReads.set(key,promise);try{return await promise;}finally{pendingReads.delete(key);}
+}
+async function readJSON(url,optional=true){
+ const text=await readText(url,optional);if(text===null)return null;
+ const parsed=parseMetricsJSON(text);
+ if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw Error(url.pathname+': expected JSON object');
+ return parsed;
+}
+function listingNames(text,base,pattern){
+ const names=new Set(),doc=new DOMParser().parseFromString(text,'text/html');
+ for(const a of doc.querySelectorAll('a[href]')){try{const url=new URL(a.getAttribute('href'),base);if(url.origin!==base.origin||!url.pathname.startsWith(base.pathname))continue;const name=decodeURIComponent(url.pathname.slice(base.pathname.length)).replace(/\/$/,'');if(!name.includes('/')&&pattern.test(name))names.add(name);}catch{}}
+ return [...names].sort();
+}
+async function pool(items,callback,concurrency=8){let next=0;const results=await Promise.allSettled(Array.from({length:Math.min(concurrency,items.length)},async()=>{while(next<items.length)await callback(items[next++]);}));const failed=results.find(result=>result.status==='rejected');if(failed)throw failed.reason;}
+function warn(message){if(!data.warnings.includes(message))data.warnings.push(message);}
+function saveCache(){try{if(root)localStorage.setItem(CACHE_KEY,JSON.stringify(data));}catch{}}
+function restore(){
+ const embedded=JSON.parse($('snapshot').textContent||'null');
+ let cached=null;try{cached=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');}catch{}
+ const allowed=[new URL(EXPERIMENTS_PATH,location.href).href];
+ const candidate=embedded?.schema===SCHEMA?embedded:(cached?.schema===SCHEMA&&allowed.includes(cached.source)?cached:null);
+ if(candidate){
+  data=candidate;revision++;if(allowed.includes(data.source))root=new URL(data.source);return true;}return false;
+}
+function upsert(experiment){
+ const index=data.experiments.findIndex(e=>e.id===experiment.id);
+ if(index>=0&&JSON.stringify(data.experiments[index])===JSON.stringify(experiment))return;
+ if(index>=0)data.experiments[index]=experiment;else data.experiments.push(experiment);
+ data.experiments.sort((a,b)=>a.id-b.id);revision++;scheduleRender();
+}
+function retain(keep){
+ const kept=data.experiments.filter(keep);
+ if(kept.length!==data.experiments.length){data.experiments=kept;revision++;scheduleRender();}
+}
+function findRoot(){
+ if(!root)root=new URL(EXPERIMENTS_PATH,location.href);
+ data.source=root.href;
+}
+function rowsToInstances(rows){
+ if(!rows.every(row=>row['']&&'objective_value' in row))throw Error('Expected evaluator metrics.csv with an unnamed instance index');
+ return rows.map(row=>({name:row[''],row}));
+}
+async function loadExperiment(name,force=false,listed=false){
+ const id=Number(name.slice(11)),previous=data.experiments.find(e=>e.id===id);
+ const base=new URL(name+'/',root),reportURL=new URL('report.json',base);
+ let report,rows;
+ try{
+  report=await readJSON(reportURL);
+  // A cached result is reused only while its report is unchanged; the directory may have been reset for a new run.
+  if(previous?.complete&&report===null){retain(e=>e.id!==id);return false;}
+  if(previous?.complete&&!force&&reportCompletedAt(report)===previous.completedAt)return true;
+  if(report===null&&!listed&&!previous)return false;
+  const text=await readText(new URL('metrics.csv',base));rows=text===null?null:parseCSV(text);
+  let instances=rows?rowsToInstances(rows):[];
+  // Read only pending instance metrics when a listed experiment has no aggregate CSV yet.
+  if(rows===null&&listed){
+   const known=[...new Set(data.experiments.flatMap(e=>e.instances.map(i=>i.name)))];
+   const inputs=new URL('../instances/',root);
+   try{const listing=await readText(inputs);if(listing)known.push(...listingNames(listing,inputs,/\.(mps|lp|qps)(\.(gz|bz2))?$/i));}
+   catch(error){if(refreshAbort?.signal.aborted)throw error;warn('Input inventory: '+error.message);}
+   const available=[];
+   await pool([...new Set(known)],async instance=>{const path=`${name}/artifacts/${encodeURIComponent(instanceStem(instance))}/metrics.json`,metrics=await readJSON(new URL(path,root));if(metrics)available.push({name:instance,row:metrics});},3);
+   if(available.length)instances=available;
+  }
+  upsert({id,name,report,reportPath:`${name}/report.json`,completedAt:reportCompletedAt(report),instances,complete:report!==null&&rows!==null});return true;
+ }catch(error){if(refreshAbort?.signal.aborted)throw error;warn(`${name}: ${error.message}`);return previous!==undefined;}
+}
+// Campaign outputs are optional and may be written after the last experiment.
+async function collectCampaignFiles(){
+ const files={...data.campaignFiles};
+ await Promise.all([
+  ['summary','../summary.md'],
+  ['solver','../solve.py']
+ ].map(async ([kind,path])=>{
+  try{
+   const content=await readText(new URL(path,root));
+   files[kind]=content===null?null:{name:path.split('/').at(-1),content};
+  }catch(error){
+   if(refreshAbort?.signal.aborted)throw error;
+   warn(`Campaign ${kind}: ${error.message}`);
+  }
+ }));
+ if(JSON.stringify(files)!==JSON.stringify(data.campaignFiles)){
+  data.campaignFiles=files;revision++;scheduleRender();
+ }
+}
+function renderSummary(content){
+ const node=$('summary-content');
+ if(node._source===content)return;node._source=content;
+ if(content!==null){
+  node.innerHTML=DOMPurify.sanitize(marked.parse(content,{gfm:true}),{USE_PROFILES:{html:true},FORBID_TAGS:['style'],FORBID_ATTR:['style']});
+  for(const code of node.querySelectorAll('pre code')){
+   const language=[...code.classList].find(name=>name.startsWith('language-'))?.slice(9);
+   if(language&&hljs.getLanguage(language))code.innerHTML=hljs.highlight(code.textContent,{language}).value;
+  }
+ }else{
+  node.textContent='Not available yet.';
+ }
+}
+function renderSolver(node,content){
+ node.replaceChildren();
+ if(content===null){node.textContent='Not available yet.';return;}
+ const highlighted=document.createElement('code');
+ highlighted.innerHTML=hljs.highlight(content,{language:'python'}).value;
+ // Walk the highlighted DOM rather than splitting HTML inside multiline token spans.
+ let line=document.createElement('span');line.className='code-line';node.append(line);
+ // A highlighted token can span lines; clone its wrapper on each new line.
+ function add(source,classes=[]){
+  if(source.nodeType!==Node.TEXT_NODE){for(const child of source.childNodes)add(child,[...classes,source.className]);return;}
+  source.textContent.split('\n').forEach((part,index)=>{
+   if(index){line=document.createElement('span');line.className='code-line';node.append(line);}
+   let target=line;
+   for(const className of classes){const span=document.createElement('span');span.className=className;target.append(span);target=span;}
+   target.append(document.createTextNode(part));
+  });
+ }
+ for(const child of highlighted.childNodes)add(child);
+}
+function renderCampaignFiles(){
+ const {summary,solver}=data.campaignFiles;
+ $('summary-availability').hidden=Boolean(summary);
+ $('solver-availability').hidden=Boolean(solver);
+ $('save-summary').hidden=!summary;
+ $('save-solver').hidden=!solver;
+ renderSummary(summary?.content??null);
+ const node=$('solver-content'),content=solver?.content??null;
+ if(node._source!==content){
+  node._source=content;
+  renderSolver(node,content);
+ }
+}
+function downloadCampaignFile(kind){
+ const file=data.campaignFiles?.[kind];if(!file)return;
+ const blob=new Blob([file.content],{type:kind==='summary'?'text/markdown;charset=utf-8':'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=file.name;link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('save-summary').addEventListener('click',()=>downloadCampaignFile('summary'));
+$('save-solver').addEventListener('click',()=>downloadCampaignFile('solver'));
+function hasContent(){
+ return data.experiments.length>0||Object.values(data.campaignFiles).some(Boolean);
+}
+async function collect(force=false){
+ await findRoot();data.source=root.href;data.warnings=[];
+ await collectCampaignFiles();
+ let listed=null;
+ if(listingSupported!==false){try{const text=await readText(root),names=text&&listingNames(text,root,/^experiment_\d+$/);if(names?.length){listingSupported=true;listed=names;}else listingSupported=false;}catch{listingSupported=false;}}
+ if(listed){const names=new Set(listed);retain(e=>names.has(e.name));await pool(listed,name=>loadExperiment(name,force,true));return;}
+ // Revisit gaps below the highest known ID as well as probing for new experiments.
+ const highest=Math.max(0,...data.experiments.map(e=>e.id));
+ let start=discoveryCursor,found=true;
+ while(found||start<=highest){
+  const batch=Array.from({length:16},(_,i)=>'experiment_'+String(start+i).padStart(3,'0'));found=false;
+  await pool(batch,async name=>{if(await loadExperiment(name,force))found=true;});discoveryCursor=start+=16;
+ }
+ discoveryCursor=1;
+}
+function reportCompletedAt(report){
+ const timestamp=typeof report?.completed_at==='string'?Date.parse(report.completed_at):NaN;
+ return Number.isFinite(timestamp)?timestamp:null;
+}
+
+async function drawAvailability(plot){
+ const key='availability';ensureCanvas(plot,key,false);
+ plot._canvas.setAttribute('aria-label','Number of experiments completed over time');plot._observatoryPoints=[];
+ const clock=$('availability-mode').value==='clock',axisMode=clock?'clock':'elapsed';
+ const state=viewState[key]||(viewState[key]={});
+ if(state.axisMode!==axisMode){state.xRange=null;state.yRange=null;state.axisMode=axisMode;}
+ const completed=data.experiments.filter(experiment=>experiment.complete);
+ const events=completed.filter(experiment=>Number.isFinite(experiment.completedAt)).sort((a,b)=>a.completedAt-b.completedAt||a.id-b.id);
+ const origin=events.length?events[0].completedAt:0;
+ const toX=timestamp=>clock?timestamp:(timestamp-origin)/60000;
+ const points=events.length?[{x:clock?origin-1000:0,y:0}]:[];
+ events.forEach((experiment,index)=>points.push({x:toX(experiment.completedAt),y:index+1,payload:{id:experiment.id,path:experiment.reportPath,kind:'report'}}));
+ const color=chartColors.time;
+ const datasets=[{label:'Completed experiments',data:points,borderColor:color,backgroundColor:color,showLine:true,stepped:'before',borderWidth:1.8,pointRadius:2,pointHoverRadius:5,pointHitRadius:6,order:0}];
+ const xValues=points.map(point=>point.x),low=xValues.length?Math.min(...xValues):0,high=xValues.length?Math.max(...xValues):1;
+ const xRange=state.xRange||[low,high>low?high:low+(clock?60000:1)],yRange=state.yRange||[0,Math.max(1,Math.ceil(events.length*1.05))];
+ const timeLabel=value=>new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(value));
+ const options={responsive:true,maintainAspectRatio:false,animation:false,parsing:false,interaction:{mode:'nearest',intersect:true},
+  scales:{x:{type:'linear',min:xRange[0],max:xRange[1],title:{display:true,text:clock?'Time (UTC)':'Elapsed minutes since first completion'},grid:{color:'#edf0ea'},ticks:{maxTicksLimit:8,callback:value=>clock?timeLabel(value):fmt(value)}},y:{type:'linear',min:yRange[0],max:yRange[1],title:{display:true,text:'Number of completed experiments'},grid:{color:'#e3e8df'},afterBuildTicks:axis=>{axis.ticks=axis.ticks.filter(tick=>Number.isInteger(tick.value));},ticks:{precision:0}}},
+  plugins:{legend:{display:false},tooltip:{enabled:false,external:externalTooltip},zoom:{limits:{y:{min:0}},pan:{enabled:true,modifierKey:'shift',mode:'xy',onPanComplete:()=>rememberView(plot)},zoom:{mode:'xy',wheel:{enabled:true,speed:.12},pinch:{enabled:true},drag:{enabled:true,threshold:5,backgroundColor:'#76b90022',borderColor:'#76b900',borderWidth:1},onZoomComplete:()=>rememberView(plot)}}},
+  onClick:(event,elements,chart)=>{const hit=elements[0],point=hit&&chart.data.datasets[hit.datasetIndex].data[hit.index]?.payload;if(point)inspect(point);}};
+ if(plot._chart){const chart=plot._chart,visible=new Map(chart.data.datasets.map((dataset,i)=>[dataset.label,chart.isDatasetVisible(i)]));chart.data.datasets=datasets;chart.options=options;datasets.forEach((dataset,i)=>chart.setDatasetVisibility(i,visible.get(dataset.label)??true));chart.update('none');}
+ else{plot._chart=new Chart(plot._canvas,{type:'scatter',data:{datasets},options});plot._chart._plot=plot;}
+ syncLegend(plot);
+ const missing=completed.length-events.length;
+ $('availability-note').textContent=(clock?'Completion times in UTC.':'Elapsed time since the first completed experiment.')+(missing?` ${missing} completed report(s) without a valid completed_at timestamp omitted.`:'');
+}
+$('availability-mode').value=viewState.__timeMode==='clock'?'clock':'elapsed';
+$('availability-mode').addEventListener('change',event=>{viewState.__timeMode=event.target.value;viewState.availability=null;lastRendered=-1;scheduleRender();});
+
+function quantile(sorted,fraction){const p=(sorted.length-1)*fraction,i=Math.floor(p);return sorted[i]+(sorted[Math.min(i+1,sorted.length-1)]-sorted[i])*(p-i);}
+function metricRange(points,gap,includeOutliers=false){
+ const limits=[gap?0:symmetric.checked?-1:-Infinity,symmetric.checked?1:Infinity];
+ if(includeOutliers&&symmetric.checked)return limits;
+ const sorted=points.map(p=>num(p.value)).filter(value=>Number.isFinite(value)&&value>=limits[0]&&value<=limits[1]).sort((a,b)=>a-b);
+ if(!sorted.length)return gap?[0,1]:[-1,1];
+ let values=sorted;
+ if(!includeOutliers&&sorted.length>=4){
+  const q1=quantile(sorted,.25),q3=quantile(sorted,.75),iqr=q3-q1;
+  const tolerance=Math.max(Math.abs(q1),Math.abs(q3),1)*1e-12;
+  values=sorted.filter(value=>value>=q1-iqr-tolerance&&value<=q3+iqr+tolerance);
+ }
+ // Always retain the best result, even when it lies outside the IQR fences.
+ values=[...values,gap?sorted[0]:sorted[sorted.length-1]];
+ const lo=Math.min(...values),hi=Math.max(...values);
+ const pad=Math.max((hi-lo)*.05,Math.max(Math.abs(lo),Math.abs(hi))*1e-6,1e-9);
+ return [Math.max(limits[0],lo-pad),Math.min(limits[1],hi+pad)];
+}
+const FOCUS_EXPERIMENTS=20;
+function higherInstanceValueIsBetter(series,sense){
+ return (series==='primal'&&sense==='maximize')||(series==='dual'&&sense==='minimize');
+}
+function focusedRange(points){
+ // Focus on recent experiments while always retaining the best result in each series.
+ const ids=new Set([...new Set(points.map(point=>point.id))].sort((a,b)=>b-a).slice(0,FOCUS_EXPERIMENTS));
+ const recent=points.filter(p=>ids.has(p.id)&&Number.isFinite(num(p.value)));
+ // Filter primal and dual series separately to retain both sides of the gap.
+ const groups=new Map();
+ for(const point of recent){const key=point.series;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(num(point.value));}
+ const values=[...groups.values()].flatMap(values=>{
+  const sorted=values.sort((a,b)=>a-b);if(sorted.length<4)return sorted;
+  const q1=quantile(sorted,.25),q3=quantile(sorted,.75),iqr=q3-q1;
+  const tolerance=Math.max(Math.abs(q1),Math.abs(q3),1)*1e-12;
+  return sorted.filter(value=>value>=q1-iqr-tolerance&&value<=q3+iqr+tolerance);
+ });
+ const best=new Map();
+ for(const point of points){
+  const value=num(point.value);if(!Number.isFinite(value))continue;
+  const key=point.series;
+  const higherIsBetter=higherInstanceValueIsBetter(point.series,point.instance.row.sense);
+  if(!best.has(key)||(higherIsBetter?value>best.get(key):value<best.get(key)))best.set(key,value);
+ }
+ values.push(...best.values());
+ if(!values.length)return [0,1];
+ const lo=Math.min(...values),hi=Math.max(...values);
+ const pad=Math.max((hi-lo)*.05,Math.max(Math.abs(lo),Math.abs(hi))*1e-6,1e-9);
+ return [lo-pad,hi+pad];
+}
+
+function renderDetails(node,point){
+ const report=data.experiments.find(experiment=>experiment.id===point.id).report;
+ const title=document.createElement('strong');title.textContent=`Experiment #${point.id}`;
+ if(report)title.textContent+=' '+report.experiment_name;
+ node.replaceChildren(title);
+ const individual=point.kind==='metrics';
+ if(individual){const instance=document.createElement('div');instance.className='source';instance.textContent=point.instance.name;node.append(instance);}
+ const metrics=individual?point.instance.row:Object.fromEntries(Object.entries(report).filter(([key])=>!['experiment_name','experiment_description'].includes(key)));
+ const values=document.createElement('pre');values.textContent=JSON.stringify(metrics,null,2);node.append(values);
+ if(!individual&&report.experiment_description){const description=document.createElement('p');description.textContent=report.experiment_description;node.append(description);}
+}
+let hoverPoint=null;
+function hideHover(){hoverPoint=null;$('hover-detail').hidden=true;}
+function showHover(point,x,y){
+ const node=$('hover-detail');
+ if(hoverPoint!==point){
+  hoverPoint=point;renderDetails(node,point);
+ }
+ node.hidden=false;
+ const left=x+14+node.offsetWidth<=window.innerWidth-12?x+14:x-node.offsetWidth-14;
+ const top=y+14+node.offsetHeight<=window.innerHeight-12?y+14:y-node.offsetHeight-14;
+ node.style.left=Math.max(12,Math.min(left,window.innerWidth-node.offsetWidth-12))+'px';
+ node.style.top=Math.max(12,Math.min(top,window.innerHeight-node.offsetHeight-12))+'px';
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape')hideHover();});
+function externalTooltip({chart,tooltip}){
+ const point=tooltip.dataPoints?.find(item=>item.raw.payload&&!item.dataset.label.includes('Pareto frontier'))?.raw.payload;
+ if(!tooltip.opacity||!point){hideHover();return;}
+ const rect=chart.canvas.getBoundingClientRect();showHover(point,rect.left+tooltip.caretX,rect.top+tooltip.caretY);
+}
+function inspect(point){
+ hideHover();
+ $('detail-title').textContent='Experiment details';$('detail-path').textContent=point.path;renderDetails($('detail-content'),point);
+ if(!$('detail').open)$('detail').showModal();
+}
+function bestExperiment(field){
+ const maximize=field!=='average_optimality_gap';
+ return data.experiments.filter(e=>e.complete&&!Number.isNaN(num(metricValue(e.report,field)))).sort((a,b)=>{
+  const score=(num(metricValue(a.report,field))-num(metricValue(b.report,field)))*(maximize?-1:1);
+  const time=e=>Number.isFinite(num(e.report.average_time_to_best))?num(e.report.average_time_to_best):Infinity;
+  return score||time(a)-time(b)||a.id-b.id;
+ })[0];
+}
+function renderBest(id,field){
+ const node=$(id),best=bestExperiment(field);node.replaceChildren();
+ if(!best){node.textContent='—';return;}
+ const point={id:best.id,path:best.reportPath,kind:'report'};
+ node.append(fmtPercent(metricValue(best.report,field))+' ',experimentReference(point));
+}
+function experimentReference(point){
+ const link=document.createElement('button');link.type='button';link.className='experiment-link';link.textContent='#'+point.id;link.setAttribute('aria-label','Details for experiment #'+point.id);
+ const show=()=>{const rect=link.getBoundingClientRect();showHover(point,rect.left,rect.bottom);};
+ link.addEventListener('mouseenter',show);link.addEventListener('focus',show);link.addEventListener('mouseleave',hideHover);link.addEventListener('blur',hideHover);link.addEventListener('click',()=>inspect(point));
+ const reference=document.createElement('span');reference.className='experiment-id';reference.append('(',link,')');
+ return reference;
+}
+
+function edgePoint(payload,range) {
+ const value=num(payload.value),inset=(range[1]-range[0])*.025;
+ const edge=value<range[0]?'below':value>range[1]?'above':null;
+ return {x:payload.id,y:edge==='below'?range[0]+inset:edge==='above'?range[1]-inset:value,payload,edge};
+}
+function chartDataset(points,label,color,range,extra={}) {
+ return {label,data:points.map(payload=>edgePoint(payload,range)),borderColor:color,backgroundColor:color,
+  pointStyle:context=>context.raw?.edge?'triangle':'circle',pointRotation:context=>context.raw?.edge==='below'?180:0,
+  pointRadius:context=>context.raw?.edge?5:3.5,pointHoverRadius:7,pointHitRadius:10,borderWidth:1,showLine:false,clip:6,...extra};
+}
+function paretoDataset(points,label,color,range,maximize){
+ let best=maximize?-Infinity:Infinity;
+ const frontier=points.filter(p=>!Number.isNaN(num(p.value))).sort((a,b)=>a.id-b.id).map(p=>{
+  best=maximize?Math.max(best,num(p.value)):Math.min(best,num(p.value));return {...p,value:best};
+ });
+ return chartDataset(frontier,label,color,range,{showLine:true,stepped:'before',borderDash:[7,5],borderWidth:2.5,pointRadius:0,pointHoverRadius:0,pointHitRadius:0,order:1});
+}
+function bounds(points,full=false) {
+ if(!full)return focusedRange(points);
+ const values=points.map(p=>num(p.value)).filter(Number.isFinite);
+ if(!values.length)return [0,1];const lo=Math.min(...values),hi=Math.max(...values),pad=(hi-lo)*.08||Math.abs(lo)*.05||1;return [lo-pad,hi+pad];
+}
+function updateNote(plot) {
+ const points=plot._observatoryPoints||[],scale=plot._chart?.scales.y;
+ if(!scale||!plot._observatoryNote)return;
+ const outside=points.filter(p=>!Number.isNaN(num(p.value))&&(num(p.value)<scale.min||num(p.value)>scale.max)).length;
+ const unavailable=points.filter(p=>Number.isNaN(num(p.value))).length;
+ const focused=!viewState[plot._key]?.includeOutliers&&!viewState[plot._key]?.yRange;
+ const focusNote=plot._aggregate?`Range excludes outliers using IQR fences and retains the ${plot._gap?'minimum gap':'maximum improvement'}. `:'Range follows the latest 20 experiments and includes the best results. ';
+ plot._observatoryNote.textContent=(focused?focusNote:'')+(outside?`${outside} point(s) outside the range shown as edge triangles. `:'All points are within the visible range. ')+(unavailable?`${unavailable} unavailable value(s) omitted.`:'');
+}
+function rememberView(plot) {
+ if(plot._resetting)return;
+ const chart=plot._chart,state=viewState[plot._key]||(viewState[plot._key]={});
+ state.yRange=[chart.scales.y.min,chart.scales.y.max];
+ // Preserve both axis ranges after a completed zoom or pan.
+ state.xRange=[chart.scales.x.min,chart.scales.x.max];
+ drawPlot(plot,plot._observatoryPoints,plot._key,plot._gap);
+}
+function resetView(plot,includeOutliers) {
+ // resetZoom emits onZoomComplete; ignore it until the requested preset is installed.
+ plot._resetting=true;
+ try{plot._chart.resetZoom('none');}finally{plot._resetting=false;}
+ const state=viewState[plot._key]||(viewState[plot._key]={});
+ if(typeof includeOutliers==='boolean')state.includeOutliers=includeOutliers;
+ state.xRange=null;state.yRange=null;
+ if(plot._outlierToggle)plot._outlierToggle.checked=state.includeOutliers;
+ return drawPlot(plot,plot._observatoryPoints,plot._key,plot._gap);
+}
+function ensureCanvas(plot,key,gap) {
+ if(plot._canvas)return;
+ plot._key=key;if(key==='aggregate'||key.endsWith('-improvement'))plot._observatoryNote=$(key+'-note');
+ const toolbar=document.createElement('div');toolbar.className='plot-toolbar';
+ function button(text,title,callback){const b=document.createElement('button');b.type='button';b.textContent=text;b.title=title;b.addEventListener('click',callback);toolbar.append(b);return b;}
+ if(panels.has(key)){
+  const group=document.createElement('div');group.className='plot-mode';group.setAttribute('role','group');group.setAttribute('aria-label','Plot view for '+key);
+  const state=viewState[key]||(viewState[key]={});
+  for(const mode of ['bounds','gap']){
+   const option=document.createElement('button');option.type='button';option.textContent=mode==='gap'?'Gap':'Bounds';
+   option.setAttribute('aria-pressed',String(mode===(state.mode||'bounds')));
+   option.addEventListener('click',()=>{
+    if((state.mode||'bounds')===mode)return;
+    state.mode=mode;state.yRange=null;
+    for(const child of group.children)child.setAttribute('aria-pressed',String(child===option));
+    const {points,gaps}=instanceResults(key);
+    drawPlot(plot,mode==='gap'?gaps:points,key,mode==='gap');
+   });
+   group.append(option);
+  }
+  toolbar.append(group);
+ }
+ button('Reset View','Reset zoom using the selected outlier setting',()=>resetView(plot));
+ if(key!=='availability'){
+  const state=viewState[key]||(viewState[key]={});
+  const toggle=document.createElement('label');toggle.className='outlier-toggle';
+  const input=document.createElement('input');input.type='checkbox';input.checked=Boolean(state.includeOutliers);
+  input.addEventListener('change',()=>resetView(plot,input.checked));
+  toggle.append(input,'Include outliers');toolbar.append(toggle);plot._outlierToggle=input;
+ }
+ const frame=document.createElement('div');frame.className='canvas-frame';const canvas=document.createElement('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',gap?'Average optimality gap':key.endsWith('-improvement')?key.replaceAll('-',' '):key+' objective and dual bound');frame.append(canvas);const legend=document.createElement('div');legend.className='chart-legend';legend.setAttribute('role','group');legend.setAttribute('aria-label','Chart legend');plot._legend=legend;plot.append(toolbar,legend,frame);plot._canvas=canvas;
+ canvas.addEventListener('dblclick',()=>resetView(plot));
+ canvas.addEventListener('mouseleave',hideHover);
+}
+async function drawPlot(plot,points,key,gap=false) {
+ if(key==='availability')return drawAvailability(plot);
+ const improvement=key.endsWith('-improvement'),aggregate=gap||improvement;
+ const label=gap?(key==='aggregate'?'Average optimality gap':'Optimality gap'):improvement?'Average '+key.replaceAll('-',' '):'Objective / dual bound';
+ ensureCanvas(plot,key,gap);plot._observatoryPoints=points;
+ plot._gap=gap;plot._aggregate=aggregate;
+ if(panels.has(key))plot._canvas.setAttribute('aria-label',key+' '+label);
+ const state=viewState[key]||{},ids=data.experiments.map(e=>e.id),xr=state.xRange||[Math.min(1,...ids)-.5,Math.max(2,...ids)+.5];
+ const yr=state.yRange||(aggregate?metricRange(points,gap,Boolean(state.includeOutliers)):bounds(points,Boolean(state.includeOutliers)));
+ let datasets;
+ if(aggregate){
+  const regular=points.filter(p=>Number.isFinite(num(p.value))),overflow=points.filter(p=>Math.abs(num(p.value))===Infinity);
+  const color=improvement?(key==='objective-improvement'?chartColors.primal:chartColors.dual):chartColors.gap;
+  datasets=[chartDataset(regular,'Experiment',color,yr),paretoDataset(points,'Pareto frontier',color,yr,improvement),chartDataset(overflow,'Infinite score','#ad6900',yr)];
+ }else{
+  const primal=points.filter(p=>p.series==='primal'&&!Number.isNaN(num(p.value))),dual=points.filter(p=>p.series==='dual'&&!Number.isNaN(num(p.value)));
+  const optimal=primal.filter(p=>p.instance?.row.status==='Optimal');
+  datasets=[chartDataset(primal,'Primal objective',chartColors.primal,yr),chartDataset(dual,'Dual bound',chartColors.dual,yr)];
+  // Listed first so it is drawn on top of the coinciding primal and dual points.
+  if(optimal.length)datasets.unshift(chartDataset(optimal,'Proven optimal',chartColors.primal,yr,{borderColor:'#20261c',borderWidth:1.5}));
+  const sense=[...primal,...dual].find(p=>['minimize','maximize'].includes(p.instance?.row.sense))?.instance.row.sense;
+  if(sense==='minimize'||sense==='maximize')datasets.push(
+   paretoDataset(primal,'Primal Pareto frontier',chartColors.primal,yr,sense==='maximize'),
+   paretoDataset(dual,'Dual Pareto frontier',chartColors.dual,yr,sense==='minimize'));
+ }
+ const options={responsive:true,maintainAspectRatio:false,animation:false,parsing:false,interaction:{mode:'nearest',intersect:true},layout:{padding:{top:4,right:12}},
+  scales:{x:{type:'linear',min:xr[0],max:xr[1],title:{display:true,text:'Experiment ID'},grid:{color:'#edf0ea'},afterBuildTicks:axis=>{axis.ticks=axis.ticks.filter(tick=>Number.isInteger(tick.value));},ticks:{precision:0,callback:value=>Number.isInteger(Number(value))?String(Number(value)):''}},y:{type:'linear',min:yr[0],max:yr[1],title:{display:true,text:label},grid:{color:'#e3e8df'},ticks:{callback:value=>aggregate?fmtPercent(value):fmt(value)}}},
+  plugins:{legend:{display:false},tooltip:{enabled:false,external:externalTooltip},
+   zoom:{limits:aggregate&&symmetric.checked?{y:{min:gap?0:-1,max:1}}:{},pan:{enabled:true,modifierKey:'shift',mode:'xy',onPanComplete:()=>rememberView(plot)},zoom:{mode:'xy',wheel:{enabled:true,speed:.12},pinch:{enabled:true},drag:{enabled:true,threshold:5,backgroundColor:'#76b90022',borderColor:'#76b900',borderWidth:1},onZoomComplete:()=>rememberView(plot)}}},
+  onClick:(event,elements,chart)=>{const hit=elements[0],point=hit&&chart.data.datasets[hit.datasetIndex].data[hit.index]?.payload;if(point)inspect(point);}};
+ if(plot._chart){const chart=plot._chart,visible=new Map(chart.data.datasets.map((dataset,i)=>[dataset.label,chart.isDatasetVisible(i)]));chart.data.datasets=datasets;chart.options=options;datasets.forEach((dataset,i)=>chart.setDatasetVisibility(i,visible.get(dataset.label)??true));chart.update('none');}
+ else{plot._chart=new Chart(plot._canvas,{type:'scatter',data:{datasets},options});plot._chart._plot=plot;}
+ syncLegend(plot);updateNote(plot);
+}
+
+function instanceGap(row){
+ if('symmetric_optimality_gap' in row)return num(row[symmetric.checked?'symmetric_optimality_gap':'optimality_gap']);
+ // Legacy rows saved only one gap convention. Derive the selected one from this run's bounds.
+ if(row.status==='Infeasible')return 0;
+ const primal=num(row.objective_value),dual=num(row.dual_bound);
+ if(!Number.isFinite(primal)||!Number.isFinite(dual))return Infinity;
+ const difference=Math.abs(primal-dual),denominator=Math.abs(primal)+(symmetric.checked?Math.abs(dual):0);
+ return denominator<=1e-6?(difference<=1e-6?0:Infinity):difference/denominator;
+}
+function instanceResults(name){
+ const points=[],gaps=[];
+ const best={};
+ function consider(series,value,point){
+  if(!Number.isFinite(value)&&!(series==='gap'&&value===Infinity))return;
+  const previous=best[series];
+  const higherIsBetter=higherInstanceValueIsBetter(series,point.instance.row.sense);
+  if(!previous||(higherIsBetter?value>previous.value:value<previous.value))best[series]={...point,value};
+ }
+ for(const experiment of data.experiments){const instance=experiment.instances.find(i=>i.name===name);if(!instance)continue;
+  const row=instance.row,feasible=!row.status||['Optimal','FeasibleFound'].includes(row.status);
+  const point={id:experiment.id,path:`${experiment.name}/metrics.csv`,kind:'metrics',instance};
+  if(experiment.complete){
+   if(feasible){
+    consider('primal',num(row.objective_value),point);
+    consider('dual',num(row.dual_bound),point);
+   }
+   const gap=feasible||row.status==='Infeasible'?instanceGap(row):Infinity;
+   gaps.push({...point,value:gap});
+   consider('gap',gap,point);
+  }
+  for(const [field,series] of [['objective_value','primal'],['dual_bound','dual']]){
+   // Failed primal records may contain a zero placeholder rather than a feasible objective.
+   if(field==='objective_value'&&!feasible)continue;
+   if(instance.row[field]===undefined)continue;
+   points.push({...point,value:row[field],series});
+  }
+ }
+ return {points,gaps,best};
+}
+function renderInstanceBests(summary,best){
+ summary.replaceChildren();
+ for(const series of ['primal','dual','gap']){
+  const item=document.createElement('div'),winner=best[series];
+  const label=document.createElement('dt'),result=document.createElement('dd'),value=document.createElement('strong');
+  const sense=winner?.instance.row.sense;
+  if(series==='gap')label.textContent='Smallest gap';
+  else if(sense==='minimize'||sense==='maximize'){
+   const highest=higherInstanceValueIsBetter(series,sense);
+   label.textContent=(highest?'Highest ':'Lowest ')+series;
+  }else label.textContent='Best '+series;
+  result.append(value);
+  if(winner){
+   value.textContent=series==='gap'?fmtPercent(winner.value):winner.value.toLocaleString('en-US',{maximumSignificantDigits:12});
+   result.append(experimentReference(winner));
+  }else value.textContent='—';
+  item.append(label,result);
+  summary.append(item);
+ }
+}
+const INSTANCES_PER_PAGE=10;
+let filteredInstances=[],instancePage=Number.isInteger(viewState.__instancePage)?Math.max(0,viewState.__instancePage):0;
+function choosePage(page){instancePage=Math.max(0,Number(page)||0);viewState.__instancePage=instancePage;lastRendered=-1;scheduleRender();}
+function syncInstanceNavigation(names){
+ const query=$('instance-filter').value.trim().toLowerCase();
+ filteredInstances=names.filter(name=>name.toLowerCase().includes(query));
+ const pages=Math.ceil(filteredInstances.length/INSTANCES_PER_PAGE);
+ instancePage=Math.min(instancePage,Math.max(0,pages-1));viewState.__instancePage=instancePage;
+ const start=instancePage*INSTANCES_PER_PAGE,end=Math.min(start+INSTANCES_PER_PAGE,filteredInstances.length);
+ const visible=filteredInstances.slice(start,end),visibleSet=new Set(visible);
+ const select=$('instance-select');select.replaceChildren();
+ for(let page=0;page<pages;page++){const option=document.createElement('option');option.value=String(page);option.textContent='Page '+(page+1)+' of '+pages;select.append(option);}
+ select.value=String(instancePage);select.disabled=!pages;
+ $('instance-prev').disabled=instancePage<=0;$('instance-next').disabled=instancePage>=pages-1;
+ $('instance-position').textContent=visible.length?(start+1)+'–'+end+' of '+filteredInstances.length+(query?' matching':'')+' instances':'No matching instances';
+ for(const [name,panel] of panels)panel.section.hidden=!visibleSet.has(name);
+ return visible;
+}
+$('instance-filter').addEventListener('input',()=>choosePage(0));
+$('instance-select').addEventListener('change',event=>choosePage(event.target.value));
+$('instance-prev').addEventListener('click',()=>{if(instancePage>0)choosePage(instancePage-1);});
+$('instance-next').addEventListener('click',()=>{if((instancePage+1)*INSTANCES_PER_PAGE<filteredInstances.length)choosePage(instancePage+1);});
+
+function syncLegend(plot){
+ const chart=plot._chart,legend=plot._legend;legend.replaceChildren();
+ chart.data.datasets.forEach((dataset,index)=>{
+  const button=document.createElement('button');button.type='button';button.className='legend-item';
+  const visible=chart.isDatasetVisible(index);button.setAttribute('aria-pressed',String(visible));
+  const marker=document.createElement('span');marker.className='legend-marker';
+  if(dataset.label.includes('Pareto frontier'))marker.classList.add('legend-line');
+  else if(dataset.label.includes('Non-finite'))marker.classList.add('legend-triangle');
+  else if(dataset.label==='Proven optimal')marker.classList.add('legend-outline');
+  marker.style.color=dataset.borderColor;marker.style.backgroundColor=dataset.backgroundColor;
+  const text=document.createElement('span');text.textContent=dataset.label;button.append(marker,text);
+  button.addEventListener('click',()=>{chart.setDatasetVisibility(index,!chart.isDatasetVisible(index));chart.update('none');button.setAttribute('aria-pressed',String(chart.isDatasetVisible(index)));});legend.append(button);
+ });
+}
+
+async function render(){
+ if(rendering)return rendering;
+ rendering=(async()=>{
+  renderCampaignFiles();
+  $('empty-state').hidden=hasContent();
+  $('download').disabled=!hasContent();
+  $('count').textContent=data.experiments.length;$('completed').textContent=data.experiments.filter(e=>e.complete).length;
+  const reports=reportPoints();
+  for(const [id,field] of [['best','average_optimality_gap'],['best-primal','average_objective_improvement'],['best-dual','average_dual_bound_improvement']])renderBest(id,field);
+  const names=[...new Set(data.experiments.flatMap(e=>e.instances.map(i=>i.name)))].sort();$('instances-count').textContent=names.length;
+  $('warning-box').hidden=!data.warnings.length;$('warnings').textContent=data.warnings.join('\n');
+  if(lastRendered===revision)return;
+  const rendered=revision,jobs=[drawPlot($('aggregate'),reports,'aggregate',true),...['objective-improvement','dual-bound-improvement'].map(key=>drawPlot($(key),reportPoints('average_'+key.replaceAll('-','_')),key)),drawAvailability($('availability'))];
+  const visibleNames=syncInstanceNavigation(names);
+  for(const name of visibleNames){
+   if(!panels.has(name)){
+    const section=document.createElement('section');section.className='panel';
+    const title=document.createElement('h2');title.className='instance-name';title.textContent=name;
+    const summary=document.createElement('dl');summary.className='instance-bests';summary.setAttribute('aria-label','Best values across completed experiments');summary.title='Best values across completed experiments';
+    const plot=document.createElement('div');plot.className='chart';
+    const note=document.createElement('p');note.className='chart-note';plot._observatoryNote=note;
+    section.append(title,summary,plot,note);panels.set(name,{section,summary,plot});
+    section.dataset.instance=name;
+    const container=$('instances');
+    const next=Array.from(container.children).find(panel=>panel.dataset.instance>name);
+    container.insertBefore(section,next||null);
+   }
+   const {summary,plot}=panels.get(name),{points,gaps,best}=instanceResults(name);
+   renderInstanceBests(summary,best);
+   const gap=viewState[name]?.mode==='gap';
+   jobs.push(drawPlot(plot,gap?gaps:points,name,gap));
+  }
+  await Promise.all(jobs);lastRendered=rendered;
+ })();try{await rendering;}finally{rendering=null;if(lastRendered!==revision)scheduleRender();}
+}
+function scheduleRender(){if(renderTimer!==null)return;renderTimer=setTimeout(()=>{renderTimer=null;render().catch(error=>$('status').textContent='Chart error: '+error.message);},250);}
+function idleStatus(message=''){
+ const loaded=data.loadedAt?'Updated '+new Date(data.loadedAt).toLocaleTimeString():'No completed update yet';
+ $('status').textContent=(message?message+' · ':'')+loaded;
+}
+async function refresh(force=false){
+ if(busy||downloading)return;
+ if(location.protocol==='file:'){$('status').textContent=FILE_HINT;return;}
+ busy=true;
+ refreshAbort=new AbortController();const controller=refreshAbort;
+ const deadline=setTimeout(()=>controller.abort(),45000);
+ let summary='';$('status').textContent='Updating results…';
+ try{
+  await collect(force);data.loadedAt=new Date().toISOString();await render();
+  summary='Auto-refresh every 5 min';
+ }catch(error){
+  summary=controller.signal.aborted?'Update paused after 45s; showing results loaded so far':error.message+(data.experiments.length?' · showing loaded results':'');
+ }finally{
+  clearTimeout(deadline);refreshAbort=null;busy=false;
+  // Save partial progress too, so a timeout never forces the next check to start over.
+  saveCache();idleStatus(summary);
+ }
+}
+
+async function download(){
+ if(!hasContent()||busy||downloading)return;downloading=true;$('download').disabled=true;
+ try{
+  hideHover();const clone=document.documentElement.cloneNode(true);
+  clone.querySelector('#hover-detail').replaceChildren();clone.querySelector('#detail-content').replaceChildren();
+  // Source text is restored from escaped snapshot JSON, including literal HTML in files.
+  clone.querySelector('#summary-content').textContent='';clone.querySelector('#solver-content').textContent='';
+  for(const key of ['aggregate','objective-improvement','dual-bound-improvement'])clone.querySelector('#'+key).replaceChildren();clone.querySelector('#availability').replaceChildren();clone.querySelector('#instances').replaceChildren();
+  // Embed the CDN dependencies in explicit downloads so snapshots remain offline-capable.
+  const libraries=[...clone.querySelectorAll('script[data-library][src]')];
+  await Promise.all(libraries.map(async script=>{const url=new URL(script.getAttribute('src'));const response=await fetch(url,{integrity:script.getAttribute('integrity')});if(!response.ok)throw Error('Cannot bundle '+url.href);const source=await response.text();script.removeAttribute('src');script.removeAttribute('crossorigin');script.removeAttribute('integrity');script.textContent=source.replace(/<\/script/gi,'<\\/script');}));
+  clone.querySelector('#snapshot').textContent=JSON.stringify(data).replace(/</g,'\\u003c');clone.querySelector('#view-state').textContent=JSON.stringify(viewState).replace(/</g,'\\u003c');clone.querySelector('#download').removeAttribute('disabled');clone.querySelector('#detail').removeAttribute('open');
+  const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cuopt-research-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='Snapshot saved';
+ }catch(error){$('status').textContent='Download failed: '+error.message;}finally{downloading=false;$('download').disabled=false;}
+}
+$('download').onclick=download;$('close').onclick=()=>$('detail').close();
+if(typeof Chart==='undefined'||!Chart.registry.plugins.get('zoom')||typeof marked==='undefined'||typeof DOMPurify==='undefined'||typeof hljs==='undefined'){
+ $('status').textContent='Dashboard dependencies could not load. The live page needs access to cdn.jsdelivr.net.';
+ throw Error($('status').textContent);
+}
+Chart.defaults.font.family='system-ui, sans-serif';Chart.defaults.color='#394332';
+$('download').disabled=true;
+const restored=restore();if(restored){render().catch(error=>$('status').textContent=error.message);$('status').textContent='Showing saved results · checking for updates…';}
+if(location.protocol==='file:'){$('status').textContent=restored?'Saved snapshot · live updates unavailable':FILE_HINT;}else{
+ refresh();
+ setInterval(()=>refresh(),5*60*1000);
+}
+
+
+
+</script>
+</body></html>

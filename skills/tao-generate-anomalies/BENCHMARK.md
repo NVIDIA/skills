@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `tao-generate-anomalies`
-- Evaluation date: 2026-10-16
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 1 evaluation tasks (1 positive)
-- Dataset digest: `sha256:f16074998b03223a85c3a4a806ad96050ff9fba4c9d9125dd3ab7b9e54d2c850` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:2aec597ed3ddab3d09a555dca395f697b43f996af3a4fe86c71940fce0cc2ee2` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_084141_650_a9992cfc30f3`
+- Source digest: `sha256:45a84b8ef73ddee3535bc5170adc61adc8aace2833f6455add0e366b4562b468` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| tao-generate-anomalies | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-generate-anomalies | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-generate-anomalies | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-generate-anomalies | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-generate-anomalies | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `tao-generate-anomalies`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -33,20 +51,27 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 99.4% — baseline ran, but no comparable score was available; uplift unavailable | 79.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 0.0% → 100.0% (+100.0 points) | 40.0% → 100.0% (+60.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 0.0% → 100.0% (+100.0 points) | 48.3% → 100.0% (+51.7 points) |
-| Efficiency | 96.9% — baseline ran, but no comparable score was available; uplift unavailable | 99.7% → 98.4% (-1.3 points) |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 93.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 40.0% → 100.0% (+60.0 points) |
+| Discoverability | 75.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 16.7% → 100.0% (+83.3 points) |
+| Efficiency | 90.4% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
 
-A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.8% → 80.8% (-12.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -54,43 +79,41 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 71,017 | 303,400 | -232,383 | -76.59% | skill 1/1; base 1/1 |
-| claude-code | tao-generate-anomalies-basic | 71,017 | 303,400 | -232,383 | -76.59% | skill 1/1; base 1/1 |
-| codex | All cases | 14,175 | 13,525 | +650 | +4.81% | skill 1/1; base 1/1 |
-| codex | tao-generate-anomalies-basic | 14,175 | 13,525 | +650 | +4.81% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 85,192 | 316,925 | -231,733 | -73.12% | skill 2/2; base 2/2 |
+| codex | All cases | 408,254 | 57,144 | +351,110 | +614.43% | skill 1/1; base 1/1 |
+| codex | tao-generate-anomalies-basic | 408,254 | 57,144 | +351,110 | +614.43% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 408,254 | 57,144 | +351,110 | +614.43% | skill 1/1; base 1/1 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 20 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 9 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 1 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 39 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 18 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 1 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/inference.md and references/sdg-refine.md:
-  "### draws.json format" in references/inference.md (lines 273-290)
-  vs "## draws.json format" in references/sdg-refine.md (lines 77-94) (`references/inference.md:273`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/inference.md and references/sdg-refine.md:
-  "### Re-rolling AMP (optional)" in references/inference.md (lines 291-308)
-  vs "## Re-rolling AMP augmentation (optional)" in references/sdg-refine.md (lines 105-128) (`references/inference.md:291`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across references/inference.md and references/prep-testcase.md:
   "### Submask handling" in references/inference.md (lines 93-100)
   vs "## Submask handling" in references/prep-testcase.md (lines 138-148) (`references/inference.md:93`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/inference.md and references/sdg-refine.md:
+  "### Re-rolling AMP (optional)" in references/inference.md (lines 291-308)
+  vs "## Re-rolling AMP augmentation (optional)" in references/sdg-refine.md (lines 105-128) (`references/inference.md:291`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/finetune.md and references/inference.md:
+  "### Environment check" in references/finetune.md (lines 40-53)
+  vs "### Environment check" in references/inference.md (lines 21-30) (`references/finetune.md:40`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/inference.md and references/sdg-refine.md:
+  "### draws.json format" in references/inference.md (lines 273-290)
+  vs "## draws.json format" in references/sdg-refine.md (lines 77-94) (`references/inference.md:273`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across references/inference.md and references/prep-testcase.md:
   "### Verification after prep_testcase.sh" in references/inference.md (lines 101-106)
   vs "## Verification" in references/prep-testcase.md (lines 149-158) (`references/inference.md:101`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/eval.md and references/inference.md:
-  "## Feature counts" in references/eval.md (lines 160-177)
-  vs "### Feature counts" in references/inference.md (lines 234-240) (`references/eval.md:160`)
-- 24 additional finding(s) are available in the full evaluation artifacts.
+- 52 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

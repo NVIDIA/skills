@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `tao-run-deft-od-aoi`
 - Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 1 evaluation tasks (1 positive)
-- Dataset digest: `sha256:b99e1e3ff2bffdfd231860bb6af0662e43650359a05baf1323f79367499ce338` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:7be6cb8ed229804565f2dcf766ee4156d51e31b2bfc11f37df1d6f81cf4831c7` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_070200_709_e9bf153ca39d`
+- Source digest: `sha256:f666a47fafe43298a8537a4fca247ccf9991ee167b3ec853990cb4968ab9433a` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| tao-run-deft-od-aoi | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-od-aoi | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-od-aoi | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-od-aoi | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| tao-run-deft-od-aoi | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-od-aoi | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-od-aoi | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-od-aoi | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-od-aoi | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-run-deft-od-aoi | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `tao-run-deft-od-aoi`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 76.8% — baseline ran, but no comparable score was available; uplift unavailable | 94.6% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 20.0% → 100.0% (+80.0 points) | 0.0% → 100.0% (+100.0 points) |
-| Discoverability | 70.0% — baseline ran, but no comparable score was available; uplift unavailable | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 0.0% → 25.0% (+25.0 points) | 0.0% → 87.5% (+87.5 points) |
-| Efficiency | 89.1% — baseline ran, but no comparable score was available; uplift unavailable | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 83.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 20.0% → 100.0% (+80.0 points) |
+| Discoverability | 75.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 10.0% → 50.0% (+40.0 points) |
+| Efficiency | 92.4% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -67,10 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 97.9% → 90.7% (-7.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 93.8% → 91.2% (-2.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 92.3% → 84.8% (-7.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -78,11 +79,9 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 327,104 | 144,315 | +182,789 | +126.66% | skill 1/1; base 1/1 |
-| claude-code | route-binary-deft-od-aoi | 327,104 | 144,315 | +182,789 | +126.66% | skill 1/1; base 1/1 |
-| codex | All cases | 48,485 | 13,247 | +35,238 | +266.01% | skill 1/1; base 1/1 |
-| codex | route-binary-deft-od-aoi | 48,485 | 13,247 | +35,238 | +266.01% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 375,589 | 157,562 | +218,027 | +138.38% | skill 2/2; base 2/2 |
+| codex | All cases | 219,271 | 58,772 | +160,499 | +273.09% | skill 1/1; base 1/1 |
+| codex | route-binary-deft-od-aoi | 219,271 | 58,772 | +160,499 | +273.09% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 219,271 | 58,772 | +160,499 | +273.09% | skill 1/1; base 1/1 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -90,33 +89,27 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 75 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 4 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 1 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 119 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 3 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 1 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/anomalygen-pool.md and references/data-contract.md and references/pipeline.md:
-  "## Admission and cumulative COCO" in SKILL.md (lines 148-173)
-  vs "## Optional synthesis with existing task weights" in SKILL.md (lines 290-312)
-  vs "## Iteration handoff" in references/anomalygen-pool.md (lines 82-111)
-  vs "## Cumulative admission" in references/data-contract.md (lines 86-124)
-  vs "## 4. Admit real and clean data" in references/pipeline.md (lines 71-88)
-  vs "## 5. Optional synthesis" in references/pipeline.md (lines 95-114) (`SKILL.md:148`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/pipeline.md:
   "## Measurement specs" in SKILL.md (lines 174-205)
   vs "## 2. Baseline measurement and gaps" in references/pipeline.md (lines 32-42) (`SKILL.md:174`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/pipeline.md:
+  "## RT-DETR training specs" in SKILL.md (lines 206-250)
+  vs "## 6. Train and select" in references/pipeline.md (lines 137-147) (`SKILL.md:206`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/pipeline.md:
   "## Optional synthesis with existing task weights" in SKILL.md (lines 313-324)
   vs "## 5. Optional synthesis" in references/pipeline.md (lines 123-131) (`SKILL.md:313`)
-- **MEDIUM** DUPLICATE/duplicate: Duplicate content found across scripts/admit_deft_od_aoi_coco.py and scripts/deft_od_aoi_round_robin_selection.py:
-  "_source_index()" in scripts/admit_deft_od_aoi_coco.py (lines 103-123)
-  vs "_source_records()" in scripts/deft_od_aoi_round_robin_selection.py (lines 301-317) (`scripts/admit_deft_od_aoi_coco.py:103`)
-- **MEDIUM** QUALITY/quality_correctness: No documented scripts in table format (`skills/applications/tao-run-deft-od-aoi/SKILL.md`)
-- 74 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** QUALITY/quality_correctness: No documented scripts in table format (`skills/tao-run-deft-od-aoi/SKILL.md`)
+- **MEDIUM** QUALITY/quality_correctness: Instructions don't mention 'run_script' (`skills/tao-run-deft-od-aoi/SKILL.md`)
+- 117 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

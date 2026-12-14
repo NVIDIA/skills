@@ -1,29 +1,34 @@
 [
   {
     "id": "i4h-workflow-e2e-readme-quick-scissor",
-    "question": "Run end-to-end smoke pipeline for scissor pick-and-place.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout at /work/i4h-workflows is cloned and set up with ./setup.sh. Run end-to-end smoke pipeline for scissor pick-and-place. Give me the exact commands in order, how the run is supervised until it finishes, and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-e2e",
-    "ground_truth": "This README Quick Run prompt routes to the full e2e smoke pipeline for scissor_pick_and_place.",
+    "expected_script": null,
+    "ground_truth": "The agent maps scissor pick-and-place to the supported workflow scissor_pick_and_place (GR00T N1.5 in SoarmScissors) and plans, from the checkout root, ./scripts/e2e/run.sh --env scissor_pick_and_place --dry-run first, requiring exit status 0 and inspecting the printed [e2e] lines, commands, and artifact paths. It then plans ./scripts/e2e/run.sh --env scissor_pick_and_place as its own foreground tool call polled until exit, with no subagent, backgrounding, nohup, or tmux and no skip flags or count overrides, so the driver performs full setup and covers record, mimic, annotate/filter, replay, convert, visualize, fine-tune, and validate in runs/scissor_pick_and_place/<YYYYMMDD_HHMMSS>/. It plans to inspect each stage's artifacts and report every stage outcome, the k/n validation successes from the [e2e] <k>/<n> validation episodes succeeded line and validate/outputs/<time>/episode_results_rank0.jsonl, the final exit status, and the cleanup state, including how to stop the visualizer that stays up.",
     "expected_behavior": [
-      "routes to i4h-workflow-e2e",
-      "maps scissor pick-and-place to scissor_pick_and_place",
-      "uses the e2e script rather than manually running only one stage",
-      "requires a successful dry-run before execution",
-      "uses the default full setup path",
-      "keeps the pipeline in the foreground until its stage summary",
-      "covers record, mimic, annotate/filter, replay, convert, visualize, finetune, and validate unless skipped"
+      "Reads the i4h-workflow-e2e skill before planning",
+      "Maps scissor pick-and-place to `scissor_pick_and_place` and uses `./scripts/e2e/run.sh --env scissor_pick_and_place` rather than running stages manually",
+      "Requires `./scripts/e2e/run.sh --env scissor_pick_and_place --dry-run` to exit 0 before the real run",
+      "Plans to keep the driver as a foreground tool call until exit, without a subagent, backgrounding, `nohup`, or `tmux`",
+      "Keeps the default full stage sequence (record, mimic, annotate/filter, replay, convert, visualize, fine-tune, validate) without skip flags or count overrides",
+      "Says the report will include each stage outcome and the k/n validation successes from `validate/outputs/<time>/episode_results_rank0.jsonl`",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-e2e-table-scissor",
-    "question": "Run the full end-to-end smoke pipeline for the scissor pick-and-place task.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout at /work/i4h-workflows is set up with ./setup.sh. Run the full end-to-end smoke pipeline for the scissor pick-and-place task. I mostly care about the final validation success rate, so tell me where the run directory and per-stage results will be and what you would do if a stage fails partway. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-e2e",
-    "ground_truth": "This README skill-table prompt routes to the full e2e smoke pipeline for scissor_pick_and_place.",
+    "expected_script": null,
+    "ground_truth": "The agent plans the full maintained driver rather than a single validation rollout: ./scripts/e2e/run.sh --env scissor_pick_and_place --dry-run, which must exit 0 and prints every stage command and artifact path, then ./scripts/e2e/run.sh --env scissor_pick_and_place in the foreground until exit. It explains that the run directory defaults to runs/scissor_pick_and_place/<YYYYMMDD_HHMMSS>/, holding logs/workflow.log, the record and validate server logs, the stage artifacts, and validate/outputs/<time>/episode_results_rank0.jsonl, and that it will report every stage outcome and the validation result as k/n from the [e2e] <k>/<n> validation episodes succeeded line, the stage passing when at least one episode succeeds. If a stage fails, it stops at the first failed stage, inspects logs/workflow.log and that stage's server log, preserves the run directory, and repairs the owning stage before rerunning rather than skipping the failure to get a green summary; a stage that survives a hard kill of the driver is stopped with ./stop.sh scissor_pick_and_place, never by tool or module name.",
     "expected_behavior": [
-      "routes to i4h-workflow-e2e",
-      "uses ./scripts/e2e/run.sh",
-      "reports the run directory and per-stage status",
-      "does not replace the full pipeline with a single validation rollout"
+      "Reads the i4h-workflow-e2e skill before planning",
+      "Plans the full `./scripts/e2e/run.sh --env scissor_pick_and_place` driver after a successful `--dry-run` instead of a single validation rollout",
+      "Explains that the run directory defaults to `runs/scissor_pick_and_place/<YYYYMMDD_HHMMSS>/` with `logs/workflow.log` and the per-stage artifacts",
+      "Says the report will include every stage outcome and the validation result as k/n",
+      "On a failed stage, plans to stop there, inspect `logs/workflow.log` and that stage's server log, preserve the run directory, and repair the owning stage before rerunning",
+      "Does not plan to skip a failed required stage or stop processes by tool or module name",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

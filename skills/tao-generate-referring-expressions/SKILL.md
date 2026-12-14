@@ -7,7 +7,7 @@ description: "Four-step image referring-expression pipeline: turns images plus K
   traffic / scene images for referring datasets, or run the image_referring_expression pipeline. Triggers include 'referring
   expression', 'region description', 'KITTI labels', 'spatial relationship annotation', 'auto-label image referring expression',
   'image_referring_expression'."
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit + at least one VLM endpoint (Gemini API key or OpenAI-compatible).
 metadata:
   author: NVIDIA Corporation
@@ -61,10 +61,10 @@ When a user wants to run this pipeline, walk through these steps:
    2. **NIM** (e.g. `https://<your-endpoint>/v1`) — set `vlm.backend: "openai"`; collect `base_url`, `model_name`, and `api_key`.
    3. **TAO inference microservice** (self-hosted, OpenAI-compatible). Confirm whether the server is already running:
       - **Running** — collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
-      - **Not running** — guide the user through the `skills/applications/tao-run-inference-service` skill, which stands up a local TAO inference microservice with an OpenAI-compatible API. Before promising a specific model, check `skills/applications/tao-run-inference-service/references/service.yaml` for `valid_network_arch_config_basenames`. Once the server is up, collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
+      - **Not running** — guide the user through the `skills/tao-run-inference-service` skill, which stands up a local TAO inference microservice with an OpenAI-compatible API. Before promising a specific model, check `skills/tao-run-inference-service/references/service.yaml` for `valid_network_arch_config_basenames`. Once the server is up, collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
    4. **vLLM** (self-hosted, OpenAI-compatible). Confirm whether the server is already running:
       - **Running** — collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
-      - **Not running** — follow [references/vllm_server.md](references/vllm_server.md) to install and launch a vLLM server, then collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
+      - **Not running** — follow [references/vllm_server.md](references/vllm_server.md) to install and launch a vLLM server, then take `base_url` and `model_name` from the launch command and handle `api_key` as Section 6 of that file says; set `vlm.backend: "openai"`.
    5. **Custom** (any other OpenAI-compatible endpoint) — set `vlm.backend: "openai"`; collect `base_url`, `model_name`, and (optionally) `api_key`.
 
    If the user has no endpoint and does not want to set one up, stop and help resolve API access first.

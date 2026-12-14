@@ -19,3 +19,7 @@ rules:
   - id: "YR4"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): YARA keyword match on documentation text describing Hydra schema behaviour; not executable content."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description promises nearest-neighbor mining with TAO Data Services; the mining itself runs in the TAO data-services container, which is fixed by release tag in versions.yaml and named in the compatibility line. The findings flag the documented preparation steps around it (Docker and GPU check, pulling that image when it is absent, generating the spec, validating the spec), all listed under Quick Start, Generate A Spec and Preflight in SKILL.md; the two bundled scripts only read the spec and write the spec file and a create-then-delete write probe in the output folder the user names."
+# Flat layout: this skill sits at skills/tao-mine-nearest-neighbors/.

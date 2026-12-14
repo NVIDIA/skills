@@ -4,7 +4,7 @@ description: "Install Holoscan SDK 5.x native C++ Debian packages on Ubuntu 24.0
 license: Apache-2.0
 metadata:
   author: "Holoscan Team <holoscan-team@nvidia.com>"
-  version: "2.0.0"
+  version: "2.1.0"
   github-url: "https://github.com/nvidia-holoscan/holoscan-sdk"
   tags:
     - holoscan
@@ -37,8 +37,10 @@ the installed toolkit version. Never infer compatibility from that field alone.
 
 This path supplies **C++** libraries, headers, CMake configuration, and C++
 examples under `/usr`. Python bindings use `holoscan-install-wheel` separately.
-Support in the planned artifact set is Ubuntu 24.04 x86_64 and SBSA arm64;
-SBSA does not imply Tegra/iGPU support.
+For SDK 5.1, use the selected release's Jetson/IGX platform and BSP matrix in
+addition to x86_64/SBSA checks. Jetson support requires the matching JetPack 7
+runtime; IGX requires the supported IGX OS 2 or later runtime. An SBSA package
+or ARM64 architecture alone does not qualify a device or capture backend.
 
 | Goal | Package |
 | --- | --- |
@@ -47,11 +49,20 @@ SBSA does not imply Tegra/iGPU support.
 | Optional modules | `holoscan-vision`, `holoscan-visualization`, `holoscan-inference` |
 
 Inspect `/etc/os-release`, `uname -m`, `nvidia-smi`, and existing packages.
-Use the release-specific network/local installer from
+For x86_64 and SBSA hosts outside JetPack/IGX OS, use the release-specific
+network/local installer from
 [Holoscan Downloads](https://developer.nvidia.com/holoscan-downloads) to configure
 the CUDA APT repository when needed. Choose `ubuntu2404/x86_64` or
 `ubuntu2404/sbsa` as appropriate; use the published release-specific installer
 instructions and package names.
+
+On JetPack and IGX OS, use the default **L4T APT repository** configured by
+the operating system for `holoscan` and `holoscan-camera`. Keep CUDA APT
+repository setup out of that installation plan. Mixing sources can select the
+CUDA APT Camera distribution, which lacks the L4T-specific SIPL/Argus backends.
+Inspect `apt-cache policy` origins and package dependencies before choosing a
+candidate. If repositories are already mixed, report that condition and propose
+a scoped correction; do not automatically remove sources or installed packages.
 
 After repository setup is authorized, refresh metadata and inspect candidates:
 
@@ -83,6 +94,21 @@ After the simulated transaction is acceptable, install the selected package set:
 ```bash
 sudo apt install "holoscan=${APT_VERSION}"
 ```
+
+### Camera companion packages
+
+Camera is independently versioned. Inspect `apt-cache policy holoscan-camera`
+and the chosen package's declared SDK dependencies. Pin its exact APT version
+separately from `APT_VERSION` and include both requested Camera and SDK packages
+in the simulated transaction. Do not assign Camera the SDK's version or
+silently upgrade the requested SDK to satisfy a conflict. Keep the Core,
+Vision, Visualization, and Inference packages aligned with each other.
+
+For Camera 1.1, verify the selected release's hardware/BSP matrix: portable
+V4L2, SIPL on Jetson AGX Thor, and Argus on Jetson Orin are distinct paths.
+Inspect the installed package and backend requirements before capture testing.
+A successful CMake consumer build does not establish live capture support.
+Multimedia is source-only for SDK 5.1; use its separate source-build workflow.
 
 ## Verify C++ support
 

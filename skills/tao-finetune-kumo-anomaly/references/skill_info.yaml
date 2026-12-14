@@ -41,7 +41,7 @@ actions:
     #
     # execution:
     #   type: python_script
-    #   script: /absolute/path/to/tao-skill-bank/skills/models/tao-finetune-kumo-anomaly/scripts/inference_hpo_trial.py
+    #   script: /absolute/path/to/tao-skill-bank/plugins/nvidia-tao-toolkit/skills/tao-finetune-kumo-anomaly/scripts/inference_hpo_trial.py
     #   args: ["--run-config", "{config_path}"]
     #   cwd: /absolute/path/to/Kumo-TS/Kumo-Anomaly
     #   config_format: yaml

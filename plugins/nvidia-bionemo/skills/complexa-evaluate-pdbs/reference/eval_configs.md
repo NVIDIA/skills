@@ -194,4 +194,4 @@ Pass-rate filter (applied by analyze): `min_ipAE * 31 < 2.0 AND scRMSD_ca < 2.0 
 
 - Per-metric output column names: `docs/EVALUATION_METRICS.md` "Result CSV Reference".
 - Default thresholds and Python filter examples: `docs/EVALUATION_METRICS.md` "Success Criteria" and "Reading Results in Python".
-- Hardware tables (VRAM per backend, wall-clock per N PDBs): `_shared/reference/hardware.md`.
+- Hardware tables (VRAM per backend, wall-clock per N PDBs): [hardware.md](hardware.md).

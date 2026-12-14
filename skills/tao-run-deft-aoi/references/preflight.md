@@ -24,8 +24,8 @@ activation source; never load or execute the network bootstrap in air-gap mode.
      "$WORKSPACE/train/base/validation_set.csv" \
      "$WORKSPACE/kpi/testing_set.csv"
    do
-     PYTHON=$(bash "$TAO_SKILL_BANK_PATH/skills/applications/tao-run-deft-aoi/scripts/deft_python.sh")
-     "$PYTHON" "$TAO_SKILL_BANK_PATH/skills/applications/tao-run-deft-aoi/scripts/validate_training_csv.py" \
+     PYTHON=$(bash "$TAO_SKILL_BANK_PATH/skills/tao-run-deft-aoi/scripts/deft_python.sh")
+     "$PYTHON" "$TAO_SKILL_BANK_PATH/skills/tao-run-deft-aoi/scripts/validate_training_csv.py" \
        --csv "$BASE_CSV" \
        --workspace-root "$IMAGES_DIR"
    done

@@ -12,7 +12,7 @@
 set -u
 [ -d "$HOME/.local/share/pi-node/current/bin" ] && export PATH="$HOME/.local/share/pi-node/current/bin:$PATH"
 SKILL=$(cd "$(dirname "$0")/.." && pwd)
-BANK=$(cd "$SKILL/../../.." && pwd)
+BANK=$(cd "$SKILL/../.." && pwd)
 KIT_HOME=${KIT_HOME:-$HOME/.tao-kit}
 OK=0; MISS=0
 
@@ -57,7 +57,7 @@ fi
 say ""
 say "-- shipped card packs --"
 found=0
-for pack in "$BANK"/skills/applications/*/cards; do
+for pack in "$BANK"/skills/*/cards; do
   [ -d "$pack" ] || continue
   found=1
   say "  $(basename "$(dirname "$pack")"): $pack"

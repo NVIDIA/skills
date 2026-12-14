@@ -13,3 +13,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description promises unique-neighbor matching mining with TAO Data Services; the mining itself runs in the TAO data-services container, which is fixed by release tag in versions.yaml and named in the compatibility line. The findings flag the documented preparation steps around it (Docker and GPU check, pulling that image when it is absent, copying the bundled spec template to the user's spec path, validating the spec), all listed under Quick Start, Generate A Spec and Preflight in SKILL.md; the one bundled script only reads the spec, creates the output folder the user names and prints the budget and policy."
+# Flat layout: this skill sits at skills/tao-mine-od-images/.

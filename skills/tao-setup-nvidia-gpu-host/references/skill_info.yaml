@@ -3,7 +3,7 @@ type: platform
 actions:
   check_docker:
     description: Read-only probe of the Docker-backend host GPU runtime (NVIDIA driver, CUDA toolkit, NVIDIA Container Toolkit). Makes no changes and is safe to run anytime. Run this before install_docker.
-    command: bash skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend docker --check-only
+    command: bash skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend docker --check-only
     mode: passthrough
     inputs: {}
     outputs:
@@ -16,14 +16,14 @@ actions:
       review its output; invoke only after the user has explicitly approved; the underlying script prompts for confirmation
       before changing anything unless the agent appends the assume-yes flag for a non-interactive run. Do not invoke
       unattended or speculatively.
-    command: bash skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend docker --install
+    command: bash skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend docker --install
     mode: passthrough
     inputs: {}
     outputs:
       runtime_status: {type: text}
   check_kubernetes:
     description: Read-only probe of a Kubernetes GPU worker host's runtime (NVIDIA driver, CUDA toolkit, NVIDIA Container Toolkit). Makes no changes and is safe to run anytime. Run this before install_kubernetes.
-    command: bash skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend kubernetes --check-only
+    command: bash skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend kubernetes --check-only
     mode: passthrough
     inputs: {}
     outputs:
@@ -35,7 +35,7 @@ actions:
       packages on the worker node. SAFEGUARDS - run check_kubernetes first and review its output; invoke only after the
       user has explicitly approved; the underlying script prompts for confirmation before changing anything unless the
       agent appends the assume-yes flag for a non-interactive run. Do not invoke unattended or speculatively.
-    command: bash skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend kubernetes --install
+    command: bash skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh --backend kubernetes --install
     mode: passthrough
     inputs: {}
     outputs:

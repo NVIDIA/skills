@@ -2,7 +2,7 @@
 
 Compiled stage cards for running `tao-run-automl` (AutoMLRunner wheel,
 bayesian search) via the token-efficient execution kit
-(`skills/core/tao-token-efficient-execution`) — fresh headless sessions, one
+(`skills/tao-token-efficient-execution`) — fresh headless sessions, one
 card per stage, progress marks in `$RD/progress.log`.
 
 **Measured vs running the skill in one long conversation: 5.8M → 0.5M billed
@@ -32,11 +32,11 @@ on the last ok mark, and halts when the latest mark is a FAIL (no auto-retry).
 ```bash
 # prerequisites: the Pi harness (`pi`) on PATH, kit install done, WS + VENV + MODEL set
 # in ~/.tao-kit/kit.env, API key exported.
-# Standalone (no plugin): export TAO_SKILL_BANK_PATH=/path/to/tao-skill-bank first.
+# No host exports TAO_SKILL_BANK_PATH: export TAO_SKILL_BANK_PATH=/path/to/nvidia-tao-toolkit first (the plugin folder, three levels above this cards/ folder).
 # one-time: stage the C-RADIOv2-B backbone (downloads from Hugging Face; needs
 # pyyaml + huggingface_hub in VENV, HF_TOKEN if gated). Idempotent.
-"$VENV/bin/python" "$TAO_SKILL_BANK_PATH/skills/applications/tao-run-deft-aoi/scripts/stage_backbone.py" --workspace "$WS"
-nohup bash "$TAO_SKILL_BANK_PATH/skills/applications/tao-run-automl/cards/driver.sh" > /dev/null &
+"$VENV/bin/python" "$TAO_SKILL_BANK_PATH/skills/tao-run-deft-aoi/scripts/stage_backbone.py" --workspace "$WS"
+nohup bash "$TAO_SKILL_BANK_PATH/skills/tao-run-automl/cards/driver.sh" > /dev/null &
 tail -f ~/.tao-kit/automl/driver.log
 ```
 

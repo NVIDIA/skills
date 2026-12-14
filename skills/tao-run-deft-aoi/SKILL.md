@@ -122,7 +122,7 @@ checkpoint selection. For this workflow only, bypass model-level AutoML even
 when the underlying Visual ChangeNet model metadata has `automl_enabled: true`.
 
 `automl_policy: off` is a **workflow argument** to the Visual ChangeNet skill
-invocation (the value the parent passes when calling `tao-skill-bank:tao-train-visual-changenet`
+invocation (the value the parent passes when calling `nvidia-tao-toolkit:tao-train-visual-changenet`
 via the Skill tool), **not** a TAO spec field. Two cases:
 
 - **Direct `docker run visual_changenet train -e <spec>`** (the path this workflow
@@ -147,7 +147,7 @@ After the user confirms they want to run this workflow, ask which supported
 platform they intend to run on. Discover the execution platforms from the
 installed platform skills (tao-run-on-docker / -slurm / -kubernetes / -brev,
 plus any external one); on a runtime that surfaces only the core router skills,
-read `skills/platform/tao-run-on-*/SKILL.md` frontmatter.
+read `skills/tao-run-on-*/SKILL.md` frontmatter.
 
 After platform selection, read the chosen platform skill's `## Credentials`
 section and `references/skill_info.yaml` (required_credentials /
@@ -209,7 +209,7 @@ file.
 Execute the loop in this order (full detail in `references/pipeline-and-state.md` → Pipeline + Stage Execution):
 
 1. **Pre-Flight.** Run every check in `references/preflight.md`. Resolve workspace, specs, CSVs, checkpoints, container images. Hard stop only on missing input you can't resolve yourself (see `## Agent Behavior` → Blocker recovery).
-2. **Baseline.** If `deft_state.json` already has `iterations.baseline.stage_completed == "train"` and a `best_ckpt_path` pointing at an existing file (the upstream `automl-deft-pipeline` pre-seeds these from its Phase 1 AutoML winner — see its Phase 1 → Phase 2 handoff), **skip the train sub-step** and resume at `inference -> evaluate` against the pre-seeded checkpoint. Otherwise run `train -> inference -> evaluate` by invoking the `tao-skill-bank:tao-train-visual-changenet` skill. Evaluate with the approved contract and evaluator in `references/metric-contract.md`. Either way, then `rca` by invoking `tao-skill-bank:tao-analyze-gaps-visual-changenet`. Read `references/visual-changenet.md`, `references/metric-contract.md`, and `references/tao-analyze-gaps-visual-changenet.md` first for DEFT-loop-specific args.
+2. **Baseline.** If `deft_state.json` already has `iterations.baseline.stage_completed == "train"` and a `best_ckpt_path` pointing at an existing file (the upstream `automl-deft-pipeline` pre-seeds these from its Phase 1 AutoML winner — see its Phase 1 → Phase 2 handoff), **skip the train sub-step** and resume at `inference -> evaluate` against the pre-seeded checkpoint. Otherwise run `train -> inference -> evaluate` by invoking the `nvidia-tao-toolkit:tao-train-visual-changenet` skill. Evaluate with the approved contract and evaluator in `references/metric-contract.md`. Either way, then `rca` by invoking `nvidia-tao-toolkit:tao-analyze-gaps-visual-changenet`. Read `references/visual-changenet.md`, `references/metric-contract.md`, and `references/tao-analyze-gaps-visual-changenet.md` first for DEFT-loop-specific args.
 3. **Iterate.** For each iteration up to `max_iterations`, execute Pipeline steps 1-7. Between steps re-read `deft_state.json` and continue from its `stage_completed` value; do not print the full state.
 4. **Stop** when the KPI target is met or `max_iterations` is reached by running
    `"$PYTHON" scripts/finalize_run.py` with the matching reason. Hard-stop failures are
@@ -223,7 +223,7 @@ Execute the loop in this order (full detail in `references/pipeline-and-state.md
    directly after repairing the named presentation input; never hand-author
    report HTML.
 
-All pipeline stages run inline in the parent context. Prefer invoking the underlying `tao-skill-bank:*` skills directly via the Skill tool, layering DEFT-loop conventions on top via the matching `references/*.md` file. If the mapped Skill tool is unavailable but Docker, the skill source tree, and the stage reference modules are present, use the documented direct-container fallback in `references/scripts-and-agents.md`; before the first fallback stage, write `execution_path=direct-container` to the transcript, and for each fallback stage record the mapped underlying skill name plus the exact direct command used. Preserve the same `deft_state.json`, artifact, and script-backed report contracts. HTML rendering is not delegated.
+All pipeline stages run inline in the parent context. Prefer invoking the underlying `nvidia-tao-toolkit:*` skills directly via the Skill tool, layering DEFT-loop conventions on top via the matching `references/*.md` file. If the mapped Skill tool is unavailable but Docker, the skill source tree, and the stage reference modules are present, use the documented direct-container fallback in `references/scripts-and-agents.md`; before the first fallback stage, write `execution_path=direct-container` to the transcript, and for each fallback stage record the mapped underlying skill name plus the exact direct command used. Preserve the same `deft_state.json`, artifact, and script-backed report contracts. HTML rendering is not delegated.
 
 ### Using Bundled Scripts
 

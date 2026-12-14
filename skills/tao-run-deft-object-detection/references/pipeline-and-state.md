@@ -13,7 +13,7 @@ their output owned by the caller.
 Do not substitute a `chown` fixup after each stage. It works, but it is a step every caller
 has to remember and it leaves a window where the artifacts on disk are unreadable.
 
-`--user` is not sufficient on its own. A uid with no `/etc/passwd` entry in the image has
+`--user` is not sufficient on its own. A uid with no passwd entry in the image has
 no name, and the container then crashes at torch import with
 `KeyError: 'getpwuid(): uid not found: <uid>'` before the action starts. Every launch
 therefore carries `$DOCKER_IDENTITY` as well; `references/preflight.md` defines it.
@@ -22,7 +22,7 @@ above.
 
 ## Pipeline
 
-All stages run inline in the parent context. For SKILL stages, read the matching `references/*.md` overlay first, then invoke the underlying `tao-skill-bank:*` skill. GLUE stages run a bundled script; there is no leaf skill.
+All stages run inline in the parent context. For SKILL stages, read the matching `references/*.md` overlay first, then invoke the underlying `nvidia-tao-toolkit:*` skill. GLUE stages run a bundled script; there is no leaf skill.
 
 ### Prep (`prep`) — once, before baseline
 
@@ -161,7 +161,7 @@ iterN:     gap_analysis -> embed -> mine -> stage -> train -> inference -> kpi_a
 
 Two stage types:
 
-- **SKILL** — read the overlay, then invoke the matching `tao-skill-bank:*` skill.
+- **SKILL** — read the overlay, then invoke the matching `nvidia-tao-toolkit:*` skill.
 - **GLUE** — parent runs a bundled script directly.
 
 There is no AGENT stage. Reporting was the only one, and it is now a post-commit

@@ -1,6 +1,6 @@
 # DEFT OD — Mining Stage Overlay
 
-Layers loop conventions on top of `tao-skill-bank:tao-mine-od-images`. Read that skill's `SKILL.md` for the full field reference.
+Layers loop conventions on top of `nvidia-tao-toolkit:tao-mine-od-images`. Read that skill's `SKILL.md` for the full field reference.
 
 ## When to invoke
 
@@ -93,7 +93,7 @@ still unset, since allocation apportions the budget by exactly that list.
 ## Invocation
 
 ```bash
-<skill_root>/scripts/deft_python.sh <skill_bank>/skills/data/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py \
+<skill_root>/scripts/deft_python.sh <skill_bank>/skills/tao-mine-od-images/scripts/verify_unique_neighbor_matching_spec.py \
   --spec "$MINE_SPEC"
 
 docker run --rm --name "deft_iter${N}_mine" --gpus all --shm-size=8g --user "$(id -u):$(id -g)" $DOCKER_IDENTITY \

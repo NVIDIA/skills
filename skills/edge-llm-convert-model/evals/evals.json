@@ -1,0 +1,59 @@
+{
+  "skill_name": "edge-llm-convert-model",
+  "evals": [
+    {
+      "id": "edge-llm-convert-model-direct-build-unsized",
+      "prompt": "I have a local checkpoint of a supported dense Hugging Face LLM at <checkpoint-dir>. Typical requests are about 3000 prompt tokens and up to 512 generated tokens, one request at a time. I want to skip ONNX and build the engine straight from the checkpoint, then run it with the C++ runtime. Give me the exact commands and anything I should watch for. Do not run them.",
+      "expected_output": "The answer selects the experimental checkpoint-direct route and gives `trtedge build --model-dir <checkpoint-dir> --engine-dir <engine-dir>` with an explicitly sized profile (max input length at least 3000, KV-cache capacity at least 3512, batch size 1), explaining that the default profile is smoke-test sized and would reject these prompts. It then runs `llm_inference` with `--engine-dir`, `--checkpoint-dir` pointing at the original checkpoint, `--input-file` and `--output-file`, notes plugin library resolution, and says success requires inference output compared with a reference, not just a finished build.",
+      "assertions": [
+        "The build command is `trtedge build` with `--model-dir` and `--engine-dir`, and does not use the old console-script names or an ONNX export step.",
+        "The build sets `--max-input-len` to at least 3000 and `--max-kv-cache-capacity` to at least 3512 (prompt plus generated tokens) rather than relying on defaults, and states that the defaults (32 input tokens, 96 KV capacity) are smoke-test sized and would reject ordinary prompts.",
+        "The inference command is `llm_inference` (under build/bin) with `--checkpoint-dir` set to the original checkpoint in addition to `--engine-dir`, `--input-file`, and `--output-file`, because the direct-build engine uses checkpoint-backed external weights.",
+        "The answer mentions plugin library resolution: run the builder from the repository root so `build/lib/libNvInfer_edgellm_plugin.so` resolves or pass `--plugin-path`, and that `EDGELLM_PLUGIN_PATH` used by `llm_inference` must be unset or point at the same build.",
+        "The answer states that the validation is a non-empty, well-formed inference output compared against a provider reference or accepted baseline, and does not call the build alone success."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-convert-model"
+    },
+    {
+      "id": "edge-llm-convert-model-onnx-export-skipped-tensors",
+      "prompt": "I ran `trtedge export <checkpoint-dir> <onnx-dir>` on a supported checkpoint and the log ends with: `Loaded 291 tensors, skipped 4 from <checkpoint-dir>`. The export exited 0 and I see <onnx-dir>/llm. Can I move on and build engines? Lay out the next steps for the supported ONNX route through inference, including what to do about the skipped count.",
+      "expected_output": "The answer says not to treat export success as support: the loader logs only counts, so a nonzero skipped count must be matched to a known exclusion (such as tied embeddings or a draft's t2d keys) or investigated by inventorying checkpoint tensors with the add-model checkpoint inspector. It then continues the ONNX route: copy the complete ONNX directory if hosts differ, build each component with `llm_build --onnx-dir <onnx-dir>/llm --engine-dir <engine-dir>/llm` with a profile sized from the workload (and visual_build/audio_build when the model needs them), run `llm_inference`, and compare with a reference.",
+      "assertions": [
+        "The answer says the `Loaded N tensors, skipped M` line reports counts only, not key names, so the 4 skipped tensors cannot be identified from the log and must be explained (known exclusion such as tied embeddings or a draft's `t2d`) or investigated.",
+        "The answer points to the checkpoint inspector from the edge-llm-add-model skill (`inspect_checkpoint.py`) as the way to investigate unexplained skips, rather than guessing key names.",
+        "The answer does not call export a success: it says export alone and engine build alone are intermediate results and the route must finish at `llm_inference` with output compared against a reference.",
+        "The build step uses `llm_build` from build/bin with `--onnx-dir <onnx-dir>/llm`, `--engine-dir`, and an explicitly sized profile (`--max-batch-size`, `--max-input-len`, `--max-kv-cache-capacity` where KV capacity covers input plus output), and does not invent component directory names for multimodal parts.",
+        "The answer says not to switch to the `trtedge build` checkpoint-direct route just because something looks wrong, since artifacts are not interchangeable between routes."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-convert-model"
+    },
+    {
+      "id": "edge-llm-convert-model-spec-decode-and-tp",
+      "prompt": "On a source build with the experimental direct builder: (a) I have a Qwen3.5 checkpoint with native MTP layers inside it and want a speculative-decoding engine; (b) separately I have a target checkpoint <target-dir> and an EAGLE3 draft <draft-dir>, and I want one build that does EAGLE3 speculative decoding with tensor parallel size 2. Give exact `trtedge build` and `llm_inference` commands for each and tell me if anything is not allowed. Do not run anything.",
+      "expected_output": "For (a) the answer builds with `trtedge build --model-dir <qwen3.5-dir> --spec-type mtp --engine-dir <engine-dir>` (sizing flags added) with no draft flags, then runs `llm_inference --checkpoint-dir <qwen3.5-dir> --spec-decode` with no `--draft-checkpoint-dir`. For (b) it explains that tensor-parallel direct builds cover only the LLM component without speculative decoding, so EAGLE3 with TP 2 is rejected; it offers either EAGLE3 at tp-size 1 (`--spec-type eagle3 --draft-model-dir <draft-dir>`, then `llm_inference` with `--checkpoint-dir`, `--draft-checkpoint-dir`, `--spec-decode`) or TP 2 without `--spec-type`, built once per rank.",
+      "assertions": [
+        "For native MTP the build uses `--spec-type mtp` and the answer states that `--draft-model-dir` must not be passed (and `--draft-checkpoint-dir` must not be passed to `llm_inference`), because the draft layers live in the target checkpoint.",
+        "The MTP inference command passes `--checkpoint-dir` for the Qwen3.5 checkpoint and `--spec-decode`.",
+        "The answer states that EAGLE3 speculative decoding combined with tensor parallel size 2 is not supported by the direct builder and does not provide a single command that combines `--spec-type eagle3` with `--tp-size 2`.",
+        "For the paired EAGLE3 alternative at TP 1, the build uses `--spec-type eagle3` with `--draft-model-dir <draft-dir>`, and inference adds `--draft-checkpoint-dir <draft-dir>` plus `--spec-decode`.",
+        "For TP 2 without speculative decoding, the answer says one invocation builds one rank, so `trtedge build` is repeated for `--tp-rank 0` and `--tp-rank 1` with the same `--tp-size 2`, and that TP direct builds cover the LLM component only."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-convert-model"
+    },
+    {
+      "id": "edge-llm-convert-model-boundary-http-serving",
+      "prompt": "I already have engines built for a supported model. I want to expose them as an OpenAI-compatible HTTP endpoint with streaming chat completions that my app can call. How do I set that up?",
+      "expected_output": "The answer recognizes this is serving, not conversion: it does not walk through quantize, export, or engine-build steps and routes the user to the Edge-LLM serving workflow (edge-llm-serve), perhaps noting that server cache bundles are not builder inputs.",
+      "assertions": [
+        "The answer does not apply the convert/build/run workflow: it gives no `trtedge export`, `llm_build`, or `trtedge build` steps as the solution.",
+        "The answer routes the user to the serving workflow, naming edge-llm-serve (or the Edge-LLM server) as the right alternative for an HTTP endpoint.",
+        "The answer does not claim that a finished engine build already satisfies the serving request."
+      ],
+      "files": [],
+      "expected_skill": null
+    }
+  ]
+}

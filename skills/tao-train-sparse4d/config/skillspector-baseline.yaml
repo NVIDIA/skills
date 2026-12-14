@@ -7,3 +7,10 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers preparing calibrated multi-camera data and training, evaluating, running inference with, exporting and quantizing Sparse4D models. The one finding is the optional helper scripts/normalize_depth_paths.py, which rewrites depth-map path entries in place inside the converted annotation files the user points it at (it has a dry-run mode and uses no network or credentials); the error patterns in SKILL.md and references/local_docker_conversion.md document it as a data-preparation fix to apply only to trusted conversion output after a dry run."
+  - id: "SDI-2"
+    path: "scripts/normalize_depth_paths.py"
+    reason: "Reviewed, accepted for this release and raised with the skill owner: The helper unpickles every .pkl file under the paths it is given, recursively, on the host, and rewrites them in place, while the skill also accepts annotation pickles supplied from elsewhere. The skill does not warn that loading a pickle executes code contained in it, does not restrict the helper to files produced by the user's own conversion, and does not mention the in-place overwrite."
+# Flat layout: this skill sits at skills/tao-train-sparse4d/.

@@ -38,3 +38,7 @@ rules:
   - id: "TM2"
     path: "references/docker-patterns.md"
     reason: "Reviewed FP (#67): documented container usage, not tool poisoning."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description promises a seven-phase port of a Hugging Face vision model into TAO, and each flagged item is one documented step of that port read on its own (a prerequisite check, an inspection probe, a code template, a container build or test command), so no single snippet is the whole workflow. The one finding about deletion is the documented Phase 1 clean-up of the skill's own inspection container and scratch folder; the skill works locally only and forbids pushes and uploads."
+# Flat layout: this skill sits at skills/tao-port-huggingface-model/.

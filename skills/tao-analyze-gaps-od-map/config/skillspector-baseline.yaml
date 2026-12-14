@@ -13,3 +13,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description says the skill runs TAO Data Services object-detection gap analysis; that analysis runs in the pinned data-services container (`gap_analysis object_detection`), and the bundled files are only the documented steps around it: a Docker availability check, a pull of the pinned image, copying the spec template, and a spec validator that checks paths and thresholds and creates the results directory the user names. Each flagged snippet appears in the SKILL.md Inputs and Preflight sections, so nothing runs that the skill does not show."
+# Flat layout: this skill sits at skills/tao-analyze-gaps-od-map/.

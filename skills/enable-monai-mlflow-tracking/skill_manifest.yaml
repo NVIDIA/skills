@@ -1,0 +1,106 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: CC-BY-4.0
+
+id: medagent.enable_monai_mlflow_tracking
+version: 0.1.0
+license: CC-BY-4.0 AND Apache-2.0
+license_restrictions:
+  documentation: CC-BY-4.0
+  code: Apache-2.0
+  scope: Documentation (including this manifest and SKILL.md) is CC-BY-4.0; Python source and tests are Apache-2.0.
+  license_texts: https://github.com/NVIDIA-Medtech/medical-AI-skills/blob/dev/LICENSE
+upstream_refs:
+  - {kind: pypi_package, name: monai, version_constraint: ">=1.4,<1.6"}
+  - {kind: pypi_package, name: mlflow, version_constraint: ">=3.8,<4"}
+  - {kind: pypi_package, name: pytorch-ignite, version_constraint: ">=0.5,<0.6"}
+  - {kind: pypi_package, name: torch, version_constraint: ">=2,<3"}
+intended_use:
+  summary: >-
+    Generate an additive MONAI bundle tracking overlay using MONAI ConfigParser;
+    execute it separately through the existing bundle with a native MLflow lifecycle companion.
+  scope: development
+  not_for:
+    - arbitrary custom engine instrumentation
+    - model registration or serving
+    - cross-process metric transport
+    - clinical interpretation
+inputs:
+  - name: config_files
+    type: ordered_file_paths
+    formats: [json, yaml]
+    description: Existing trusted MONAI config stack in original load order.
+  - {name: tracking_uri, type: string, description: Destination recorded in the overlay; not contacted by the planner.}
+  - {name: experiment_name, type: string}
+  - {name: run_name, type: string}
+outputs:
+  - {name: tracking_overlay, type: json, schema: validators/output_schema.json}
+runtime:
+  language: python
+  python: ">=3.10"
+  entrypoint: scripts/add_monai_tracking.py
+  args:
+    - "${python}"
+    - "${script}"
+    - --config
+    - "${fixture}/train.json"
+    - --overlay
+    - "${out}/overlay.json"
+    - --tracking-uri
+    - databricks
+    - --experiment-name
+    - monai-tracking
+    - --run-name
+    - overlay-review
+    - --mode
+    - train
+  dependencies:
+    monai: ">=1.4,<1.6"
+  test_dependencies:
+    torch: ">=2,<3"
+    mlflow: ">=3.8,<4"
+    pytorch-ignite: ">=0.5,<0.6"
+    jsonschema: ">=4"
+    pytest: ">=7"
+  env_required: []
+  side_effects:
+    # Required across the planner and the separately imported execution companion.
+    # No script installs these packages automatically.
+    pip_packages: ["monai>=1.4,<1.6", "mlflow>=3.8,<4", "pytorch-ignite>=0.5,<0.6"]
+    local_writes:
+      - {path: "<caller-provided --overlay>", approx_mb_max: 1, optional: true}
+    home_writes: []
+    network_endpoints: []
+    requires_docker: false
+    requires_gpu: none
+    environment:
+      modifies_active_python_environment: false
+      clean_environment_required: false
+      clean_environment_recommended: false
+      user_environment_modification_ok: false
+      recommended_isolation: caller-selected compatible MONAI runtime
+limitations:
+  - The manifest invocation generates a plan only; it does not run the bundle or contact MLflow.
+  - Applying the overlay later can write model outputs, create MLflow runs and upload explicitly selected files; use the caller's existing execution scope and destination.
+  - Config preparation requires explicit SupervisedTrainer or SupervisedEvaluator nodes; custom engines are rejected.
+  - Live runtime compatibility is bundle-specific; isolated processes may need a canonical parent-reporting adapter that is not supplied here.
+  - Local CPU regression tests and retained model comparisons do not establish fresh Genie discovery, distributed training or clinical quality.
+  - Duplicate-tracking and unsupported-engine fixtures are exercised by CLI tests; the repository negative-fixture audit does not expose an execution-failure status gate for registering these rejections.
+validation:
+  env_pin:
+    monai: ">=1.4,<1.6"
+  expected_runtime_seconds: {min: 0, max: 60}
+  sanity_checks:
+    - {path: monai_flow_mlflow._target_, eq: monai_bundle_tracking.BundleMLFlowHandler}
+    - {path: monai_flow_mlflow.mode, eq: train}
+    - {path: monai_flow_mlflow.evaluators.evaluator, eq: "@evaluator"}
+    - {path: monai_flow_mlflow_finalize.tracking, eq: "@monai_flow_mlflow"}
+  expected_cost:
+    wall_seconds: {max: 60}
+    rss_mb_peak: {max: 4096}
+    gpu_seconds: {max: 0}
+    gpu_memory_mb_peak: {max: 0}
+  reproducibility:
+    mode: repeat
+    fixture: fixtures/synthetic_bundle/configs
+    runs: 2
+    reason: Planning the same config stack must emit the same overlay without executing bundle expressions or contacting MLflow.

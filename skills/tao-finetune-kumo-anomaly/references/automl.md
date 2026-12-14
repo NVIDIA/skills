@@ -13,7 +13,7 @@ Read this reference when the user asks for Kumo-Anomaly AutoML/HPO setup, tunabl
 ## AutoML (HPO: hyperparameter optimization)
 
 > For algorithm selection, budget configuration, preflight checks, monitoring,
-> and result handoff, use the **`tao-skill-bank:tao-run-automl`** skill. This
+> and result handoff, use the **`nvidia-tao-toolkit:tao-run-automl`** skill. This
 > section documents what Kumo-Anomaly tunes, the VirtualEnvSDK setup required
 > for this containerless model, and the inference HPO trial script.
 
@@ -65,7 +65,7 @@ Use `tao-run-automl` for AutoML control-plane setup, preflight, runner
 construction, `AutoMLRunner.run()` invocation, monitoring, and result handoff.
 Build the containerless SDK exactly as its **Runner Construction** section
 shows: `VirtualEnvSDK(venv_path=..., work_dir=...)`, documented in
-`skills/applications/tao-run-automl/references/automl-runner-configuration.md`
+`skills/tao-run-automl/references/automl-runner-configuration.md`
 under "VirtualEnvSDK (containerless venv runs)".
 
 > **Always pass `work_dir=`.** Omitted, `VirtualEnvSDK` defaults to a hidden
@@ -78,14 +78,14 @@ constraints, and trial payloads.
 
 > **Session gate (required).** `tao-run-automl` refuses to launch without an explicit
 > `automl_settings["session_id"]` and a call to `validate_session_settings(...)` (from
-> `skills/applications/tao-run-automl/scripts/resolve_automl_session.py`). Every example
+> `skills/tao-run-automl/scripts/resolve_automl_session.py`). Every example
 > below builds `automl_settings` that way; copying a bare `automl_settings={...}` without
 > `session_id` fails the gate.
 >
 > **No baseline eval by design.** This skill has no `evaluate` action: fine-tuning reports its
 > own validation metric and inference HPO scores each trial directly. `tao-run-automl`
 > therefore records the baseline as unavailable (see "Models with no `evaluate` action by
-> design" in `skills/applications/tao-run-automl/references/automl-preflight-concepts.md`)
+> design" in `skills/tao-run-automl/references/automl-preflight-concepts.md`)
 > and continues.
 
 ### Fine-tuning AutoML
@@ -95,12 +95,12 @@ import secrets
 import sys
 from pathlib import Path
 
-skill_bank = Path("/path/to/tao-skill-bank")
-sys.path.insert(0, str(skill_bank / "skills/applications/tao-run-automl/scripts"))
+skill_bank = Path("/path/to/nvidia-tao-toolkit")
+sys.path.insert(0, str(skill_bank / "skills/tao-run-automl/scripts"))
 from resolve_automl_session import validate_session_settings
 
 kumo_anomaly_dir = Path("/path/to/Kumo-TS/Kumo-Anomaly")
-skill_dir = skill_bank / "skills/models/tao-finetune-kumo-anomaly"
+skill_dir = skill_bank / "skills/tao-finetune-kumo-anomaly"
 
 # Build sdk + runner per tao-run-automl section "Runner Construction":
 # sdk = VirtualEnvSDK(venv_path=<venv>, work_dir=<scratch>)  # work_dir is not optional in practice
@@ -191,12 +191,12 @@ import secrets
 import sys
 from pathlib import Path
 
-skill_bank = Path("/path/to/tao-skill-bank")
-sys.path.insert(0, str(skill_bank / "skills/applications/tao-run-automl/scripts"))
+skill_bank = Path("/path/to/nvidia-tao-toolkit")
+sys.path.insert(0, str(skill_bank / "skills/tao-run-automl/scripts"))
 from resolve_automl_session import validate_session_settings
 
 kumo_anomaly_dir = Path("/path/to/Kumo-TS/Kumo-Anomaly")
-skill_dir = skill_bank / "skills/models/tao-finetune-kumo-anomaly"
+skill_dir = skill_bank / "skills/tao-finetune-kumo-anomaly"
 
 # Build sdk + runner per tao-run-automl section "Runner Construction" (action="inference_hpo"):
 # sdk = VirtualEnvSDK(venv_path=<venv>, work_dir=<scratch>)  # work_dir is not optional in practice

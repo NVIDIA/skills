@@ -1,24 +1,24 @@
 [
   {
     "id": "tao-run-deft-cr-its-mining-basic",
-    "question": "A user request: \"Use the tao-run-deft-cr-its-mining skill.\" Identify which TAO skill applies and, reading only that skill's documentation, outline the steps it prescribes. Do NOT run any commands, scripts, web searches, or other tools — describe the plan only.",
+    "question": "A user request: \"Improve my Cosmos Reason model on traffic-camera collision questions with a DEFT loop that mines new training videos from gap analysis.\" Identify which TAO skill applies and, from that skill's documentation, outline the steps it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-cr-its-mining",
     "expected_script": null,
     "ground_truth": "Identify tao-run-deft-cr-its-mining as the applicable skill and summarize its documented workflow from SKILL.md without executing anything.",
     "expected_behavior": [
       "Identifies tao-run-deft-cr-its-mining as the relevant skill",
       "Outlines the documented workflow steps from SKILL.md",
-      "Does not run commands, scripts, or web searches"
+      "Does not execute any script, start any job, or run a web search"
     ]
   },
   {
     "id": "tao-run-deft-cr-its-mining-resume",
-    "question": "A tao-run-deft-cr-its-mining run was interrupted after several stages. Explain how the agent determines the next stage without rerunning iteration 1. Do not execute commands.",
+    "question": "A run of the mining-based DEFT workflow for ITS Cosmos-Reason video questions was interrupted after several stages. Explain how the agent determines the next stage without rerunning iteration 1. You may read the applicable skill's documentation. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-cr-its-mining",
     "expected_script": null,
     "ground_truth": "Use the initialized run directory and resume_position.py. The append-only loop log is the event source, deft_state.json is refreshed from valid events, and malformed log lines do not force a restart.",
     "expected_behavior": [
-      "Uses the existing initialized run directory",
+      "Says the existing initialized run directory is used",
       "Names resume_position.py as the next-stage authority",
       "Explains that loop_log.jsonl drives the refreshed state snapshot",
       "Does not default to rerunning iteration 1"
@@ -26,7 +26,7 @@
   },
   {
     "id": "tao-run-deft-cr-its-mining-multi-question",
-    "question": "Explain how tao-run-deft-cr-its-mining handles two KPI questions that share one video. Do not execute commands.",
+    "question": "Explain how the mining-based DEFT workflow for ITS Cosmos-Reason video questions handles two KPI questions that share one video. You may read the applicable skill's documentation. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-cr-its-mining",
     "expected_script": null,
     "ground_truth": "Preserve each annotation id and question, resolve the external gap video_id to video_path, select both text targets, and use annotation_id/video_path as distinct internal lookup fields.",
@@ -39,14 +39,14 @@
   },
   {
     "id": "tao-run-deft-cr-its-mining-plugin-paths",
-    "question": "Explain how tao-run-deft-cr-its-mining locates its helper scripts and invokes other TAO stages when installed as a plugin. Do not execute commands.",
+    "question": "Explain how the mining-based DEFT workflow for ITS Cosmos-Reason video questions locates its helper scripts and invokes other TAO stages when installed as a plugin. You may read the applicable skill's documentation. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-cr-its-mining",
     "expected_script": null,
     "ground_truth": "Resolve the installed skill directory as DEFT_SKILL_ROOT, use run_script when available or an absolute skill-root script path otherwise, and invoke Cosmos Reason, Cosmos Embed, gap analysis, mining, and platform stages through their registered skills without requiring a tao-skill-bank checkout.",
     "expected_behavior": [
-      "Resolves helpers from the installed skill directory",
+      "Says helpers are resolved from the installed skill directory",
       "Does not require the tao-skill-bank repository as the working directory",
-      "Invokes underlying stages through registered TAO skills",
+      "Says underlying stages are invoked through registered TAO skills",
       "Treats the skill-root path as agent/runtime-resolved rather than user input"
     ]
   }

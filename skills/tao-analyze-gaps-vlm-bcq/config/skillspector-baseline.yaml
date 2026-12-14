@@ -10,3 +10,7 @@ rules:
   - id: "LP1"
     path: "scripts/prepare_vlm_bcq_spec.py"
     reason: "Reviewed FP (#67): MCP least-privilege rule applied to a non-MCP skill. The TAO skill schema declares tooling via allowed-tools and has no permissions field, so the capability cannot be declared."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description says the skill extracts false-positive and false-negative cases from VLM yes/no predictions; the extraction runs in the TAO data-services container (`gap_analysis vlm_bcq -e <spec>`), and the one bundled helper only checks that the input paths exist and writes the three-field spec file to the path the user names. Both flagged pieces are the documented Usage steps in SKILL.md, so there is no behaviour beyond what the skill shows."
+# Flat layout: this skill sits at skills/tao-analyze-gaps-vlm-bcq/.

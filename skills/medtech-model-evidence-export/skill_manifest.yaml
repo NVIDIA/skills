@@ -7,7 +7,7 @@ upstream_refs:
   - kind: pypi_package
     name: mlflow
     version_constraint: ">=2.10,<4"
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 intended_use:
   summary: >
     Post-hoc export of sanitized Medical AI inference-run metadata, evaluation

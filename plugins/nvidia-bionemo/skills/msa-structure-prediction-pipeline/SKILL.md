@@ -6,7 +6,7 @@ description: >
   Use for the combined homology-search and folding workflow; use an individual
   NIM skill for a request involving only that service.
 license: Apache-2.0 AND CC-BY-4.0
-allowed-tools: Bash, Read, Write, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 ---
 
 # MSA Structure Prediction Pipeline

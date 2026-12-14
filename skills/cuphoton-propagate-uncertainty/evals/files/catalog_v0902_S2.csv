@@ -1,0 +1,6 @@
+candidate_id,x,y,fit_model,positive_x,positive_y,psf_flux,positive_x_err_fit,positive_x_err_corr,positive_x_err_kfit,positive_x_err_kmatch,positive_x_err_mis,positive_x_err,positive_y_err_fit,positive_y_err_corr,positive_y_err_kfit,positive_y_err_kmatch,positive_y_err_mis,positive_y_err,psf_flux_err_fit,psf_flux_err_corr,psf_flux_err_kfit,psf_flux_err_kmatch,psf_flux_err_mis,psf_flux_err,uq_valid,uq_window_masked,uq_corr_measured,sky_err_arcsec,sky_err_source
+cu-v0902-S2-0,60,70,dipole,0.331384,-0.205917,3013.29,0.0161713,0,0,0,0,0.0161713,0.0161713,0,0,0,0,0.0161713,19.1425,0,0,0,0,19.1425,True,False,False,NaN,
+cu-v0902-S2-1,127,151,dipole,0.258069,-0.194083,5137.39,0.00948514,0,0,0,0,0.00948514,0.00948514,0,0,0,0,0.00948514,19.1425,0,0,0,0,19.1425,True,False,False,NaN,
+cu-v0902-S2-2,100,150,dipole,0.25313,-0.216573,2492.58,0.0195496,0,0,0,0,0.0195496,0.0195496,0,0,0,0,0.0195496,19.1425,0,0,0,0,19.1425,True,False,False,NaN,
+cu-v0902-S2-3,40,163,dipole,0.284655,-0.208649,4023.69,0.0146348,0,0,0,0,0.0146348,0.0128312,0,0,0,0,0.0128312,19.9427,0,0,0,0,19.9427,True,False,False,NaN,
+cu-v0902-S2-4,150,110,dipole,0.293401,-0.175259,1216.08,0.0400733,0,0,0,0,0.0400733,0.0400715,0,0,0,0,0.0400715,19.1426,0,0,0,0,19.1426,True,False,False,NaN,

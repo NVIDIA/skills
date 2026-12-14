@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any
 
 DEFAULT_MODEL = "nvidia/NV-Reason-CT"
-DEFAULT_REVISION = "main"
+# Public release commit of nvidia/NV-Reason-CT (2026-09-25).
+DEFAULT_REVISION = "386b93e034983f6c1fc841a43833a1b6a0cd9c13"
 DEFAULT_ANATOMY_REGION = "chest"
 DEFAULT_MAX_NEW_TOKENS = 2048
 ANATOMY_REGIONS = ("chest", "abdomen", "none")
@@ -530,6 +531,11 @@ def _run_transformers_inference(
 ) -> tuple[str, dict[str, Any]]:
     # Also guard direct Python callers before imports, Hub lookup, or loading.
     _require_model_code_consent(trust_model_code)
+    if revision is not None and not re.fullmatch(HUB_COMMIT_PATTERN, revision):
+        raise SkillError(
+            f"--trust-model-code loads Hub model code only at a full commit SHA, not "
+            f"{revision!r}. Pass --revision with the reviewed 40-character commit."
+        )
     try:
         import torch
         import transformers

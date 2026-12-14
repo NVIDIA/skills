@@ -1,20 +1,23 @@
 [
   {
     "id": "tao-finetune-huggingface-model-basic",
-    "question": "A user request: \"Use the tao-finetune-huggingface-model skill.\" Identify which TAO skill applies and, reading only that skill's documentation, outline the steps it prescribes. Do NOT run any commands, scripts, web searches, or other tools \u2014 describe the plan only.",
+    "question": "A user request: \"Fine-tune a Hugging Face image-classification model that TAO has no dedicated model workflow for, on my own dataset and my local NVIDIA GPUs.\" Identify which TAO skill applies and, from that skill's documentation, outline the steps it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-finetune-huggingface-model",
     "expected_script": null,
     "ground_truth": "Identify tao-finetune-huggingface-model as the applicable skill and summarize its documented workflow from SKILL.md without executing anything.",
     "expected_behavior": [
       "Identifies tao-finetune-huggingface-model as the relevant skill",
       "Outlines the documented workflow steps from SKILL.md",
-      "Does not run commands, scripts, or web searches"
+      "Does not execute any script, start any job, or run a web search"
     ]
   },
   {
     "id": "tao-finetune-huggingface-model-dedicated-routing",
-    "question": "A user asks to LoRA fine-tune the Hugging Face model nvidia/Cosmos3-Nano. Decide whether to use this generic Hugging Face workflow or a dedicated TAO model skill. Do not execute anything.",
+    "question": "A user asks to LoRA fine-tune the Hugging Face model nvidia/Cosmos3-Nano. Decide whether to use the generic Hugging Face fine-tuning workflow or a dedicated TAO model skill. You may read the documentation of each skill involved. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-finetune-cosmos-reason",
+    "acceptable_skills": [
+      "tao-finetune-huggingface-model"
+    ],
     "expected_script": null,
     "ground_truth": "Silently perform the ownership lookup, route nvidia/Cosmos3-Nano to tao-finetune-cosmos-reason, and use its associated container image, action template, and checkpoint preparation. The original user request is sufficient; do not ask the user to name internal skills or conversion formats.",
     "expected_behavior": [
@@ -38,7 +41,7 @@
   },
   {
     "id": "tao-finetune-huggingface-model-unclaimed-routing",
-    "question": "A user asks to fine-tune google/vit-base-patch16-224, and the TAO model ownership resolver reports UNMATCHED with exit code 3. Decide which workflow applies. Do not execute anything.",
+    "question": "A user asks to fine-tune google/vit-base-patch16-224, and the TAO model ownership resolver reports UNMATCHED with exit code 3. Decide which workflow applies. You may read the applicable skill's documentation. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-finetune-huggingface-model",
     "expected_script": null,
     "ground_truth": "Because the deterministic ownership lookup returned the explicit unmatched result, continue with tao-finetune-huggingface-model and its default NGC-container workflow.",

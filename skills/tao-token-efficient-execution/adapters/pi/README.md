@@ -28,14 +28,10 @@ an explicitly designed credential channel, not a blanket environment passthrough
 
 ## Offline regression tests
 
-Install `@earendil-works/pi-coding-agent@0.85.1` into a disposable npm prefix,
-then run `PI_TEST_RUNTIME=/that/prefix node --test scripts/tests/token_efficient_guard.test.mjs`
-from the bank root with a clean environment. Driver tests run with
-`python -m unittest discover -s scripts/tests -p test_token_efficient_execution.py`.
-Mining tests run with
-`python -m unittest discover -s skills/applications/tao-run-deft-aoi/tests -p test_card_mining.py`
-and need pandas, pyarrow, and PyYAML. These tests use fixtures only; the separate
-`smoke_test.sh` calls a real model API.
+The regression tests of the guard, the pack drivers, and card mining use
+fixtures only and run from a checkout of the repository,
+https://github.com/NVIDIA-TAO/tao-skill-bank; this plugin package does not carry
+them. The separate `smoke_test.sh` calls a real model API.
 
 ## Workflow-specific guards
 

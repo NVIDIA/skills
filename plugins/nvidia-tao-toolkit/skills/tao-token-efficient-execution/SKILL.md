@@ -59,7 +59,7 @@ the driver or a helper script.
 ## Quick start — run a shipped card pack
 
 ```bash
-# plugin installs export TAO_SKILL_BANK_PATH automatically; standalone users set it first:
+# No host exports TAO_SKILL_BANK_PATH. Set it first to the nvidia-tao-toolkit plugin folder, two levels above this skill's folder:
 export TAO_SKILL_BANK_PATH=/path/to/nvidia-tao-toolkit
 
 # one-time: scaffold ~/.tao-kit/kit.env and check harness prerequisites

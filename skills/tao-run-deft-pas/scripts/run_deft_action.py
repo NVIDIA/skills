@@ -75,8 +75,7 @@ DATASET_ACTIONS = frozenset(
 
 def _artifact_schema(name: str) -> dict[str, Any]:
     path = (
-        pathlib.Path(__file__).resolve().parents[3]
-        / "core"
+        pathlib.Path(__file__).resolve().parents[2]
         / "tao-artifacts"
         / "references"
         / name
@@ -1116,7 +1115,7 @@ def finalize(args: argparse.Namespace) -> tuple[pathlib.Path, int]:
         )
     stage_dir = pathlib.Path(str(request["stage_dir"])).resolve()
     log_path.relative_to(stage_dir)
-    secret_linter = pathlib.Path(__file__).resolve().parents[4] / "scripts" / "redact_secrets.py"
+    secret_linter = pathlib.Path(__file__).resolve().parents[3] / "scripts" / "redact_secrets.py"
     linted = subprocess.run(
         [sys.executable, str(secret_linter), "lint", str(log_path)],
         capture_output=True,

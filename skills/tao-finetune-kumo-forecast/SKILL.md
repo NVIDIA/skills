@@ -8,7 +8,7 @@ description: >-
   "lag horizon attribution", "interpretability", "fine-tune forecasting",
   "fine-tune forecasting with automl", "hyper-parameter optimization with forecasting", or
   mentions "kumo-forecast", "moment_head_512_6hr", or "run8_best_model_cr".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires Python 3.10+ and uv. CUDA GPU recommended; Apple Silicon (MPS) and CPU supported.
 metadata:
   author: NVIDIA Corporation
@@ -275,7 +275,7 @@ artifacts/finetune_my_data/
 
 ## AutoML (HPO: hyperparameter optimization)
 
-This skill is AutoML-enabled for both fine-tuning and DARR inference. When an HPO request arrives, route it through `tao-skill-bank:tao-run-automl` with this model's `skill_dir`.
+This skill is AutoML-enabled for both fine-tuning and DARR inference. When an HPO request arrives, route it through `nvidia-tao-toolkit:tao-run-automl` with this model's `skill_dir`.
 
 Read `references/automl.md` when the user asks for AutoML/HPO setup, tunable parameters, runner examples, inference trial scripts, DARR HPO, or AutoML result handoff details.
 

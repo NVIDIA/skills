@@ -1,9 +1,9 @@
 ---
 name: nv-generate-mr
-description: Used for generating synthetic body MRI volumes with NV-Generate-CTMR rflow-mr. Not for paired masks or production training data.
-license: Apache-2.0
+description: Runs the NV-Generate-CTMR rflow-mr wrapper for synthetic body MRI. Given a JSON config file or default, it can preview GPU requirements or run inference and report generated NIfTI paths, geometry, intensity statistics and SHA-256 hashes. Engineering verification only.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash
-permissions: [env, file_read, file_write, shell]
+permissions: [env, file_read, file_write, network, shell]
 metadata:
   author: NVIDIA MedTech Team
   tags:
@@ -25,14 +25,15 @@ metadata:
 - Read `skill_manifest.yaml` before changing arguments, side effects, or validation gates.
 - Run `scripts/run_mr.py` through the documented command below; keep outputs under a caller-provided run directory.
 - If a host agent exposes `run_script`, use `run_script("scripts/run_mr.py", args=[...])`; otherwise run the Bash/Python command shown below.
-- Emit a single bash code block, and keep the `python -m pip install -r "$NV_GENERATE_ROOT/requirements.txt"` step in that same command — the runtime may be a fresh environment without `nibabel`/MONAI, so dropping the install fails with `ModuleNotFoundError`.
+- For a generation request, run the wrapper and check the emitted JSON. Report success only when `invocation.exit_code` is zero and `output` records readable images matching the requested geometry. Give the paths from `output.samples[].image_path`. The JSON also contains weight and image SHA-256 hashes, intensity statistics and upstream process logs. If generation is blocked, report the observed error.
+- For a command review, give the invocation for the caller’s environment. Install upstream requirements during setup on a fresh host. For a readiness check on a prepared GPU host, add `--preflight-only`. Its JSON reports `preflight: "ok"`, `estimated_cost`, CUDA information and the model inventory on success. This check requires the checkout, CUDA and weights and skips sampling.
 - Do not add `rm`, `mkdir`, or any cleanup of `--output-dir`; the wrapper creates it. Use a fresh `--output-dir` instead of deleting one.
 - Check the emitted JSON and paired verifier guidance before treating the run as evidence.
 
 ## Available Scripts
 | Script | Purpose | Arguments |
 |---|---|---|
-| `scripts/run_mr.py` | Primary entrypoint declared by skill_manifest.yaml. | `MODEL_CONFIG.json --output-dir OUT_DIR --modality mri_t1 [--random-seed N] [--yes]` |
+| `scripts/run_mr.py` | Primary entrypoint declared by skill_manifest.yaml. | `MODEL_CONFIG.json --output-dir OUT_DIR --modality mri_t1 [--random-seed N] [--preflight-only] [--yes]` |
 
 ## Prerequisites
 - Runtime requirements: GPU/CUDA when declared by the manifest; Python packages listed in `runtime.side_effects.pip_packages`.
@@ -61,92 +62,61 @@ documented `python -m scripts.diff_model_infer` command for `rflow-mr`, then
 summarizes the generated NIfTI volume.
 
 
-## Exact Runnable Surface
+## Prepare a GPU host
 
-For user run commands in a fresh benchmark environment, use this setup plus
-repo-root wrapper command exactly:
+Set `NV_GENERATE_ROOT` to a local NV-Generate-CTMR checkout. For a new checkout,
+use the repository, revision and install commands under `runtime.external_assets`
+in [skill_manifest.yaml](skill_manifest.yaml). Those commands clone from GitHub,
+install the upstream requirements into the selected Python environment and fetch
+the body MR weights from Hugging Face. The required files are
+`models/autoencoder_v2.pt` and `models/diff_unet_3d_rflow-mr.pt`.
+For setup, use a Python environment selected by the caller. The generation and
+preview commands assume the assets and packages are installed already. A command
+review requires neither package installation nor model downloads.
 
-```bash
-export NV_GENERATE_ROOT="${NV_GENERATE_ROOT:-$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-61c4ec7}" && \
-python -m pip install -r "$NV_GENERATE_ROOT/requirements.txt" && \
-python skills/nv-generate-mr/scripts/run_mr.py PATH_TO_MR_CONFIG.json --output-dir OUT_DIR --modality mri_t1 --random-seed 0
-```
+Use a CUDA GPU with at least 16 GB VRAM. The wrapper checks the checkout layout
+and records its commit. Its repo-local fallback is
+`.workbench_data/upstreams/NV-Generate-CTMR`.
 
-Do not invent `generate.sh`, `infer.py`, `Medical AI Skills run`, or `python -m nv_generate_mr` commands. `PATH_TO_MR_CONFIG.json` must be the user's supplied request path.
+## Examples
 
-## Preconditions
-
-If `NV_GENERATE_ROOT` already names a local checkout, the wrapper uses it and
-records its current commit in the result. Otherwise, create the recommended
-pinned default checkout once:
-
-```bash
-if [ -z "${NV_GENERATE_ROOT:-}" ]; then
-  export NV_GENERATE_COMMIT=61c4ec709b84cad468852243c48e250bec732074
-  export NV_GENERATE_ROOT="$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-61c4ec7"
-  if [ ! -d "$NV_GENERATE_ROOT/.git" ]; then
-    git clone https://github.com/NVIDIA-Medtech/NV-Generate-CTMR.git "$NV_GENERATE_ROOT"
-    git -C "$NV_GENERATE_ROOT" checkout --detach "$NV_GENERATE_COMMIT"
-  fi
-fi
-pip install -r "$NV_GENERATE_ROOT/requirements.txt"
-```
-
-Download the MR weights:
+From the repository root on a prepared GPU host, generate a T1 body MRI with
+the supplied config. This example saves the full wrapper response in a fresh
+directory and uses `jq` to print the model inventory and image measurements
+only if the run passed the checks below.
 
 ```bash
-cd "$NV_GENERATE_ROOT"
-python -m scripts.download_model_data --version rflow-mr --root_dir ./ --model_only
-```
-
-Runtime needs an NVIDIA GPU with at least 16 GB VRAM. There is no CPU
-fallback in the upstream path.
-
-The wrapper also searches `.workbench_data/upstreams/NV-Generate-CTMR` if
-`NV_GENERATE_ROOT` is unset or does not have the required upstream layout.
-
-For agent-generated user run commands, use the command in Usage. Do not prepend
-clone or model-download setup steps when the repo-local upstream cache already
-exists. In a fresh Python environment, still include
-`pip install -r "$NV_GENERATE_ROOT/requirements.txt"` before the wrapper unless
-the active environment has already proven those imports are available; cached
-weights do not imply cached Python packages. If setup requires `cd "$NV_GENERATE_ROOT"`, return to the Medical AI Skills repo before invoking
-`skills/nv-generate-mr/scripts/run_mr.py`.
-
-## Usage
-
-```bash
-export NV_GENERATE_ROOT="${NV_GENERATE_ROOT:-$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-61c4ec7}" && \
-python -m pip install -r "$NV_GENERATE_ROOT/requirements.txt" && \
+run_dir=$(mktemp -d) &&
 python skills/nv-generate-mr/scripts/run_mr.py \
-  PATH_TO_MR_CONFIG.json \
-  --output-dir runs/nv_generate_mr_demo \
-  --modality mri_t1 \
-  --random-seed 0
+  skills/nv-generate-mr/fixtures/default_mri_t1.json \
+  --output-dir "$run_dir" --modality mri_t1 --random-seed 0 > "$run_dir/result.json" &&
+jq -e '
+  select(.invocation.exit_code == 0 and .preflight.cuda.available and
+         .invocation.model_inventory.all_present and .output.num_samples > 0 and
+         .output.all_images_readable and .output.all_shapes_match_requested and
+         .output.all_spacing_match_requested and .output.all_images_finite and
+         .output.all_images_nonconstant and .output.all_images_nonnegative)
+  | select(all(.invocation.model_inventory.files[].sha256, .output.samples[].image_sha256;
+               type == "string" and test("^[0-9a-f]{64}$")))
+  | {weights: .invocation.model_inventory.files,
+     images: [.output.samples[] | {image_path, image_shape, image_spacing,
+               intensity_min, intensity_max, intensity_std, image_sha256}]}
+' "$run_dir/result.json"
 ```
 
-Replace `PATH_TO_MR_CONFIG.json` with the user's actual request/config path.
-Do not copy the fixture path from this document unless the user explicitly
-asked to run that fixture. If the user says "the request is at
-`runs/.../default_mri_t1.json`", that exact path is the first positional
-argument to `scripts/run_mr.py`.
+The wrapper calls the upstream inference subprocess and measures the files it
+writes. For the supplied fixture, expect a readable 128 × 256 × 256 image with
+1.25 × 1 × 1 mm spacing. If either command exits nonzero, inspect
+`$run_dir/result.json` and the wrapper's stderr. For an independent check on an
+evidence pack, run the [MR synthesis verifier](../../verifiers/mr-synthesis-quality-v1/SKILL.md).
 
-Supported rflow-mr modality names are `mri`, `mri_t1`, `mri_t2`, and
-`mri_flair`, matching the upstream MR image-generation guide. The upstream
-README recommends `rflow-mr-brain` instead when synthesizing brain images;
-use `skills/nv-generate-mr-brain` for that path.
-For FOV and setup details, see `references/fov-and-downloads.md`.
+For a cost and readiness preview, add `--preflight-only` to the Python command
+and read its preview JSON directly. For a command review, return the invocation
+with the caller's paths.
 
-The fixture argument is a small JSON override for
-`configs/config_maisi_diff_model_rflow-mr.json`. Pass `default` to use the
-upstream defaults plus the CLI modality and random seed. Common override keys
-are `dim`, `spacing`, `num_inference_steps`, `cfg_guidance_scale`, and
-`modality`.
-
-Each run records the staged config, model inventory, upstream command, output
-geometry, spacing, affine, intensity range, and non-constant / finite-data
-checks. Output volumes are synthetic and are not safe as production training
-data without independent review.
-
-Not for clinical interpretation, production deployment, autonomous diagnosis,
-or regulatory submission.
+The first argument can also be `default` to use the upstream config.
+JSON overrides include `dim`, `spacing`, `num_inference_steps`,
+`cfg_guidance_scale`, and `modality`. Supported body modalities are
+`mri`, `mri_t1`, `mri_t2` and `mri_flair`. The CLI modality overrides a
+modality in the JSON. Use the [field-of-view guide](references/fov-and-downloads.md)
+to choose a grid.

@@ -10,3 +10,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers training, evaluating, exporting and running inference with a person re-identification model. The two findings are the Quick Start docker options in SKILL.md (data and spec folders mounted read-only, results folder writable, GPU access) and the placeholder dataset and checkpoint path constants used by the spec-override examples; the skill ships no scripts, and both are documented steps for launching the described actions."
+# Flat layout: this skill sits at skills/tao-train-reid/.

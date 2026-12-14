@@ -1,7 +1,7 @@
 ---
 name: tao-mine-aoi-images
 description: Runs the DEFT embed-then-mine workflow for VCN AOI iterations — embeds the gap-analysis target parquet, embeds a source pool, and mines nearest-neighbour source images for downstream augmentation. Use as the immediate next step after `tao-route-visual-changenet-samples` when expanding a real-image augmentation queue from the mining subset.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit and a CUDA GPU. Pulls the TAO data-services container pinned in this skill.yaml` at the skill bank root.
 metadata:
   author: NVIDIA Corporation
@@ -120,7 +120,7 @@ Run after any label/similarity retention filter, so the input represents the
 actual candidates eligible for training:
 
 ```bash
-python3 skills/data/tao-mine-aoi-images/scripts/filter_mined_history.py \
+python3 skills/tao-mine-aoi-images/scripts/filter_mined_history.py \
     --candidate-parquet <mined_candidates.parquet> \
     --output-parquet <mined.parquet> \
     --history-file <run_results_dir>/mining_history.json \

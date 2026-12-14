@@ -1,17 +1,6 @@
 <!--
-Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: CC-BY-4.0 AND Apache-2.0
 -->
 
 Full Phase 0 commands and content for the `tao-port-huggingface-model` skill — system prerequisite checks plus the one-time preparation of the published TAO Toolkit container images that the rest of the workflow runs inside. Linked from the SKILL.md Phase 0 summary.
@@ -45,14 +34,14 @@ git --version
 ### GPU host runtime — delegate to tao-setup-nvidia-gpu-host
 
 The NVIDIA driver (branch 580), CUDA Toolkit 13.0, and NVIDIA Container
-Toolkit 1.19.0 are owned by the `tao-skill-bank:tao-setup-nvidia-gpu-host` skill, not
+Toolkit 1.19.0 are owned by the `nvidia-tao-toolkit:tao-setup-nvidia-gpu-host` skill, not
 by this workflow. Invoke its `--check-only` mode; on failure, ask the user to
 authorize the install, then re-run.
 
 ```bash
 # Resolve the skill bank root and use the GPU-host skill's bundled installer.
 SB="${TAO_SKILL_BANK_PATH:-${TAO_SKILL_BANK_ROOT:-$PWD}}"
-SETUP_SCRIPT="${SB}/skills/platform/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh"
+SETUP_SCRIPT="${SB}/skills/tao-setup-nvidia-gpu-host/scripts/setup-nvidia-gpu-host.sh"
 
 bash "$SETUP_SCRIPT" --backend docker --check-only || {
   echo "MISSING: TAO GPU host runtime not ready."

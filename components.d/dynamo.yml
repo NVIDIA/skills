@@ -2,12 +2,20 @@
 # Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
 name: Dynamo
 repo: ai-dynamo/dynamo
-description: NVIDIA Dynamo deployment bring-up on Kubernetes — pick and deploy recipes, start router modes, validate disagg NIXL/UCX/NCCL interconnect, and triage day-2 failures.
+description: NVIDIA Dynamo workflows for recipe selection and deployment, router modes, disaggregated NIXL/UCX/NCCL interconnect validation, Nsight Operator profiling, frontend benchmarking, coding-agent harnesses, and day-2 failure triage.
 skills:
+  - path: skills/dynamo-agent-harness/
+    catalog_dir: dynamo-agent-harness
+  - path: skills/dynamo-deploy-recipe/
+    catalog_dir: dynamo-deploy-recipe
+  - path: skills/dynamo-find-serving-recipe/
+    catalog_dir: dynamo-find-serving-recipe
+  - path: skills/dynamo-frontend-benchmark/
+    catalog_dir: dynamo-frontend-benchmark
   - path: skills/dynamo-interconnect-check/
     catalog_dir: dynamo-interconnect-check
-  - path: skills/dynamo-recipe-runner/
-    catalog_dir: dynamo-recipe-runner
+  - path: skills/dynamo-profile-with-nsight-operator/
+    catalog_dir: dynamo-profile-with-nsight-operator
   - path: skills/dynamo-router-starter/
     catalog_dir: dynamo-router-starter
   - path: skills/dynamo-troubleshoot/

@@ -7,7 +7,7 @@ AutoML -> DEFT warm-start seam.
 
 AutoMLRunner (the separate nvidia-tao-automl wheel) is unchanged; this adapter
 serializes its winning recommendation into the best_rec.json contract
-(skills/core/tao-artifacts/references/best_rec.schema.json), which the DEFT
+(skills/tao-artifacts/references/best_rec.schema.json), which the DEFT
 pipeline reads to warm-start.
 
 The load-bearing transform is BUDGET STRIPPING: ASHA/hyperband mutate the fidelity
@@ -27,8 +27,8 @@ import json
 import sys
 from pathlib import Path
 
-SCHEMA_PATH = (Path(__file__).resolve().parents[3]
-               / "core/tao-artifacts/references/best_rec.schema.json")
+SCHEMA_PATH = (Path(__file__).resolve().parents[2]
+               / "tao-artifacts/references/best_rec.schema.json")
 DEFAULT_BUDGET_KEYS = ("num_epochs", "train.num_epochs", "train.max_epochs", "epochs")
 
 

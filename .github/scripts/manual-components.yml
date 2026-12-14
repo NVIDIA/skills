@@ -44,3 +44,8 @@ components:
       - nim-select
       - nim-smoke-check
       - nim-tune
+  - name: Unreal Engine
+    description: Launch and drive Unreal Engine sessions on Windows, capture and compare screenshots, record video, and measure GPU cost with ProfileGPU, UTrace and Nsight Graphics.
+    catalog_dirs:
+      - ue-profile-gpu
+      - ue-run

@@ -25,3 +25,13 @@ rules:
   - id: "LP1"
     path: "scripts/cosmos_workflow.py"
     reason: "Reviewed FP (#67): MCP least-privilege rule applied to a non-MCP skill. The TAO skill schema declares tooling via allowed-tools and has no permissions field, so the capability cannot be declared."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description names the shared Cosmos3 front end: backend routing, input and SLURM validation, container image handling, checkpoint preparation and metric reporting. The bundled files are the planner, checkpoint preparation and verification helpers, single-GPU train and evaluate helpers, a metrics extractor and their tests, and each finding compares the whole description with one of them. Their network and remote actions (read-only revision lookup on the Hugging Face Hub, model snapshot download at the resolved commit, container image conversion, and SSH to the cluster login host the user names, with the key the user supplies, to inspect inputs and write the generated job files) are described in SKILL.md and the references and write only under the result, checkpoint and cache directories the user supplies."
+  - id: "SDI-2"
+    path: "scripts/cosmos_workflow.py"
+    reason: "Reviewed: Running on a SLURM cluster over SSH is a documented part of this skill: SKILL.md states the SSH requirement, collects the host, user and key from the user, and describes streaming its bundled inspector to a login host and materializing the generated configuration on the cluster after the launch review. Remote writes are limited to the materialize step, go only to the user-supplied output and results paths, use strict host-key checking, and are checksum-verified."
+  - id: "SDI-2"
+    path: "scripts/gate_docker_train_evaluate.py"
+    reason: "Reviewed, accepted for this release and recorded for the skill owner to fix: the detached train-to-evaluate gate starts the evaluation container with host networking and host IPC, both hard-coded. references/cosmos-reason-single-gpu-video.md documents the gate and that it launches the evaluation, but no skill document mentions host networking or host IPC."
+# Flat layout: this skill sits at skills/tao-finetune-cosmos-reason/.

@@ -34,7 +34,7 @@ Begin each session with `tao-setup` for capability discovery and preflight guida
 
 | Channel | Location | Version / release status |
 | --- | --- | --- |
-| GitHub source | [NVIDIA-TAO/tao-skill-bank](https://github.com/NVIDIA-TAO/tao-skill-bank) | Package version 0.1.20; release date not declared. |
+| GitHub source | [NVIDIA-TAO/tao-skill-bank](https://github.com/NVIDIA-TAO/tao-skill-bank) | Package version 0.1.22; release date not declared. |
 | Agent marketplace/catalog | No listing URL declared | README describes installation through the consuming host's marketplace/catalog. |
 
 ### Deployment Geography for Use
@@ -88,7 +88,6 @@ Individual skill cards and signatures are not supplied in the package. Skill nam
 
 | Skill | Declared hosts | Signature verification |
 | --- | --- | --- |
-| [paidf-cosmos-predict](skills/paidf-cosmos-predict/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-analyze-changenet-rca](skills/tao-analyze-changenet-rca/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-analyze-detection-kpi](skills/tao-analyze-detection-kpi/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-analyze-gaps-od-map](skills/tao-analyze-gaps-od-map/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
@@ -106,6 +105,7 @@ Individual skill cards and signatures are not supplied in the package. Skill nam
 | [tao-finetune-kumo-forecast](skills/tao-finetune-kumo-forecast/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-finetune-video-clip](skills/tao-finetune-video-clip/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-generate-anomalies](skills/tao-generate-anomalies/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
+| [tao-generate-cosmos-predict-videos](skills/tao-generate-cosmos-predict-videos/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-generate-image-embeddings](skills/tao-generate-image-embeddings/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-generate-image-grounding](skills/tao-generate-image-grounding/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
 | [tao-generate-od-defects](skills/tao-generate-od-defects/SKILL.md) | Claude Code, Codex, Cursor | Not verified |
@@ -211,6 +211,8 @@ No package-level SBOM or third-party runtime dependency inventory is supplied. R
 
 **Runtime environment:** Bash and the standard shell utilities listed in the [README](README.md); Python 3.10+ and PyYAML for the shared helpers. Container workflows require the selected model's compatible NVIDIA GPU/driver and Docker/NVIDIA Container Toolkit environment. Kubernetes needs an authenticated `kubectl` client and GPU-capable workers; SLURM needs SSH and scheduler access; Brev needs its CLI and an active login. The virtualenv platform uses a Python environment with the selected training dependencies. Model-specific requirements and image/wheel pins are in each skill and [versions.yaml](versions.yaml).
 
+**Skill-bank location:** Set `TAO_SKILL_BANK_PATH` to the full skill bank from the same release as the installed skill, including `plugin.json`, `scripts/`, `catalog/` and `versions.yaml`. Run [tao-setup](skills/tao-setup/SKILL.md) to resolve and check that location. Setup stops if the path remains unset, required files are missing or the release comparison fails. Inside a plugin it compares manifests; a standalone setup skill can only compare its own files with the bank copy, so an unchanged skill cannot detect every release mismatch.
+
 **Additional workflow dependencies:** Data staging can require `aws`, `s5cmd`, `boto3` and, for annotation-selective downloads, pandas/pyarrow. AutoML uses the `nvidia-tao-automl` package and its TAO SDK dependency; the other native-platform paths do not require that SDK. Brev provisioning may use a separately installed Brev skill or external MCP server. These are conditional requirements, not prerequisites for reading the skills.
 
 **Network access required:** Depends on the selected workflow: NVIDIA documentation and `nvcr.io`/NGC, Hugging Face, GitHub for documented downloads, configured object-storage endpoints, SSH/SLURM hosts, Kubernetes API endpoints, Brev services and optional experiment logging. This is a workflow summary, not an exhaustive egress allowlist.
@@ -296,6 +298,7 @@ All **556/556 planned executions completed**, including 139 with-plugin and 139 
 | Profile / selected hosts | External / Claude and Codex |
 | Scanner execution errors | 0 |
 | Bandit | Completed |
+| Gitleaks, Semgrep and ShellCheck | Completed |
 | Analysis coverage | Partial |
 | Suppressions applied | None |
 
@@ -309,7 +312,7 @@ All **556/556 planned executions completed**, including 139 with-plugin and 139 
 
 ## Plugin Version(s)
 
-**Version (manifest):** `0.1.20` in all four manifests.
+**Version (manifest):** `0.1.22` in all four manifests.
 
 **Signing profile:** External.
 

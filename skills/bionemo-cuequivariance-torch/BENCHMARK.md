@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `cuequivariance-torch`
 - Validation status: `passed`
-- Evaluation date: 2026-11-04
-- Evaluator version: `1.6.7`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-07
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 6 evaluation tasks (5 positive, 1 negative)
 - Dataset digest: `sha256:c59a90389aabc4ce9d6756217b3f98021106bda2f5a6df42bb36c78c5a0135db` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261207_205025_319_1a9fb0de959a`
+- Source digest: `sha256:08f54191d6fa7e1910ffc41fa76eb2be0eb4e0ea86ff6154b28765f1900876fc` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| cuequivariance-torch | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.3` | nondeterministic / provider_defaults |
-| cuequivariance-torch | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.3` | nondeterministic / provider_defaults |
-| cuequivariance-torch | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.3` | nondeterministic / provider_defaults |
-| cuequivariance-torch | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.3` | nondeterministic / provider_defaults |
-| cuequivariance-torch | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.3` | nondeterministic / provider_defaults |
+| cuequivariance-torch | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| cuequivariance-torch | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| cuequivariance-torch | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| cuequivariance-torch | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| cuequivariance-torch | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `cuequivariance-torch`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 95.9% — baseline ran, but no comparable score was available; uplift unavailable | 90.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Discoverability | 98.0% — baseline ran, but no comparable score was available; uplift unavailable | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 89.6% → 97.7% (+8.1 points) | 88.8% → 92.3% (+3.5 points) |
-| Efficiency | 83.9% — baseline ran, but no comparable score was available; uplift unavailable | 69.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 90.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 100.0% → 100.0% (±0.0 points) |
+| Discoverability | 83.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 97.9% → 100.0% (+2.1 points) |
+| Efficiency | 69.5% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 90.4% → 89.5% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 86.2% → 86.3% (+0.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 84.9% → 86.6% (+1.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,21 +81,14 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 1,381,967 | 1,730,143 | -348,176 | -20.12% | skill 6/6; base 6/6 |
-| claude-code | torch-001 | 269,802 | 189,690 | +80,112 | +42.23% | skill 1/1; base 1/1 |
-| claude-code | torch-002 | 271,109 | 315,476 | -44,367 | -14.06% | skill 1/1; base 1/1 |
-| claude-code | torch-003 | 316,508 | 475,103 | -158,595 | -33.38% | skill 1/1; base 1/1 |
-| claude-code | torch-004 | 267,790 | 226,387 | +41,403 | +18.29% | skill 1/1; base 1/1 |
-| claude-code | torch-005 | 220,588 | 487,495 | -266,907 | -54.75% | skill 1/1; base 1/1 |
-| claude-code | torch-006 | 36,170 | 35,992 | +178 | +0.49% | skill 1/1; base 1/1 |
-| codex | All cases | 1,219,438 | 997,915 | +221,523 | +22.20% | skill 6/6; base 6/6 |
-| codex | torch-001 | 157,419 | 190,687 | -33,268 | -17.45% | skill 1/1; base 1/1 |
-| codex | torch-002 | 294,988 | 196,951 | +98,037 | +49.78% | skill 1/1; base 1/1 |
-| codex | torch-003 | 246,630 | 217,498 | +29,132 | +13.39% | skill 1/1; base 1/1 |
-| codex | torch-004 | 269,906 | 85,850 | +184,056 | +214.39% | skill 1/1; base 1/1 |
-| codex | torch-005 | 236,447 | 293,109 | -56,662 | -19.33% | skill 1/1; base 1/1 |
-| codex | torch-006 | 14,048 | 13,820 | +228 | +1.65% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 2,601,405 | 2,728,058 | -126,653 | -4.64% | skill 12/12; base 12/12 |
+| codex | All cases | 1,266,779 | 1,059,433 | +207,346 | +19.57% | skill 6/6; base 6/6 |
+| codex | torch-001 | 173,824 | 154,573 | +19,251 | +12.45% | skill 1/1; base 1/1 |
+| codex | torch-002 | 290,387 | 225,241 | +65,146 | +28.92% | skill 1/1; base 1/1 |
+| codex | torch-003 | 280,333 | 264,246 | +16,087 | +6.09% | skill 1/1; base 1/1 |
+| codex | torch-004 | 213,682 | 167,910 | +45,772 | +27.26% | skill 1/1; base 1/1 |
+| codex | torch-005 | 294,914 | 233,935 | +60,979 | +26.07% | skill 1/1; base 1/1 |
+| codex | torch-006 | 13,639 | 13,528 | +111 | +0.82% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,266,779 | 1,059,433 | +207,346 | +19.57% | skill 6/6; base 6/6 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -102,26 +96,16 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED** | 11 validator(s); 0 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 1 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 6 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 6 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- Schema & Repository Governance: Found skill manifest: SKILL.md
-- Semantic Version Validation: No semantic version label present; resource will use commit-hash history (opting back out of an existing label is allowed)
-- Security Scan: No security vulnerabilities detected (secrets, API keys, credentials)
-- PII Scan: Scanning 3 files for PII
-- Code Integrity & Hygiene: Checking 1 markdown files for dead links
-- Unicode Smuggling Detection: No invisible Unicode characters detected in 3 file(s)
-- QUALITY: Score: 100.0/100 (Grade: A)
-- SCRIPT_LINT: No Python scripts found in scripts/
-- Context Deduplication: Collected 1 file(s)
-- Inter-Skill Deduplication: Parsed skill 'cuequivariance-torch': 151 char description
-- AGENT_EVAL: Tier 3 evaluation complete: verdict PASS; best agent claude-code
+- **MEDIUM** SECURITY/Markdown includes instructions to create temp directories and run pip installs / execute scripts, but does not include an explicit user warning that these commands will write to disk and may modify the Python environment (venv creation, package installation). (SQP-2): Output Handling: Markdown includes instructions to create temp directories and run pip installs / execute scripts, but does not include an explicit user warning that these commands will write to disk and may modify the Python environment (venv creation, package installation). (`SKILL.md:60`)
 
 </details>
 

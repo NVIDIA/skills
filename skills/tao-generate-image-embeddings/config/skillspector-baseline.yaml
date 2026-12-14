@@ -16,3 +16,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is running the TAO Data Services embedding job on a parquet of image paths; the job itself runs in the pinned data-services container. The six findings point at documented preparation steps in SKILL.md (the Docker and GPU check, the image pull, copying the spec template, and the bundled spec validator, which reads the spec, creates the output folder and checks that it is writable), so they report a narrower scope, not hidden behaviour."
+# Flat layout: this skill sits at skills/tao-generate-image-embeddings/.

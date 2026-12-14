@@ -18,3 +18,10 @@ rules:
   - id: "TM1"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): declared container capability matches the skill’s documented function."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed: the scanner compares the description with one bundled file at a time, and most of what it names is documented in the skill. Accepted for this release and raised with the skill owner: the data-root relocation steps stop the Docker service, replace daemon.json and delete the old data directory without a warning or an approval step."
+  - id: "SQP-2"
+    path: "SKILL.md"
+    reason: "Reviewed, accepted for this release and raised with the skill owner: destructive Docker maintenance steps are given without a warning about data loss."
+# Flat layout: this skill sits at skills/tao-run-on-docker/.

@@ -14,8 +14,9 @@ CLI on a GPU host. There is **no NIM / HTTP service** involved. Do this once per
 ## 1. Install Proteina-Complexa + download weights
 
 ```bash
-git clone https://github.com/NVIDIA-Digital-Bio/Proteina-Complexa
+git clone --no-checkout https://github.com/NVIDIA-Digital-Bio/Proteina-Complexa
 cd Proteina-Complexa
+git checkout --detach abf53e953640d574ccfd687967513676f6ea7197  # release 1.0.0
 
 # (a) UV env (recommended, no Docker):
 ./env/build_uv_env.sh                # FULL install — required (see note)
@@ -48,11 +49,11 @@ runs the scripts (the Proteina-Complexa `.venv` is convenient):
 ```bash
 # in the Proteina-Complexa venv (uv) or any py>=3.10 env:
 uv pip install numpy biotite pyyaml        # or: pip install numpy biotite pyyaml
-bash scripts/fetch_ipsae.sh              # vendors the MIT ipSAE script into vendor/ipsae/
 ```
 
 > `biotite` + `pyyaml` are required for Stage 1 (structure parsing, crop, target
-> registration). `numpy` for validation scoring. ipSAE is fetched, not bundled.
+> registration). `numpy` for validation scoring. The MIT-licensed ipSAE script is
+> bundled at `vendor/ipsae/ipsae.py`; no download step is needed.
 
 ## 3. AF2 reward — configure it OR bypass it (pick one)
 

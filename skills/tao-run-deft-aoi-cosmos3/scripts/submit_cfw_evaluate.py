@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 """Compose or execute a Docker submit for native Framework evaluation."""
@@ -211,7 +211,7 @@ def build_docker_argv(
         "-e", f"USER={username}", "-e", f"LOGNAME={username}", "-e", "HOME=/tmp",
         "-e", f"TAO_JOB_ID={job_id}", "-e", f"TAO_RESULTS_ROOT={results_dir}",
         "-e", "PYTHONDONTWRITEBYTECODE=1",
-        "-v", "/etc/passwd:/etc/passwd:ro", "-v", "/etc/group:/etc/group:ro",
+        "-v", "/etc/group:/etc/group:ro",
         "--mount", _mount(config_host, CONTAINER_CONFIG, readonly=True),
         "--mount", _mount(workspace, str(workspace), readonly=True),
         "--mount", _mount(results_dir, str(results_dir), readonly=False),

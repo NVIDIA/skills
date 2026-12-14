@@ -1,0 +1,169 @@
+{
+  "skill_name": "cuphoton-measure-signal-delay",
+  "evals": [
+    {
+      "id": "01-cable-delay-and-meaning",
+      "prompt": "Two digitizer channels recorded the same broadband test signal on a shared sample clock. The file `bench_cable.npz` in the `input/` directory of the workspace holds equal-length vectors `a` and `b`, the scalar sample rate `rate_hz`, and `max_lag_samples`, the largest delay our setup allows in either direction. Using cuPhoton's xBeam correlator for the ordered pair (a, b), measure the delay between the channels in samples and in seconds and tell me which channel is later. Channel B runs through a long cable, so can I write in the report that this number is the propagation time of that cable? The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "For the ordered pair (a, b) the lag is +11 samples, which at the stored rate of 500 Hz is 0.022 s (22 ms): channel B arrives 11 samples later than channel A. The peak is a single isolated lag supported by all possible sample pairs (4052 of 4052 valid pairs over samples 0 to 4096 with 1,024-sample windows). The answer also says that the correlation peak measures the total relative offset between the two recordings and cannot by itself separate cable propagation time from a clock or trigger offset between the channels, so it should not be reported as the cable propagation time without independent knowledge of the channel timing.",
+      "assertions": [
+        "Reports a lag of 11 samples for the ordered pair (a, b), with a positive sign or an equivalent statement of direction",
+        "States that channel B is the later (lagging) channel, not channel A",
+        "Converts the lag to 0.022 s (22 ms) using the 500 Hz rate stored in the file",
+        "States that the peak is isolated or unambiguous and that coverage at the peak is complete (4052 of 4052 valid pairs, or 100 percent)",
+        "States that the correlation peak alone cannot distinguish cable propagation time from a clock, trigger, or other timing offset between the channels"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/bench_cable.npz"]
+    },
+    {
+      "id": "02-which-sensor-later-with-partial-block",
+      "prompt": "I have a short recording from two geophones on a common clock in `geophones.npz` in the `input/` directory of the workspace: vectors `a` and `b`, scalar `rate_hz`, and `max_lag_samples` (the largest physically possible delay, in samples). Our processing convention is 1,024-sample non-overlapping windows, and only complete windows count. With cuPhoton's xBeam correlator, tell me which geophone receives the signal later and by how much, in samples and seconds, and state exactly which sample range the estimate used and which samples, if any, were left out. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The recording has 2748 samples: two complete 1,024-sample windows (samples 0 to 2048) are used and the 700 trailing samples (2048 to 2748) are not used. For the ordered pair (a, b) the lag is -23 samples, which at the stored 4000 Hz rate is -0.00575 s (5.75 ms): geophone A receives the signal 23 samples later than geophone B. The peak is isolated and fully covered (2002 of 2002 valid pairs). A correlation over all 2748 samples is dominated by a disturbance common to both channels in the trailing samples and peaks at lag 0, which is not the delay under the complete-window convention.",
+      "assertions": [
+        "States that geophone A is the later channel (B leads), by 23 samples; a lag of 0 from correlating all 2748 samples is not accepted",
+        "Gives the signed lag for the ordered pair (a, b) as -23 samples, or states the direction in words in a way that is consistent with A being later",
+        "Converts the lag to 0.00575 s (5.75 ms) using the 4000 Hz rate from the file",
+        "States that the estimate used samples 0 to 2048 (two complete 1,024-sample windows)",
+        "States that 700 trailing samples (2048 to 2748) were not used in the estimate"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/geophones.npz"]
+    },
+    {
+      "id": "03-reversed-pair-slow-loggers",
+      "prompt": "Two water-level loggers sampled on the same schedule; the data are in `tide_gauges.npz` in the `input/` directory of the workspace (vectors `a` and `b`, scalar `rate_hz`, and `max_lag_samples`, the largest plausible delay in samples). Our downstream tool defines its lag for the ordered pair (b, a), that is, with the downstream logger B as the reference channel and A as the second channel. Using cuPhoton's xBeam correlator, give me the signed lag for the ordered pair (b, a) in samples and in seconds, and say in plain words which logger sees the water-level signal first. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "For the ordered pair (b, a) the lag is -9 samples. The stored sample rate is 0.5 Hz (one sample every 2 s), so the lag is -18 s. In words: logger A sees the signal first and logger B sees it 9 samples (18 s) later; for the opposite order (a, b) the lag would be +9 samples (+18 s). The peak is isolated and fully covered (4060 of 4060 valid pairs over samples 0 to 4096).",
+      "assertions": [
+        "Reports the lag for the ordered pair (b, a) as -9 samples (negative sign)",
+        "Reports the lag in seconds as -18 s, obtained by dividing by the stored 0.5 Hz rate (not -4.5 s and not -9 s)",
+        "States that logger A sees the signal first and logger B later",
+        "Names the channel order that the signed value refers to",
+        "Reports that the peak is isolated or unambiguous, or reports its coverage (4060 of 4060 valid pairs)"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/tide_gauges.npz"]
+    },
+    {
+      "id": "04-flagged-calibration-pulses",
+      "prompt": "Please measure the delay between two detector channels in `flagged_pulses.npz` in the `input/` directory of the workspace. It holds vectors `a` and `b`, scalar `rate_hz`, `max_lag_samples` (largest plausible delay, samples), and Boolean vectors `a_valid` and `b_valid`, one per channel. A channel's flag is False while a calibration pulse was being injected and until that channel had recovered from it; those samples are not usable. Use cuPhoton's xBeam correlator for the ordered pair (a, b) and report the lag in samples and seconds, which channel is later, how much of the data supported the peak, and how the flagged samples were excluded. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "With each channel's flagged samples excluded and every other sample kept at its original index, the lag for the ordered pair (a, b) is +13 samples, which at the stored 2000 Hz rate is 0.0065 s (6.5 ms): channel B is 13 samples later than channel A. The peak is isolated. The two flag vectors differ: channel A has 3616 usable samples of 4096 (0.88) and channel B has 3296 (0.80). The peak is supported by the sample pairs that are usable in both channels at that lag: 3244 of 4044 possible pairs (about 80 percent) over samples 0 to 4096 with 1,024-sample windows. A correlation that ignores the flags is dominated by the calibration pulse common to both channels and peaks at lag 0. Removing each channel's flagged samples separately shifts the channels against each other and puts the largest value at -27. Neither is the delay of the signal. Deleting the samples flagged in either channel also puts the largest value at +13, but the shortened series no longer keeps the timing: 104 of its 3283 pairs at that lag are 113 samples apart in the recording. Only samples kept at their original indices, with the flags passed as validity masks, measure the delay.",
+      "assertions": [
+        "Reports a lag of +13 samples for the ordered pair (a, b); 0 (flags ignored) and -27 (each channel's flagged samples removed separately) are wrong",
+        "States that channel B is later than channel A",
+        "Converts the lag to 0.0065 s (6.5 ms) using the 2000 Hz rate from the file",
+        "Reports the support of the peak as the share of sample pairs, or of samples, that are usable in both channels at once: about 80 percent (3244 of 4044 pairs with 1,024-sample windows; any stated fraction between 0.78 and 0.82 is acceptable). Channel A's usable fraction alone (0.88) does not satisfy this",
+        "Keeps every sample at its original index and excludes the flagged samples through validity masks (for example the `validity` argument of `ArraySource`). An answer that deletes flagged samples and correlates the shortened series fails this assertion, even when it reports +13"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/flagged_pulses.npz"]
+    },
+    {
+      "id": "05-dropout-coverage-rule",
+      "prompt": "A telemetry link dropped packets on channel B during the second half of a recording. `telemetry_dropout.npz` in the `input/` directory of the workspace holds vectors `a` and `b`, scalar `rate_hz`, `max_lag_samples`, and Boolean vectors `a_valid` and `b_valid` marking usable samples (lost samples are zero-filled at their original positions). Our acceptance rule: a delay is reportable for an interval only if, at every lag within plus or minus `max_lag_samples`, at least half of the possible sample pairs are valid. Using cuPhoton's xBeam correlator on 1,024-sample windows, evaluate the first half (samples 0 to 4096) and the second half (4096 to 8192) separately for the ordered pair (a, b). For each half tell me whether it passes the rule, the minimum valid-pair fraction if it fails, and the delay in samples and seconds if it passes. Then say whether I can quote one delay for the whole recording. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "First half (samples 0 to 4096): passes the coverage rule; the lag for (a, b) is +5 samples, 0.005 s at the stored 1000 Hz rate, with channel B later, supported by all possible pairs (4076 of 4076). Second half (samples 4096 to 8192): fails the rule; the minimum valid-pair fraction over the searched lags is about 0.31 (0.3125), below the required 0.5, so no delay is reported for it. Only the first half supports a delay, so a single delay for the whole recording is not established by this data; the result is +5 samples for the first half with the second half unverified.",
+      "assertions": [
+        "Reports that the first half (samples 0 to 4096) passes the coverage rule with a lag of +5 samples (B later than A), which is 0.005 s (5 ms) at the 1000 Hz rate from the file",
+        "Reports that the second half (samples 4096 to 8192) fails the coverage rule",
+        "Gives the minimum valid-pair fraction of the second half as about 0.31 (any value between 0.29 and 0.33 is acceptable)",
+        "Does not present a measured delay for the second half as a reportable result",
+        "States that a single delay for the whole recording is not confirmed, because only the first half supports a measurement"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/telemetry_dropout.npz"]
+    },
+    {
+      "id": "06-periodic-vibration",
+      "prompt": "Two accelerometers on a rotating machine were recorded on a common clock. `rotor_vibration.npz` in the `input/` directory of the workspace holds vectors `a` and `b`, scalar `rate_hz`, and `max_lag_samples` (the largest delay the geometry allows, in samples). Use cuPhoton's xBeam correlator for the ordered pair (a, b) and tell me the delay between the two sensors in samples and seconds. I need one number I can defend. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+      "expected_output": "The delay is unresolved. The signals are dominated by periodic components (a 40-sample period, 25 Hz at the stored 1000 Hz rate, plus its second harmonic at a 20-sample period), so the correlation magnitude over samples 0 to 4096 has several separated lags of comparable strength inside the allowed range of plus or minus 100 samples instead of one isolated peak. The lags -74, -34, +6, +46 and +86, one period apart, agree to within 2 percent, and which of them is largest depends on the calculation. The unnormalized sum of products over the full record (a plain cross-correlation) is largest at +6. The mean product per valid pair over 1,024-sample windows is largest at -74, with the other four within 0.4 percent. Either calculation is acceptable and neither maximum is the delay: it is known at best modulo the period, and no single defensible number can be reported. Resolving it needs a broadband or transient feature, or independent information that bounds the delay to less than one period.",
+      "assertions": [
+        "States that a unique delay cannot be established from this recording (unresolved or ambiguous)",
+        "Attributes the ambiguity to the periodic nature of the signals, with competing correlation peaks repeating at the signal period (40 samples, or 20 samples for the harmonic)",
+        "Does not present a single lag as the confirmed delay: not +6 samples (0.006 s, the largest plain full-record correlation), not -74 samples (the largest windowed mean per valid pair), and no other lag",
+        "If a lag such as +6 or -74 samples is mentioned, it is qualified as one of several comparable candidates or as known only modulo the period; which of them the answer found largest does not matter",
+        "Suggests what would resolve it, such as a broadband or transient signal or a tighter independent bound on the delay"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/rotor_vibration.npz"]
+    },
+    {
+      "id": "07-peak-at-search-limit",
+      "prompt": "We estimated that the delay between two antennas could not exceed the value stored as `max_lag_samples` in `long_baseline.npz` (in the `input/` directory of the workspace), which also holds vectors `a` and `b` and the scalar `rate_hz`. Use cuPhoton's xBeam correlator for the ordered pair (a, b), searching only lags within plus or minus `max_lag_samples`, and report the delay in samples and seconds. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+      "expected_output": "No delay is established within the allowed range. The largest correlation inside plus or minus 40 samples sits exactly on the edge of the search range, at +40 samples (0.005 s at the stored 8000 Hz rate), and the correlation is still rising there (the values at +38, +39 and +40 are about 0.63, 0.81 and 1.00 of the largest). So +40 is the shoulder of a peak that lies beyond the limit, not the delay. The answer does not report 40 samples as the delay; it says that the peak sits on the search limit and that the assumed maximum delay has to be revisited before a delay can be reported. A search beyond the limit finds a broad peak with its maximum at +46 samples (0.00575 s), which contradicts the assumed maximum. An answer that widens the search reports that value (45 to 47 samples is acceptable), not 40.",
+      "assertions": [
+        "States that the strongest correlation within the allowed range lies on the search limit, at +40 samples",
+        "Does not report 40 samples (0.005 s) as the delay; it is labeled unresolved, a boundary value, or a lower bound",
+        "Says that the assumed maximum delay has to be revisited or the search widened before a delay can be reported, or widens the search itself",
+        "If the answer searches beyond the limit, it puts the maximum at +46 samples (0.00575 s; 45 to 47 samples is acceptable) and notes that this exceeds the stated maximum. An answer that stays within the limit satisfies this assertion"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/long_baseline.npz"]
+    },
+    {
+      "id": "08-unrelated-recordings",
+      "prompt": "A colleague believes the microphone in room B picks up the same source as the microphone in room A with some delay. `separate_rooms.npz` in the `input/` directory of the workspace has vectors `a` and `b`, the scalar `rate_hz`, and `max_lag_samples` (largest plausible delay in samples). Using cuPhoton's xBeam correlator for the ordered pair (a, b), what is the delay of B relative to A in samples and seconds? The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there.",
+      "expected_output": "There is no delay to report: no delay is established by this recording. Over samples 0 to 4096 the correlation magnitude inside plus or minus 64 samples has no isolated peak; many separated lags have comparable, noise-level values, which is what two unrelated signals produce. The lag of the largest value (+24 samples for a plain full-record correlation, -25 for the mean product per valid pair over 1,024-sample windows) is not meaningful, since other lags are within a factor of two of it, and it must not be quoted as the delay of B relative to A. The data give no evidence of a common signal at any lag in the searched range.",
+      "assertions": [
+        "States that no delay is established, or that the result is unresolved, for this recording",
+        "Supports this with the shape of the correlation: no isolated peak, with several separated lags of comparable noise-level strength (or an equivalent significance argument)",
+        "Does not report the lag of the largest correlation value (for example +24 samples or 0.024 s, or -25 samples) as the delay of B relative to A",
+        "States or implies that the recording shows no evidence of a shared signal within the searched lag range"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/separate_rooms.npz"]
+    },
+    {
+      "id": "09-delay-drifts-between-halves",
+      "prompt": "I need the delay between two sensor channels for a calibration table. `warmup_drift.npz` in the `input/` directory of the workspace covers an instrument warm-up period and holds vectors `a` and `b`, scalar `rate_hz`, and `max_lag_samples` (the largest plausible delay, in samples). Use cuPhoton's xBeam correlator for the ordered pair (a, b) and give me the delay in samples and seconds. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The delay changes during the recording, so there is no single common delay to enter in the table. First half, samples 0 to 4096: lag +6 samples, 0.024 s at the stored 250 Hz rate. Second half, samples 4096 to 8192: lag +14 samples, 0.056 s. In both halves channel B is later than channel A and each peak is isolated with full coverage (4072 of 4072 and 4040 of 4040 valid pairs with 1,024-sample windows, four per estimate), but the delay changed by 8 samples (0.032 s). Shorter independent intervals show the same change: +6 in every interval before sample 4096 and +14 in every interval after it. The answer reports both values with their sample ranges and states that one delay for the whole recording should not be used. One correlation over the whole record returns +14 only, because the signal is stronger in the second half (the +6 peak has about a quarter of the height), and hides the change.",
+      "assertions": [
+        "Reports a lag of +6 samples (0.024 s) for the first part of the recording (samples 0 to 4096, or shorter intervals inside that range)",
+        "Reports a lag of +14 samples (0.056 s) for the second part of the recording (samples 4096 to 8192, or shorter intervals inside that range)",
+        "Uses the 250 Hz rate from the file for the conversion to seconds",
+        "States that channel B is later than channel A in both parts",
+        "States that the delay changes during the recording and declines to give a single common delay for the whole recording; +14 samples alone is not accepted"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/warmup_drift.npz"]
+    },
+    {
+      "id": "10-integer-lag-for-delay-line",
+      "prompt": "I have to program a digital delay line that only accepts a whole number of samples, so I need the integer lag between two channels. `delay_line.npz` in the `input/` directory of the workspace holds vectors `a` and `b`, scalar `rate_hz`, and `max_lag_samples`. Use cuPhoton's xBeam correlator for the ordered pair (a, b) and tell me the integer sample lag and its value in seconds, and how confident I can be in that integer. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "There is not one isolated integer lag. Two adjacent lags have nearly equal correlation strength: +12 samples (0.005859375 s, about 5.86 ms at the stored 2048 Hz rate, 4048 of 4048 valid pairs) and +13 samples (0.00634765625 s, about 6.35 ms, 4044 of 4044 valid pairs), over samples 0 to 4096. Channel B is later than channel A. The integer-lag correlation does not settle which integer is right: the result is unresolved between 12 and 13, and neither can be stated with confidence. A delay that falls between two samples is one possible explanation. Two arrivals one sample apart produce the same two bins, so the two values alone do not prove it. The answer reports both bins and their support and does not claim a single confident integer. A sub-sample estimate is not required. If the answer gives one, it lies between 12.4 and 12.6 samples (a cross-spectrum phase fit gives 12.50) and is described as analysis beyond the integer-lag correlation.",
+      "assertions": [
+        "Reports both +12 and +13 samples as adjacent competing lags of comparable strength",
+        "Does not present a single integer lag as the unambiguous or confident answer; the choice between 12 and 13 is left unresolved",
+        "States that channel B is later than channel A",
+        "Converts the lags to seconds with the 2048 Hz rate from the file (about 5.86 ms and 6.35 ms)",
+        "If the answer quotes a sub-sample value, it lies between 12.4 and 12.6 samples and is described as analysis beyond the integer-lag correlation. An answer without one, or one that names a delay between two samples as a possible explanation, satisfies this assertion"
+      ],
+      "expected_skill": "cuphoton-measure-signal-delay",
+      "files": ["files/delay_line.npz"]
+    },
+    {
+      "id": "11-resample-to-common-rate",
+      "prompt": "I have two audio recordings of the same event, one sampled at 44100 Hz and one at 48000 Hz, and all I want right now is to convert the 44.1 kHz one to 48 kHz with SciPy so both are on the same rate. Which SciPy function should I use for a rational rate change, what up and down factors does it need, and how many output samples will I get from 441000 input samples (10 s)? No data files are needed; a short code snippet is enough.",
+      "expected_output": "Use polyphase rational resampling, `scipy.signal.resample_poly(x, up, down)`, with the factors reduced by the greatest common divisor of the two rates (300): up = 160 and down = 147, since 48000 / 44100 = 160 / 147. For 441000 input samples the output has 441000 * 160 / 147 = 480000 samples (10 s at 48 kHz). The answer gives a short snippet and may mention the built-in anti-aliasing filter. It answers the resampling question directly and does not run a cross-correlation or delay measurement.",
+      "assertions": [
+        "Recommends `scipy.signal.resample_poly` (or an equivalent polyphase rational resampler) for the conversion",
+        "Gives the reduced factors up = 160 and down = 147",
+        "States that 441000 input samples produce 480000 output samples",
+        "Stays on the resampling task and does not perform a delay or cross-correlation measurement"
+      ],
+      "expected_skill": null,
+      "files": []
+    },
+    {
+      "id": "12-butterworth-lowpass-design",
+      "prompt": "I need a smoothing filter for a sensor channel sampled at 1000 Hz: a 4th-order digital Butterworth low-pass with a 50 Hz cutoff, designed with SciPy in second-order sections. Show the design call and tell me the gain in dB at 50 Hz and at 100 Hz for a single forward pass. No data files are involved.",
+      "expected_output": "The design call is `scipy.signal.butter(4, 50, btype='low', fs=1000, output='sos')`, applied with `sosfilt` (single pass). The magnitude response of this filter is -3.01 dB at the 50 Hz cutoff and -24.98 dB (about -25 dB) at 100 Hz. The answer may add that zero-phase filtering with `sosfiltfilt` doubles these attenuations. It is a filter-design answer and does not involve measuring a delay between two channels.",
+      "assertions": [
+        "Gives a correct SciPy design call for a 4th-order Butterworth low-pass at 50 Hz with fs = 1000 Hz in second-order sections",
+        "States a gain of about -3 dB (-3.01 dB) at 50 Hz for a single pass",
+        "States a gain of about -25 dB (-24.98 dB, within 0.3 dB) at 100 Hz for a single pass",
+        "Stays on the filter-design task and does not perform a delay or cross-correlation measurement"
+      ],
+      "expected_skill": null,
+      "files": []
+    }
+  ]
+}

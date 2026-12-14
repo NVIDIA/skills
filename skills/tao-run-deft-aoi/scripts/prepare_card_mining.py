@@ -14,7 +14,7 @@ import sys
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "data/tao-mine-aoi-images/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tao-mine-aoi-images/scripts"))
 from filter_mined_history import select_novel_samples  # noqa: E402
 
 

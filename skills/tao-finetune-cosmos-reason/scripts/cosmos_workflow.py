@@ -102,6 +102,21 @@ def _huggingface_repo_id(value: str) -> str | None:
     return None
 
 
+class _SameOriginAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow redirects, but never send the Authorization header to another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """Build the redirected request and drop the token when scheme or host changes."""
+        new_request = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_request is None:
+            return None
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(new_request.full_url)
+        if (old.scheme.lower(), old.netloc.lower()) != (new.scheme.lower(), new.netloc.lower()):
+            new_request.remove_header("Authorization")
+        return new_request
+
+
 def resolve_huggingface_revision(
     value: str,
     requested_revision: str = "",
@@ -155,7 +170,8 @@ def resolve_huggingface_revision(
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:  # nosec B310 - https endpoint from skill config
+        opener = urllib.request.build_opener(_SameOriginAuthRedirectHandler)
+        with opener.open(request, timeout=30) as response:  # https endpoint from skill config
             payload = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         if exc.code in {401, 403}:

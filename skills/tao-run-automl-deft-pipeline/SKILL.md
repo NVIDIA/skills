@@ -12,7 +12,7 @@ description: >
   refinement on the iteration-augmented dataset. Trigger phrases include "run the AOI
   workflow", "AOI end-to-end", "AutoML + DEFT", "AutoML then DEFT", "tune hyperparameters then
   DEFT", "DEFT with AutoML at both ends", "warm-start DEFT", "improve my AOI model".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit. Workflows (tao-run-automl, tao-run-deft-aoi) declare additional requirements.
 metadata:
   author: NVIDIA Corporation
@@ -25,7 +25,7 @@ tags:
 
 # AutoML + DEFT Pipeline
 
-A workflow-bridge skill that runs **three phases** in sequence by delegating to two existing skills — `tao-run-automl` for HPO and a DEFT application skill (default `tao-run-deft-aoi` for AOI; other `skills/applications/deft-*` skills for non-AOI cases) for the iterative data-improvement loop.
+A workflow-bridge skill that runs **three phases** in sequence by delegating to two existing skills — `tao-run-automl` for HPO and a DEFT application skill (default `tao-run-deft-aoi` for AOI; other `skills/deft-*` skills for non-AOI cases) for the iterative data-improvement loop.
 
 This skill **does not** re-implement AutoML or DEFT. It owns only the connective tissue: HPO spec inputs, the spec-handoff between AutoML and DEFT, and the post-DEFT AutoML re-run on the augmented dataset.
 
@@ -100,7 +100,7 @@ See `references/consolidated-preflight.md` for: the full list of preflight secti
 
 ## Phase 1 — AutoML baseline
 
-Invoke `tao-skill-bank:tao-run-automl` with:
+Invoke `nvidia-tao-toolkit:tao-run-automl` with:
 
 | Input | AOI default | Notes |
 |---|---|---|
@@ -124,7 +124,7 @@ See `references/phase-handoffs.md` for the verbatim Steps 1–4 (including the `
 
 ## Phase 2 — DEFT loop (plain training, baseline pre-seeded from Phase 1)
 
-Invoke `tao-skill-bank:tao-run-deft-aoi` (read its `SKILL.md` for the full interface). For non-AOI applications, invoke the matching DEFT skill; the handoff shape is the same.
+Invoke `nvidia-tao-toolkit:tao-run-deft-aoi` (read its `SKILL.md` for the full interface). For non-AOI applications, invoke the matching DEFT skill; the handoff shape is the same.
 
 **The DEFT loop's baseline-train sub-step is skipped.** Phase 1 already produced a checkpoint trained at the winning HPs, and Phase 1's handoff (see `references/phase-handoffs.md`) pre-populated `${RESULTS_DIR}/baseline/train/` and `${RESULTS_DIR}/deft_state.json` so DEFT resumes at baseline inference → evaluate → RCA → iter 1. The rest of the DEFT loop runs unchanged. **Do not modify its `automl_policy: off` invariant.**
 
@@ -138,7 +138,7 @@ If the DEFT loop hard-stops on an unrecoverable gate, **skip Phase 3**. There is
 
 ## Phase 3 — AutoML refinement on the DEFT-augmented dataset
 
-Re-invoke `tao-skill-bank:tao-run-automl` with the augmented training CSV as the train dataset, the same held-out validation CSV as before, and **Phase 2's iter winner checkpoint as the warm-start**:
+Re-invoke `nvidia-tao-toolkit:tao-run-automl` with the augmented training CSV as the train dataset, the same held-out validation CSV as before, and **Phase 2's iter winner checkpoint as the warm-start**:
 
 | Input | AOI value |
 |---|---|
@@ -189,10 +189,10 @@ The handoff shape — Phase 1 emits a *spec + checkpoint* (the checkpoint pre-se
 
 ## See also
 
-- `tao-skill-bank:tao-run-automl` — AutoML interface, algorithms, HP ranges
-- `tao-skill-bank:tao-run-deft-aoi` — full DEFT AOI loop (Phase 2 default)
-- `tao-skill-bank:tao-train-visual-changenet` — underlying ChangeNet train/eval/infer skill (used by both AutoML and DEFT)
-- Other `skills/applications/deft-*` skills — non-AOI Phase 2 targets
+- `nvidia-tao-toolkit:tao-run-automl` — AutoML interface, algorithms, HP ranges
+- `nvidia-tao-toolkit:tao-run-deft-aoi` — full DEFT AOI loop (Phase 2 default)
+- `nvidia-tao-toolkit:tao-train-visual-changenet` — underlying ChangeNet train/eval/infer skill (used by both AutoML and DEFT)
+- Other `skills/deft-*` skills — non-AOI Phase 2 targets
 - `references/consolidated-preflight.md` — the single-gate preflight in full
 - `references/phase-handoffs.md` — both handoffs, baseline pre-seed, and Phase 3 warm-start, verbatim
 - `references/pitfalls-and-quality-checks.md` — metric pitfalls, run-to-run noise, leakage, compute budget

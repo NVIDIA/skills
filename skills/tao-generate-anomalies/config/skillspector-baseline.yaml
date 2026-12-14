@@ -22,3 +22,7 @@ rules:
   - id: "PE3"
     path: "references/docker.md"
     reason: "Reviewed FP (#67): documented infrastructure path reference (e.g. ~/.docker/config.json, ~/.ssh keys) appearing in documentation or example config; the skill performs no credential access."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers the full AnomalyGen pipeline: checkpoint check and download, fine-tuning, image generation, evaluation and per-sample search. The skill bundles only instructions, and every finding compares the description with one documented command snippet (environment and mount checks, dataset preparation, checkpoint download, validation, generation, evaluation, assembly) that calls helper scripts shipped in the pinned AnomalyGen container. The downloads of model checkpoints and public sample datasets, the Hugging Face login kept in the run's cache folder, and the container launch flags are all documented in SKILL.md and in references/setup.md, datasets.md and docker.md."
+# Flat layout: this skill sits at skills/tao-generate-anomalies/.

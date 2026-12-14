@@ -11,7 +11,7 @@ on the **parent** dir. This surfaces early at Phase 0 (HF writes
 in a runtime-created subtree breaks creation.
 
 **Recommended: run with your full host identity.** Outputs end up owned by you,
-no host `chmod` needed. The identity variables, passwd/group mappings, and
+no host `chmod` needed. The identity variables, group mapping, and
 writable cache redirects are mandatory for *this* image:
 
 ```bash
@@ -20,8 +20,8 @@ WORK=/abs/path/to/run        # holds home/, checkpoints/, results/, ag_inference
 mkdir -p "$WORK"/{home,checkpoints,results,ag_inference,ag_configs}
 docker run -d --name agrun --gpus all \
   --user "$(id -u):$(id -g)" \
-  -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \   `# ① uid must resolve to a name`\
+  -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \     `# ① uid must resolve to a name`\
+  -v /etc/group:/etc/group:ro \
   -e HF_HOME=/work/home/hf \                                    `# ② redirect all caches to a writable mount`\
   -e XDG_CACHE_HOME=/work/home/.cache -e TRITON_CACHE_DIR=/work/home/.triton \
   -e TORCHINDUCTOR_CACHE_DIR=/work/home/.inductor -e MPLCONFIGDIR=/work/home/.mpl \
@@ -34,14 +34,19 @@ docker run -d --name agrun --gpus all \
   <image> sleep infinity
 ```
 
-Both companions are load-bearing — verified by smoke test:
+Both companions are load-bearing:
 
 | Flag | Omit it and… |
 |---|---|
 | `--user $(id -u):$(id -g)` | container stays uid 10000 → can't write host mounts (the original error). |
-| `-e USER="$(id -un)" -e LOGNAME="$(id -un)"` | user-discovery code does not receive the submitting host identity. |
-| `-v /etc/passwd:/etc/passwd:ro` (+`/etc/group`) | your uid has no name in the image → **Phase 4 eval crashes** in `torch.compile` (`getpass.getuser()` → `KeyError: getpwuid(): uid not found`). |
+| `-e USER="$(id -un)" -e LOGNAME="$(id -un)"` | user-discovery code does not receive the submitting host identity, and your uid has no name in the image → **Phase 4 eval crashes** in `torch.compile` (`getpass.getuser()` → `KeyError: getpwuid(): uid not found`). |
+| `-v /etc/group:/etc/group:ro` | your gid has no group name in the image. |
 | `-e HOME=/tmp` + cache vars | real `HOME` (`/home/anomalygen`) is uid 10000's → HF / triton / inductor / matplotlib caches hit a fresh `EACCES`. |
+
+The uid still has no entry in the image's passwd file; `getpass.getuser()` reads
+`LOGNAME`/`USER` first, so it never looks there. A tool that looks the uid up in
+the passwd database directly would still fail with `getpwuid(): uid not found`;
+use the uid-10000 fallback below if that happens.
 
 **Fail-fast preflight** (run before Phase 0 — catches the mismatch in seconds
 instead of mid-Phase 2):
@@ -50,15 +55,15 @@ instead of mid-Phase 2):
 docker run --rm \
   --user "$(id -u):$(id -g)" \
   -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -v "$WORK/ag_inference:/mnt" <image> \
-  bash -lc 'mkdir -p /mnt/.wtest/a/b && rm -rf /mnt/.wtest && echo OK \
+  bash -lc 't=$(mktemp -d /mnt/.wtest.XXXXXX) && mkdir -p "$t/a/b" && rmdir "$t/a/b" "$t/a" "$t" && echo OK \
             || { echo "mount not writable by uid $(id -u)"; exit 1; }'
 ```
 
 **Fallback (only when you cannot use `--user`** — e.g. shared host where output
 files *must* stay owned by uid 10000): keep the container at uid 10000 and make
-each **mount root** writable by it — `sudo chown -R 10000:10000 "$WORK"` (or
-`chmod -R 777 "$WORK"`). Apply it to the mount **root**, never just leaf output
+each **mount root** writable by it — `sudo chown -R 10000:10000 "$WORK"`.
+Apply it to the mount **root**, never just leaf output
 dirs: the pipeline creates deep subtrees (`amp/<sample>/`, `rounds/round_NN/`,
 `regens/regen_NN/`) at runtime, and one host-owned ancestor anywhere breaks it.

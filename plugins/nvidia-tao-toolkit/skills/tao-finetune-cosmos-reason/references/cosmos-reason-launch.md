@@ -164,10 +164,11 @@ as your base spec via `yaml.safe_load(...)` and apply user overrides on top.
 Don't rebuild from scratch.
 
 ```python
+import os
 import yaml
 from pathlib import Path
 
-skill = Path.home() / "tao-sdk/tao-skill-bank/plugins/nvidia-tao-toolkit/skills/tao-finetune-cosmos-reason"
+skill = Path(os.environ["TAO_SKILL_BANK_PATH"]) / "skills/tao-finetune-cosmos-reason"
 action = "train"  # train, evaluate, inference, or quantize
 specs = yaml.safe_load((skill / f"references/spec_template_{action}.yaml").read_text())
 # Now apply your overrides on top of `specs` (next section).

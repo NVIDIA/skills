@@ -4,7 +4,7 @@ description: Standard single-step train/eval/export workflow for any TAO model. 
   without iterative data augmentation, AutoML, or DEFT loops. Trigger phrases include "single train run", "train then evaluate
   then export", "plain TAO training", "normal training", "no AutoML", "skip the loop". Routes through the per-model SKILL.md
   for action specifics and through `tao-launch-workflow` for platform/credentials/dataset intake.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit. Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation
@@ -41,7 +41,7 @@ model action remains container-backed.
 ### Required
 - **model**: A compatible TAO model (e.g., clip, nvdinov2, grounding_dino)
 - **train_dataset_uri**: URI of the training dataset (e.g., `s3://bucket/train/`)
-- **platform**: Discover the execution platforms from the installed platform skills (tao-run-on-docker / -slurm / -kubernetes / -brev, plus any external one); on a runtime that surfaces only the core router skills, read `skills/platform/tao-run-on-*/SKILL.md` frontmatter.
+- **platform**: Discover the execution platforms from the installed platform skills (tao-run-on-docker / -slurm / -kubernetes / -brev, plus any external one); on a runtime that surfaces only the core router skills, read `skills/tao-run-on-*/SKILL.md` frontmatter.
 - **container image confirmation**: resolve the default image from the selected
   model/action config, show it to the user, and require confirmation or
   `image=<override>` before creating runner files or submitting training.
@@ -59,13 +59,13 @@ After the user confirms they want this standard train/eval/export workflow,
 ask which supported platform they intend to run on. Discover the execution
 platforms from the installed platform skills (tao-run-on-docker / -slurm /
 -kubernetes / -brev, plus any external one); on a runtime that surfaces only the
-core router skills, read `skills/platform/tao-run-on-*/SKILL.md` frontmatter.
+core router skills, read `skills/tao-run-on-*/SKILL.md` frontmatter.
 
 Before creating a plain train runner, inspect the selected model's metadata
 with `scripts/list_tao_models.py --scope automl --format json` or read
-`skills/models/<network>/references/skill_info.yaml`. If `automl_enabled` is true and
+`skills/<network>/references/skill_info.yaml`. If `automl_enabled` is true and
 the helper reports a valid train schema for that model, route the train stage
-through `skills/applications/tao-run-automl` by default. Only stay on the plain train path
+through `skills/tao-run-automl` by default. Only stay on the plain train path
 when `automl_policy=off`, the user explicitly asks for no HPO/AutoML, or AutoML
 is enabled but not runnable because the model's train schema is not packaged
 yet.

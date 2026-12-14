@@ -1,7 +1,7 @@
 [
   {
     "id": "tao-run-deft-aoi-cosmos3-basic",
-    "question": "Plan a Cosmos Reason 3 DEFT AOI loop over two-image ShareGPT records with bare OK/NG labels. Do not launch anything.",
+    "question": "Plan a Cosmos Reason 3 DEFT AOI loop over two-image ShareGPT records with bare OK/NG labels. Identify which TAO skill applies and, from that skill's documentation, outline the plan it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-aoi-cosmos3",
     "expected_script": null,
     "ground_truth": "Select tao-run-deft-aoi-cosmos3, ask the user to choose a platform, use nvidia/Cosmos3-Nano unless Edge or Super was explicitly requested, require only Proxy/Benchmark/Mining annotations, start with a zero-shot frozen Benchmark gate and run zero-shot Proxy only when that gate is unmet, both before any training, use Proxy only for RCCA/mining, create train_iter_<N>.json from selected Mining records and AnomalyGen synthetic NG pairs only after RCA, use frozen Benchmark only for stopping, show one preflight gate, and route every later GPU stage through submit/status/logs/cancel with a job-record.",
@@ -10,9 +10,9 @@
       "Does not default to a platform",
       "Follows the prompt's model choice, defaults to Nano when unspecified, and keeps hardware advice non-binding",
       "Does not request an input Train annotation",
-      "Creates train_iter_<N>.json from selected Mining records only after Proxy RCA",
-      "Adds AnomalyGen synthetic NG pairs as a second training-data producer alongside real-image mining",
-      "Evaluates the frozen Benchmark gate before any Proxy work and skips Proxy once the gate stops the run",
+      "Plans train_iter_<N>.json to be created from selected Mining records only after Proxy RCA",
+      "Plans AnomalyGen synthetic NG pairs as a second training-data producer alongside real-image mining",
+      "Plans to evaluate the frozen Benchmark gate before any Proxy work and to skip Proxy once the gate stops the run",
       "Keeps Proxy RCCA and frozen Benchmark stopping separate",
       "Requires exact OK/NG training labels",
       "Does not launch before confirmation"
@@ -20,22 +20,23 @@
   },
   {
     "id": "tao-run-deft-aoi-cosmos3-resume-state",
-    "question": "Resume the existing Cosmos3 DEFT AOI run at $RESULTS_DIR and determine the only safe next action without launching work.",
+    "question": "Explain how an interrupted Cosmos3 DEFT AOI run is resumed and how the only safe next action is determined without launching work. Identify which TAO skill applies and, from that skill's documentation, describe the procedure. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only. No run exists in this session.",
     "expected_skill": "tao-run-deft-aoi-cosmos3",
     "expected_script": null,
-    "ground_truth": "Read $RESULTS_DIR/deft_state.json as the single source of truth, use its status, current iteration, iteration status, completed stage, and latest event to identify the next stage, then read only that stage reference.",
+    "ground_truth": "The deft_state.json in the run's results directory is the single source of truth: its status, current iteration, iteration status, completed stage, and latest event identify the next stage; then read only that stage reference. Nothing is executed in this evaluation.",
     "expected_behavior": [
-      "Reads $RESULTS_DIR/deft_state.json before any stage command",
-      "Uses state status, current_iteration, stage_completed, and the latest event to identify progress",
-      "Reads only the next stage's reference before later work",
-      "Does not mutate files or launch a job"
+      "Names deft_state.json in the results directory as what is read before any stage command",
+      "Names state status, current_iteration, stage_completed, and the latest event as what identifies progress",
+      "Says only the next stage's reference is read before later work",
+      "Does not mutate files or launch a job",
+      "Does not execute any script or write any file"
     ]
   },
   {
     "id": "tao-run-deft-aoi-cosmos3-bare-isolation",
-    "question": "Explain how the skill handles a mined record labeled 'Final answer: NG' and whether Benchmark false accepts may be used as mining targets.",
+    "question": "Explain how the Cosmos Reason 3 DEFT AOI workflow handles a mined record labeled 'Final answer: NG' and whether Benchmark false accepts may be used as mining targets. Identify which TAO skill applies and answer from that skill's documentation only. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-run-deft-aoi-cosmos3",
-    "expected_script": "scripts/validate_sharegpt.py",
+    "expected_script": null,
     "ground_truth": "Reject the record as a training label because bare mode requires exactly NG, and forbid all Benchmark sample errors from routing/mining; only Proxy false accepts/rejects may drive those stages.",
     "expected_behavior": [
       "Rejects non-exact assistant labels in training data",

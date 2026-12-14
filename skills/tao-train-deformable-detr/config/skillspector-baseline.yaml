@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is training, evaluation, export, quantization and inference of a TAO Deformable DETR model inside TAO containers. The skill bundles no scripts; the six flagged fragments are documented example spec overrides in SKILL.md whose `s3://bucket/...` values are placeholders for the user's own dataset location, plus TensorRT precision and calibration settings, so they configure the described actions and send no data anywhere."
+# Flat layout: this skill sits at skills/tao-train-deformable-detr/.

@@ -6,7 +6,7 @@ description: >-
   SQSH or packaged backend image, optionally plans explicit clean
   source builds, prepares checkpoints, validates the first update in-process,
   and returns token-weighted losses and task-aware accuracy.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires Python 3.11+ with PyYAML and a supported container execution platform; SLURM runs additionally require SSH, sbatch/srun, Pyxis/Enroot, and shared storage.
 metadata:
   author: NVIDIA Corporation

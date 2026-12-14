@@ -1,7 +1,7 @@
 # Cosmos AnomalyGen — DEFT Loop Reference
 
 Read this when the parent runs the `anomalygen` stage. The underlying skill
-`tao-skill-bank:tao-generate-anomalies` (`data/tao-generate-anomalies/SKILL.md`) owns
+`nvidia-tao-toolkit:tao-generate-anomalies` (`skills/tao-generate-anomalies/SKILL.md`) owns
 the standalone 8-phase pipeline and parameter reference. This file is the
 DEFT-loop overlay: what to pass, how mounts resolve, the few invariants
 that gate the run, and the failure mode the loop has actually hit.
@@ -33,7 +33,7 @@ the Cosmos base-checkpoints cache.
 |---|---|---|---|
 | `checkpoint_dir` | `augmentation/anomalygen/checkpoints/<project>/` | `ag_config.yaml` + `checkpoints/{latest_checkpoint.txt, model/iter_<step>.pt, …}` | **Auto-download** by default from HF (see *Fine-tuned checkpoint sources* below); **BYO** to override (pre-stage the dir). |
 | `dataset_dir` | `augmentation/anomalygen/datasets/<project>/` | PCB reference data + `semantic_segmentation_labels.json` + `defect_spec.jsonl`. Sibling to `checkpoints/`. | **BYO:** pre-stage. **Auto:** `python3 -m scripts.utilities.prepare_dataset_uc1 <dir>` (HF `nvidia/Cosmos-AnomalyGen-PCB-Dataset`). `uc1` is the `tao-generate-anomalies` skill's identifier for the PCB use-case — the script name is unrelated to `<project>`. |
-| `defect_spec` | `${dataset_dir}/defect_spec.jsonl` | One entry per defect_type (`<T>+<A>`); `spatial_dependency ∈ {free, text, cad}` | Bundled with `dataset_dir` (either path). Template at `data/tao-generate-anomalies/assets/defect_spec_template.jsonl`. |
+| `defect_spec` | `${dataset_dir}/defect_spec.jsonl` | One entry per defect_type (`<T>+<A>`); `spatial_dependency ∈ {free, text, cad}` | Bundled with `dataset_dir` (either path). Template at `skills/tao-generate-anomalies/assets/defect_spec_template.jsonl`. |
 | `cosmos_models_dir` | `${COSMOS_MODELS_DIR}` (resolved by Pre-Flight) | The container-required 2B workflow assets | **BYO:** pre-stage. **Auto:** the container's `check.sh` checks its own contract before the explicit Text2Image 2B download. Post-gate bootstrap runs this once with a `:rw` mount; persists across runs. |
 
 DEFT AOI is always a PCB workflow; the `<project>` placeholder is just the
@@ -123,7 +123,7 @@ counts before launching Phase 3 — GPU + model load cost is fixed, so a
 
 ## DEFT-Loop Parameters
 
-The parent invokes `tao-skill-bank:tao-generate-anomalies` (or the wrappers
+The parent invokes `nvidia-tao-toolkit:tao-generate-anomalies` (or the wrappers
 directly) with:
 
 | Param | Value | Notes |
@@ -154,8 +154,8 @@ AG_CHECKPOINT_ROOT=$WS/augmentation/anomalygen/checkpoints/<project>
 CKPT=$(find -L "$AG_CHECKPOINT_ROOT" -path '*/ag_config.yaml' -print -quit | xargs -r dirname)  # refreshed after bootstrap when absent
 COSMOS=$WS/augmentation/anomalygen/base_checkpoints
 RUN_DIR=$WS/results/run_<TS>/iter${N}/anomalygen
-TAO_SKILL_BANK_ROOT=<tao-skill-bank>
-DEFT_AOI_SKILL_ROOT=$TAO_SKILL_BANK_ROOT/skills/applications/tao-run-deft-aoi
+TAO_SKILL_BANK_ROOT=<bank-root>
+DEFT_AOI_SKILL_ROOT=$TAO_SKILL_BANK_ROOT/skills/tao-run-deft-aoi
 : "${AG_IMAGE:?AG_IMAGE unset — resolve images.metropolis_sdg.paidf_anomalygen from versions.yaml in Pre-Flight step 5}"
 mkdir -p $COSMOS $DS $AG_CHECKPOINT_ROOT $RUN_DIR/amp $RUN_DIR/sdg
 for p in "$COSMOS" "$DS" "$AG_CHECKPOINT_ROOT" "$RUN_DIR"; do
@@ -226,7 +226,7 @@ set -a; source /path/to/.env; set +a   # omit if already exported
 # WRITABLE mount (no :ro) so the container downloader can populate it.
 docker run --pull=never --rm \
   --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -e HF_TOKEN -e HF_HUB_DISABLE_XET=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
   -v $COSMOS:/workspace/paidf-anomalygen/checkpoints \
   -w /workspace/paidf-anomalygen $AG_IMAGE \
@@ -238,7 +238,7 @@ docker run --pull=never --rm \
 if [ ! -f "$DS/defect_spec.jsonl" ]; then
   docker run --pull=never --rm \
     --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-    -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+    -v /etc/group:/etc/group:ro \
     -e HF_TOKEN -e HF_HUB_DISABLE_XET=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
     -v $WS:$WS -w /workspace/paidf-anomalygen $AG_IMAGE \
     python3 -m scripts.utilities.prepare_dataset_uc1 $DS
@@ -255,7 +255,7 @@ set -a; source /path/to/.env; set +a   # omit if already exported
 if [ -z "$(find -L "$AG_CHECKPOINT_ROOT" -path '*/ag_config.yaml' -print -quit)" ]; then
   docker run --pull=never --rm \
     --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-    -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+    -v /etc/group:/etc/group:ro \
     -e HF_TOKEN -e HF_HUB_DISABLE_XET=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
     -v $WS:$WS -w /workspace/paidf-anomalygen $AG_IMAGE \
     bash -lc "bash scripts/utilities/download_anomalygen_checkpoints.sh \
@@ -301,7 +301,7 @@ SDG_LOG=$RUN_DIR/sdg.log
 # Phase 2: AMP routing → testcase.jsonl  (~10s, no GPU)
 docker run --pull=never --rm --gpus all --shm-size=8g --shm-size=16g \
   --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
   -v $WS:$WS -v $COSMOS:/workspace/paidf-anomalygen/checkpoints:ro \
   -w /workspace/paidf-anomalygen $AG_IMAGE \
@@ -316,7 +316,7 @@ test -s "$COSMOS/nvidia/Cosmos-Guardrail1/video_content_safety_filter/safety_fil
 set -o pipefail
 docker run --pull=never --rm --gpus all --shm-size=8g --shm-size=16g \
   --user $(id -u):$(id -g) -e USER="$(id -un)" -e LOGNAME="$(id -un)" -e HOME=/tmp \
-  -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro \
+  -v /etc/group:/etc/group:ro \
   -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e PYTHONPATH=/workspace/paidf-anomalygen \
   -v $WS:$WS -v $COSMOS:/workspace/paidf-anomalygen/checkpoints:ro \
   -w /workspace/paidf-anomalygen $AG_IMAGE \

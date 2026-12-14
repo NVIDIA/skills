@@ -23,7 +23,7 @@ import run_deft_action as action
 from deft_action_contract import load_state
 
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 JOB_RECORD = REPO_ROOT / "scripts" / "tao_job_record.py"
 
 

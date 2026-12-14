@@ -1,0 +1,78 @@
+{
+ "exposure_id": "v0731",
+ "ccd_id": "S2",
+ "n_candidates": 5,
+ "psf_sigma_px": 1.8,
+ "psf_sigma_source": "config",
+ "template_variance": true,
+ "uq_terms": [
+  "fit",
+  "corr",
+  "kfit",
+  "kmatch",
+  "mis"
+ ],
+ "uq": {
+  "terms": [
+   "fit",
+   "corr",
+   "kfit",
+   "kmatch",
+   "mis"
+  ],
+  "excluded": {},
+  "window_px": 19,
+  "kernel_fit_form": "sandwich",
+  "kernel_mismatch": {
+   "eta": 0.015758,
+   "n": 22,
+   "median_ratio": -0.004287,
+   "chi2_median_without": 326.73883,
+   "reference_flux_median": 38626.6234
+  },
+  "max_lobe_reach_px": 32.0,
+  "center_reach_exceeded": 0,
+  "invalid_window": 1,
+  "masked_window": 1,
+  "undefined_factor": 0,
+  "rotated_grid": 0,
+  "sensitivity_capped": 0,
+  "corr_measured": 0,
+  "center_window_px": 23,
+  "correlation": {
+   "positions_requested": 1000,
+   "positions_used": 592,
+   "positions_excluded_loud": 1630,
+   "window_px": 19,
+   "closed_form": {
+    "psf_flux": 1.412534,
+    "position_x": 1.317079,
+    "position_y": 1.317079
+   },
+   "measured": {
+    "psf_flux": 1.273627,
+    "position_x": 1.395851,
+    "position_y": 1.047448
+   },
+   "measured_se": {
+    "psf_flux": 0.122218,
+    "position_x": 0.133947,
+    "position_y": 0.100514
+   },
+   "plain_ratio": {
+    "psf_flux": 1.360201,
+    "position_x": 1.441826,
+    "position_y": 1.114998
+   },
+   "source": {
+    "psf_flux": "closed_form",
+    "position_x": "closed_form",
+    "position_y": "closed_form"
+   }
+  },
+  "single_candidates": 5,
+  "single_fitted": 5,
+  "single_fallback": 0,
+  "single_model": "circular"
+ }
+}

@@ -7,7 +7,7 @@ description: >
   stability; preserve the co-designed sequence without an MPNN redesign step.
 license: Apache-2.0
 compatibility: "python>=3.10; numpy>=1.24; biotite (target prep + Boltz2 templates); pyyaml (target registration)"
-allowed-tools: Bash, Read, Write, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 permissions:
   - env      # reads NVIDIA_API_KEY/NGC_API_KEY, COMPLEXA_*, BOLTZ2_URL, AF2_DIR
   - network  # Boltz2 (health.api.nvidia.com), RCSB, ColabFold MSA, AlphaFold params
@@ -62,11 +62,6 @@ Stage 4: Report                               → REPORT_<target>_<run>.md (GO/N
 | Generation | **Proteina-Complexa** `complexa` CLI | co-designed binder seq+structure, AF2-reward gate → `references/complexa-cli.md` |
 | Validate / score | `boltz2-nim` (default) or `openfold3-nim` | independent holo+apo refold, ipTM / pLDDT / PAE |
 | MSA (target) | `msa-search-nim` or `scripts/fetch_target_msa_colabfold.py` | target A3M for higher-confidence refolds |
-
-If you run inside the Proteina-Complexa repo, its bundled `.claude/skills`
-(`complexa-setup`, `complexa-target`, `complexa-design`) can drive the generation
-half; this skill adds the automated Stage 1, the independent validation, GO/NO-GO,
-and the manifest.
 
 ## Stage 1 — resolve target and hotspots (no GPU)
 
@@ -190,8 +185,8 @@ condition fired. Layout, loop, and report sections: `references/pipeline.md`.
 - `scripts/boltz2_refold.py` — Stage-3 **holo** Boltz2 refolds (retry/backoff + throttle)
   → `validation/raw/`, then chains `validate_binders.py`.
 - `scripts/validate_binders.py` — apo Boltz2 + scoring, ipSAE, apo↔holo RMSD,
-  hotspot contact, gating, ranking → `ranked_binders.json`. Needs the Dunbrack **ipSAE**
-  script: `bash scripts/fetch_ipsae.sh` (MIT; fetched, not bundled — see `vendor/ipsae/`).
+  hotspot contact, gating, ranking → `ranked_binders.json`. Uses the bundled Dunbrack
+  **ipSAE** script at `vendor/ipsae/ipsae.py` (MIT; source and license in that directory).
 - `scripts/fetch_target_msa_colabfold.py`, `scripts/pdb_to_boltz_template_cif.py` —
   target MSA / structural-template helpers for validation.
 - `vendor/science-skills/` — DeepMind UniProt + AFDB tooling (Apache-2.0) for Stage 1.
@@ -208,4 +203,5 @@ and therapeutic intent.
 
 - `protein-binder-design` — same goal via RFdiffusion + ProteinMPNN (BioNeMo NIMs).
 - Proteina-Complexa docs: `README.md`, `docs/INFERENCE.md`, `docs/CONFIGURATION_GUIDE.md`,
-  `docs/EVALUATION_METRICS.md`, and its bundled `.claude/skills/` in the repo above.
+  `docs/EVALUATION_METRICS.md` at the pinned Proteina-Complexa revision in
+  `references/setup.md`.

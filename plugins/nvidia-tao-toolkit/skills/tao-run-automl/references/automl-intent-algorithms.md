@@ -142,8 +142,8 @@ Customization-only fields:
 
 For the selected model/action, read:
 
-- `${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/skills/<model_skill>/schemas/<action>.schema.json`
-- `${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/skills/<model_skill>/schemas/manifest.json`
+- `$TAO_SKILL_BANK_PATH/skills/<model_skill>/schemas/<action>.schema.json`
+- `$TAO_SKILL_BANK_PATH/skills/<model_skill>/schemas/manifest.json`
 
 AutoML is enabled by the model skill, but it can run only when
 `schemas/<action>.schema.json` is packaged with the plugin and valid for the

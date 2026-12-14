@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is training, evaluation, export and inference of a TAO CenterPose model inside TAO containers. The skill bundles no scripts; the seven flagged fragments are documented configuration examples (dataset path placeholders and per-action spec overrides in SKILL.md, the pinned deploy image variable and TensorRT batch settings in references/tao-deploy-centerpose.md) that parameterise that workflow and do nothing on their own."
+# Flat layout: this skill sits at skills/tao-train-centerpose/.

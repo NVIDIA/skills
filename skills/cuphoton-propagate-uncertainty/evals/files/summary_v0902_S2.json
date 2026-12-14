@@ -1,0 +1,22 @@
+{
+ "exposure_id": "v0902",
+ "ccd_id": "S2",
+ "n_candidates": 5,
+ "psf_sigma_px": 1.8,
+ "psf_sigma_source": "config",
+ "template_variance": true,
+ "uq_terms": [
+  "fit"
+ ],
+ "uq": {
+  "terms": [
+   "fit"
+  ],
+  "excluded": {},
+  "disabled": true,
+  "single_candidates": 5,
+  "single_fitted": 0,
+  "single_fallback": 0,
+  "single_model": null
+ }
+}

@@ -100,7 +100,7 @@ Or in the YAML: `video_reasoning_annotation.vlm.gemini.api_key: "your_key"`.
 
 Recommended model assignments:
 - **VLM (Steps 0/1)**: `gemini-3.1-flash` or `gemini-3.1-pro` — needs video understanding
-- **LLM (Steps 2/3)**: `gemini-3.1-flash` (Gemini backend) or `gemma-4-31b` served via a local deployment — text-only, cheaper/self-hosted model works. For self-hosting, see the `skills/applications/tao-run-inference-service` skill (should support Cosmos, Qwen, and Gemma) or any vLLM/NIM endpoint you bring yourself.
+- **LLM (Steps 2/3)**: `gemini-3.1-flash` (Gemini backend) or `gemma-4-31b` served via a local deployment — text-only, cheaper/self-hosted model works. For self-hosting, see the `skills/tao-run-inference-service` skill (should support Cosmos, Qwen, and Gemma) or any vLLM/NIM endpoint you bring yourself.
 
 Temperature guidance:
 - Captioning (Steps 0/1): 0.2-0.3 for factual accuracy
@@ -110,7 +110,7 @@ Temperature guidance:
 
 For self-hosted models, the pipeline accepts any endpoint that speaks the OpenAI chat-completions API. Two common ways to provision one:
 
-1. **`skills/applications/tao-run-inference-service` skill** — workflow for standing up a TAO inference microservice locally. Should support Cosmos, Qwen, and Gemma. Check that skill's `references/service.yaml` `valid_network_arch_config_basenames` for the current model list.
+1. **`skills/tao-run-inference-service` skill** — workflow for standing up a TAO inference microservice locally. Should support Cosmos, Qwen, and Gemma. Check that skill's `references/service.yaml` `valid_network_arch_config_basenames` for the current model list.
 2. **Bring-your-own deployment** — vLLM, NIM, or any other OpenAI-compatible server.
 
 Either way, the YAML wiring is the same:

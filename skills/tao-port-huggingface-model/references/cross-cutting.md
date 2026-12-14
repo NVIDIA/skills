@@ -1,17 +1,6 @@
 <!--
-Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: CC-BY-4.0 AND Apache-2.0
 -->
 
 # Cross-Cutting Rules — Execution Platform, Environment Isolation, Debugging
@@ -70,8 +59,8 @@ containers; this skill only specifies *what* to run inside them.
 
 | Concern | Authoritative skill |
 |---|---|
-| GPU host runtime — NVIDIA driver 580, CUDA Toolkit 13.0, NVIDIA Container Toolkit 1.19.0 | [`tao-skill-bank:tao-setup-nvidia-gpu-host`](../../../platform/tao-setup-nvidia-gpu-host/SKILL.md) |
-| `docker run` flags, NGC auth, `--gpus`, mounts, env passthrough, `--shm-size=8g`/`--shm-size`, container inspection, common error modes, local/remote (`DOCKER_HOST=ssh://`) daemon preflight + per-job invocation | [`tao-skill-bank:tao-run-on-docker`](../../../platform/tao-run-on-docker/SKILL.md) |
+| GPU host runtime — NVIDIA driver 580, CUDA Toolkit 13.0, NVIDIA Container Toolkit 1.19.0 | [`nvidia-tao-toolkit:tao-setup-nvidia-gpu-host`](../../tao-setup-nvidia-gpu-host/SKILL.md) |
+| `docker run` flags, NGC auth, `--gpus`, mounts, env passthrough, `--shm-size=8g`/`--shm-size`, container inspection, common error modes, local/remote (`DOCKER_HOST=ssh://`) daemon preflight + per-job invocation | [`nvidia-tao-toolkit:tao-run-on-docker`](../../tao-run-on-docker/SKILL.md) |
 
 **Default platform:** `local-docker`. This workflow requires bind-mounting
 your local clones of `tao-core`, `tao-pytorch`, `tao-deploy`, and
@@ -87,7 +76,7 @@ to the `tao-setup-nvidia-gpu-host` skill rather than duplicating them here. NGC
 in Phase 0 — those are the only TAO-Toolkit-specific bits.
 
 **Docker run conventions:** every `docker run` invocation in Phases 3 / 4 /
-6 follows the canonical flag set from `skills/platform/tao-run-on-docker/SKILL.md` (`--gpus
+6 follows the canonical flag set from `skills/tao-run-on-docker/SKILL.md` (`--gpus
 all`, `-v` bind mounts, `-e VAR` passthrough, `--shm-size=16G` for
 DataLoader-heavy pytest, `--rm` for one-shots). The phase reference files
 only specify the *workflow-specific* additions (`-w /workspace/<repo>`,

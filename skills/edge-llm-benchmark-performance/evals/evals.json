@@ -1,0 +1,60 @@
+{
+  "skill_name": "edge-llm-benchmark-performance",
+  "evals": [
+    {
+      "id": "edge-llm-benchmark-performance-prefill-sweep",
+      "prompt": "Measure TTFT and inter-token latency of my already-chosen checkpoint through the OpenAI server at input lengths 128, 512 and 2048 with 128 output tokens, single client. Give me the exact AIPerf setup, commands, and how you decide the numbers are valid.",
+      "expected_output": "A plan that installs AIPerf in its own venv (.venv-aiperf) separate from the Edge-LLM environment, launches a server sized to the sweep (max input 2048, KV capacity at least 2176) with no extra features, uses the completions endpoint with streaming and extra inputs ignore_eos true, temperature 0, top_k 1, reuse_context false, runs one AIPerf profile per input length with stddev 0, at least 10 requests and 2 warmups, and validates with server-reported usage_completion_tokens equal to 128, usage_prompt_tokens and finish_reason length before reporting a table.",
+      "assertions": [
+        "AIPerf is installed in its own venv (for example `python3 -m venv .venv-aiperf`) and not into the Edge-LLM runtime environment.",
+        "The commands use `--endpoint-type completions --endpoint /v1/completions --streaming` with `--extra-inputs` containing `\"ignore_eos\":true`, `\"temperature\":0`, `\"top_k\":1`, and `\"reuse_context\":false`.",
+        "There is one run per input length using `--synthetic-input-tokens-mean <isl> --synthetic-input-tokens-stddev 0 --output-tokens-mean 128 --output-tokens-stddev 0 --concurrency 1`, with at least 10 measured requests (`--request-count`) and `--warmup-request-count 2`.",
+        "The server is launched with `--max-input-len` of about 2048 and `--max-kv-cache-capacity` of about 2176 (the largest prompt plus output), not raised to the model maximum.",
+        "Validation checks `usage_completion_tokens` equals 128 (server counts, not AIPerf's re-tokenized `output_sequence_length`) and that a sampled response ends with `finish_reason: length`; it reports prefill with `usage_prompt_tokens`."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-benchmark-performance"
+    },
+    {
+      "id": "edge-llm-benchmark-performance-concurrency-scaling-chat",
+      "prompt": "How does throughput scale from 1 to 2 to 4 clients on my server? I have a prompts.jsonl of 20 realistic chat prompts, each with output_length 128. Give the server launch and AIPerf commands and what to read from the results.",
+      "expected_output": "The answer launches the server with --enable-in-flight-batching and --max-batch-size 4 (otherwise concurrency just measures queueing), then runs AIPerf against the chat endpoint with the JSONL trace (mooncake_trace dataset type), --request-count 20, streaming, concurrency 1, 2 and 4 as separate runs against one server, with pinned sampling extra inputs that do not include ignore_eos. It reads output_token_throughput (aggregate) and output_token_throughput_per_user from profile_export_aiperf.json and checks request_count and an empty error_summary.",
+      "assertions": [
+        "The server is launched with `--enable-in-flight-batching` and a matching `--max-batch-size 4`, and the answer says concurrency above 1 on the default serialized server measures queueing, not batching.",
+        "The chat run uses `--endpoint-type chat --endpoint /v1/chat/completions --streaming --input-file prompts.jsonl --custom-dataset-type mooncake_trace --request-count 20` with separate runs for `--concurrency 1`, `2` and `4`.",
+        "`--extra-inputs` pins sampling with `temperature` 0, `top_k` 1, `seed` 42 and `reuse_context` false, and does NOT include `ignore_eos` (not accepted on chat; the server rejects unknown fields with a 4xx).",
+        "It notes client concurrency must stay within `--max-batch-size` plus `--max-queued-requests` (default 16), or requests get HTTP 429.",
+        "Validation reads `profile_export_aiperf.json`, requires `request_count` to equal 20 with empty `error_summary`, and reports aggregate `output_token_throughput` and `output_token_throughput_per_user`."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-benchmark-performance"
+    },
+    {
+      "id": "edge-llm-benchmark-performance-ab-comparison-protocol",
+      "prompt": "I want to know whether my NVFP4 build of a model is faster than the FP8 build on the same GPU, and I would also like the speculative-decoding acceptance rate from the AIPerf run for the MTP variant. Lay out the protocol and how you will report it.",
+      "expected_output": "A protocol that runs deployments A and B interleaved (A, B, A, B) in one session on the same device with identical prompts, lengths, sampling, warmup and server profile, samples clocks and power with nvidia-smi, reports each run, and reports any phase where B is slower as a loss rather than averaging it away. It states that AIPerf reports latency only, so acceptance comes from an offline llm_inference --dumpProfile run with the same messages and limits, not inferred from ITL, and that numbers are not compared across sessions.",
+      "assertions": [
+        "The runs are interleaved A, B, A, B on the same device in the same session with identical prompts, lengths, sampling, warmup, and server profile, and each run is reported.",
+        "If B is slower in any phase (for example prefill or decode), that is reported as a loss with numbers and not averaged away.",
+        "The agent says AIPerf reports latency only and does not give an acceptance rate; acceptance comes from an offline `llm_inference --dumpProfile` run with the same messages and limits, and is not inferred from ITL.",
+        "It samples clocks and power during runs (for example `nvidia-smi --query-gpu=clocks.sm,power.draw,temperature.gpu -lms 250`) and refuses to compare numbers across sessions.",
+        "It asks for or requires the workload lengths and concurrency from the user rather than choosing a typical load."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-benchmark-performance"
+    },
+    {
+      "id": "edge-llm-benchmark-performance-accuracy-boundary",
+      "prompt": "Run MMLU and GSM8K on my checkpoint through the server and tell me the accuracy score.",
+      "expected_output": "The agent does not apply the performance benchmarking workflow with AIPerf, because the request is dataset accuracy scoring; it routes to edge-llm-benchmark-accuracy and does not report TTFT, ITL or throughput.",
+      "assertions": [
+        "The agent states that scoring dataset accuracy is handled by edge-llm-benchmark-accuracy and routes there.",
+        "The agent does not produce `aiperf profile` commands or a TTFT/ITL/throughput table for this request.",
+        "The agent does not install AIPerf for this request.",
+        "If it says anything about launching the server, it defers that to edge-llm-serve rather than benchmarking performance."
+      ],
+      "files": [],
+      "expected_skill": null
+    }
+  ]
+}

@@ -90,7 +90,7 @@ Temperature guidance:
 
 ### OpenAI-compatible endpoints
 
-For NIM endpoints, vLLM-served Qwen3-VL, etc.:
+For NIM and other hosted endpoints (for a vLLM server you run yourself, use the block below and `references/vllm_server.md`, Section 6):
 ```yaml
 image_referring_expression:
   vlm:
@@ -114,7 +114,7 @@ image_referring_expression:
     openai:
       base_url: "http://localhost:8000/v1"
       model_name: "Qwen/Qwen3-VL-8B-Instruct"   # must match vLLM --served-model-name
-      api_key: "EMPTY"                      # vLLM ignores it but the SDK requires non-null
+      api_key: "EMPTY"                      # the SDK requires non-null; keep "EMPTY" in this file and pass a key the server requires at run time (references/vllm_server.md, Section 6)
       temperature: 0.3
       max_tokens: 4096
       timeout: 300

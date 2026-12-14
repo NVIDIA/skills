@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `tao-finetune-huggingface-model`
-- Evaluation date: 2026-10-16
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-09
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (4 positive)
-- Dataset digest: `sha256:1dfae0e82b4644c26c4137c7a97c06489a0136400c4aa9454daa97f9d614dacb` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:267c0d19832b48dec40ccdf3b623190567f2ab6f10fefea5d8b062538759d8a3` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261209_091856_313_d5d0d389a2f5`
+- Source digest: `sha256:008d43a64b941fbcb5a9feda8be0b89212cc3654b16b57577926081cd6a4188f` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| tao-finetune-huggingface-model | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-huggingface-model | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-huggingface-model | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-huggingface-model | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| tao-finetune-huggingface-model | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `tao-finetune-huggingface-model`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -33,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 82.5% — baseline ran, but no comparable score was available; uplift unavailable | 57.6% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 30.0% → 100.0% (+70.0 points) | 35.0% → 70.0% (+35.0 points) |
-| Discoverability | 57.5% — baseline ran, but no comparable score was available; uplift unavailable | 0.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 23.5% → 87.9% (+64.4 points) | 35.0% → 60.4% (+25.4 points) |
-| Efficiency | 67.0% — baseline ran, but no comparable score was available; uplift unavailable | Not available |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 81.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 50.0% → 80.0% (+30.0 points) |
+| Discoverability | 67.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 26.0% → 66.7% (+40.7 points) |
+| Efficiency | 93.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -48,45 +66,60 @@ Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 92.7% → 86.2% (-6.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+
 ## Token Usage
 
 Actual Tier 3 execution usage is reported for every observed agent/case pair and both conditions.
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 1,093,127 | 560,922 | N/A | N/A | skill 3/4; base 3/4 |
-| claude-code | tao-finetune-huggingface-model-basic | 71,525 | 310,575 | -239,050 | -76.97% | skill 1/1; base 1/1 |
-| claude-code | tao-finetune-huggingface-model-dedicated-routing | 991,593 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| claude-code | tao-finetune-huggingface-model-dedicated-routing-non-cosmos | N/A | 63,711 | N/A | N/A | skill 0/1; base 1/1 |
-| claude-code | tao-finetune-huggingface-model-unclaimed-routing | 30,009 | 186,636 | -156,627 | -83.92% | skill 1/1; base 1/1 |
-| codex | All cases | 56,036 | 54,623 | N/A | N/A | skill 3/4; base 3/4 |
-| codex | tao-finetune-huggingface-model-basic | 14,281 | 13,554 | +727 | +5.36% | skill 1/1; base 1/1 |
-| codex | tao-finetune-huggingface-model-dedicated-routing | N/A | 27,449 | N/A | N/A | skill 0/1; base 1/1 |
-| codex | tao-finetune-huggingface-model-dedicated-routing-non-cosmos | 27,952 | N/A | N/A | N/A | skill 1/1; base 0/1 |
-| codex | tao-finetune-huggingface-model-unclaimed-routing | 13,803 | 13,620 | +183 | +1.34% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,149,163 | 615,545 | N/A | N/A | skill 6/8; base 6/8 |
+| codex | All cases | 810,317 | 232,213 | +578,104 | +248.95% | skill 4/4; base 4/4 |
+| codex | tao-finetune-huggingface-model-basic | 489,407 | 71,844 | +417,563 | +581.21% | skill 1/1; base 1/1 |
+| codex | tao-finetune-huggingface-model-dedicated-routing | 149,522 | 72,649 | +76,873 | +105.81% | skill 1/1; base 1/1 |
+| codex | tao-finetune-huggingface-model-dedicated-routing-non-cosmos | 13,948 | 13,570 | +378 | +2.79% | skill 1/1; base 1/1 |
+| codex | tao-finetune-huggingface-model-unclaimed-routing | 157,440 | 74,150 | +83,290 | +112.33% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 810,317 | 232,213 | +578,104 | +248.95% | skill 4/4; base 4/4 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 63 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 85 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 19 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **CRITICAL** CONTENT_DEDUP/chunk_count_limit: Tier 2 produced more than 512 content chunks. (`references/workflow-intake-preflight.md`)
-- **MEDIUM** QUALITY/quality_correctness: SKILL_SPEC recommended field missing: 'metadata.tags' (`skills/applications/tao-finetune-huggingface-model/SKILL.md`)
-- **MEDIUM** QUALITY/quality_efficiency: Deeply nested references in docker-runs.md (`skills/applications/tao-finetune-huggingface-model/SKILL.md`)
-- **MEDIUM** SCHEMA/frontmatter_field_placement: Root field 'tags' is ignored; use 'metadata.tags' (`skills/applications/tao-finetune-huggingface-model/SKILL.md`)
-- **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/applications/tao-finetune-huggingface-model`)
-- 59 additional finding(s) are available in the full evaluation artifacts.
+- **HIGH** DUPLICATE/duplicate: Duplicate content found within references/cv-scripts.md:
+  "## run_eval.py (NOT `evaluate.py` — collides with HF `evaluate` library)" in references/cv-scripts.md (lines 637-643)
+  vs "## inference.py" in references/cv-scripts.md (lines 739-745) (`references/cv-scripts.md:637`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/workflow-push-rerun.md:
+  "## Communication style" in SKILL.md (lines 373-378)
+  vs "## Communication style" in references/workflow-push-rerun.md (lines 63-68) (`SKILL.md:373`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/workflow-intake-preflight.md:
+  "## Workflow — 6 steps" in SKILL.md (lines 167-170)
+  vs "## Workflow — 6 steps" in references/workflow-intake-preflight.md (lines 192-195) (`SKILL.md:167`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/cv-scripts.md and references/testing.md and references/vlm-scripts.md:
+  "## train.py" in references/cv-scripts.md (lines 465-483)
+  vs "## test_smoke.py Template (1-step training smoke)" in references/testing.md (lines 449-456)
+  vs "## train.py" in references/vlm-scripts.md (lines 409-426) (`references/cv-scripts.md:465`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across SKILL.md and references/workflow-intake-preflight.md:
+  "## Inputs" in SKILL.md (lines 61-96)
+  vs "## Inputs" in references/workflow-intake-preflight.md (lines 46-81) (`SKILL.md:61`)
+- 99 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 
@@ -118,6 +151,7 @@ Signals present in this run:
 - `accuracy` (Accuracy): final-answer correctness against the reference answer.
 - `goal_accuracy` (Goal Accuracy): whether the user's goal was achieved.
 - `behavior_check` (Behavior Check): whether the expected workflow behavior was followed.
+- `token_efficiency` (Token Efficiency): actual uncached prompt plus completion usage (50% of Efficiency).
 
 </details>
 

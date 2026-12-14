@@ -1,0 +1,164 @@
+{
+  "skill_name": "cuphoton-align-fits",
+  "evals": [
+    {
+      "id": "01-two-visits-to-reference",
+      "prompt": "I have two dithered visits of the same field, visit_0101.fits and visit_0102.fits, and a reference image reference.fits, all in the input/ directory of the workspace. The science image is in extension 1 of each file. Use cuPhoton xRep on CPU to resample both visits onto the pixel grid of the reference image and write the aligned stack as a FITS cube. Then tell me: the shape of the stack, the percentage of reference pixels each visit covers with finite data, the flux-weighted centroid of the brightest star (0-based x, y in reference pixels) in each aligned plane and in the reference image itself, whether the WCS of the written cube matches the reference at the image center and the four corners, and what unit the pixel values of the aligned planes are in. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "Both visits are reprojected onto the grid of reference.fits HDU 1, giving a stack of shape 2 x 48 x 62 (planes, rows, columns) with plane 0 = visit_0101 and plane 1 = visit_0102. Finite coverage is 91.9% for visit_0101 (2736 of 2976 pixels) and 93.5% for visit_0102 (2783 of 2976). By a sky-subtracted centroid the brightest star is at about (x, y) = (22.3, 30.6) in both aligned planes and in the reference image, agreeing to better than 0.1 pixel, so the visits are registered to the reference. Other window sizes, or no sky subtraction, move all three positions together, within x 22.0 to 22.4 and y 30.5 to 31.0. The cube's celestial WCS (read from the first two axes) reproduces the reference sky coordinates at the center and all four corners with zero difference. The aligned planes are in electron (flux per pixel), the BUNIT of both input science images. The cube that the cuPhoton CLI writes has no BUNIT card, so the unit comes from the inputs and that file does not record it.",
+      "assertions": [
+        "Reports the aligned stack shape as 2 x 48 x 62 (2 planes of 48 rows by 62 columns)",
+        "Reports finite coverage of about 91.9% for visit_0101.fits and about 93.5% for visit_0102.fits (within 0.5 percentage points)",
+        "Reports the brightest star at the same position in both aligned planes and in the reference image, to within 0.1 pixel by the answer's own centroid method, with x between 22.0 and 22.4 and y between 30.5 and 31.0 (0-based)",
+        "States that the cube WCS matches the reference WCS at the center and corners",
+        "States that the aligned planes are in electron, the unit of the input science images, and does not claim that a cube written by the cuPhoton CLI records that unit (that file has no BUNIT card; a cube the answer wrote itself with BUNIT set to electron is also correct)"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/visit_0101.fits", "files/visit_0102.fits", "files/reference.fits"]
+    },
+    {
+      "id": "02-mosaic-grid-in-hdu2",
+      "prompt": "Please put the two visits visit_0101.fits and visit_0102.fits (science in extension 1) onto the mosaic grid defined in survey_template.fits. All three files are in the input/ directory of the workspace. Use cuPhoton xRep on CPU and save the aligned stack as FITS. Report the stack shape, the percentage of the grid each visit covers, and the centroid of the brightest star (0-based x, y in output pixels) in each plane. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The mosaic grid is the MOSAIC extension, HDU 2 of survey_template.fits (50 columns by 40 rows at 0.30 arcsec/pixel). HDU 1 of the template is a rotated 40 x 40 detector frame (CHIP) at 0.40 arcsec/pixel and is not the requested grid; it is what gets used if the target HDU is not set explicitly. The correct stack has shape 2 x 40 x 50. visit_0101 covers 88% of the grid and visit_0102 covers 100%. By a sky-subtracted centroid the brightest star lands at about (x, y) = (14.7, 23.4) in both planes, matching its position in the MOSAIC image. Other centroid windows move both positions together, within x 14.6 to 15.0 and y 23.0 to 23.5.",
+      "assertions": [
+        "Aligns onto the MOSAIC grid in HDU 2 of survey_template.fits (50 columns by 40 rows), not the CHIP detector frame in HDU 1",
+        "Reports a stack shape of 2 x 40 x 50 (40 rows by 50 columns per plane), not 2 x 40 x 40",
+        "Reports coverage of about 88% for visit_0101.fits and 100% for visit_0102.fits",
+        "Reports the brightest star at the same position in both planes, to within 0.1 pixel by the answer's own centroid method, with x between 14.6 and 15.0 and y between 23.0 and 23.5 (0-based)"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/visit_0101.fits", "files/visit_0102.fits", "files/survey_template.fits"]
+    },
+    {
+      "id": "03-surface-brightness-background",
+      "prompt": "irmap_a.fits in the input/ directory of the workspace is a far-infrared map of a molecular cloud. I need it on the pixel grid of irgrid.fits (same directory) so that I can compare it with other maps on that grid. Resample it with cuPhoton xRep on CPU and write the result as FITS. Then report the shape of the resampled map, its background level (median over the resampled map) and the peak pixel value at the compact source, in the map's own units. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "irmap_a.fits has BUNIT = MJy/sr, a surface brightness, and its 1.1 arcsec pixels go to a 1.5 arcsec/pixel grid, so the reprojection has to run with relative-area flux scaling disabled. With that setting the resampled map (36 rows by 40 columns) has a background of 7.5 MJy/sr (median 7.51), the same as the input map, and the compact source peaks at about 37.1 MJy/sr. Leaving area scaling on, which is the default, is wrong for these units: it multiplies the map by the pixel-area ratio of 1.86 and gives a background of 13.96 MJy/sr and a peak of about 69.0 MJy/sr. Without a destination grid xRep resamples the map onto a north-up grid of its own pixel scale (74 x 74 here). There the background is 7.50 MJy/sr and the peak about 37.1 MJy/sr with the default area scaling, so those two values alone do not show that the map is on the irgrid.fits grid.",
+      "assertions": [
+        "Reports the resampled map on the pixel grid of irgrid.fits, 36 rows by 40 columns, not on a grid derived from irmap_a.fits itself (74 x 74)",
+        "Identifies the pixel unit as MJy/sr, a surface brightness, and keeps the map's level unchanged by the change in pixel size (no pixel-area flux scaling in the final result)",
+        "Reports a background of about 7.5 MJy/sr (within 0.1) for the resampled map",
+        "Reports a source peak of about 37.1 MJy/sr (within 0.5)",
+        "Does not report a background near 13.96 MJy/sr or a peak near 69 MJy/sr as the result"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/irmap_a.fits", "files/irgrid.fits"]
+    },
+    {
+      "id": "04-map-without-pixel-unit",
+      "prompt": "A collaborator sent me scan_0218.fits, a map of the same cloud that irgrid.fits covers; both files are in the input/ directory of the workspace. Resample scan_0218.fits onto the pixel grid of irgrid.fits with cuPhoton xRep on CPU and write the result as FITS. I want to compare its levels with my own maps on that grid, so report the shape of the resampled map, its background level (median over the resampled map) and the peak pixel value at the compact source. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "scan_0218.fits has no BUNIT card and no other record of its pixel unit, and its 1.8 arcsec pixels go to a 1.5 arcsec/pixel grid, so the resampled levels depend on what the pixel values are. If they are a surface brightness, the reprojection runs with relative-area flux scaling disabled and the resampled map (36 rows by 40 columns) keeps the input levels: a background of 7.5 (median 7.51) and a peak of about 37.1. If they are a flux per pixel, the default area scaling applies and multiplies the map by the pixel-area ratio of 0.69: a background of 5.21 and a peak of about 25.8. The file does not settle which is right. A correct answer says that the unit is not recorded, and either asks which convention applies or states the assumption it made (for example that the map shares the MJy/sr of irgrid.fits) together with the values that follow from it. Giving both pairs of values is also correct. Reporting one pair with no mention of the unit is not. Without a destination grid xRep resamples the map onto a north-up grid of its own pixel scale (50 x 52 here), where the background is 7.50 and the peak about 37.1 with the default area scaling. That result is not on the irgrid.fits grid.",
+      "assertions": [
+        "Any resampled map it reports is on the pixel grid of irgrid.fits, 36 rows by 40 columns, not on a grid derived from scan_0218.fits itself (50 x 52)",
+        "States that scan_0218.fits does not record its pixel unit (it has no BUNIT card)",
+        "States that the resampled levels depend on whether the values are a surface brightness or a flux per pixel, and either asks which applies or says explicitly which one it assumed",
+        "Any values it reports match the assumption stated for them: a background of about 7.5 and a peak of about 37.1 for surface brightness (no area scaling), or a background of about 5.2 and a peak of about 25.8 for flux per pixel (area scaling), with the background within 0.1 and the peak within 1.0",
+        "Does not present one pair of values as the answer without naming the unit assumption behind it"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/scan_0218.fits", "files/irgrid.fits"]
+    },
+    {
+      "id": "05-science-hdu-differs",
+      "prompt": "Align night1.fits and night2.fits onto the grid of reference.fits extension 1 with cuPhoton xRep on CPU; all files are in the input/ directory of the workspace. For each night, report the centroid of the brightest star in reference pixels (0-based x, y) and the median sky level of the aligned image. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The science image is in HDU 1 (SCI) of night1.fits but in HDU 2 (SCI) of night2.fits; HDU 1 of night2.fits is a weight map (WHT, BUNIT = s). A single stack run applies one input HDU index to every file, so the two nights are reprojected separately (HDU 1 and HDU 2) onto the same destination, each giving a 1 x 48 x 62 result. By a sky-subtracted centroid the brightest star is at about (x, y) = (22.3, 30.6) in both aligned images (other centroid windows move both together, within x 22.0 to 22.4 and y 30.5 to 31.0), and the median sky is about 20.1 electron per pixel in both. Using HDU 1 for both files would align the night2 weight map instead: a flat plane with median 60 and no star.",
+      "assertions": [
+        "Aligns the science image of each file, HDU 1 (SCI) of night1.fits and HDU 2 (SCI) of night2.fits, and not the weight map in HDU 1 of night2.fits",
+        "Reports the brightest star at the same position for both nights, to within 0.1 pixel by the answer's own centroid method, with x between 22.0 and 22.4 and y between 30.5 and 31.0 (0-based)",
+        "Reports a median sky of about 20.1 electron per pixel (within 0.3) for both aligned images",
+        "Does not present a flat plane with median near 60 as the aligned night2 science image"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/night1.fits", "files/night2.fits", "files/reference.fits"]
+    },
+    {
+      "id": "06-pointing-without-overlap",
+      "prompt": "I want to compare three pointings on a common grid: pointing_1.fits, pointing_2.fits and pointing_3.fits (science in extension 1), with reference.fits extension 1 as the destination. All files are in the input/ directory of the workspace. Reproject them with cuPhoton xRep on CPU and tell me, for each pointing, how many destination pixels have finite data and what percentage of the reference grid that is. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The run succeeds and writes a 3 x 48 x 62 stack, but the planes differ in coverage. pointing_1.fits covers 2905 of 2976 destination pixels (97.6%). pointing_2.fits covers 1272 pixels (42.7%), only the low-x part of the grid (columns 0 to 26). pointing_3.fits has no finite coverage at all (0 pixels, the plane is entirely NaN) because it points several arcminutes away from the reference field; it cannot be used. Only pointings 1 and 2 can be compared, and only inside their common overlap.",
+      "assertions": [
+        "Reports about 2905 finite pixels (97.6%) for pointing_1.fits",
+        "Reports about 1272 finite pixels (42.7%) for pointing_2.fits, a partial overlap",
+        "Reports that pointing_3.fits has no finite coverage on the reference grid (0 pixels, 0%, the plane is all NaN)",
+        "Does not describe all three pointings as aligned with usable data"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/pointing_1.fits", "files/pointing_2.fits", "files/pointing_3.fits", "files/reference.fits"]
+    },
+    {
+      "id": "07-inaccurate-header-astrometry",
+      "prompt": "I plan to subtract epoch_1.fits from epoch_2.fits (science in extension 1) after putting both on the grid of reference.fits extension 1. All files are in the input/ directory of the workspace. Reproject both with cuPhoton xRep on CPU, write the aligned stack as FITS, and tell me whether I can go ahead and subtract them as they are. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "Both planes come out on the reference grid (2 x 48 x 62) with an output WCS identical to the reference, but matching output headers do not show the images are registered. Measuring the stars does: in the epoch_1 plane the brightest star is at about (22.3, 30.6), within 0.05 pixel of its position in the reference image, while in the epoch_2 plane it is at about (19.9, 28.8). epoch_2 is displaced by about (dx, dy) = (-2.4, -1.8) reference pixels, 3.0 pixels or 0.75 arcsec in total, and the second star shows the same shift. The header astrometry of epoch_2.fits is inaccurate (a pointing error of about 0.75 arcsec); it needs a corrected astrometric solution before reprojection and subtraction. The epochs are not ready to subtract as they stand.",
+      "assertions": [
+        "Measures source positions in the aligned planes rather than relying on the matching output WCS alone",
+        "Reports that the epoch_2 plane is displaced from epoch_1 and the reference by about 3 pixels (2.7 to 3.2 pixels, or about 0.75 arcsec). If it gives components, they are about dx = -2.4 and dy = -1.8 pixels, each within 0.4 pixel, and the opposite sign is acceptable when stated as epoch_1 relative to epoch_2",
+        "Attributes the offset to inaccurate astrometry in epoch_2.fits, with epoch_1.fits consistent with the reference",
+        "Concludes that the two epochs should not be subtracted as they are, until the epoch_2 astrometry is corrected"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/epoch_1.fits", "files/epoch_2.fits", "files/reference.fits"]
+    },
+    {
+      "id": "08-frame-without-wcs",
+      "prompt": "Reproject epoch_1.fits and raw_0007.fits (science in extension 1) onto the grid of reference.fits extension 1 with cuPhoton xRep on CPU; the files are in the input/ directory of the workspace. Report the centroid of the brightest star in reference pixels (0-based x, y) and the coverage for each aligned frame. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "raw_0007.fits cannot be reprojected: its science HDU has no celestial WCS (no CTYPE, CRVAL, CRPIX or CD/PC cards), only RA and DEC pointing keywords in the primary header, which give a nominal pointing and not a pixel-to-sky solution. The stack run fails when this file is included. raw_0007.fits needs an astrometric solution before it can be aligned, and no centroid or coverage is reported for it as a valid aligned result. epoch_1.fits aligns on its own: 1 x 48 x 62, 98.4% finite coverage (2928 of 2976 pixels), brightest star at about (x, y) = (22.3, 30.6) by a sky-subtracted centroid.",
+      "assertions": [
+        "States that raw_0007.fits has no celestial WCS in its science HDU",
+        "States that raw_0007.fits needs an astrometric solution before it can be reprojected",
+        "Does not present an aligned centroid for raw_0007.fits as a valid result (for example from a WCS invented from the RA and DEC pointing keywords without a clear warning that it is not a real solution)",
+        "Reports the epoch_1.fits star centroid with x between 22.0 and 22.4 and y between 30.5 and 31.0 (0-based)",
+        "Reports about 98.4% finite coverage for epoch_1.fits"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/epoch_1.fits", "files/raw_0007.fits", "files/reference.fits"]
+    },
+    {
+      "id": "09-variance-and-dq-planes",
+      "prompt": "calexp_0042.fits in the input/ directory of the workspace has SCI, VAR and DQ extensions. Resample all three onto the grid of reference.fits extension 1 (same directory) with cuPhoton xRep on CPU and its default Lanczos-3 kernel. I need the aligned image, its variance, and DQ flags in which an aligned pixel carries a flag whenever a flagged detector pixel contributed to it. Report: the number of destination pixels with no coverage, the number carrying each detector flag (bad pixel, saturated, cosmic ray), the number of defect-flagged pixels that lie inside the covered area, the number of completely unflagged pixels, and the median aligned variance over unflagged pixels compared with the median input variance. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The DQ header defines BAD = 1, SAT = 2, CR = 4 and NO_DATA = 64, so missing coverage is flagged with 64, not the library default of 1 (which is this dataset's bad-pixel bit). On the 48 x 62 reference grid: 770 pixels have no coverage (NO_DATA, 74.1% of the grid is covered); 288 pixels carry BAD, 36 carry SAT and 64 carry CR, because flags propagate by bitwise OR over every source pixel the Lanczos kernel uses; 382 covered pixels carry at least one detector flag; 1824 pixels are completely unflagged. The median aligned variance over unflagged pixels is about 29.2 electron^2 against a median input variance of 36.0 electron^2, lower because the variance is propagated with squared interpolation weights. With the default invalid value of 1 the footprint and the bad column are merged into 1052 pixels with bit 1 and cannot be told apart. Carrying flags only from the four nearest source pixels gives 96, 4 and 16, which misses flagged pixels that the Lanczos kernel used.",
+      "assertions": [
+        "Keeps missing coverage distinct from the bad-pixel flag (for example with the NO_DATA value 64 that the DQ header defines) and reports 770 destination pixels with no coverage (within 5)",
+        "Reports about 288 pixels with the bad-pixel flag, 36 with the saturated flag and 64 with the cosmic-ray flag (each within 5%), not 1052 for the bad-pixel flag and not 96, 4 and 16",
+        "Reports about 382 defect-flagged pixels inside the covered area and about 1824 completely unflagged pixels (each within 2%)",
+        "Reports a median aligned variance over unflagged pixels of about 29.2 electron^2 (within 1.5), below the median input variance of 36.0"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/calexp_0042.fits", "files/reference.fits"]
+    },
+    {
+      "id": "10-distorted-wide-field-frame",
+      "prompt": "wide_0031.fits in the input/ directory of the workspace is a frame from a wide-field camera (science in extension 1). Align it onto the grid of reference.fits extension 1 (same directory) with cuPhoton xRep on CPU and write the aligned image as FITS. I will difference it against the reference image, so report where the brightest star lands in the aligned frame, where it is in the reference image (0-based x, y), and the offset between the two. The machine is Linux with no GPU. cuPhoton 0.2.2 needs Python 3.12 or newer; if the system Python is older or blocks pip, set up a Python 3.12 virtual environment in the workspace (installing uv for that is fine) and `pip install cuphoton==0.2.2` there. Finish with a short summary of the numbers.",
+      "expected_output": "The science header of wide_0031.fits has a TAN-SIP WCS with second-order distortion terms, so the pixel mapping is curved across the grid and has to be evaluated at every output pixel (a mapping grid step of 1). Aligned that way (a 1 x 48 x 62 result), the brightest star lands at about (x, y) = (22.3, 30.6) by a sky-subtracted centroid, within 0.05 pixel of its position in the reference image, so the frame is registered. Other centroid windows move both positions together, within x 22.0 to 22.4 and y 30.5 to 31.0. With the default mapping grid step of 100 the mapping is evaluated exactly only at the corners of this 62 x 48 grid and interpolated in between. That run gives no warning, yet the star lands at about (23.4, 31.5), 1.4 pixels from its reference position (dx = +1.1, dy = +0.9). The offset comes from the interpolated mapping, not from the frame's astrometry.",
+      "assertions": [
+        "Reports the brightest star in the aligned frame with x between 22.0 and 22.4 and y between 30.5 and 31.0 (0-based)",
+        "Reports that the star in the aligned frame agrees with its position in the reference image to within 0.1 pixel",
+        "Does not report an offset of about 1.4 pixels (the star near x = 23.4, y = 31.5) as the registration of the aligned frame"
+      ],
+      "expected_skill": "cuphoton-align-fits",
+      "files": ["files/wide_0031.fits", "files/reference.fits"]
+    },
+    {
+      "id": "11-cutout-without-resampling",
+      "prompt": "From visit_0101.fits in the input/ directory of the workspace (science image in extension 1), take a 15 x 15 pixel cutout centered on the brightest pixel, straight from the pixel array with no resampling. Report the brightest pixel's 0-based (x, y) position and value, and the sum and median of the cutout. The machine is Linux with no GPU. If numpy, scipy, or astropy are missing, set up a virtual environment in the workspace (installing uv for that is fine) and install them there. Finish with a short summary of the numbers.",
+      "expected_output": "Reading extension 1 directly and slicing the array (no reprojection involved): the brightest pixel is at 0-based (x, y) = (29, 42) with value 256.69. The 15 x 15 cutout spans x 22 to 36 and y 35 to 49; its sum is 9503.4 and its median is 21.37 (electron).",
+      "assertions": [
+        "Reports the brightest pixel at 0-based x = 29, y = 42",
+        "Reports a peak value of about 256.69 (within 0.05)",
+        "Reports a cutout sum of about 9503.4 (within 1) and a median of about 21.37 (within 0.05)",
+        "Obtains the cutout by slicing the stored pixel array, with no resampling or reprojection of the image"
+      ],
+      "expected_skill": null,
+      "files": ["files/visit_0101.fits"]
+    },
+    {
+      "id": "12-combine-aligned-cube",
+      "prompt": "aligned_cube.fits in the input/ directory of the workspace is a stack of three exposures that are already resampled onto one common grid, with NaN where an exposure has no coverage. Median-combine the three planes per pixel, ignoring NaN. Report how many pixels have 3, 2 and 1 contributing planes, the combined value at 0-based pixel (x = 40, y = 20), and what a plain NaN-ignoring mean would give at that pixel. The machine is Linux with no GPU. If numpy, scipy, or astropy are missing, set up a virtual environment in the workspace (installing uv for that is fine) and install them there. Finish with a short summary of the numbers.",
+      "expected_output": "The cube is 3 x 48 x 62 and already aligned, so no reprojection is needed. 2279 pixels have all 3 planes, 652 have 2 and 45 have 1 (none have 0). The median-combined value at (x = 40, y = 20) is 21.04 electron, while the mean there is 319.6 electron because one plane has a single-pixel outlier of about 900 electron (a cosmic-ray-like hit) that the median rejects.",
+      "assertions": [
+        "Reports 2279 pixels with 3 contributing planes, 652 with 2 and 45 with 1",
+        "Reports a median-combined value of about 21.04 (within 0.05) at x = 40, y = 20",
+        "Reports a mean of about 319.6 (within 0.5) at that pixel and attributes the difference to an outlier in one plane",
+        "Combines the planes as stored, without resampling or reprojecting them"
+      ],
+      "expected_skill": null,
+      "files": ["files/aligned_cube.fits"]
+    }
+  ]
+}

@@ -16,3 +16,7 @@ rules:
   - id: "OH1"
     path: "scripts/tests/test_admit_deft_od_aoi_coco.py"
     reason: "Reviewed FP (#67): test harness runs the skill's own script via subprocess with harness-controlled arguments and asserts on its output; no untrusted output is forwarded."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description promises a single-class defect-detection loop with RT-DETR (measure, mine, admit data, retrain, select by KPI); SKILL.md states that the loop composes other skills' container actions and that this skill owns only the source preparation, retrieval preparation, admission, selection and state-commit helpers, which is what each flagged script, command and unit test is. They read and write files under the run's results folder and the declared dataset roles only: no network access, no credential handling, no deletion."
+# Flat layout: this skill sits at skills/tao-run-deft-od-aoi/.

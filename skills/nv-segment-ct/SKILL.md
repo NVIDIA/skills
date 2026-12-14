@@ -1,7 +1,7 @@
 ---
 name: nv-segment-ct
-description: Used for running NV-Segment-CT VISTA3D on CT NIfTI volumes and recording label-map evidence.
-license: Apache-2.0
+description: Runs NV-Segment-CT VISTA3D segmentation on CT NIfTI volumes and records label-map evidence. The skill bundles a wrapper script, fixture helpers, and setup commands; each does a single step, such as creating a virtual environment, installing dependencies, downloading the model bundle or a public test dataset, writing a synthetic fixture, or running segmentation. Not for clinical interpretation, production deployment, or non-CT modalities.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash
 permissions: [file_read, file_write, network, shell]
 metadata:

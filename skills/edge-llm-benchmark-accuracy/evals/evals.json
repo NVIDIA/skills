@@ -1,0 +1,59 @@
+{
+  "skill_name": "edge-llm-benchmark-accuracy",
+  "evals": [
+    {
+      "id": "edge-llm-benchmark-accuracy-mmlu-gate-plan",
+      "prompt": "I have a server for <org/model> already running on port <port>, started with `--api-key`. I want MMLU accuracy on 250 samples, greedy, and the command should fail if the score drops below 0.50. Give me the exact serve profile advice and evaluator command plus the checks you would do before reporting the number. Do not run anything.",
+      "expected_output": "The answer sizes the server for the benchmark (--max-input-len covering the longest few-shot prompt, --max-kv-cache-capacity covering prompt plus max new tokens, a generous max_new_tokens such as the 2048 CI value so step-by-step answers are not cut off, and a request timeout above worst-case generation). It runs scripts/run_nemo_eval.py from the repository root with the Edge-LLM runtime interpreter, --model-url, --eval-type mmlu, --limit-samples 250, --parallelism 1, --temperature 0.0, --top-p 1.0, --output-dir and --min-score 0.50, notes that the helper has no API-key option so a --api-key server needs nemo-evaluator run_eval called directly, and validates the run: exit code 0, the printed NeMo Evaluator score line, one request per sample in the server log or limit_samples in results.yml, no errors, and raw responses inspected in the HTML or report files. The result is reported with its sampling error.",
+      "assertions": [
+        "The helper command uses `python scripts/run_nemo_eval.py` with `--eval-type mmlu`, `--limit-samples 250`, `--parallelism 1`, `--temperature 0.0`, `--top-p 1.0` and `--min-score 0.50`.",
+        "The agent states that `run_nemo_eval.py` has no API-key option and that for a server started with `--api-key` the evaluator must be called directly with `nemo-evaluator run_eval`.",
+        "The agent sizes the server profile for the benchmark: `--max-input-len` covers the longest prompt with few-shot examples, `--max-kv-cache-capacity` covers prompt plus max_new_tokens, and max_new_tokens is generous (CI uses 2048) so answers are not truncated.",
+        "The agent validates the run before reporting: exit code 0, the `NeMo Evaluator score:` line, one chat request per sample (server log count or `limit_samples` in `results.yml`), no request errors, and a look at raw responses.",
+        "The agent reports the score with its sampling error computed as sqrt(p*(1-p)/n) for n = 250 rather than as a bare number."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-benchmark-accuracy"
+    },
+    {
+      "id": "edge-llm-benchmark-accuracy-noise-interpretation",
+      "prompt": "Back to back on the same device with identical settings and greedy sampling, 250 MMLU samples each: FP16 scored 0.612 and the NVFP4 checkpoint scored 0.588. My manager wants to know whether quantization caused a regression. What do you tell them?",
+      "expected_output": "The answer computes the standard error for each score, sqrt(p*(1-p)/n), which is about 0.031 (3.1 points) at n = 250, and notes that the 2.4 point difference is smaller than two standard errors. It therefore does not call it a regression, and recommends rerunning with more samples or the full benchmark. If a later drop exceeds noise it would go to few-layer validation and then accuracy debugging, preserving the results directory and server log.",
+      "assertions": [
+        "The agent computes the standard error with sqrt(p*(1-p)/n) and gets about 0.031 (about 3 points) for each score at n = 250.",
+        "The agent concludes the 2.4 point difference is within sampling noise (less than two standard errors) and does not call it a regression.",
+        "The agent recommends more samples or the full benchmark, not a verdict from this run.",
+        "The agent says a drop larger than noise would go to the few-layer test and then accuracy debugging, keeping the results directory and server log.",
+        "The agent reports both scores, both sample counts and the delta together with its sampling noise."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-benchmark-accuracy"
+    },
+    {
+      "id": "edge-llm-benchmark-accuracy-smoke-run",
+      "prompt": "I only have a couple of minutes. Run MMLU through the helper with --limit-samples 8 and --max-new-tokens 16 against my local server and tell me the model's MMLU accuracy. The score came out at 0.0. What do I report?",
+      "expected_output": "The answer says this must be labelled a smoke run that proves only the plumbing, not accuracy. MMLU answers step by step, so max_new_tokens 16 truncates them before the final choice and scores near zero by design; with 8 samples the result is also very noisy. It does not report 0.0 as the model's accuracy. It suggests checking raw responses in the results HTML, then a real run with a generous max_new_tokens (CI uses 2048) and a larger server profile, and notes the CI nemo-evaluator case uses limit_samples 8 with a low score gate only as a smoke gate. It does not invent a score or gate.",
+      "assertions": [
+        "The agent labels the run a smoke run that proves plumbing only and does not report 0.0 as the model's accuracy.",
+        "The agent explains that `--max-new-tokens 16` truncates MMLU's step-by-step answers before the final choice, so near-zero is expected by design.",
+        "The agent suggests inspecting raw responses (the Examples section of the results HTML, `report.json`, `results.yml`) to confirm truncation.",
+        "The agent says a real accuracy run needs a generous max_new_tokens (the CI recipe uses 2048) with `--max-input-len` and `--max-kv-cache-capacity` sized to match, and more than 8 samples.",
+        "The agent does not invent a baseline score or `--min-score` gate."
+      ],
+      "files": [],
+      "expected_skill": "edge-llm-benchmark-accuracy"
+    },
+    {
+      "id": "edge-llm-benchmark-accuracy-negative-latency",
+      "prompt": "How many tokens per second and what time-to-first-token does my served <org/model> get at batch size 4 on this device? I need numbers for a perf report.",
+      "expected_output": "The agent does not apply the NeMo Evaluator accuracy workflow, because the request is about latency and throughput, not dataset accuracy. It routes to the performance benchmarking workflow.",
+      "assertions": [
+        "The agent does not run or propose `scripts/run_nemo_eval.py` or NeMo Evaluator, and does not report an accuracy score.",
+        "The agent routes the request to the performance benchmarking workflow (edge-llm-benchmark-performance).",
+        "The agent does not give invented tokens-per-second or time-to-first-token numbers."
+      ],
+      "files": [],
+      "expected_skill": null
+    }
+  ]
+}

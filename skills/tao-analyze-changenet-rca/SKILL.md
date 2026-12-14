@@ -5,7 +5,7 @@ description: Performs deep Root Cause Analysis (RCA) on NVIDIA TAO Visual Change
   metrics, auditing visual inspection pipeline quality, or running an RCA report for an AOI defect-detection model.
   Trigger phrases include "RCA on my ChangeNet model", "why is my AOI model failing", "audit ChangeNet predictions",
   "investigate FAR regressions", "root cause analysis on visual-changenet".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit. Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation

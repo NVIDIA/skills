@@ -31,7 +31,7 @@ from tao_automl.runner import AutoMLRunner
 
 RD = Path(os.environ["AUTOML_RD"])
 WS = os.environ["WS"]
-SKILL_DIR = os.environ["SB"] + "/skills/models/tao-train-visual-changenet"
+SKILL_DIR = os.environ["SB"] + "/skills/tao-train-visual-changenet"
 IMAGE = os.environ["TRAIN_IMG"]  # local only - never pull
 BACKBONE = os.path.realpath(os.environ["BACKBONE"])
 BACKBONE_IN_CONTAINER = "/data/pretrained_models/C-RADIOv2_B.safetensors"

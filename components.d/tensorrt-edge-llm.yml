@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+name: TensorRT Edge-LLM
+repo: NVIDIA/TensorRT-Edge-LLM
+ref: release/0.12.1
+description: Install, convert, serve, and benchmark LLMs and VLMs with TensorRT Edge-LLM, NVIDIA's high-performance inference runtime for edge platforms (Jetson, DRIVE) and GPUs.
+skills:
+  - path: skills/edge-llm-install/
+    catalog_dir: edge-llm-install
+  - path: skills/edge-llm-convert-model/
+    catalog_dir: edge-llm-convert-model
+  - path: skills/edge-llm-serve/
+    catalog_dir: edge-llm-serve
+  - path: skills/edge-llm-benchmark-performance/
+    catalog_dir: edge-llm-benchmark-performance
+  - path: skills/edge-llm-benchmark-accuracy/
+    catalog_dir: edge-llm-benchmark-accuracy

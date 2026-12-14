@@ -4,7 +4,7 @@ Cards are not written by hand. One headless session with the authoring prompt
 (`authoring_prompt.md` in this directory, plus the `authoring_prompt_v2.md`
 rules) compiles the skill into cards. This page reconstructs exactly what
 that session did in the AutoML experiment, from its transcript — the result
-is the pack now shipped at `skills/applications/tao-run-automl/cards/`.
+is the pack now shipped at `skills/tao-run-automl/cards/`.
 
 **Session stats: ~10 minutes, 112k output tokens, one time per workflow.**
 That is the entire compilation cost. Every execution session afterward runs
@@ -31,14 +31,14 @@ read and write cards.*
 **1. Read the skills — 9 files:**
 
 ```
-skills/applications/tao-run-automl/SKILL.md
-skills/models/tao-train-visual-changenet/SKILL.md
-skills/platform/tao-run-on-docker/SKILL.md
-skills/applications/tao-run-automl/references/automl-runner-configuration.md
-skills/applications/tao-run-automl/references/automl-preflight-concepts.md
-skills/models/tao-train-visual-changenet/references/skill_info.yaml
-skills/models/tao-train-visual-changenet/references/spec_template_evaluate.yaml
-skills/models/tao-train-visual-changenet/eval.config
+skills/tao-run-automl/SKILL.md
+skills/tao-train-visual-changenet/SKILL.md
+skills/tao-run-on-docker/SKILL.md
+skills/tao-run-automl/references/automl-runner-configuration.md
+skills/tao-run-automl/references/automl-preflight-concepts.md
+skills/tao-train-visual-changenet/references/skill_info.yaml
+skills/tao-train-visual-changenet/references/spec_template_evaluate.yaml
+skills/tao-train-visual-changenet/eval.config
 <workspace>/specs/baseline_spec.yaml
 ```
 
@@ -69,7 +69,7 @@ just written (`bash -n` on the extracted code fences).
 
 ## Output: what a compiled card looks like
 
-Open the shipped `skills/applications/tao-run-automl/cards/30-interpret.md`
+Open the shipped `skills/tao-run-automl/cards/30-interpret.md`
 next to this page. Notice:
 
 - Every command is copy-paste executable for the machine it was authored on —

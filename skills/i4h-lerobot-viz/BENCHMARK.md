@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `i4h-lerobot-viz`
-- Evaluation date: 2026-09-21
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
-- Dataset digest: `sha256:93ad31732f601b7ae680a17624f8f898357d09fcbc3494f057ea035e226ab28c` (skill-evaluator-dataset-snapshot/1)
-- Attempts per task: 3
+- Dataset digest: `sha256:837f6bf8e27898a5ff0e88d929014632bce2ea780f658322b50c33020bf704d2` (skill-evaluator-dataset-snapshot/1)
+- Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261213_104446_296_a684aa04c96b`
+- Source digest: `sha256:4894e172d8b7f279cfed72222681b9a49c9f446c7a208b143a33595163440af6` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| i4h-lerobot-viz | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-lerobot-viz | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-lerobot-viz | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-lerobot-viz | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-lerobot-viz | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `i4h-lerobot-viz`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,16 +53,27 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 81.7% — baseline ran, but no comparable score was available; uplift unavailable | 74.2% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 66.7% (-33.3 points) |
-| Correctness | 35.0% → 100.0% (+65.0 points) | 45.0% → 100.0% (+55.0 points) |
-| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable | 93.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 6.3% → 16.3% (+10.0 points) | 2.5% → 23.3% (+20.8 points) |
-| Efficiency | 97.3% — baseline ran, but no comparable score was available; uplift unavailable | 87.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 99.6% — baseline ran, but no comparable score was available; uplift unavailable | 96.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 40.0% → 100.0% (+60.0 points) | 70.0% → 100.0% (+30.0 points) |
+| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 14.3% → 100.0% (+85.7 points) | 50.0% → 92.9% (+42.9 points) |
+| Efficiency | 98.2% — baseline ran, but no comparable score was available; uplift unavailable | 96.4% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
+
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 87.9% → 96.4% (+8.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 90.5% → 92.8% (+2.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -52,21 +81,21 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 464,741 | 1,073,861 | N/A | N/A | skill 2/2; base 4/4 |
-| claude-code | i4h-lerobot-viz-latest-converted | 270,017 | 858,215 | N/A | N/A | skill 1/1; base 3/3 |
-| claude-code | i4h-lerobot-viz-table-scissor | 194,724 | 215,646 | -20,922 | -9.70% | skill 1/1; base 1/1 |
-| codex | All cases | 506,817 | 385,235 | N/A | N/A | skill 3/3; base 4/4 |
-| codex | i4h-lerobot-viz-latest-converted | 307,376 | 254,345 | N/A | N/A | skill 2/2; base 3/3 |
-| codex | i4h-lerobot-viz-table-scissor | 199,441 | 130,890 | +68,551 | +52.37% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 971,558 | 1,459,096 | N/A | N/A | skill 5/5; base 8/8 |
+| claude-code | All cases | 130,707 | 176,302 | -45,595 | -25.86% | skill 2/2; base 2/2 |
+| claude-code | i4h-lerobot-viz-latest-converted | 52,536 | 76,375 | -23,839 | -31.21% | skill 1/1; base 1/1 |
+| claude-code | i4h-lerobot-viz-table-scissor | 78,171 | 99,927 | -21,756 | -21.77% | skill 1/1; base 1/1 |
+| codex | All cases | 72,772 | 151,169 | -78,397 | -51.86% | skill 2/2; base 2/2 |
+| codex | i4h-lerobot-viz-latest-converted | 29,002 | 55,437 | -26,435 | -47.68% | skill 1/1; base 1/1 |
+| codex | i4h-lerobot-viz-table-scissor | 43,770 | 95,732 | -51,962 | -54.28% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 203,479 | 327,471 | -123,992 | -37.86% | skill 4/4; base 4/4 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 4 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 2 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
 
@@ -76,9 +105,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <summary>Show detailed findings and successful checks</summary>
 
 - **MEDIUM** QUALITY/quality_efficiency: Instructions lack clear action verbs (`team-skills/holoscan/i4h-workflows/i4h-lerobot-viz/SKILL.md`)
-- **MEDIUM** SECURITY/Unknown (SDI-1): The skill is described as a local dataset visualization tool, yet its core resolver logic unconditionally clones a remot (`SKILL.md:33`)
-- **MEDIUM** SECURITY/Unknown (SQP-2): The skill's description, purpose statement, and prerequisites make no mention of the fact that it may clone a remote git (`SKILL.md:33`)
-- **MEDIUM** SECURITY/Unknown (SDI-2): The clone destination is derived entirely from the `I4H_WORKFLOWS_REPO_URL` environment variable and defaults to `$HOME/ (`SKILL.md:42`)
+- **LOW** QUALITY/quality_reliability: Inputs are used but no dedicated Inputs section is documented (`team-skills/holoscan/i4h-workflows/i4h-lerobot-viz/SKILL.md`)
 
 </details>
 

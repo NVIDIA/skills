@@ -54,7 +54,7 @@ When a user wants to run this pipeline, walk through these steps:
       - **Not running** — guide the user through the `skills/tao-run-inference-service` skill, which stands up a local TAO inference microservice with an OpenAI-compatible API. Before promising a specific model, check `skills/tao-run-inference-service/references/service.yaml` for `valid_network_arch_config_basenames`. Once the server is up, collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
    4. **vLLM** (self-hosted, OpenAI-compatible). Confirm whether the server is already running:
       - **Running** — collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
-      - **Not running** — follow [references/vllm_server.md](references/vllm_server.md) to install and launch a vLLM server, then collect `base_url`, `model_name`, and (optionally) `api_key`; set `vlm.backend: "openai"`.
+      - **Not running** — follow [references/vllm_server.md](references/vllm_server.md) to install and launch a vLLM server, then take `base_url` and `model_name` from the launch command and handle `api_key` as Section 6 of that file says; set `vlm.backend: "openai"`.
    5. **Custom** (any other OpenAI-compatible endpoint) — set `vlm.backend: "openai"`; collect `base_url`, `model_name`, and (optionally) `api_key`.
 
    If the user has no endpoint and does not want to set one up, stop and help resolve API access first.

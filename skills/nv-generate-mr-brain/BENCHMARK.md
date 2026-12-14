@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `nv-generate-mr-brain`
 - Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-05
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 3 evaluation tasks (3 positive)
 - Dataset digest: `sha256:cd7314cae4d2269a61962e6b3e8e7cc821983453218701162a4526ceecd5ee28` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261205_092913_275_505e89040b34`
+- Source digest: `sha256:73a2454e52fcf104c216721514f622e59b1e65fcb44d2998ae2f3e3cbec635ca` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| nv-generate-mr-brain | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| nv-generate-mr-brain | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| nv-generate-mr-brain | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `nv-generate-mr-brain`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 99.7% — baseline ran, but no comparable score was available; uplift unavailable | 91.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 66.7% → 100.0% (+33.3 points) |
-| Correctness | 6.7% → 100.0% (+93.3 points) | 73.3% → 93.3% (+20.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 91.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 9.7% → 100.0% (+90.3 points) | 68.9% → 74.5% (+5.6 points) |
-| Efficiency | 98.3% — baseline ran, but no comparable score was available; uplift unavailable | 95.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 91.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 46.7% → 93.3% (+46.6 points) |
+| Discoverability | 91.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 39.7% → 74.5% (+34.8 points) |
+| Efficiency | 95.9% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -67,10 +70,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.5% → 96.7% (-1.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.6% → 91.7% (+3.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 91.2% → 91.8% (+0.6 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -78,15 +79,11 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 305,602 | 321,903 | -16,301 | -5.06% | skill 3/3; base 3/3 |
-| claude-code | generate-brain-mra-v1 | 114,878 | 106,806 | +8,072 | +7.56% | skill 1/1; base 1/1 |
-| claude-code | generate-brain-mri-t1 | 115,349 | 108,040 | +7,309 | +6.77% | skill 1/1; base 1/1 |
-| claude-code | skull-stripped-modality-supported | 75,375 | 107,057 | -31,682 | -29.59% | skill 1/1; base 1/1 |
-| codex | All cases | 157,629 | 144,357 | +13,272 | +9.19% | skill 3/3; base 3/3 |
-| codex | generate-brain-mra-v1 | 47,743 | 68,273 | -20,530 | -30.07% | skill 1/1; base 1/1 |
-| codex | generate-brain-mri-t1 | 47,863 | 38,243 | +9,620 | +25.15% | skill 1/1; base 1/1 |
-| codex | skull-stripped-modality-supported | 62,023 | 37,841 | +24,182 | +63.90% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 463,231 | 466,260 | -3,029 | -0.65% | skill 6/6; base 6/6 |
+| codex | All cases | 125,500 | 140,533 | -15,033 | -10.70% | skill 3/3; base 3/3 |
+| codex | generate-brain-mra-v1 | 47,992 | 75,933 | -27,941 | -36.80% | skill 1/1; base 1/1 |
+| codex | generate-brain-mri-t1 | 48,013 | 35,144 | +12,869 | +36.62% | skill 1/1; base 1/1 |
+| codex | skull-stripped-modality-supported | 29,495 | 29,456 | +39 | +0.13% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 125,500 | 140,533 | -15,033 | -10.70% | skill 3/3; base 3/3 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -94,9 +91,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 15 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 22 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 3 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 3 task(s) |
 
 ## Findings and Observations
 
@@ -114,6 +111,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   vs "# Curated Fixture Catalog - `nv_generate_mr_brain`" in fixtures/README.md (lines 1-27)
   vs "(module docstring)" in scripts/run_mr_brain.py (lines 1-10)
   vs "main()" in scripts/run_mr_brain.py (lines 557-815) (`SKILL.md:3`)
+- **MEDIUM** SECURITY/Skill instructions include network downloads and code execution (git clone/checkout, pip install, Hugging Face downloads) without an explicit user-facing warning to review/confirm before running or a clear disclosure of risks (supply-chain, large downloads, credentials). (SQP-2): Output Handling: Skill instructions include network downloads and code execution (git clone/checkout, pip install, Hugging Face downloads) without an explicit user-facing warning to review/confirm before running or a clear disclosure of risks (supply-chain, large downloads, credentials). (`SKILL.md:89`)
 - **MEDIUM** SECURITY/subprocess module call (AST4): Dangerous Code Execution: subprocess.run(
             ["git", "rev-parse", "HEAD"],
             cwd=str(root),
@@ -134,13 +132,7 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
             env=_child_process_env(),
             check=False,
             capture_outp (`scripts/run_mr_brain.py:178`)
-- **MEDIUM** SECURITY/Tainted flow: 'root' from os.environ.get (line 194, credential/environment) → subprocess.run (code execution) (TT2): Data Flow: subprocess.run(
-            ["git", "status", "--porcelain", "--untracked-files=no"],
-            cwd=str(root),
-            env=_child_process_env(),
-            check=False,
-            capture_outp (`scripts/run_mr_brain.py:178`)
-- 11 additional finding(s) are available in the full evaluation artifacts.
+- 18 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

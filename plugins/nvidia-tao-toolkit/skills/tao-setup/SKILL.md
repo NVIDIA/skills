@@ -31,31 +31,50 @@ skills catalog.
 Individual skill installs do not include the shared `scripts/` helpers. The
 bank that matches these skills is the `nvidia-tao-toolkit` plugin folder: the
 folder that holds `skills/`, `scripts/`, `catalog/` and `versions.yaml`, with
-every skill directly under `skills/`. Reuse a plugin-provided
-`TAO_SKILL_BANK_PATH` when present. When `TAO_SKILL_BANK_PATH` is not already
-set (no session hook exported it, as in Codex), set it before the check to the
-plugin folder that contains this skill, the folder two levels above this
-skill's folder, when that folder passes the check. The first lines of the
-block do that once `<this-skill-folder>` is replaced with the folder that
-holds this `SKILL.md`.
+every skill directly under `skills/`. Reuse `TAO_SKILL_BANK_PATH` when it is
+already set. When `TAO_SKILL_BANK_PATH` is not already set (the plugin does not
+export it), set it before the check to the plugin folder that contains this
+skill, the folder two levels above this skill's folder, when that folder passes
+the check. The first lines of the block do that once `<this-skill-folder>` is
+replaced with the folder that holds this `SKILL.md`. Replace it in every case:
+the block stops when `<this-skill-folder>` is left as it is, also when the
+variable is already set.
 
 A checkout of https://github.com/NVIDIA-TAO/tao-skill-bank is a bank only when
-it contains `plugins/nvidia-tao-toolkit`; the bank is then that folder, never the
-root of the checkout, which keeps its skills in layer folders. When a checkout
-has no such folder, do not use it: with user approval, install the complete
-`nvidia-tao-toolkit` plugin from the catalog these skills came from. Verify the
-bank before using any shared helper, and stop if the check fails.
+it contains `plugins/nvidia-tao-toolkit`; the bank is then that folder, never
+the root of the checkout, which keeps its skills in layer folders. When a
+checkout has no such folder, do not use it: with user approval, install the
+complete `nvidia-tao-toolkit` plugin from the catalog these skills came from.
+Verify the bank before using any shared helper, and stop if the check fails.
+The check has no default location: when `TAO_SKILL_BANK_PATH` is still unset it
+stops, so ask the user for the plugin folder. It refuses a bank from another
+release: inside a plugin folder it compares the bank's `plugin.json` with this
+plugin's, and for a copy of this skill outside a plugin folder it compares the
+skill's files with the bank's copy, which catches another release only when
+this skill changed. Its last line prints the bank folder and the plugin
+version; quote that line in a bug report.
 
 ```bash
 # TAO_SKILL_BANK_PATH not set? Set it to the plugin folder that contains this skill: two levels above this skill's folder.
 skill_dir="<this-skill-folder>"   # the folder that holds this skill's SKILL.md
+[ -f "$skill_dir/SKILL.md" ] || { echo "skill_dir is not this skill's folder: $skill_dir has no SKILL.md. Set skill_dir to the folder that holds this skill's SKILL.md and run the check again." >&2; exit 1; }
 if [ -z "${TAO_SKILL_BANK_PATH:-}" ] && [ -f "$skill_dir/../../catalog/skill-layers.json" ]; then
   TAO_SKILL_BANK_PATH="$(cd -P "$skill_dir/../.." && pwd -P)"
 fi
-export TAO_SKILL_BANK_PATH="${TAO_SKILL_BANK_PATH:-$HOME/tao-skill-bank/plugins/nvidia-tao-toolkit}"
-for item in versions.yaml scripts/resolve_tao_model.py scripts/resolve_tao_image.py scripts/check_tao_launch_preflight.py scripts/redact_secrets.py scripts/tao_job_record.py scripts/skill_layers.py catalog/skill-layers.json; do
+# No default location. Still unset means this skill is not inside a plugin folder: stop and ask the user for one.
+[ -n "${TAO_SKILL_BANK_PATH:-}" ] || { echo "TAO_SKILL_BANK_PATH is not set and this skill is not inside an nvidia-tao-toolkit plugin folder. Ask the user for the plugin folder, or install the plugin with their approval. Do not guess a path." >&2; exit 1; }
+export TAO_SKILL_BANK_PATH
+for item in versions.yaml scripts/resolve_tao_model.py scripts/resolve_tao_image.py scripts/check_tao_launch_preflight.py scripts/redact_secrets.py scripts/tao_job_record.py scripts/skill_layers.py catalog/skill-layers.json plugin.json; do
   [ -e "$TAO_SKILL_BANK_PATH/$item" ] || { echo "Incomplete TAO skill bank: missing $item under $TAO_SKILL_BANK_PATH. Set TAO_SKILL_BANK_PATH to the nvidia-tao-toolkit plugin folder that contains this skill (two levels above this skill's folder); a repository checkout without plugins/nvidia-tao-toolkit is not a bank." >&2; exit 1; }
 done
+# Same release? Inside a plugin folder the bank's plugin.json must equal this plugin's. A lone copy of this skill can only compare its own files with the bank's copy.
+if [ -f "$skill_dir/../../catalog/skill-layers.json" ] && [ -f "$skill_dir/../../plugin.json" ]; then
+  cmp -s "$skill_dir/../../plugin.json" "$TAO_SKILL_BANK_PATH/plugin.json"
+else
+  diff -rq "$skill_dir" "$TAO_SKILL_BANK_PATH/skills/tao-setup" > /dev/null 2>&1
+fi || { echo "TAO skill bank at $TAO_SKILL_BANK_PATH is not the release this skill came from: its plugin.json, or its copy of this skill, differs from the one in use. Point TAO_SKILL_BANK_PATH at the plugin folder that contains this skill, or unset it when this skill is inside one." >&2; exit 1; }
+# Say what was verified. Quote this line in a bug report so the run can be reproduced.
+echo "TAO skill bank: $TAO_SKILL_BANK_PATH, nvidia-tao-toolkit $(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$TAO_SKILL_BANK_PATH/plugin.json" | head -n 1)"
 
 set -a; source /path/to/.env; set +a   # omit if already exported
 

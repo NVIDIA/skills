@@ -3,7 +3,7 @@ name: tao-mine-nearest-neighbors
 description: >-
   Run TAO Data Services TMM nearest-neighbor mining from embedding parquet files.
   Use when a workflow needs to mine source samples closest to target samples.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker, nvidia-container-toolkit, one or more CUDA GPUs, and the TAO data-services container pinned in versions.yaml.
 metadata:
   author: NVIDIA Corporation
@@ -58,14 +58,14 @@ The default template is `assets/default_nearest_neighbors.yaml`.
 
 ## Quick Start
 
-Run from the `tao-skill-bank` repo root. Resolve the pinned TAO Data Services image from `versions.yaml`, verify the spec, mount the run root with identical host/container paths, and stream the Docker logs.
+Run from the bank root, the plugin folder that `$TAO_SKILL_BANK_PATH` names. Resolve the pinned TAO Data Services image from `versions.yaml`, verify the spec, mount the run root with identical host/container paths, and stream the Docker logs.
 
 ```bash
 SPEC=/absolute/path/to/nearest_neighbors.yaml
 RUN_ROOT=/absolute/path/that/contains/specs/data/and/results
 GPU_COUNT=1
 
-python3 skills/data/tao-mine-nearest-neighbors/scripts/verify_nearest_neighbors_spec.py \
+python3 skills/tao-mine-nearest-neighbors/scripts/verify_nearest_neighbors_spec.py \
   --spec "$SPEC"
 
 DS_IMAGE="$(scripts/resolve_versions_key.py images.tao_toolkit.data_services)"
@@ -79,14 +79,14 @@ docker run --rm --gpus "$GPU_COUNT" --shm-size=8g --network=host \
 
 Use at least one GPU. Choose `GPU_COUNT` from the hardware available to the host or platform that will run the container. If the user does not know the right value, inspect the host with `nvidia-smi -L` or ask which GPU allocation the run should use.
 
-Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container unless you have verified the image supports that UID. Some TAO DS images import Python packages that call `getpass.getuser()` at startup and fail when the UID is not present in `/etc/passwd`.
+Do not pass `--user $(id -u):$(id -g)` to the TAO data-services container unless you have verified the image supports that UID. Some TAO DS images import Python packages that call `getpass.getuser()` at startup and fail when the UID is not present in the image's passwd file.
 
 ## Generate A Spec
 
 If the user provides source/target/output parquet paths instead of a ready spec, generate a spec from the default template:
 
 ```bash
-python3 skills/data/tao-mine-nearest-neighbors/scripts/prepare_nearest_neighbors_spec.py \
+python3 skills/tao-mine-nearest-neighbors/scripts/prepare_nearest_neighbors_spec.py \
   --source-parquet /absolute/path/source_embeddings.parquet \
   --target-parquet /absolute/path/target_embeddings.parquet \
   --output-parquet /absolute/path/results/mined.parquet \
@@ -120,7 +120,7 @@ docker image inspect "$DS_IMAGE" > /dev/null || docker pull "$DS_IMAGE"
 3. Validate the spec:
 
 ```bash
-python3 skills/data/tao-mine-nearest-neighbors/scripts/verify_nearest_neighbors_spec.py \
+python3 skills/tao-mine-nearest-neighbors/scripts/verify_nearest_neighbors_spec.py \
   --spec "$SPEC"
 ```
 

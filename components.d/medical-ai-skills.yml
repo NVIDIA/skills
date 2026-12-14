@@ -15,6 +15,8 @@ skills:
     catalog_dir: dicom-series-preflight
   - path: skills/dicom-series-to-volume/
     catalog_dir: dicom-series-to-volume
+  - path: skills/enable-monai-mlflow-tracking/
+    catalog_dir: enable-monai-mlflow-tracking
   - path: skills/medtech-model-evidence-export/
     catalog_dir: medtech-model-evidence-export
   - path: skills/nv-generate-ct-rflow/
@@ -27,6 +29,8 @@ skills:
     catalog_dir: nv-generate-mr-brain-finetune
   - path: skills/nv-generate-vae-finetune/
     catalog_dir: nv-generate-vae-finetune
+  - path: skills/nv-monai-autoresearch/
+    catalog_dir: nv-monai-autoresearch
   - path: skills/nv-reason-ct/
     catalog_dir: nv-reason-ct
   - path: skills/nv-reason-cxr/

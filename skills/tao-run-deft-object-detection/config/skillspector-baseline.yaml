@@ -55,3 +55,7 @@ rules:
   - id: "LP1"
     path: "scripts/fetch_codetr_checkpoint.py"
     reason: "Reviewed FP (#67): MCP least-privilege rule applied to a non-MCP skill. The TAO skill schema declares tooling via allowed-tools and has no permissions field, so the capability cannot be declared."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed: the scanner compares the description with one bundled file at a time, and most of what it names is documented in the skill. Accepted for this release and raised with the skill owner: the script launcher sources an .env file from the workspace before it runs a helper, which the skill does not document."
+# Flat layout: this skill sits at skills/tao-run-deft-object-detection/.

@@ -1,7 +1,7 @@
 # DEFT AOI card pack
 
 Compiled stage cards for running the DEFT AOI loop via the token-efficient
-execution kit (`skills/core/tao-token-efficient-execution`) — fresh headless
+execution kit (`skills/tao-token-efficient-execution`) — fresh headless
 sessions, one card per stage, state on disk through `../scripts/commit_stage.py`.
 
 **Measured vs running the skill in one long conversation: 9.6M → 2.5M billed
@@ -33,8 +33,8 @@ and reports DONE only when `deft_state.json` records `status == "complete"`.
 # prerequisites: the Pi harness (`pi`) on PATH, kit install done (see the kit skill),
 # WS, MODEL and DS_IMG set in ~/.tao-kit/kit.env, workspace prepared per ../SKILL.md
 # (NV_PCB_Siamese layout), API key exported.
-# Standalone (no plugin): export TAO_SKILL_BANK_PATH=/path/to/tao-skill-bank first.
-nohup bash "$TAO_SKILL_BANK_PATH/skills/applications/tao-run-deft-aoi/cards/driver.sh" > /dev/null &
+# No host exports TAO_SKILL_BANK_PATH: export TAO_SKILL_BANK_PATH=/path/to/nvidia-tao-toolkit first (the plugin folder, three levels above this cards/ folder).
+nohup bash "$TAO_SKILL_BANK_PATH/skills/tao-run-deft-aoi/cards/driver.sh" > /dev/null &
 tail -f ~/.tao-kit/deft-aoi/driver.log
 ```
 

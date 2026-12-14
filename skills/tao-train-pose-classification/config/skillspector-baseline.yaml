@@ -10,3 +10,7 @@ rules:
   - id: "PE5"
     path: "SKILL.md"
     reason: "Reviewed FP (#67): documented container runtime flag in a usage example; required for GPU/dataloader workloads and not a privilege escalation performed by the skill."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers training, evaluating, exporting and running inference with an ST-GCN pose classifier. The three findings are documented SKILL.md examples: the optional dataset-conversion input path (a placeholder), the export checkpoint and output keys, and the Quick Start docker options that mount the run's data and spec folders read-only and its results folder for writing with GPU access; the skill ships no scripts, and the front matter already states that Docker with the NVIDIA container toolkit is required."
+# Flat layout: this skill sits at skills/tao-train-pose-classification/.

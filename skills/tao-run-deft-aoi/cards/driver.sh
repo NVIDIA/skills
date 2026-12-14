@@ -8,7 +8,7 @@
 # stage card per session — instead of one long conversation. State lives on
 # disk (deft_state.json, written only by commit_stage.py / finalize_run.py),
 # never in chat history; routing follows scripts/deft_context.py.
-# See skills/core/tao-token-efficient-execution/SKILL.md for the framework.
+# See skills/tao-token-efficient-execution/SKILL.md for the framework.
 #
 # Config comes from the environment or ~/.tao-kit/kit.env (see the kit's
 # templates/kit.env.template). Required, no default: WS, DS_IMG, MODEL.
@@ -21,8 +21,8 @@ KIT_ENV=${KIT_ENV:-$HOME/.tao-kit/kit.env}
 command -v pi >/dev/null 2>&1 || { echo "[driver] ABORT: pi not on PATH (this pack runs on the Pi harness; run the kit's install.sh)" >&2; exit 1; }
 
 PACK=$(cd "$(dirname "$0")" && pwd)                 # this cards/ directory
-BANK=$(cd "$PACK/../../../.." && pwd)               # skill-bank root
-ADAPTER=$BANK/skills/core/tao-token-efficient-execution/adapters/pi
+BANK=$(cd "$PACK/../../.." && pwd)                  # skill-bank root
+ADAPTER=$BANK/skills/tao-token-efficient-execution/adapters/pi
 CARDS=${CARDS:-$PACK}
 RUN_HOME=${RUN_HOME:-$HOME/.tao-kit/deft-aoi}       # sessions + logs live here, never in the bank checkout
 SESSION_DIR=${SESSION_DIR:-$RUN_HOME/sessions}
@@ -67,7 +67,7 @@ PI_FLAGS=(-p -na --system-prompt "$SYSPROMPT"
   -e "$ADAPTER/nvidia-provider.ts" -e "$ADAPTER/guard.ts" -e "$ADAPTER/recorder.ts"
   --session-dir "$SESSION_DIR")
 
-. "$BANK/skills/core/tao-token-efficient-execution/scripts/model_preflight.sh"
+. "$BANK/skills/tao-token-efficient-execution/scripts/model_preflight.sh"
 kit_prepare_model_env
 kit_check_model_key "[driver]" || exit 1
 mkdir -p "$SESSION_DIR"

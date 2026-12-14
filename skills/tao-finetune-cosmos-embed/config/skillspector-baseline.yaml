@@ -10,3 +10,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers Cosmos-Embed1 fine-tuning (including LoRA), retrieval benchmarking, inference and ONNX export, all of which run inside the pinned TAO container through the cosmos-embed1 commands listed in SKILL.md. Each of the five findings compares that description with one documented snippet (the container pull in SKILL.md, the smoke-test overrides in references/smoke-overrides.md, and the checkpoint-selection files and LoRA weight check in references/lora-finetune-physicalai.md), so they report a snippet that is narrower than the description, not behaviour the skill hides."
+# Flat layout: this skill sits at skills/tao-finetune-cosmos-embed/.

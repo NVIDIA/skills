@@ -8,7 +8,7 @@ description: Run container-backed AutoML / hyperparameter optimization (HPO) for
   image; venv training requires an explicit request. Platform-agnostic — runs on any SDK (Brev,
   SLURM, Kubernetes, Docker). Do not use generic "keep improving" language alone to override a matching domain-specific
   DEFT workflow; attribute-labelled CLIP / SigLIP image-retrieval loops belong to tao-run-deft-pas unless HPO is explicit.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires docker + nvidia-container-toolkit (not for venv-based models). Workflows declare additional requirements.
 metadata:
   author: NVIDIA Corporation
@@ -29,8 +29,8 @@ tags:
 
 Run automated hyperparameter optimization for a TAO model by combining:
 
-1. The selected model skill under `skills/models/<model_skill>/`.
-2. The selected platform skill under `skills/platform/<platform>/`.
+1. The selected model skill under `skills/<model_skill>/`.
+2. The selected platform skill under `skills/<platform>/`.
 3. `AutoMLRunner`, which generates recommendations, launches selected action jobs,
    extracts metrics, and feeds results back to the optimizer.
 
@@ -63,13 +63,13 @@ control-plane-only; keep child model actions in the resolved container image.
   `automl-examples.md` for conversation examples; and
   `automl-common-pitfalls.md` for recurring safety checks. `detailed-guide.md`
   is only the map.
-- `skills/models/<network>/SKILL.md`: model-specific dataset requirements, metrics,
+- `skills/<network>/SKILL.md`: model-specific dataset requirements, metrics,
   HPO notes, checkpoint handoff, and known failures.
-- `skills/models/<network>/references/skill_info.yaml`: action contract,
+- `skills/<network>/references/skill_info.yaml`: action contract,
   container image, inputs, outputs, upload exclusions, and `mode`.
-- `skills/platform/<platform>/SKILL.md`: selected platform preflight, credentials,
+- `skills/<platform>/SKILL.md`: selected platform preflight, credentials,
   resource shape, monitoring, and cancellation.
-- `skills/core/tao-launch-workflow/SKILL.md`: shared intake pattern for platform,
+- `skills/tao-launch-workflow/SKILL.md`: shared intake pattern for platform,
   credentials, dataset visibility, image confirmation, and user confirmation.
 
 ## Preflight
@@ -92,8 +92,8 @@ If missing, show the exact install command from `versions.yaml` and ask before
 installing:
 
 ```bash
-SB="${TAO_SKILL_BANK_PATH:-~/tao-skill-bank}"
-pip install "$($SB/scripts/resolve_versions_key.py wheels.tao_automl_<platform>)"
+SB="${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"
+pip install "$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_<platform>)"
 ```
 
 Valid platform wheel keys are `tao_automl_brev`, `tao_automl_slurm`,
@@ -122,7 +122,7 @@ Collect these before runner construction:
 
 | Input | Requirement |
 |---|---|
-| `model_skill` | Resolved model skill directory under `skills/models/`. Resolve user aliases such as `network_arch` to the packaged skill directory first. |
+| `model_skill` | Resolved model skill directory under `skills/`. Resolve user aliases such as `network_arch` to the packaged skill directory first. |
 | `network_arch` | Read from the resolved model skill metadata. |
 | `action` | Action to optimize — `train`, `evaluate`, `inference`, `distill`, `prune`, or `quantize` with a packaged schema/template. |
 | `platform` | One of the supported TAO platform skills. |
@@ -307,11 +307,11 @@ import sys
 from pathlib import Path
 from tao_automl.runner import AutoMLRunner
 
-skill_bank = Path("<absolute-tao-skill-bank>")
+skill_bank = Path("<absolute-bank-root>")
 model_skill = "<resolved-model-skill-directory>"
-skill_dir = skill_bank / "skills" / "models" / model_skill
+skill_dir = skill_bank / "skills" / model_skill
 sys.path.insert(
-    0, str(skill_bank / "skills/applications/tao-run-automl/scripts")
+    0, str(skill_bank / "skills/tao-run-automl/scripts")
 )
 from resolve_automl_session import validate_session_settings
 

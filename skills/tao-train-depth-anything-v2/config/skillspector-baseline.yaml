@@ -10,3 +10,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description is training, evaluation, export and inference of a TAO monocular depth model inside TAO containers. The skill bundles no scripts; the three flagged fragments are the documented creation of cache folders inside the user's own output directory before a non-root container run (SKILL.md), placeholder dataset locations for spec overrides (references/spec-overrides.md) and the pinned deploy image variable (references/tao-deploy-depth-anything-v2.md), all ordinary preparation for that workflow. Outside these findings, the one external download the skill names is the public DINOv2 ViT-L backbone weight file, listed in references/skill_info.yaml and references/spec-param-inference.md."
+# Flat layout: this skill sits at skills/tao-train-depth-anything-v2/.

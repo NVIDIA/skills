@@ -329,7 +329,7 @@ def main() -> int:
     ipsae_py = skill_root / "vendor" / "ipsae" / "ipsae.py"
     if not ipsae_py.exists():
         print(f"ERROR: ipSAE script not found at {ipsae_py}.\n"
-              f"       Fetch it once: bash {skill_root}/scripts/fetch_ipsae.sh\n"
+              f"       Restore the complete plugin package; ipSAE is bundled.\n"
               f"       (see {skill_root}/vendor/ipsae/README.md for source + license)",
               file=sys.stderr)
         return 2

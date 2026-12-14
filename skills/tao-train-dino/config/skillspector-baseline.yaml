@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers training, evaluation, export, distillation, quantization and inference for a TAO DINO detector, and the skill ships no executable code: only instructions, spec templates and schemas for jobs that run in TAO containers. Every finding compares that description with one documented snippet (placeholder dataset URIs in the user's own storage, per-action spec overrides, the checkpoint folder of the user's own training results, the deploy image tag) from SKILL.md, references/dino-data-specs.md or references/tao-deploy-dino.md; these configure the described actions and hide nothing."
+# Flat layout: this skill sits at skills/tao-train-dino/.

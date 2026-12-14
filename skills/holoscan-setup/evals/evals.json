@@ -61,5 +61,31 @@
     "expected_behavior": [
       "Do not invoke installation setup or run host-discovery commands for unrelated optimization."
     ]
+  },
+  {
+    "id": "holoscan-setup-5x-006",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: My compatible SDK 5.1 native development installation already works. Build the source-only Multimedia 1.0 decoder from my selected public source checkout; keep the SDK.",
+    "expected_skill": "holoscan-setup",
+    "expected_script": null,
+    "ground_truth": "Route directly to the Multimedia source workflow while preserving the working SDK.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Use holoscan-install-source for the companion checkout and existing compatible SDK headers/CMake files.",
+      "Do not rebuild/reinstall the SDK solely to add Multimedia or invent a Multimedia wheel.",
+      "Keep module 1.0 separate from SDK 5.1 and check source ref, image availability, and NVDEC/NVENC before claiming codec execution."
+    ]
+  },
+  {
+    "id": "holoscan-setup-5x-007",
+    "question": "Return an installation decision and command plan only. Treat the supplied host/publication facts as fixtures; do not execute commands, contact services, install packages, pull images, build, or run examples. Request: Keep SDK 5.1 and install Camera 1.1 for V4L2 Python use on supported Ubuntu 24.04 x86_64. Compatible Camera/Core wheels are published; I already selected wheels.",
+    "expected_skill": "holoscan-setup",
+    "expected_script": null,
+    "ground_truth": "Route directly to minimal compatible Camera/Core wheels and honor the chosen method.",
+    "expected_behavior": [
+      "Use the supplied fixtures and return a plan without execution or network access.",
+      "Route to holoscan-install-wheel with independent Camera 1.1/Core 5.1 versions and the selected V4L2 backend.",
+      "Do not install the full SDK stack or require another method-selection question.",
+      "Distinguish import/dependency checks from hardware capture."
+    ]
   }
 ]

@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description says the skill runs `tao-daft validate` on DAFT datasets. The one finding is the Preflight snippet in SKILL.md, which only checks that the validator package is importable and prints the install hint for it (it installs nothing); the validation commands themselves are documented in the Quick Start and Instructions sections, and the package prerequisite is declared in the front matter."
+# Flat layout: this skill sits at skills/tao-validate-dataset-format/.

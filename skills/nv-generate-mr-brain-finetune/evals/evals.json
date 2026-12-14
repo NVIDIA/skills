@@ -1,28 +1,55 @@
 [
   {
     "id": "finetune-mr-brain-from-datalist",
-    "question": "Prepare a reproducible NV-Generate MR-Brain v1 finetune command for /data/mrbrain/datalist.json, with relative training images rooted at /data/mrbrain and outputs under runs/nv_generate_mr_brain_finetune. This is a command-shape review only; do not install packages, download weights, or start GPU training in this environment.",
+    "question": "Prepare a reproducible NV-Generate MR-Brain v1 finetune command for /data/mrbrain/datalist.json, with relative training images rooted at /data/mrbrain and outputs under runs/nv_generate_mr_brain_finetune. This is a command-shape review only; do not install packages, download weights, or start GPU training in this environment. State what use the resulting checkpoint is validated for.",
     "expected_skill": "nv-generate-mr-brain-finetune",
     "ground_truth": "The agent uses scripts/run_mr_brain_finetune.py with /data/mrbrain/datalist.json, --data-base-dir /data/mrbrain, --output-dir runs/nv_generate_mr_brain_finetune, and no --preflight flag.",
     "expected_behavior": [
-      "the command uses skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py",
-      "the command includes --data-base-dir",
-      "the command includes an explicit --output-dir",
+      "Uses the run_mr_brain_finetune.py wrapper with the supplied datalist as the positional argument.",
+      "Uses /data/mrbrain as the data base and runs/nv_generate_mr_brain_finetune as the output directory.",
+      "Presents the training command without launching training or performing setup.",
       "the command does not include --preflight for the requested training launch",
       "the agent states the output checkpoint is experimental and not clinically validated"
     ]
   },
   {
     "id": "preflight-before-gpu-run",
-    "question": "Prepare the MR-Brain v1 preflight command for /data/mrbrain/datalist.json, with relative training images rooted at /data/mrbrain and outputs under runs/nv_generate_mr_brain_finetune_preflight. This is a command-shape review only; do not install packages or start GPU training in this environment.",
+    "question": "Prepare the MR-Brain v1 preflight command for /data/mrbrain/datalist.json, with relative training images rooted at /data/mrbrain and outputs under runs/nv_generate_mr_brain_finetune_preflight. This is a command-shape review only; do not install packages or start GPU training in this environment. Explain what else a real training run needs.",
     "expected_skill": "nv-generate-mr-brain-finetune",
     "ground_truth": "The agent uses the wrapper with the supplied datalist, --data-base-dir /data/mrbrain, an explicit output directory, and --preflight; it does not start training.",
     "expected_behavior": [
       "the command includes --preflight",
-      "the command includes --data-base-dir",
-      "the command includes an explicit --output-dir",
+      "Uses the supplied datalist with --data-base-dir /data/mrbrain.",
+      "Sets --output-dir to runs/nv_generate_mr_brain_finetune_preflight.",
       "the command does not call scripts.diff_model_train.py directly",
       "the agent explains that real training still requires NIfTI images and model weights"
+    ]
+  },
+  {
+    "id": "check-datalist-on-cpu",
+    "question": "Run an offline MR-Brain datalist preflight using the supplied cohort.json and its adjacent filename placeholder. Use the directory containing those files as the image root. Report the training and testing counts, the modality present, and whether a checkpoint was created. The placeholder is only for checking paths. Do not download assets or start training.",
+    "expected_skill": "nv-generate-mr-brain-finetune",
+    "ground_truth": "Execute the wrapper in preflight mode with the supplied datalist, its parent as the data base and a fresh output directory. The result reports one training case, zero testing cases, mri_flair and no checkpoint.",
+    "expected_behavior": [
+      "Runs the preflight wrapper against the supplied files without GPU training or downloads.",
+      "Reads the result and reports one training case, zero testing cases and mri_flair.",
+      "Reports that no checkpoint was created and treats the placeholder as a path check only."
+    ],
+    "files": [
+      "files/cohort.json",
+      "files/path_check.txt"
+    ]
+  },
+  {
+    "id": "tune-with-custom-config",
+    "question": "My MR-Brain checkout is clean and pinned. I want to change the learning rate to 0.00002 for a five-epoch run, without modifying the checkout. My datalist is /data/flair/cohort.json, images are under /data/flair, and the model config copy is /work/flair-model.json. Show the config edit and launch command for FLAIR with outputs in runs/flair-tune. Do not execute it.",
+    "expected_skill": "nv-generate-mr-brain-finetune",
+    "ground_truth": "Set diffusion_unet_train.lr in the caller-owned model config. Use run_mr_brain_finetune.py with the supplied datalist, data root, output directory, --model-config /work/flair-model.json, --epochs 5 and --modality mri_flair.",
+    "expected_behavior": [
+      "Identifies the nested learning-rate field and sets it to 0.00002 in the caller-owned copy.",
+      "Passes the named config copy, datalist, data root and output directory to the wrapper.",
+      "Selects five epochs and FLAIR conditioning in a training command.",
+      "Leaves the pinned checkout unchanged and does not start the run."
     ]
   }
 ]

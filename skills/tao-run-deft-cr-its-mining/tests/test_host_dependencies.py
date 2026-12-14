@@ -127,7 +127,7 @@ class DocumentationTests(unittest.TestCase):
 
     def test_cosmos_embed_runs_from_writable_results_directory(self) -> None:
         model_skill = (
-            SKILL_ROOT.parents[1] / "models/tao-finetune-cosmos-embed/SKILL.md"
+            SKILL_ROOT.parent / "tao-finetune-cosmos-embed/SKILL.md"
         ).read_text(encoding="utf-8")
         docker_common = model_skill.split("DOCKER_COMMON=(", 1)[1].split("\n)", 1)[0]
         self.assertIn("-w /results", docker_common)

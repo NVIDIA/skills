@@ -1,7 +1,7 @@
 {
   "name": "nvidia-tao-toolkit",
   "displayName": "NVIDIA TAO Toolkit",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "description": "NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution.",
   "author": {
     "name": "NVIDIA"
@@ -22,7 +22,6 @@
   ],
   "logo": "assets/nvidia.png",
   "skills": [
-    "./skills/paidf-cosmos-predict",
     "./skills/tao-analyze-changenet-rca",
     "./skills/tao-analyze-detection-kpi",
     "./skills/tao-analyze-gaps-od-map",
@@ -40,6 +39,7 @@
     "./skills/tao-finetune-kumo-forecast",
     "./skills/tao-finetune-video-clip",
     "./skills/tao-generate-anomalies",
+    "./skills/tao-generate-cosmos-predict-videos",
     "./skills/tao-generate-image-embeddings",
     "./skills/tao-generate-image-grounding",
     "./skills/tao-generate-od-defects",

@@ -110,8 +110,8 @@ def test_cli_returns_nonzero_instead_of_silently_starting_fresh(tmp_path):
 def test_explicit_identity_resumes_real_automl_controller(tmp_path):
     tao_automl = pytest.importorskip("tao_automl")
     schema_path = (
-        Path(__file__).resolve().parents[3]
-        / "models/tao-finetune-kumo-forecast/schemas/train.schema.json"
+        Path(__file__).resolve().parents[2]
+        / "tao-finetune-kumo-forecast/schemas/train.schema.json"
     )
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     session_id = MODULE.new_session_id()

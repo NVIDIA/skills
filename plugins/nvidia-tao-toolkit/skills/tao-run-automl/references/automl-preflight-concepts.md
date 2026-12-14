@@ -41,13 +41,13 @@ transitive dependency. Both packages are pinned in `versions.yaml` under
 
 ```bash
 python -c "import tao_automl" 2>/dev/null || {
-  SB="${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}"
   echo "MISSING: nvidia-tao-automl not installed. Pick the platform extra you need:"
-  echo "  pip install \"$($SB/scripts/resolve_versions_key.py wheels.tao_automl_slurm)\"       # on-prem SLURM cluster"
-  echo "  pip install \"$($SB/scripts/resolve_versions_key.py wheels.tao_automl_kubernetes)\"  # K8s (EKS / GKE / on-prem)"
-  echo "  pip install \"$($SB/scripts/resolve_versions_key.py wheels.tao_automl_docker)\"      # local Docker daemon"
-  echo "  pip install \"$($SB/scripts/resolve_versions_key.py wheels.tao_automl_brev)\"        # Brev GPU instances"
-  echo "  pip install \"$($SB/scripts/resolve_versions_key.py wheels.tao_automl_all)\"         # all platforms"
+  SB="${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"
+  echo "  pip install \"$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_slurm)\"       # on-prem SLURM cluster"
+  echo "  pip install \"$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_kubernetes)\"  # K8s (EKS / GKE / on-prem)"
+  echo "  pip install \"$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_docker)\"      # local Docker daemon"
+  echo "  pip install \"$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_brev)\"        # Brev GPU instances"
+  echo "  pip install \"$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_all)\"         # all platforms"
   echo "  (append ,llm or ,wandb to the extra only when needed)"
   exit 1
 }
@@ -123,10 +123,10 @@ Before running AutoML:
 4. **`nvidia-tao-automl` installed** with the platform extra you want. Resolve
    the pinned install command from `versions.yaml`:
    ```bash
-   SB="${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}"
-   pip install "$($SB/scripts/resolve_versions_key.py wheels.tao_automl_brev)"   # or _slurm, _kubernetes, _docker, _all
+   SB="${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"
+   pip install "$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_brev)"   # or _slurm, _kubernetes, _docker, _all
    # With LLM/agentic algorithms, append ,llm to the resolved extra:
-   pip install "$($SB/scripts/resolve_versions_key.py wheels.tao_automl_brev | sed 's/]/,llm]/')"
+   pip install "$("$SB/scripts/resolve_versions_key.py" wheels.tao_automl_brev | sed 's/]/,llm]/')"
    ```
    For local development against a checkout: `pip install -e '~/tao-run-automl[brev]'`.
 
@@ -174,15 +174,15 @@ model metadata, then validates whether the model also has packaged,
 parseable selected-action dataclass schemas:
 
 ```bash
-${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/scripts/list_tao_models.py \
-  --skill-bank ${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit} --scope automl --format text
+"${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"/scripts/list_tao_models.py \
+  --skill-bank "$TAO_SKILL_BANK_PATH" --scope automl --format text
 ```
 
 The compatibility wrapper below is also valid and delegates to the same logic:
 
 ```bash
-${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit}/scripts/list_automl_support.py \
-  --skill-bank ${TAO_SKILL_BANK_PATH:-~/tao-skill-bank/plugins/nvidia-tao-toolkit} --format text
+"${TAO_SKILL_BANK_PATH:?set it to the nvidia-tao-toolkit plugin folder first}"/scripts/list_automl_support.py \
+  --skill-bank "$TAO_SKILL_BANK_PATH" --format text
 ```
 
 Return both sections from that output: runnable AutoML model/actions and

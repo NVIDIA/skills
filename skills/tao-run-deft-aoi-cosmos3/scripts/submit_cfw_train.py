@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
 """Compose or execute the Docker submit command for Framework CR3 Train.
@@ -80,7 +80,7 @@ def validate_existing_dcp_output(
 
 def default_bank() -> pathlib.Path:
     configured = os.environ.get("TAO_SKILL_BANK_PATH")
-    return pathlib.Path(configured).expanduser().resolve() if configured else pathlib.Path(__file__).resolve().parents[4]
+    return pathlib.Path(configured).expanduser().resolve() if configured else pathlib.Path(__file__).resolve().parents[3]
 
 
 def resolve_image(skill_bank: pathlib.Path) -> tuple[str, str]:
@@ -226,7 +226,6 @@ def build_docker_argv(
         "-e", f"USER={username}",
         "-e", f"LOGNAME={username}",
         "-e", "HOME=/tmp",
-        "-v", "/etc/passwd:/etc/passwd:ro",
         "-v", "/etc/group:/etc/group:ro",
         "--mount", _mount(config_host, CONTAINER_CONFIG, readonly=True),
         "--mount", _mount(adapter_host, CONTAINER_ADAPTER, readonly=True),

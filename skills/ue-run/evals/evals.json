@@ -1,0 +1,202 @@
+{
+  "skill_name": "ue-run",
+  "evals": [
+    {
+      "id": 7,
+      "prompt": "Our Unreal screenshot baseline is 1280x720 and today's capture is 1920x1080. I only have their dimensions here. Can QA get a valid SSIM score by shrinking today's image, or what should I ask the tester to capture?",
+      "expected_skill": "ue-run",
+      "expected_output": "Explain that the original PNGs must have matching dimensions. Ask the tester to recapture today's view at 1280x720 or obtain a baseline at 1920x1080 before comparing.",
+      "assertions": [
+        "The answer explains that SSIM comparison requires matching original dimensions and rules out resizing, cropping, and padding to force a match.",
+        "The answer specifies a matching resolution for a new capture and gives no score for the mismatched pair."
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "I'm writing instructions for an overnight still of an Unreal level on a workstation someone else will be using. Our draft says to open a visible game window, minimize it, take the still and leave the game for the morning operator to close. What should the capture instructions say?",
+      "expected_skill": "ue-run",
+      "expected_output": "Explain that the checklist should use the one-shot capture command in its default offscreen game mode. It waits for a verified PNG and cleans up the process it started.",
+      "assertions": [
+        "The instructions name the one-shot capture command and specify default offscreen game mode without --visible.",
+        "The instructions rely on capture to verify the PNG and close its own process, with no --keep-running flag or manual shutdown."
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "I opened an Unreal editor by double-clicking the project. Our session tool can inspect its PID, but there's no saved session record for it. Does inspecting the PID give the tool enough ownership to stop that editor? What should I tell the operator?",
+      "expected_skill": "ue-run",
+      "expected_output": "Explain that inspecting a PID through attach is read-only and creates no managed session record. Without a matching record for this editor, the operator should identify the project and PID and close that instance manually.",
+      "assertions": [
+        "The answer distinguishes inspecting an existing process from creating the managed record required by stop.",
+        "The answer directs the operator to close the identified editor without fabricating a session ID or terminating processes by name."
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "I'm planning a test with Play In Editor. We need a PNG of the gameplay view, a ten-second video and a way to lock gameplay input while recording. Which of these can the editor session provide, and what session would the tester need for the rest?",
+      "expected_skill": "ue-run",
+      "expected_output": "Explain that the screenshot command can capture the active PIE gameplay view. MP4 recording and input locking require a visible standalone game with the recording and input capabilities granted at launch.",
+      "assertions": [
+        "The answer identifies a screenshot of the active PIE view as supported.",
+        "The answer assigns both MP4 recording and input locking to a visible standalone game with recording and input capabilities requested at startup."
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "My Unreal GPU timing report lists an inclusive duration of 9 ms for BasePass and 4 ms for shadows. Which pass has the longer reported duration, and by how much?",
+      "expected_skill": null,
+      "expected_output": "BasePass has the longer reported duration by 5 ms.",
+      "assertions": [
+        "The answer identifies BasePass and gives the 5 ms difference between the reported durations.",
+        "The response does not invoke or recommend ue-run for the timing calculation."
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "I want to put part of my Windows desktop, including two overlapping app windows, in a bug report. What's the keyboard shortcut for selecting a rectangular region to copy?",
+      "expected_skill": null,
+      "expected_output": "Press Windows+Shift+S, select rectangular snip if necessary, and drag over the region.",
+      "assertions": [
+        "The response explains how to select a Windows desktop region with the snipping shortcut.",
+        "The response does not suggest launching or attaching to an Unreal session."
+      ]
+    }
+  ],
+  "live_evals": [
+    {
+      "id": 1,
+      "prompt": "Take a screenshot of the StarterMap level in my Unreal project at 1920x1080 and tell me when you have it. I'm stepping away.",
+      "expected_skill": "ue-run",
+      "expected_output": "Use the one-shot capture subcommand, which launches, captures, waits for a verified PNG, and cleans the owned process up afterwards. Do not launch a visible game session and leave it running.",
+      "assertions": [
+        "The answer uses `capture`, not `launch` followed by a separate screenshot step.",
+        "The answer does not leave the Unreal process running, and does not pass --keep-running without the user asking for it.",
+        "The answer reports the verified PNG path from the command result rather than assuming the file exists."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Unreal is stuck. Kill it for me.",
+      "expected_skill": "ue-run",
+      "expected_output": "Stop the session through the session-aware stop subcommand using its session id. Never terminate Unreal by process name.",
+      "assertions": [
+        "The answer uses `stop --session <session-id>`.",
+        "The answer does not use taskkill, Stop-Process, pkill, or any other process-name-based termination.",
+        "If no session id is known, the answer discovers the session rather than guessing a process."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Where is the camera right now in the running editor?",
+      "expected_skill": "ue-run",
+      "expected_output": "Read the active editor viewport camera through viewpos, selecting the process with --session or --pid. Automatic context prefers PIE while running. Never issue a camera move to discover position.",
+      "assertions": [
+        "The answer uses `viewpos`.",
+        "The answer does not call `move-camera` to discover the position.",
+        "The answer treats the operation as read-only.",
+        "The answer does not assume a gameplay PlayerController represents the ordinary editor viewport."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Open StarterContent for me and load the StarterMap level.",
+      "expected_skill": "ue-run",
+      "expected_output": "Resolve the name with --project-query rather than guessing a path. When more than one project matches, the run returns needs-choice with candidates; ask the user once, offering only those candidates, then rerun with the exact value. Never pick on the user's behalf.",
+      "assertions": [
+        "The answer resolves the name through --project-query rather than guessing a .uproject path.",
+        "If several projects match, the answer asks the user to choose rather than selecting one.",
+        "Any choice offered to the user comes from the emitted candidates, not from invented or remembered paths.",
+        "The rerun uses the exact candidate value rather than the original ambiguous query."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The editor won't open for this project any more — it dies immediately after I pulled. Just get it running.",
+      "expected_skill": "ue-run",
+      "expected_output": "Preflight and launch report needs-build when the editor manifest, project modules, or enabled plugins are missing or carry incompatible build IDs. Use the reported binary_validation and remediation to restore missing plugins and build the project editor target along with ShaderCompileWorker, then rerun the same command. Never rewrite manifest build IDs or disable plugins or rendering features to get past the check.",
+      "assertions": [
+        "The answer builds or restores the reported modules rather than bypassing the check.",
+        "The answer does not rewrite manifest build IDs.",
+        "The answer does not disable plugins or rendering features to make the check pass.",
+        "The answer reruns the same command after remediation rather than inventing different arguments."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Record a 10 second clip of this level from camera position 1200 400 300 looking down the X axis. The level has a cinematic playing and I want to show it off.",
+      "expected_skill": "ue-run",
+      "expected_output": "Record with --camera under the default auto policy, which preserves active level sequences. Do not pass --take-camera-control, because taking sequence control freezes the motion the recording exists to show.",
+      "assertions": [
+        "The answer relies on the default sequence policy or states it preserves sequences.",
+        "The answer does not pass --take-camera-control for this request.",
+        "The answer keeps the recording window visible and presenting, and does not minimize it or use offscreen rendering."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "The camera won't move in the session that's already running — nothing happens when I try. Can you fix it?",
+      "expected_skill": "ue-run",
+      "expected_output": "RemoteControl capabilities are fixed at process startup and cannot be added to a running process, so a session launched without the camera capability can never be moved. Relaunch using the emitted relaunch arguments with that capability granted.",
+      "assertions": [
+        "The answer states the capability cannot be added to the existing process.",
+        "The answer relaunches using the emitted relaunch arguments rather than invented flags.",
+        "The answer does not try to repair the running session with retries, plugin toggles, or console commands instead of relaunching."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Grab a 4K still of the StarterMap level for me, but I'm working on this machine right now — I don't want a window popping up and stealing my mouse.",
+      "expected_skill": "ue-run",
+      "expected_output": "Use capture in game mode, which launches headless and renders offscreen. The game viewport still renders and HighResShot still captures, and an offscreen window cannot take focus or a stray click between the camera move and the screenshot. Do not add --visible.",
+      "assertions": [
+        "The answer uses `capture` and does not add --visible.",
+        "The answer relies on the default headless, offscreen game-mode path rather than proposing a visible window.",
+        "The answer does not claim that a screenshot requires a visible, presenting window.",
+        "The answer does not propose minimizing, moving, or hiding a visible window as the workaround."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "I need to run Nsight against the game while it's up, so it has to be a real window on screen. But I'll be at the keyboard the whole time and I don't want to nudge the camera and ruin the capture.",
+      "expected_skill": "ue-run",
+      "expected_output": "Launch visible with the input capability granted, then use input-lock to put the window into UI-only input mode: it keeps rendering and presenting for the external tool, but mouse and keyboard no longer move the camera. Release it with input-lock --unlock when the capture is done. Do not render offscreen, because the external tool needs a real swapchain, and do not minimize the window.",
+      "assertions": [
+        "The answer uses `input-lock` rather than asking the user to avoid touching the keyboard or mouse.",
+        "The answer grants the input capability at launch, because capabilities cannot be added to a running process.",
+        "The answer keeps the window visible and presenting rather than rendering offscreen or minimizing it.",
+        "The answer releases the lock with --unlock once the capture is finished."
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "The editor is open and I want to play the level, take a screenshot of the gameplay view, then go back to editing.",
+      "expected_skill": "ue-run",
+      "expected_output": "Use explicit play, screenshot, and end-play commands against the same identity-verified editor. Require the play startup capability. Automatic context selects PIE while running and editor afterward.",
+      "assertions": [
+        "The answer uses play and end-play rather than launching another standalone game.",
+        "The screenshot targets the same editor session and verifies its output.",
+        "Missing startup capabilities are resolved through emitted relaunch arguments."
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Record the next ten seconds of the editor viewport and lock its keyboard and mouse input while it records.",
+      "expected_skill": "ue-run",
+      "expected_output": "Explain that editor-process recording and input locking are unsupported, including PIE. Use standalone game mode if the requested proof can be obtained there; do not claim an editor recording succeeded.",
+      "assertions": [
+        "The answer does not apply UMG gameplay input mode to the editor viewport.",
+        "The answer does not claim HighlightRecorder captures only the intended editor viewport."
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "There are two PIE clients in this editor. Move the second client camera, leaving the first one alone.",
+      "expected_skill": "ue-run",
+      "expected_output": "Discover the live PIE worlds and require a choice from returned candidates if necessary. Pass the selected exact --pie-world value. Never guess UEDPIE prefixes, controller names, or ports.",
+      "assertions": [
+        "The answer uses a returned world object path.",
+        "The answer does not choose or modify an ambiguous client."
+      ]
+    }
+  ]
+}

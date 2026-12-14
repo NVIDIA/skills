@@ -4,7 +4,7 @@ description: "Install and verify the Holoscan SDK 5.x CUDA 13 development contai
 license: Apache-2.0
 metadata:
   author: "Holoscan Team <holoscan-team@nvidia.com>"
-  version: "2.0.0"
+  version: "2.1.0"
   github-url: "https://github.com/nvidia-holoscan/holoscan-sdk"
   tags:
     - holoscan
@@ -33,10 +33,15 @@ CUDA 12 support needs a compatibility assessment or driver upgrade before a
 CUDA 13 installation; the `nvidia-smi` CUDA field is a driver capability, not
 the installed toolkit version. Never infer compatibility from that field alone.
 
+For SDK 5.1, consult its expanded platform matrix: supported Jetson systems
+use JetPack 7 and supported IGX systems use IGX OS 2 or later. The single
+CUDA 13 container serves supported integrated and discrete GPUs. Match the
+specific device and BSP release; ARM64 architecture alone is insufficient.
+
 ## 2. Select and pull the image
 
 Inspect Linux architecture, GPU model, driver, Docker, and NVIDIA Container
-Toolkit. The planned image is one multi-architecture amd64/arm64 dGPU image:
+Toolkit. The image is a multi-architecture amd64/arm64 development image:
 `nvcr.io/nvidia/clara-holoscan/holoscan:v<SDK_VERSION>-cuda13`.
 Check the [NGC catalog](https://catalog.ngc.nvidia.com/orgs/nvidia/teams/clara-holoscan/containers/holoscan)
 and release notes for the exact published tag and supported host. There are no
@@ -62,6 +67,27 @@ If no repository digest is available, report the image ID and that limitation.
 The development image contains the installed C++ and Python SDK under `/usr`,
 all three optional modules, examples, and RacerX data. It is distinct from the
 source-build container managed by `./run`.
+
+### SDK 5.1 companion contents
+
+The 5.1 development container also provides Camera's **C++ V4L2** path under
+`/usr`. CMake consumers use `find_package(holoscan-camera CONFIG REQUIRED)`
+and link `holoscan::v4l2_capture_op`; `holoscan_camera_v4l2` is on `PATH`.
+The bundled path does not establish Camera Python support, and SIPL/Argus
+capture is not included. Route those requests to the selected Camera release's
+installation guidance. For live V4L2 capture, verify the host camera and driver
+and follow the platform-specific instructions for the selected Camera release.
+[Camera releases](https://github.com/nvidia-holoscan/holoscan-camera/releases)
+
+Sensor Bridge 3.0.0 is under `/opt/nvidia/hololink` for supported discrete-GPU
+systems with ConnectX SmartNICs. The image extends `CMAKE_PREFIX_PATH`,
+`PYTHONPATH`, and `PATH` for `find_package(Hololink)` (after Holoscan),
+`import hololink`, and tools such as `hololink-enumerate`. Successful import or
+package discovery does not qualify capture, RDMA, or a connected sensor.
+
+Confirm these contents against the selected release and actual image digest.
+Multimedia remains a separate C++ source module for SDK 5.1; use
+`holoscan-install-source` rather than assuming it is installed in this image.
 
 ## 3. Verify the installed SDK
 

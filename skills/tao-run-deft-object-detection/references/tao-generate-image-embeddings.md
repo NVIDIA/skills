@@ -1,6 +1,6 @@
 # DEFT OD — Embed Stage Overlay
 
-Layers loop conventions on top of `tao-skill-bank:tao-generate-image-embeddings`. Read that skill's `SKILL.md` for the full field reference.
+Layers loop conventions on top of `nvidia-tao-toolkit:tao-generate-image-embeddings`. Read that skill's `SKILL.md` for the full field reference.
 
 ## When to invoke
 
@@ -46,7 +46,7 @@ batch_size:     64
 ## Invocation
 
 ```bash
-<skill_root>/scripts/deft_python.sh <skill_bank>/skills/data/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py \
+<skill_root>/scripts/deft_python.sh <skill_bank>/skills/tao-generate-image-embeddings/scripts/verify_image_embeddings_spec.py \
   --spec "$EMBED_SPEC"
 
 <skill_root>/scripts/deft_python.sh <skill_root>/scripts/verify_embed_encoder.py \

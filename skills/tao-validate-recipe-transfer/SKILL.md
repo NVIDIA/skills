@@ -1,7 +1,7 @@
 ---
 name: tao-validate-recipe-transfer
 description: Port a published computer vision paper's official code and training recipe onto a customer's own dataset, or diagnose why such a transfer produced bad numbers. Use this whenever someone wants to reproduce a CV paper, run a paper's repo on their own images, fine-tune a published detection/segmentation/classification/keypoint model on customer data, adapt a training recipe to a new dataset, or figure out why a fine-tuned vision model scores well on validation but fails in production. Also use for post-mortems on any failed or disappointing CV training run, and whenever a user mentions mAP that looks too good, a model that "worked in training but not in deployment", or transferring hyperparameters from a paper to their own data. Trigger even if the user only says "train a model on my dataset" and a published architecture or repo is involved.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: >-
   Methodology skill — no container of its own. Three of the four scripts need only Python 3
   with numpy and Pillow; render_status.py is stdlib-only. They run inside a research repo's

@@ -13,10 +13,20 @@ description: >
   env` end-to-end, edits the required `.env` keys, picks the right runtime (UV
   vs Docker), and emits a replayable setup artifact.
 compatibility: "complexa CLI installed (pip install -e .); bash 4+; nvidia-smi optional"
-allowed-tools: Bash, Read, Write, AskUserQuestion
+allowed-tools: Read, Write, AskUserQuestion
 ---
 
 # Complexa Setup Skill
+
+Run scientific commands from the Proteina-Complexa checkout root. Set
+`SKILL_DIR` to the absolute directory containing this installed `SKILL.md`,
+using the location from which you loaded this skill; retain it for the commands
+below. The helper scripts and hardware reference are bundled with this skill,
+so they do not require another repository's skill files.
+
+```bash
+SKILL_DIR="<absolute directory containing this SKILL.md>"
+```
 
 Drive the three steps a fresh Proteina-Complexa checkout needs before any
 design run: create `.env`, fetch model weights, and sanity-check the env.
@@ -49,7 +59,8 @@ require `.env` to exist — it falls back to defaults — and it tells you wheth
 the host can run Complexa at all.
 
 ```bash
-bash .claude/skills/_shared/scripts/preflight.sh
+mkdir -p ./complexa_setup
+bash "$SKILL_DIR/scripts/preflight.sh" --out ./complexa_setup/preflight.json
 ```
 
 The script writes `./complexa_setup/preflight.json`. Read it and surface:
@@ -229,14 +240,15 @@ Common failures and fixes:
 ## Step 6: Emit setup artifact
 
 Drop a JSON manifest in `./complexa_setup/` so the user has a single file
-describing the resulting state. The shared helper writes it for you:
+describing the resulting state. Replace the command placeholder with the exact
+setup commands executed; the bundled helper records it without executing it:
 
 ```bash
 mkdir -p ./complexa_setup
-python .claude/skills/_shared/scripts/write_manifest.py \
-    --kind setup \
-    --runtime "$(grep -E '^COMPLEXA_RUNTIME=' .env | cut -d= -f2)" \
-    --preflight ./complexa_setup/preflight.json \
+python3 "$SKILL_DIR/scripts/write_manifest.py" \
+    --output-dir ./complexa_setup \
+    --command "<exact setup commands executed in this run>" \
+    --skill complexa-setup \
     --out ./complexa_setup/run_manifest.json
 ```
 
@@ -265,7 +277,7 @@ complexa_setup/
 | OS | Ubuntu 22.04+ (UV) | Ubuntu 22.04+ or Docker on any host |
 
 Ubuntu 20.04 throws GLIBC errors with the UV runtime — use `complexa init
---runtime docker` on those hosts. See `.claude/skills/_shared/reference/hardware.md`
+--runtime docker` on those hosts. See [reference/hardware.md](reference/hardware.md)
 for per-pipeline (binder vs ligand vs AME) requirements.
 
 ## Troubleshooting

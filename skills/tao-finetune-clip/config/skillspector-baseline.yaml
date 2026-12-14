@@ -7,3 +7,7 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers CLIP training, zero-shot classification, embedding extraction, ONNX export and TensorRT deployment, all of which run in the pinned TAO PyTorch and Deploy containers; the skill bundles no executable code, only spec templates, schemas and reference pages. Every flagged chunk is a documented example in SKILL.md or the references (placeholder dataset paths, per-action spec overrides, the pinned deploy image, a `docker run` example, and the read-only standalone-setup check), so there is no behaviour beyond what the skill shows."
+# Flat layout: this skill sits at skills/tao-finetune-clip/.

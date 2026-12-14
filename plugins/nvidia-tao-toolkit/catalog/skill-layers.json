@@ -26,7 +26,6 @@
       "tao-token-efficient-execution"
     ],
     "data": [
-      "paidf-cosmos-predict",
       "tao-analyze-detection-kpi",
       "tao-analyze-gaps-od-map",
       "tao-analyze-gaps-visual-changenet",
@@ -34,6 +33,7 @@
       "tao-convert-dataset-format",
       "tao-finetune-anomalygennext",
       "tao-generate-anomalies",
+      "tao-generate-cosmos-predict-videos",
       "tao-generate-image-embeddings",
       "tao-generate-image-grounding",
       "tao-generate-od-defects",

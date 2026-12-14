@@ -7,3 +7,13 @@ rules:
   - id: "skillspector_execution_failure"
     path: "*"
     reason: "Reviewed FP: scan aborts via the same 2.11.0 runtime budget and on reference_resolution of slash-containing prose and template paths (PASS/NO_PASS, schemas/<action>.schema.json, nvcr.io image URIs, frontmatter version strings). Not a property of the skill content. Upstream: nvcarps-ci!252."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed: the scanner compares the description with one bundled file at a time, and most of what it names is documented in the skill. Accepted for this release and raised with the skill owner: the optional self-hosted vLLM server is started from an image tag and a pip requirement that are not pinned."
+  - id: "SQP-2"
+    path: "SKILL.md"
+    reason: "Reviewed: sending images and label text to a VLM endpoint is the declared function of the skill (description, compatibility line and overview). The user is asked to choose the endpoint, including self-hosted options that keep data on the machine, before any run, and the skill stops when none is chosen."
+  - id: "PE5"
+    path: "references/vllm_server.md"
+    reason: "Reviewed: the reference tells the user to start the TAO pipeline container with host networking, or on a shared Docker network instead, so that it can reach a self-hosted model server bound to loopback on the same host (references/vllm_server.md, Section 6). It is a documented, optional flag on the release-tagged TAO container; nothing runs privileged and no port is opened to other machines."
+# Flat layout: this skill sits at skills/tao-generate-referring-expressions/.

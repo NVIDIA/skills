@@ -1,6 +1,6 @@
 # DEFT OD — Train / Inference Stage Overlay
 
-Layers loop conventions on top of `tao-skill-bank:tao-train-grounding-dino`. Read that skill's `SKILL.md` for the full spec reference. This file documents only the loop-specific paths, arguments, and commit contract.
+Layers loop conventions on top of `nvidia-tao-toolkit:tao-train-grounding-dino`. Read that skill's `SKILL.md` for the full spec reference. This file documents only the loop-specific paths, arguments, and commit contract.
 
 ## `results_dir` appends the task name
 

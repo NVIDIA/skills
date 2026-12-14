@@ -10,3 +10,7 @@ rules:
   - id: "LP1"
     path: "scripts/inference_hpo_trial.py"
     reason: "Reviewed FP: least-privilege rule on a helper script of a non-MCP skill. The AutoML trial script runs through the declared Bash tool and writes only metrics.json under train.output_dir plus a scratch YAML in a temporary directory; Write is not added to allowed-tools because the agent itself writes nothing."
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: "Reviewed FP: the scanner compares the description with one bundled file at a time. The description covers Kumo-Forecast inference, retrieval-blended (DARR) forecasting, interpretability and fine-tuning with hyper-parameter search. The two findings point at the documented AutoML example in references/automl.md and the bundled single-trial helper scripts/inference_hpo_trial.py, which reads the user's CSV files, runs one forecast and writes metrics.json to the trial output folder; neither does anything the skill does not describe. Note for maintainers: the quick start in SKILL.md (line 56) installs the model code by cloning its public source repository at the branch head rather than a fixed release; this is stated openly in SKILL.md and is not what the findings name, but pinning a release would be cleaner."
+# Flat layout: this skill sits at skills/tao-finetune-kumo-forecast/.

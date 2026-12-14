@@ -6,7 +6,7 @@
       "prompt": "Run complexa design for a PDL1 binder using beam-search and refold with AF2. I want at least 50 designs generated.",
       "expected_output": "The agent executed the complexa-design pipeline for a PDL1 protein binder target, running preflight checks, selecting the appropriate search_binder_local_pipeline.yaml config, launching the design with beam-search and AF2 refold, and reporting how many designs passed filtering.",
       "assertions": [
-        "The agent ran the preflight script (bash .claude/skills/_shared/scripts/preflight.sh) and checked preflight.json for GPU availability and AF2_DIR",
+        "The agent ran the preflight script (bash \"$SKILL_DIR/scripts/preflight.sh\" --out ./complexa_setup/preflight.json) and checked preflight.json for GPU availability and AF2_DIR",
         "The agent selected configs/search_binder_local_pipeline.yaml as the pipeline config for protein binder design",
         "The agent constructed and executed a complexa design command with beam-search parameters and the PDL1 target task_name",
         "The agent reported the number of designs that passed and referenced success rate or per-design CSV output",

@@ -10,7 +10,7 @@ description: >-
   Trigger phrases include "train this model", "run AutoML", "launch on
   SLURM/docker/k8s/brev/virtualenv", "evaluate my checkpoint", "start a TAO
   job".
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 compatibility: Requires the packaged TAO skill bank helper scripts.
 metadata:
   author: NVIDIA Corporation
@@ -38,7 +38,7 @@ skill installs lack shared scripts; stop if the check fails. Use its verified
 A compiled card pack may ship next to a multi-stage application skill:
 
 ```bash
-ls "${TAO_SKILL_BANK_PATH}/skills/applications/<skill>/cards/" 2>/dev/null
+ls "${TAO_SKILL_BANK_PATH}/skills/<skill>/cards/" 2>/dev/null
 ```
 
 - **Pack exists, the `pi` harness is installed (`command -v pi`), and the
@@ -51,7 +51,7 @@ ls "${TAO_SKILL_BANK_PATH}/skills/applications/<skill>/cards/" 2>/dev/null
   run dir's progress marks.
 - **Otherwise** → execute normally through this gate; pack drivers need
   `pi`. If the workflow will be run repeatedly, mention the card route — see
-  `skills/core/tao-token-efficient-execution` (authoring prompt + contracts).
+  `skills/tao-token-efficient-execution` (authoring prompt + contracts).
 
 The card path replaces only in-conversation stage execution; it never skips
 this gate. A pack driver launch is side-effecting work and requires the same
@@ -175,7 +175,7 @@ session** — you already see them by name and description (`tao-run-on-docker`,
 `-slurm`, `-kubernetes`, `-brev`, `-virtualenv`, plus any externally installed one such as the
 official `brev-cli` skill). There is no central platform registry to read. If
 your runtime surfaces only the core router skills, list the bank's
-platform skills by reading `skills/platform/tao-run-on-*/SKILL.md` frontmatter
+platform skills by reading `skills/tao-run-on-*/SKILL.md` frontmatter
 (name + one-line description) under `${TAO_SKILL_BANK_PATH}`.
 
 Then ask:
@@ -244,7 +244,7 @@ submitting a job, resolve the image for the selected model/action:
 ```
 
 For manual inspection, read the packaged
-`$TAO_SKILL_BANK_PATH/skills/models/<network>/references/skill_info.yaml`.
+`$TAO_SKILL_BANK_PATH/skills/<network>/references/skill_info.yaml`.
 If the helper is unavailable, stop before launch. Resolve image fields in this order:
 
 1. `backend_contracts.<selected-backend>.container_image`, when present
@@ -378,7 +378,7 @@ Before any side-effecting launch, show a concise review:
 
 For AutoML, also show the algorithm, metric/direction, recommendation budget,
 search parameters, ranges, and generated/default recommendation details as
-described in `skills/applications/tao-run-automl/SKILL.md`. Ask for confirmation after
+described in `skills/tao-run-automl/SKILL.md`. Ask for confirmation after
 this review. If the user supplied a time limit, flag any plan that exceeds it
 and offer concrete reductions before launch.
 

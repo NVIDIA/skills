@@ -25,7 +25,7 @@ upstream_refs:
     repo_url: https://github.com/NVIDIA-Medtech/NV-Segment-CTMR
     git_commit: f9f5f51b589e5dc9c23c453cf5138398e4084056
     notes: Recommended default source for NV-Segment-CT/requirements.txt when NV_SEGMENT_CT_REQUIREMENTS is unset.
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 # Benchmarks this skill participates in (optional). Each entry must name a
 # manifest under benchmarks/<id>.benchmark.yaml. Consumed by
 # eval_engine/render_baselines.py to assemble the cross-skill matrix.

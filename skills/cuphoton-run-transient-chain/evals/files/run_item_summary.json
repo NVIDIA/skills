@@ -1,0 +1,331 @@
+{
+ "candidates": 2,
+ "catalog": "out/items/S1-v1/catalog.parquet",
+ "checkpoint_sha256": null,
+ "config_sha256": "c2cff2b9b0fd16e9083f9937f7c547888e1bc058901e64fe76bda7df45eb373e",
+ "diagnostics": {
+  "align": {
+   "footprint_fraction": 1.0,
+   "refine": {
+    "affine": {
+     "A": [
+      [
+       0.9999318670907689,
+       -0.00020707705571003078
+      ],
+      [
+       4.6963775089008795e-05,
+       1.0000929964175682
+      ]
+     ],
+     "b": [
+      0.034205332415928526,
+      -0.030072725192634864
+     ],
+     "fit_rms_px": 0.06525919249581547
+    },
+    "matches_after": 17,
+    "matches_before": 17,
+    "misalignment": {
+     "model": null,
+     "psf_width": {
+      "n": 12,
+      "n_used": 12,
+      "scatter_px": 0.013307513477172319,
+      "sigma_px": 1.792761977984315,
+      "standard_error_px": 0.004814666723566472
+     },
+     "reason": "fewer than 15 stars",
+     "stars_matched": 17,
+     "stars_neighbor_free": 12,
+     "stars_nonfinite_dropped": 0
+    },
+    "mode": "affine",
+    "sign_convention": "visit minus template, pixels",
+    "star_offset_before_px": {
+     "median_dx": 0.00964034207575537,
+     "median_dy": 0.012544302574951871,
+     "rms": 0.0681411079267302
+    },
+    "star_residual_after_px": {
+     "median_dx": 0.005685717334003471,
+     "median_dy": -0.0006926314533046707,
+     "rms": 0.06544384856011859
+    },
+    "xcorr_visit_minus_template_px_after": [
+     0.0064637851901352406,
+     0.0008357416954822838
+    ]
+   },
+   "star_finder": "gpu-windowed-centroid",
+   "template_coverage_max": 1,
+   "template_refinable": true,
+   "template_variance": true,
+   "xcorr_visit_minus_template_px": [
+    0.01007529255002737,
+    0.010616382583975792
+   ]
+  },
+  "detect": {
+   "candidates": 2,
+   "edge_margin_px": 15,
+   "hotspots": 13,
+   "min_pixels": 3,
+   "threshold_sigma": 5.0
+  },
+  "mask": {
+   "auto_stamp_mask": {
+    "centers": [
+     [
+      212,
+      24
+     ],
+     [
+      114,
+      200
+     ],
+     [
+      151,
+      61
+     ],
+     [
+      195,
+      59
+     ],
+     [
+      49,
+      113
+     ]
+    ],
+    "peaks_considered": 17,
+    "scores": [
+     85.88344427804228,
+     75.729361920642,
+     71.92763400944395,
+     70.80775408348573,
+     68.53566859041007
+    ],
+    "threshold": 286.76713056564273
+   },
+   "reference_bad_fraction": 0.0,
+   "target_bad_fraction": 0.0,
+   "template_bad_dilation_px": 0
+  },
+  "read": {
+   "has_mask": false,
+   "has_variance": true,
+   "image_dtype": "float32",
+   "mask_bits": null,
+   "receipts": [
+    {
+     "decoded_bytes": 262144,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        256,
+        256
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/chain-target.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    },
+    {
+     "decoded_bytes": 262144,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        256,
+        256
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/chain-target_variance.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    },
+    {
+     "decoded_bytes": 360000,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        300,
+        300
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/reference.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    },
+    {
+     "decoded_bytes": 360000,
+     "fallback_reason": null,
+     "hdus": [
+      {
+       "compression": null,
+       "dtype": "<f4",
+       "hdu": 0,
+       "shape": [
+        300,
+        300
+       ]
+      }
+     ],
+     "location": "device",
+     "path": "/data/sample/reference_variance.fits",
+     "reader": "xdr",
+     "requested_reader": "auto"
+    }
+   ],
+   "shape": [
+    256,
+    256
+   ]
+  },
+  "stamps": {
+   "noise_factors_replaced": 0
+  },
+  "xpois": {
+   "chi2": 4842.397897419326,
+   "dof": 4794,
+   "fit_pixel_count": 4805,
+   "kernel_sum": 1.001436838500859,
+   "residual_finite_fraction": 0.89361572265625,
+   "robust_sigma": 8.242350254074218
+  }
+ },
+ "gpu": {
+  "backend": "cupy",
+  "device_index": 0,
+  "identity_error": null,
+  "identity_warnings": [],
+  "name": "workstation GPU",
+  "pci_bus_id": null,
+  "uuid": null
+ },
+ "hostname": "gpu-host",
+ "identity": {
+  "band": "r",
+  "ccd_id": "S1",
+  "exposure_id": "1"
+ },
+ "inference_policy": null,
+ "item_id": "S1-v1",
+ "pid": 0,
+ "psf_sigma_px": 1.792761977984315,
+ "psf_sigma_source": "stars",
+ "reader_policy": "auto",
+ "schema": "transient-chain.item-result/v2",
+ "survey": "generic",
+ "template_variance": true,
+ "timings_detail_sec": {},
+ "timings_sec": {
+  "detect": 0.9129060301929712,
+  "mask": 7.169670172035694,
+  "read": 1.4388900632038713,
+  "refine": 8.815713288262486,
+  "stamps": 0.4723835187032819,
+  "template": 1.9958385489881039,
+  "terminal_d2h": 0.0005379738286137581,
+  "uncertainty": 1.232687558978796,
+  "uq": 11.028931614011526,
+  "write": 0.773519086651504,
+  "xfit": 11.410904022864997,
+  "xpois": 1.3371738214045763,
+  "xscan": 0.0
+ },
+ "transfers": {
+  "control_bytes": 3016,
+  "diagnostic_bytes": 262144,
+  "intermediate_files": 0,
+  "terminal_bytes": 1274
+ },
+ "uq": {
+  "center_reach_exceeded": 0,
+  "center_window_px": 27,
+  "corr_measured": 0,
+  "correlation": {
+   "closed_form": {
+    "position_x": 1.0851142572772812,
+    "position_y": 1.0850918736322348,
+    "psf_flux": 1.1329892706342757
+   },
+   "measured": {
+    "position_x": 0.9877000692303166,
+    "position_y": 1.1572166927703693,
+    "psf_flux": 1.3504657992761353
+   },
+   "measured_se": {
+    "position_x": 0.0806121273038514,
+    "position_y": 0.09444739578528276,
+    "psf_flux": 0.11021961455928564
+   },
+   "plain_ratio": {
+    "position_x": 0.9634057606169717,
+    "position_y": 1.1554678203084543,
+    "psf_flux": 1.1318183786453004
+   },
+   "positions_excluded_loud": 3235,
+   "positions_requested": 1000,
+   "positions_used": 818,
+   "source": {
+    "position_x": "closed_form",
+    "position_y": "closed_form",
+    "psf_flux": "closed_form"
+   },
+   "window_px": 19
+  },
+  "excluded": {
+   "mis": "no misalignment model"
+  },
+  "invalid_window": 1,
+  "kernel_fit_form": "sandwich",
+  "kernel_mismatch": {
+   "chi2_median_without": 0.3839984921241806,
+   "eta": 0.0,
+   "median_ratio": -0.001249333717178357,
+   "n": 10,
+   "reference_flux_median": 14344.218196056801
+  },
+  "masked_window": 0,
+  "max_lobe_reach_px": 32.0,
+  "rotated_grid": 0,
+  "sensitivity_capped": 0,
+  "single_candidates": 0,
+  "single_fallback": 0,
+  "single_fitted": 0,
+  "single_model": null,
+  "terms": [
+   "fit",
+   "corr",
+   "kfit",
+   "kmatch"
+  ],
+  "undefined_factor": 0,
+  "window_px": 19
+ },
+ "uq_terms": [
+  "fit",
+  "corr",
+  "kfit",
+  "kmatch"
+ ],
+ "wall_sec": 51.22769309114665
+}

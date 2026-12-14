@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+name: AISim
+repo: ai-dynamo/aisim
+description: >-
+  Plan LLM inference serving offline with the AISim simulator, on CPU only —
+  size how many GPUs of which type a request rate and latency SLA need, and
+  rank serving configurations for a chosen GPU type and budget.
+links:
+  discussions: false
+skills:
+  - path: skills/aisim-deployment-search/
+    catalog_dir: aisim-deployment-search
+  - path: skills/aisim-gpu-selection-and-sizing/
+    catalog_dir: aisim-gpu-selection-and-sizing

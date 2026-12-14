@@ -88,3 +88,13 @@ rules:
   - id: "TT1"
     path: "tests/test_card_rca.py"
     reason: "Reviewed FP (7.3.1): unit test runs the commit command of the skill's own card (cards/30-post-evaluate.md) against a temporary fixture with a minimal child environment - only PATH is forwarded from the parent (to locate bash), the other variables are the test interpreter path and fixture values; no credential or untrusted input reaches the subprocess."
+  - id: "SQP-2"
+    path: "eval.config"
+    reason: "Reviewed false positive: eval.config is the test fixture for an unattended end-to-end run, where nobody can answer a prompt, so it tells the test agent to print the pre-flight summary and continue. It is not skill behaviour: SKILL.md keeps its single approval gate and eval.config is not shipped in the plugin."
+  - id: "SDI-1"
+    path: "scripts/align_token_usage.py"
+    reason: "Reviewed: optional reporting helper documented in references/scripts-and-agents.md and references/pipeline-and-state.md. It reads the coding agent's local session log, keeps only token counts, timestamps and model names, and writes them into the run's own deft_state.json; it opens no network connection and writes nowhere else."
+  - id: "SDI-1"
+    path: "scripts/deft_exec.py"
+    reason: "Reviewed: documented in SKILL.md (Execution Contract, step 5) and references/scripts-and-agents.md as the wrapper for every install, fetch, login and container command. It restricts rather than extends: in air-gap mode it refuses package, download and registry commands and forces no-pull and offline settings; otherwise it runs a command the agent could already run directly."
+# Flat layout: this skill sits at skills/tao-run-deft-aoi/.

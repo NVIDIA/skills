@@ -19,7 +19,7 @@ upstream_refs:
   - kind: pypi_package
     name: pydicom
     version_constraint: ">=2.4.5,<4,!=3.0.0,!=3.0.1"
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 intended_use:
   summary: Engineering-time DICOM metadata extraction with a PHI-tag-presence flag.
   scope: development

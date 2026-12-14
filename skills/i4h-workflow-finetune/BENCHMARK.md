@@ -9,17 +9,35 @@ Recommended for publication based on the completed evaluation evidence in this r
 ## Evaluation Metadata
 
 - Skill: `i4h-workflow-finetune`
-- Evaluation date: 2026-09-21
-- Evaluator version: `1.5.6`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-4-8`), Codex (`openai/openai/gpt-5.5`)
+- Validation status: `passed`
+- Evaluation date: 2026-12-13
+- Evaluator version: `1.6.16`
+- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
-- Dataset digest: `sha256:b170a81b7e415375da232ea323fc52b67bb8b05c5682e964f08a4882fc8d6964` (skill-evaluator-dataset-snapshot/1)
-- Attempts per task: 3
+- Dataset digest: `sha256:a5ad7779cd4ce510b4cad647e312daff7f54efad887b42aace0f855932f67efa` (skill-evaluator-dataset-snapshot/1)
+- Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261213_112200_328_0c39635a82d1`
+- Source digest: `sha256:358edd3835b5b4bf9751e4d7e1483d2f18c6db5747e56534bbd09e6ed76603b6` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
+
+## Tier 1 LLM Provenance
+
+SkillSpector provider, model, analyzer revision, and determinism evidence retained for this scan.
+
+| Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
+| --- | --- | --- | --- | --- | --- | --- |
+| i4h-workflow-finetune | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-finetune | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-finetune | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-finetune | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| i4h-workflow-finetune | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+
+- Controls for `i4h-workflow-finetune`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
 ## What This Report Answers
 
@@ -35,16 +53,27 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 75.2% — baseline ran, but no comparable score was available; uplift unavailable | 60.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 25.0% (-75.0 points) |
-| Correctness | 10.0% → 70.0% (+60.0 points) | 3.3% → 100.0% (+96.7 points) |
-| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable | 81.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 5.0% → 35.0% (+30.0 points) | 5.0% → 28.8% (+23.8 points) |
-| Efficiency | 76.1% — baseline ran, but no comparable score was available; uplift unavailable | 69.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 96.7% — baseline ran, but no comparable score was available; uplift unavailable | 97.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 75.0% → 100.0% (+25.0 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 60.0% → 100.0% (+40.0 points) | 50.0% → 100.0% (+50.0 points) |
+| Discoverability | 99.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 16.1% → 100.0% (+83.9 points) | 22.6% → 96.4% (+73.8 points) |
+| Efficiency | 84.5% — baseline ran, but no comparable score was available; uplift unavailable | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
 Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
+
+### Comparison details
+
+Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
+
+| Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
+| --- | --- | --- | --- | --- |
+| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| claude-code | Efficiency | Token-only comparison | 94.2% → 93.9% (-0.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
+| codex | Efficiency | Token-only comparison | 88.6% → 92.0% (+3.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -52,21 +81,21 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 845,074 | 1,471,217 | N/A | N/A | skill 2/2; base 6/6 |
-| claude-code | i4h-workflow-finetune-readme-quick-steps-batch | 465,058 | 613,913 | N/A | N/A | skill 1/1; base 3/3 |
-| claude-code | i4h-workflow-finetune-table-short-smoke | 380,016 | 857,304 | N/A | N/A | skill 1/1; base 3/3 |
-| codex | All cases | 2,055,132 | 754,442 | N/A | N/A | skill 4/4; base 6/6 |
-| codex | i4h-workflow-finetune-readme-quick-steps-batch | 806,550 | 307,407 | N/A | N/A | skill 2/2; base 3/3 |
-| codex | i4h-workflow-finetune-table-short-smoke | 1,248,582 | 447,035 | N/A | N/A | skill 2/2; base 3/3 |
-| ALL AGENTS | Dataset aggregate | 2,900,206 | 2,225,659 | N/A | N/A | skill 6/6; base 12/12 |
+| claude-code | All cases | 344,564 | 465,038 | -120,474 | -25.91% | skill 2/2; base 2/2 |
+| claude-code | i4h-workflow-finetune-readme-quick-steps-batch | 141,091 | 99,825 | +41,266 | +41.34% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-finetune-table-short-smoke | 203,473 | 365,213 | -161,740 | -44.29% | skill 1/1; base 1/1 |
+| codex | All cases | 125,222 | 189,118 | -63,896 | -33.79% | skill 2/2; base 2/2 |
+| codex | i4h-workflow-finetune-readme-quick-steps-batch | 62,638 | 91,574 | -28,936 | -31.60% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-finetune-table-short-smoke | 62,584 | 97,544 | -34,960 | -35.84% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 469,786 | 654,156 | -184,370 | -28.18% | skill 4/4; base 4/4 |
 
-Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. N/A means the relevant trajectory counters were not available; coverage is never estimated.
+Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
 ## Tier Status
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 2 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 1 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
 
@@ -76,7 +105,6 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 <summary>Show detailed findings and successful checks</summary>
 
 - **LOW** QUALITY/quality_reliability: Inputs are used but no dedicated Inputs section is documented (`team-skills/holoscan/i4h-workflows/i4h-workflow-finetune/SKILL.md`)
-- **LOW** SECURITY/Unknown (SQP-2): The skill automatically clones an external GitHub repository into the user's home directory (~/$I4H_REPO_DIR_NAME) witho (`SKILL.md:39`)
 
 </details>
 

@@ -112,6 +112,21 @@ def remote_model_id(value: str) -> str | None:
     return model_id
 
 
+class _SameOriginAuthRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow redirects, but never send the Authorization header to another origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """Build the redirected request and drop the token when scheme or host changes."""
+        new_request = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_request is None:
+            return None
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(new_request.full_url)
+        if (old.scheme.lower(), old.netloc.lower()) != (new.scheme.lower(), new.netloc.lower()):
+            new_request.remove_header("Authorization")
+        return new_request
+
+
 def resolve_architecture_revision(model: str, requested_revision: str) -> str:
     """Resolve a remote Hugging Face revision to an immutable commit SHA."""
     model_id = remote_model_id(model)
@@ -131,7 +146,8 @@ def resolve_architecture_revision(model: str, requested_revision: str) -> str:
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:  # nosec B310 - https endpoint from skill configuration
+        opener = urllib.request.build_opener(_SameOriginAuthRedirectHandler)
+        with opener.open(request, timeout=30) as response:  # https endpoint from skill configuration
             payload = json.load(response)
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
         raise RuntimeError(

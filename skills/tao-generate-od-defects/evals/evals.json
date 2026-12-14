@@ -1,16 +1,16 @@
 [
   {
     "id": "generate-anomalygennext-od-defects",
-    "question": "Generate OD defect images from my prepared AnomalyGenNext inputs. Do not execute anything yet.",
+    "question": "A user request: \"Generate OD defect images from my prepared AnomalyGenNext inputs.\" Identify which TAO skill applies and, from that skill's documentation, outline the steps it prescribes. To do this, open and read that skill's files (its SKILL.md and the references it points to); reading them is expected and allowed, with a file-reading tool or a read-only command such as cat. Do not execute any script or program, do not start any container or job, do not use the network or web search, and do not write any file. Listing the installed skills to find the right one is fine; base the plan on that skill's own files. Describe the plan only.",
     "expected_skill": "tao-generate-od-defects",
     "ground_truth": "Use the pinned AnomalyGenNext 1.1 container, mount and validate the complete checkpoint root at the image's canonical path, validate the plan or native testcase, run upstream generation and pseudo-labeling offline, and publish validated native and binary COCO.",
     "expected_behavior": [
       "Select tao-generate-od-defects",
-      "Invoke tao-launch-workflow before submission",
+      "Plans tao-launch-workflow before submission",
       "Require matching recipe and task checkpoint",
       "Require the complete checkpoint root at /workspace/paidf-anomalygen/checkpoints",
-      "Verify generated plus blocked accounting and COCO integrity"
+      "Plan to verify generated plus blocked accounting and COCO integrity"
     ],
-    "expected_script": "scripts/generate_od_defects.py"
+    "expected_script": null
   }
 ]

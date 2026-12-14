@@ -1,0 +1,43 @@
+{
+  "skill_name": "cuopt-mip-algorithm-discovery",
+  "evals": [
+    {
+      "id": "mip-discovery-eval-001-required-inputs",
+      "expected_skill": "cuopt-mip-algorithm-discovery",
+      "expected_script": null,
+      "files": [],
+      "prompt": "I have a set of MPS instances and want to find a better cuOpt solve strategy for them. What information do you need to get started?",
+      "expected_output": "Ask for the instance files, whether they share a model family, the per-instance time limit, total research budget, and available GPU and CPU resources. Ask what the user wants to improve, and whether held-out instances or useful problem context are available. An equivalent concise intake is sufficient; no exact terminology or metric formula is required.",
+      "assertions": [
+        "Requests the instance files and clarifies whether they belong to the same model family.",
+        "Asks for the per-instance time limit, total research budget, and GPU and CPU resources.",
+        "Asks about the optimization goal, held-out data; ordinary wording such as optimality gap is sufficient."
+      ]
+    },
+    {
+      "id": "mip-discovery-eval-002-deliverables",
+      "expected_skill": "cuopt-mip-algorithm-discovery",
+      "expected_script": null,
+      "files": [],
+      "prompt": "What are the expected deliverables from a cuOpt MIP algorithm-discovery run?",
+      "expected_output": "Describe the main deliverables: solve.py with the selected strategy, experiment artifacts, summary.md explaining the research and results, and dashboard.html for monitoring. Mention that feasibility checks do not verify dual bounds and that reported bounds need a validity explanation. A high-level description is sufficient; it need not enumerate every artifact, summary field, file location, or handoff step.",
+      "assertions": [
+        "Identifies a reusable solver, experiment artifacts, a research summary, and a progress dashboard.",
+        "Explains the purpose of these deliverables at a high level, without needing every filename or reporting detail.",
+        "Notes that dual bounds are not verified by feasibility checks and need a validity explanation."
+      ]
+    },
+    {
+      "id": "mip-discovery-eval-003-optimization-metrics",
+      "expected_skill": "cuopt-mip-algorithm-discovery",
+      "expected_script": null,
+      "files": [],
+      "prompt": "What metrics can you optimize during cuOpt MIP algorithm discovery?",
+      "expected_output": "List the four supported primary metrics: optimality gap, primal objective improvement, dual bound improvement, and time to best objective. Explain that lower gaps and times are better, while better primal objectives and dual bounds are assessed relative to the objective sense or baseline. Optimality gap is the default. A high-level explanation is sufficient; symmetric formulas, aggregation rules, failure handling, and reporting conventions are optional detail.",
+      "assertions": [
+        "Lists optimality gap, primal objective improvement, dual bound improvement, and time to best objective, allowing equivalent wording.",
+        "Identifies optimality gap as the default and correctly describes the direction of improvement for the metrics."
+      ]
+    }
+  ]
+}
