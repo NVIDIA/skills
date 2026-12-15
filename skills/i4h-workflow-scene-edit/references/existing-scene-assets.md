@@ -21,12 +21,6 @@ The executable preset catalog currently contains measured metric bounds for `sur
 | `g1_cart` | `arena/i4h_arena/scenes/_locomanip.py`, `g1_cart.py`; assets in `arena/i4h_arena/assets/_locomanip.py` | Same Rheo background and destination cart as `g1_tray`; active cart prop at `(0.35, -1.65, 0.10)` with z-rotation `90°`; G1 at `(-0.4, -1.62, 0)`. Registered assets and G1 use scale `1`. |
 | `g1_trocar` | `arena/i4h_arena/scenes/g1_trocar.py`; assets in `arena/i4h_arena/assets/g1_trocar.py` | Lightwheel room and all registered props use scale `1`; `trocar_1` at `(-1.60202, 1.91362, 0.87183)`, `trocar_2` at `(-1.50635, 1.90997, 0.8631)`, tray at `(-1.54919, 2.03365, 0.84554)`; preserve the exact source quaternions. Uses the G1 Dex embodiment and front/left-wrist/right-wrist cameras. |
 | `panda_phantom` | `arena/i4h_arena/assets/panda_phantom.py` | Ground z `-0.84`; covered table at `(0.4804, 0.02017, -0.84415)` with z-rotation `-90°`; phantom at `(0.6, 0, 0.09)` with z-rotation `180°`, scale `1`, rigid mass `1000 kg`; goal frame offset `(0, -0.25, 0.75)`. |
-| `psm_reach` | `arena/i4h_arena/assets/_surgical.py` | General surgical table at `(0, 0, -0.457)`, scale `1`; ground z `-0.95`; reach marker is a `0.015 m` radius sphere at `(0.02, 0, 0.055)`. |
-| `dual_psm_reach` | `arena/i4h_arena/assets/_surgical.py` | Reuses the general surgical table and reach workspace from `psm_reach`; the dual PSM embodiment owns both robots and the scene exposes two command targets. |
-| `star_reach` | `arena/i4h_arena/assets/_surgical.py` | Uses `SeattleLabTable`, not the general surgical table; table at `(0.55, 0, 0)`, z-rotation `90°`, scale `1`; reuses the `0.015 m` reach marker. |
-| `psm_block` | `arena/i4h_arena/assets/_surgical.py` | Reuses the general surgical table; block at `(0, 0, 0.025)`, scale `(0.011, 0.011, 0.011)`, rigid with gravity. |
-| `psm_needle` | `arena/i4h_arena/assets/_surgical.py` | Reuses the general surgical table; SDF needle at `(0, 0, 0.015)`, scale `(0.4, 0.4, 0.4)`, rigid with gravity. |
-| `psm_needle_organs` | `arena/i4h_arena/assets/_surgical.py` | Full OR organ scene at `(0.25, -0.14, -0.85)`, z-rotation `90°`, scale `(0.01, 0.01, 0.01)`; non-SDF needle at `(0, 0, 0.015)`, scale `(0.4, 0.4, 0.4)`, gravity disabled because the organ USD lacks reliable support collision. |
 
 ## Reusable asset details
 
@@ -39,12 +33,6 @@ The executable preset catalog currently contains measured metric bounds for `sur
 | Rheo tray with lid | `TRAY_USD` | `(1, 1, 1)` | Articulated, default mass `0.1 kg`; distinct from `SCISSOR_TRAY_USD`. |
 | Rheo cart | `CART_USD` | `(1, 1, 1)` | Articulated; preserve its scene-specific support height. |
 | G1 WBC robot | `UNITREE_G1_29DOF_USD` | `(1, 1, 1)` | Articulation; live root `/Robot` maps to registered `g1_locomanip_wbc_joint` (Arena's `g1_wbc_joint` on this USD), manifest embodiment `g1`, 50-DoF joint-position control, and runtime robot name `robot`. The preset records 30 Hz, but `g1_cart` and `g1_tray` declare `control_hz: 50.0`; take the rate from the target scene manifest. The live preset creates `Robot/Asset/head_link/RobotHeadCam`; the registered embodiment exposes `robot_head_cam`, which the scene manifest declares as camera `head`. |
-| General surgical table | `TABLE_USD` | `(1, 1, 1)` | Static support used by PSM reach/lift scenes. |
-| STAR table | `SeattleLabTable` | `(1, 1, 1)` | Static support used only by `star_reach`. |
-| Lift block | `BLOCK_USD` | `(0.011, 0.011, 0.011)` | Rigid with gravity. |
-| SDF needle | `NEEDLE_SDF_USD` | `(0.4, 0.4, 0.4)` | Rigid with gravity and tuned solver properties. |
-| Organ-scene needle | `NEEDLE_USD` | `(0.4, 0.4, 0.4)` | Rigid with gravity disabled in the organ scene. |
-| Full OR organs | `ORGANS_USD` | `(0.01, 0.01, 0.01)` | Whole authored room/organ context, not a meter-scale standalone organ prop. |
 | Covered ultrasound table | `TABLE_WITH_COVER_USD` | `(1, 1, 1)` | Reuse the source pose before adjusting composition. |
 | Abdominal phantom | `PHANTOM_USD` | `(1, 1, 1)` | Rigid, `1000 kg`; preserve its registered frames and goal transforms. |
 

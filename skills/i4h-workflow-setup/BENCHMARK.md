@@ -10,17 +10,17 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `i4h-workflow-setup`
 - Validation status: `passed`
-- Evaluation date: 2026-12-11
-- Evaluator version: `1.6.15`
+- Evaluation date: 2026-12-15
+- Evaluator version: `1.6.16`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (2 positive)
-- Dataset digest: `sha256:fdf53a4415377d00ec2c805d0d5b6d32a51e75f92c0354bf2f96d976efd48b0b` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:7ac4f30ac8b4811884755c0478796041750c35e3d8bd4db18a518e695714aabd` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261211_210949_431_d2cc10bfa547`
-- Source digest: `sha256:34baf44d4e54c8eb1ba41248af408d9eb05418510f603b4e29c1814da2749aef` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261215_014922_312_3ed279f336be`
+- Source digest: `sha256:a98fe96a4a1df25822e625c9ca9d9da93ecd2a28b2cf82e397069b46f53e1321` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -53,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 93.9% — baseline ran, but no comparable score was available; uplift unavailable | 96.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 91.8% — baseline ran, but no comparable score was available; uplift unavailable | 91.7% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 60.0% → 100.0% (+40.0 points) | 0.0% → 100.0% (+100.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 21.4% → 71.4% (+50.0 points) | 7.1% → 92.9% (+85.8 points) |
-| Efficiency | 97.8% — baseline ran, but no comparable score was available; uplift unavailable | 96.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 50.0% → 100.0% (+50.0 points) | 70.0% → 100.0% (+30.0 points) |
+| Discoverability | 97.5% — baseline ran, but no comparable score was available; uplift unavailable | 87.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 14.3% → 64.3% (+50.0 points) | 32.1% → 75.0% (+42.9 points) |
+| Efficiency | 97.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.9% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -71,9 +71,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 93.7% → 95.6% (+1.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 93.7% → 94.1% (+0.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 92.9% → 92.1% (-0.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 77.5% → 91.8% (+14.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -81,13 +81,13 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 162,857 | 311,227 | -148,370 | -47.67% | skill 2/2; base 2/2 |
-| claude-code | i4h-workflow-setup-public-arena | 81,402 | 235,510 | -154,108 | -65.44% | skill 1/1; base 1/1 |
-| claude-code | i4h-workflow-setup-readme-quick-setup | 81,455 | 75,717 | +5,738 | +7.58% | skill 1/1; base 1/1 |
-| codex | All cases | 139,517 | 155,583 | -16,066 | -10.33% | skill 2/2; base 2/2 |
-| codex | i4h-workflow-setup-public-arena | 77,861 | 84,692 | -6,831 | -8.07% | skill 1/1; base 1/1 |
-| codex | i4h-workflow-setup-readme-quick-setup | 61,656 | 70,891 | -9,235 | -13.03% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 302,374 | 466,810 | -164,436 | -35.23% | skill 4/4; base 4/4 |
+| claude-code | All cases | 227,512 | 343,525 | -116,013 | -33.77% | skill 2/2; base 2/2 |
+| claude-code | i4h-workflow-setup-public-arena | 145,479 | 267,855 | -122,376 | -45.69% | skill 1/1; base 1/1 |
+| claude-code | i4h-workflow-setup-readme-quick-setup | 82,033 | 75,670 | +6,363 | +8.41% | skill 1/1; base 1/1 |
+| codex | All cases | 141,161 | 239,548 | -98,387 | -41.07% | skill 2/2; base 2/2 |
+| codex | i4h-workflow-setup-public-arena | 95,543 | 136,129 | -40,586 | -29.81% | skill 1/1; base 1/1 |
+| codex | i4h-workflow-setup-readme-quick-setup | 45,618 | 103,419 | -57,801 | -55.89% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 368,673 | 583,073 | -214,400 | -36.77% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 

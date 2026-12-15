@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `dicom-series-to-volume`
 - Validation status: `passed`
-- Evaluation date: 2026-11-20
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-15
+- Evaluator version: `1.6.16`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 2 evaluation tasks (1 positive, 1 negative)
 - Dataset digest: `sha256:bfacb419e825a1845f5733e67b39a317b761af0a12a5e2b640238ea1106733e4` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261215_154829_271_5e1e46a8fc96`
+- Source digest: `sha256:99a31f0d4803aa11ea486203f5a92dd59c81ec9f9e3e9db72064718359dd6a90` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| dicom-series-to-volume | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| dicom-series-to-volume | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| dicom-series-to-volume | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| dicom-series-to-volume | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| dicom-series-to-volume | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| dicom-series-to-volume | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| dicom-series-to-volume | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| dicom-series-to-volume | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| dicom-series-to-volume | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| dicom-series-to-volume | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `dicom-series-to-volume`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 84.3% — baseline ran, but no comparable score was available; uplift unavailable | 79.5% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 30.0% → 90.0% (+60.0 points) | 50.0% → 60.0% (+10.0 points) |
-| Discoverability | 85.0% — baseline ran, but no comparable score was available; uplift unavailable | 85.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 56.3% → 56.3% (±0.0 points) | 56.3% → 56.3% (±0.0 points) |
-| Efficiency | 90.4% — baseline ran, but no comparable score was available; uplift unavailable | 96.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 86.3% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 90.0% → 90.0% (±0.0 points) |
+| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 56.3% → 56.3% (±0.0 points) |
+| Efficiency | 95.5% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.5% → 97.4% (-1.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 91.3% → 92.0% (+0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 91.3% → 90.9% (-0.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,13 +81,10 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 310,055 | 214,412 | +95,643 | +44.61% | skill 2/2; base 2/2 |
-| claude-code | convert-ct-series-to-nifti | 274,621 | 107,259 | +167,362 | +156.04% | skill 1/1; base 1/1 |
-| claude-code | reject-mixed-series-assumption | 35,434 | 107,153 | -71,719 | -66.93% | skill 1/1; base 1/1 |
-| codex | All cases | 111,506 | 79,366 | +32,140 | +40.50% | skill 2/2; base 2/2 |
-| codex | convert-ct-series-to-nifti | 83,873 | 57,603 | +26,270 | +45.61% | skill 1/1; base 1/1 |
-| codex | reject-mixed-series-assumption | 27,633 | 21,763 | +5,870 | +26.97% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 421,561 | 293,778 | +127,783 | +43.50% | skill 4/4; base 4/4 |
+| codex | All cases | 118,576 | 79,700 | +38,876 | +48.78% | skill 2/2; base 2/2 |
+| codex | convert-ct-series-to-nifti | 86,051 | 58,467 | +27,584 | +47.18% | skill 1/1; base 1/1 |
+| codex | reject-mixed-series-assumption | 32,525 | 21,233 | +11,292 | +53.18% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 118,576 | 79,700 | +38,876 | +48.78% | skill 2/2; base 2/2 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -94,21 +92,21 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 8 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 13 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 2 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 2 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/dicom-series-to-volume/SKILL.md`)
-- **LOW** QUALITY/quality_reliability: Inputs are used but no dedicated Inputs section is documented (`skills/dicom-series-to-volume/SKILL.md`)
-- **LOW** QUALITY/quality_reliability: Structured output is used but no dedicated Output Format section is documented (`skills/dicom-series-to-volume/SKILL.md`)
-- **LOW** SCHEMA/unexpected_file: Unexpected 'fixtures' in skill root (`skills/dicom-series-to-volume/fixtures`)
-- **LOW** SCHEMA/unexpected_file: Unexpected 'skill_manifest.yaml' in skill root (`skills/dicom-series-to-volume/skill_manifest.yaml`)
-- 3 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Skill instructions describe file-destructive behavior (fixture generator replaces .dcm files) but do not include an explicit warning/confirmation step in the instructions section. (SQP-2): Output Handling: Skill instructions describe file-destructive behavior (fixture generator replaces .dcm files) but do not include an explicit warning/confirmation step in the instructions section. (`SKILL.md:31`)
+- **MEDIUM** SECURITY/Deletes existing .dcm files in the output directory without an explicit warning/confirmation in code comments or prompts. (SQP-2): Output Handling: Deletes existing .dcm files in the output directory without an explicit warning/confirmation in code comments or prompts. (`fixtures/generate_fixtures.py:131`)
+- **MEDIUM** SECURITY/Writes output NIfTI file to disk without any explicit user-facing warning/confirmation that a file will be created/overwritten. (SQP-2): Output Handling: Writes output NIfTI file to disk without any explicit user-facing warning/confirmation that a file will be created/overwritten. (`scripts/series_to_volume.py:193`)
+- **MEDIUM** SECURITY/Skill prints selected DICOM header fields (including Study/Series descriptions, UIDs, and StudyDate) to stdout as JSON, which is a broader metadata-extraction/reporting capability than is justified by the stated purpose of DICOM→NIfTI conversion and geometry/header report for engineering verification. (SDI-2): Excessive Agency: Skill prints selected DICOM header fields (including Study/Series descriptions, UIDs, and StudyDate) to stdout as JSON, which is a broader metadata-extraction/reporting capability than is justified by the stated purpose of DICOM→NIfTI conversion and geometry/header report for engineering verification. (`scripts/series_to_volume.py:206`)
+- **MEDIUM** SECURITY/Prints selected DICOM header fields (e.g., Study/Series descriptions and StudyDate) in JSON output without an explicit warning that metadata may be sensitive. (SQP-2): Output Handling: Prints selected DICOM header fields (e.g., Study/Series descriptions and StudyDate) in JSON output without an explicit warning that metadata may be sensitive. (`scripts/series_to_volume.py:206`)
+- 8 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 
