@@ -2,7 +2,7 @@
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
   "skill_count": 538,
-  "result_row_count": 4565,
+  "result_row_count": 4560,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -2198,9 +2198,9 @@
     },
     {
       "skill": "dicom-series-to-volume",
-      "evaluation_date": "2026-11-20",
+      "evaluation_date": "2026-12-15",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:bfacb419e825a1845f5733e67b39a317b761af0a12a5e2b640238ea1106733e4",
       "validation_status": "passed",
       "tasks": 2,
@@ -2208,14 +2208,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "dicom-series-to-volume",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 11.67
+      "average_uplift_pct": 0.0
     },
     {
       "skill": "digital-health-clinical-asr-build",
@@ -4555,7 +4554,7 @@
     },
     {
       "skill": "i4h-workflow",
-      "evaluation_date": "2026-12-13",
+      "evaluation_date": "2026-12-15",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:dc353fbf55e9653425d449f3ae9bc3275509437dd6c95fb22452417d361f00e4",
@@ -4572,7 +4571,7 @@
       "catalog_dir": "i4h-workflow",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 11.52
+      "average_uplift_pct": 11.03
     },
     {
       "skill": "i4h-workflow-create",
@@ -4744,7 +4743,7 @@
     },
     {
       "skill": "i4h-workflow-scene-edit",
-      "evaluation_date": "2026-12-13",
+      "evaluation_date": "2026-12-15",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.16",
       "dataset_digest": "sha256:42dadec6f28d96e5ff10bb50cf1db8963e1b7fb83dbf7a5f3f18cf73bed56191",
@@ -4761,14 +4760,14 @@
       "catalog_dir": "i4h-workflow-scene-edit",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 38.75
+      "average_uplift_pct": 35.95
     },
     {
       "skill": "i4h-workflow-setup",
-      "evaluation_date": "2026-12-11",
+      "evaluation_date": "2026-12-15",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.15",
-      "dataset_digest": "sha256:fdf53a4415377d00ec2c805d0d5b6d32a51e75f92c0354bf2f96d976efd48b0b",
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:7ac4f30ac8b4811884755c0478796041750c35e3d8bd4db18a518e695714aabd",
       "validation_status": "passed",
       "tasks": 2,
       "attempts_per_task": 1,
@@ -4782,7 +4781,7 @@
       "catalog_dir": "i4h-workflow-setup",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 45.97
+      "average_uplift_pct": 28.82
     },
     {
       "skill": "i4h-workflow-train-rl",
@@ -4807,12 +4806,12 @@
     },
     {
       "skill": "i4h-workflow-validate",
-      "evaluation_date": "2026-12-13",
+      "evaluation_date": "2026-12-15",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.16",
-      "dataset_digest": "sha256:8f151f62365132a251d026594817ce0e24726116b754e7e6e8835e553deed041",
+      "dataset_digest": "sha256:4d27d3960e860e8bd9e4e5e58c4d0ec2a45587d9e5980555ffdf7d9981541fb7",
       "validation_status": "passed",
-      "tasks": 21,
+      "tasks": 17,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -4824,7 +4823,7 @@
       "catalog_dir": "i4h-workflow-validate",
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
-      "average_uplift_pct": 25.07
+      "average_uplift_pct": 24.75
     },
     {
       "skill": "isaac-cable-insertion-policy-deployment",
@@ -7248,12 +7247,12 @@
     },
     {
       "skill": "newton-usage",
-      "evaluation_date": "2026-10-30",
+      "evaluation_date": "2026-11-27",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.4",
-      "dataset_digest": "sha256:f186dac7d2c4e6f63962549401aecd2144324c46da0fee1334c49af5fc19b756",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:f31e6fb6c33a9af3b5d985a99024365051c66767aca55f6d1a179b17c743a926",
       "validation_status": "passed",
-      "tasks": 5,
+      "tasks": 11,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
@@ -7265,7 +7264,7 @@
       "catalog_dir": "newton-usage",
       "component": "Newton",
       "has_results": true,
-      "average_uplift_pct": 15.5
+      "average_uplift_pct": 6.45
     },
     {
       "skill": "nim-benchmark",
@@ -19947,15 +19946,6 @@
       "component": "Medical AI Skills",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "dicom-series-to-volume",
-      "component": "Medical AI Skills",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -19965,45 +19955,18 @@
       "component": "Medical AI Skills",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 90.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "dicom-series-to-volume",
-      "component": "Medical AI Skills",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 60.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "dicom-series-to-volume",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dicom-series-to-volume",
-      "component": "Medical AI Skills",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 85.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dicom-series-to-volume",
-      "component": "Medical AI Skills",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 56.3,
       "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dicom-series-to-volume",
+      "component": "Medical AI Skills",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": null
     },
     {
       "catalog_dir": "dicom-series-to-volume",
@@ -20019,17 +19982,8 @@
       "component": "Medical AI Skills",
       "dimension": "Efficiency",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "dicom-series-to-volume",
-      "component": "Medical AI Skills",
-      "dimension": "Efficiency",
-      "num": null,
       "agent": "codex",
-      "score_pct": 96.0,
+      "score_pct": 95.5,
       "uplift_pct": null
     },
     {
@@ -29282,7 +29236,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 30.0
+      "uplift_pct": 40.0
     },
     {
       "catalog_dir": "i4h-workflow",
@@ -29290,8 +29244,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 10.0
+      "score_pct": 90.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "i4h-workflow",
@@ -29317,8 +29271,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 21.4
+      "score_pct": 100.0,
+      "uplift_pct": 50.6
     },
     {
       "catalog_dir": "i4h-workflow",
@@ -29326,8 +29280,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 71.4,
-      "uplift_pct": 7.7
+      "score_pct": 64.3,
+      "uplift_pct": -24.4
     },
     {
       "catalog_dir": "i4h-workflow",
@@ -29335,7 +29289,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 96.9,
+      "score_pct": 96.8,
       "uplift_pct": null
     },
     {
@@ -29344,7 +29298,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 96.1,
+      "score_pct": 95.9,
       "uplift_pct": null
     },
     {
@@ -30091,8 +30045,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 96.7,
-      "uplift_pct": 58.4
+      "score_pct": 98.3,
+      "uplift_pct": 51.6
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30100,8 +30054,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 86.7,
-      "uplift_pct": 63.4
+      "score_pct": 90.0,
+      "uplift_pct": 60.0
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30109,7 +30063,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 97.9,
+      "score_pct": 98.6,
       "uplift_pct": null
     },
     {
@@ -30118,7 +30072,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.8,
+      "score_pct": 92.1,
       "uplift_pct": null
     },
     {
@@ -30127,8 +30081,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 76.2,
-      "uplift_pct": 53.9
+      "score_pct": 78.0,
+      "uplift_pct": 54.5
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30136,8 +30090,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 70.8,
-      "uplift_pct": 56.8
+      "score_pct": 66.0,
+      "uplift_pct": 49.6
     },
     {
       "catalog_dir": "i4h-workflow-scene-edit",
@@ -30145,7 +30099,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 95.4,
+      "score_pct": 95.6,
       "uplift_pct": null
     },
     {
@@ -30154,7 +30108,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 94.7,
+      "score_pct": 94.6,
       "uplift_pct": null
     },
     {
@@ -30182,7 +30136,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 40.0
+      "uplift_pct": 50.0
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30191,7 +30145,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 100.0
+      "uplift_pct": 30.0
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30199,7 +30153,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
+      "score_pct": 97.5,
       "uplift_pct": null
     },
     {
@@ -30208,7 +30162,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
+      "score_pct": 87.5,
       "uplift_pct": null
     },
     {
@@ -30217,7 +30171,7 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 71.4,
+      "score_pct": 64.3,
       "uplift_pct": 50.0
     },
     {
@@ -30226,8 +30180,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.9,
-      "uplift_pct": 85.8
+      "score_pct": 75.0,
+      "uplift_pct": 42.9
     },
     {
       "catalog_dir": "i4h-workflow-setup",
@@ -30235,7 +30189,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 97.8,
+      "score_pct": 97.0,
       "uplift_pct": null
     },
     {
@@ -30244,7 +30198,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 96.1,
+      "score_pct": 95.9,
       "uplift_pct": null
     },
     {
@@ -30344,7 +30298,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 4.8
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "i4h-workflow-validate",
@@ -30361,8 +30315,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 42.9
+      "score_pct": 98.8,
+      "uplift_pct": 45.9
     },
     {
       "catalog_dir": "i4h-workflow-validate",
@@ -30370,8 +30324,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 99.1,
-      "uplift_pct": 19.1
+      "score_pct": 98.8,
+      "uplift_pct": 20.0
     },
     {
       "catalog_dir": "i4h-workflow-validate",
@@ -30379,7 +30333,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 95.6,
+      "score_pct": 96.2,
       "uplift_pct": null
     },
     {
@@ -30388,7 +30342,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 94.5,
+      "score_pct": 94.4,
       "uplift_pct": null
     },
     {
@@ -30397,17 +30351,17 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 87.0,
-      "uplift_pct": 56.3
-    },
-    {
-      "catalog_dir": "i4h-workflow-validate",
-      "component": "Isaac for Healthcare Workflows",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
       "score_pct": 83.9,
-      "uplift_pct": 27.3
+      "uplift_pct": 56.4
+    },
+    {
+      "catalog_dir": "i4h-workflow-validate",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 82.6,
+      "uplift_pct": 26.2
     },
     {
       "catalog_dir": "i4h-workflow-validate",
@@ -30424,7 +30378,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.2,
+      "score_pct": 95.1,
       "uplift_pct": null
     },
     {
@@ -40117,8 +40071,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "score_pct": 90.9,
+      "uplift_pct": 13.6
     },
     {
       "catalog_dir": "newton-usage",
@@ -40126,8 +40080,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 92.0,
-      "uplift_pct": 12.0
+      "score_pct": 98.2,
+      "uplift_pct": 9.1
     },
     {
       "catalog_dir": "newton-usage",
@@ -40135,8 +40089,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
+      "score_pct": 98.2,
+      "uplift_pct": 7.3
     },
     {
       "catalog_dir": "newton-usage",
@@ -40144,7 +40098,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 100.0,
+      "score_pct": 78.3,
       "uplift_pct": null
     },
     {
@@ -40153,7 +40107,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.3,
+      "score_pct": 82.8,
       "uplift_pct": null
     },
     {
@@ -40162,8 +40116,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 97.5,
-      "uplift_pct": 31.5
+      "score_pct": 82.6,
+      "uplift_pct": 13.3
     },
     {
       "catalog_dir": "newton-usage",
@@ -40171,8 +40125,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 29.5
+      "score_pct": 79.5,
+      "uplift_pct": -4.6
     },
     {
       "catalog_dir": "newton-usage",
@@ -40180,7 +40134,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 99.2,
+      "score_pct": 88.2,
       "uplift_pct": null
     },
     {
@@ -40189,7 +40143,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 68.8,
+      "score_pct": 79.8,
       "uplift_pct": null
     },
     {

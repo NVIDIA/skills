@@ -1251,13 +1251,13 @@
     {
       "path": "skills/dicom-series-to-volume",
       "name": "dicom-series-to-volume",
-      "description": "Used for converting one CT DICOM series folder to a HU NIfTI volume with affine evidence. Not for multi-frame DICOM or clinical use.",
+      "description": "Used for DICOM to NIfTI conversion with a JSON geometry and header report, synthetic CT fixture generation, or affine orientation tests. Engineering verification only.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
-        "discovery.activity_tags": "convert,transform,validate"
+        "discovery.activity_tags": "convert,transform,validate,generate,test"
       }
     },
     {
@@ -4155,7 +4155,7 @@
     {
       "path": "skills/newton-usage",
       "name": "newton-usage",
-      "description": "Set up, build, or debug physics simulations with the Newton Python package. Use when installing Newton, choosing simulation components, finding examples, or diagnosing simulation and runtime problems.",
+      "description": "Install or use the released Newton Python package to find examples, build physics simulations, choose solvers, or diagnose failures.",
       "metadata": {
         "product.primary": "Newton Physics Engine",
         "classification.category.primary": "physical_ai",
