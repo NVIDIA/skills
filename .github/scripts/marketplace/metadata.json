@@ -2185,6 +2185,18 @@
       }
     },
     {
+      "path": "skills/enable-monai-mlflow-tracking",
+      "name": "enable-monai-mlflow-tracking",
+      "description": "Used for adding live MLflow tracking to existing MONAI bundle training, fine-tuning, evaluation or inference, and for recording a bundle model's inference or deployment operation as its own MLflow run. Not for arbitrary custom engines, model registration or clinical use.",
+      "metadata": {
+        "product.primary": "MONAI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,data_scientist,ai_engineer,developer",
+        "discovery.activity_tags": "monitor,integrate,configure,train,measure"
+      }
+    },
+    {
       "path": "skills/ethos-explore",
       "name": "ethos-explore",
       "description": "Captures what an AI agent is supposed to do — its purpose, boundaries, and success criteria — as a durable snapshot for anyone building, evaluating, reviewing, or changing it. Explores the user's codebase and docs first, then asks one intent question at a time for what source cannot supply. Hands its answers to ethos-write, which writes ethos.md. Use over generic brainstorming when the goal is an agent's ethos.md.",
@@ -2398,6 +2410,18 @@
         "catalog.subdomain": "physical-ai",
         "audience": "application_developer,developer,platform_engineer,devops_engineer",
         "discovery.activity_tags": "troubleshoot,debug,test,validate,configure"
+      }
+    },
+    {
+      "path": "skills/holoscan-app-lifecycle",
+      "name": "holoscan-app-lifecycle",
+      "description": "Use for Holoscan apps in holoscan-applications or standalone: create, port, build, run, test, lint, benchmark. Failures: holoscan-app-debug-build-run. Modules, incl. demos: holoscan-module-lifecycle.",
+      "metadata": {
+        "product.primary": "Holoscan",
+        "classification.category.primary": "physical_ai",
+        "catalog.subdomain": "physical-ai",
+        "audience": "application_developer,developer,robotics_developer",
+        "discovery.activity_tags": "generate,migrate,test,benchmark,validate"
       }
     },
     {
@@ -4251,13 +4275,13 @@
     {
       "path": "skills/nv-generate-mr",
       "name": "nv-generate-mr",
-      "description": "Generates synthetic body MRI volumes with NV-Generate-CTMR rflow-mr. The skill bundles a wrapper script and setup commands; each does a single step, such as cloning the pinned upstream repository, installing its dependencies, downloading model weights, or running generation. Not for brain MRI (use nv-generate-mr-brain), paired masks, or production training data.",
+      "description": "Runs the NV-Generate-CTMR rflow-mr wrapper for synthetic body MRI. Given a JSON config file or default, it can preview GPU requirements or run inference and report generated NIfTI paths, geometry, intensity statistics and SHA-256 hashes. Engineering verification only.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
-        "discovery.activity_tags": "generate,synthesize,validate,inspect"
+        "discovery.activity_tags": "generate,synthesize,inference,validate,inspect"
       }
     },
     {
@@ -4275,13 +4299,13 @@
     {
       "path": "skills/nv-generate-mr-brain-finetune",
       "name": "nv-generate-mr-brain-finetune",
-      "description": "Finetunes NV-Generate-CTMR MR-Brain v1 on T1, T2, FLAIR, SWI, or MRA NIfTI datalists. The skill bundles a wrapper script and setup commands; each does a single step, such as cloning the pinned upstream repository, installing its dependencies, downloading checkpoints, running training, or viewing training logs in TensorBoard. Not for clinical or production data approval.",
+      "description": "Checks brain MRI datalists or finetunes the NV-Generate-CTMR MR-Brain v1 diffusion UNet. Stages configs, creates embeddings and trains on local NIfTI volumes. Can fetch pinned checkpoints and run inference when requested. Engineering verification only.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
-        "discovery.activity_tags": "fine_tune,train,evaluate,validate"
+        "discovery.activity_tags": "fine_tune,train,validate,inference,generate"
       }
     },
     {
