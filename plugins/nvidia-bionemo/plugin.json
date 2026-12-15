@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nvidia-bionemo",
   "version": "0.2.8-lite",
-  "description": "27 NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, genomics, model fine-tuning and inference, simulation, and workflow validation.",
+  "description": "40 NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, genomics, model fine-tuning and inference, simulation, and workflow validation.",
   "author": {
     "name": "NVIDIA BioNeMo",
     "url": "https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit"
@@ -28,7 +28,7 @@
       "interface": {
         "displayName": "NVIDIA BioNeMo Agent Toolkit",
         "shortDescription": "BioNeMo life science skills",
-        "longDescription": "27 skills for NVIDIA BioNeMo workflows in structure prediction, docking, genomics, model fine-tuning and inference, and simulation. Choose a workflow, prepare inputs, use configured scientific tools, and interpret outputs. API credentials, software dependencies, model weights, and GPU compute are configured separately.",
+        "longDescription": "40 skills for NVIDIA BioNeMo workflows in structure prediction, docking, genomics, model fine-tuning and inference, and simulation. Choose a workflow, prepare inputs, use configured scientific tools, and interpret outputs. API credentials, software dependencies, model weights, and GPU compute are configured separately.",
         "developerName": "NVIDIA",
         "category": "Education & Research",
         "capabilities": [

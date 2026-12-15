@@ -2,18 +2,13 @@
 
 Install name: `nvidia-bionemo`. Plugin version: `0.2.8-lite`.
 
-This reduced Claude edition contains 27 life-science skills for structure
-prediction, molecular docking, genomics, model fine-tuning and inference,
-simulation, and workflow validation. It bundles instructions, scripts and
+This reduced Claude edition contains 40 life-science skills for structure
+prediction, molecular docking, generative chemistry, genomics, protein design,
+simulation, and biomarker workflows. It bundles instructions, scripts and
 supporting resources.
 
-**Reduced Claude edition:** The 16 skills covering protein design,
-small-molecule generation, and molecular-model pretraining listed under
+**Reduced Claude edition:** The 3 protein-design skills listed under
 [Claude release scope](#claude-release-scope) are unavailable in this package.
-
-For the full 43-skill BioNeMo plugin, including the skills unavailable in this
-edition, visit the [NVIDIA BioNeMo Agent Toolkit GitHub repository](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit)
-and its [full plugin skill catalog](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/main/verified-plugins/nvidia-bionemo/README.md#included-skills).
 
 Scientific tools can require separate API credentials, dependencies, datasets,
 model weights or GPU compute. Configure those resources for the workflow you
@@ -28,29 +23,13 @@ choose; installing the plugin does not create an NVIDIA service connection.
 
 ### Claude release scope
 
-The following 16 skills are unavailable in this reduced Claude edition.
+The following 3 skills are unavailable in this reduced Claude edition.
 
-**Protein design (10)**
+**Protein design (3)**
 
 - `rfdiffusion-nim`
-- `proteinmpnn-nim`
 - `rfd4-proteina-nim`
 - `protein-binder-design`
-- `complexa-binder-design`
-- `complexa-design`
-- `complexa-evaluate-pdbs`
-- `complexa-setup`
-- `complexa-sweep`
-- `complexa-target`
-
-**Small-molecule generation and molecular-model pretraining (6)**
-
-- `genmol-nim`
-- `molmim-nim`
-- `drug-discovery-pipeline`
-- `kermt-add-cmim-pretrain`
-- `kermt-continue-pretrain`
-- `kermt-pretrain-scratch`
 
 ### Existing package exclusions
 
@@ -140,13 +119,26 @@ project and run its source-relative commands from its root:
 | Skill family | Required checkout or environment | Files to check before execution |
 | --- | --- | --- |
 | CodonFM setup, embedding, scoring and fine-tuning | [NVIDIA-BioNeMo/CodonFM](https://github.com/NVIDIA-BioNeMo/CodonFM), public v1 code matching the selected skill | `src/runner.py`, `src/config.py`, `Dockerfile`, `run_dev.sh`, `requirements.txt`; fine-tuning examples can also need the documented notebook/data. |
-| KERMT fine-tuning, embedding and inference | The KERMT checkout and container environment documented by the selected skill | The selected training/inference entrypoint, model/checkpoint, dataset and GPU requirements. |
+| Complexa setup, design, evaluation, sweep and target selection | [Proteina-Complexa release 1.0.0](https://github.com/NVIDIA-BioNeMo/Proteina-Complexa/tree/abf53e953640d574ccfd687967513676f6ea7197), its CLI, scientific dependencies and model weights | Each execution skill bundles `scripts/preflight.sh` and `scripts/write_manifest.py`; the five skills include their own `reference/hardware.md`. Follow the selected skill's local paths. |
+| KERMT training and inference | The KERMT checkout and container environment documented by the selected skill | The selected training/inference entrypoint, model/checkpoint, dataset and GPU requirements. |
 | cuEquivariance, cuPotential, nvMolKit and Parabricks | The library or container environment documented by the selected skill | Supported Python/CUDA versions, required packages and input files. |
 
 CodonFM's source-relative Markdown links refer to the CodonFM checkout, not to
-files shipped at this plugin's root. Check the scientific checkout and its
-version before executing, and keep an input-only check distinct from a
-completed model run.
+files shipped at this plugin's root. For Complexa, set `SKILL_DIR` to the absolute
+installed directory of the selected skill, as its instructions describe. Run
+the bundled helpers by that path while working in the scientific checkout.
+The helper scripts and hardware references resolve inside the installed skill.
+The preflight helper requires Bash 4 or later and Python 3; the manifest helper
+requires Python 3.10 or later.
+Check the scientific checkout and its version before executing, and keep an
+input-only check distinct from a completed model run.
+
+Use a prepared environment for vendored Complexa science helpers. Their
+upstream references include `uv run` examples without a committed lockfile.
+Do not append `--locked` or `--frozen` unless the corresponding project supplies
+a valid lockfile; verify the dependency setup or invoke the helper with the
+prepared Python interpreter. Check that the prepared environment supports the
+selected helper before execution.
 
 ## Example workflows
 
@@ -172,6 +164,7 @@ representations, alignments, variants and user-selected datasets.
 | Hosted NIM endpoints at `health.api.nvidia.com` | The selected model's request payload, such as sequences, PDB/mmCIF structures, SMILES or alignments, plus the NVIDIA API key in the authorization header. |
 | A local or explicitly configured NIM endpoint | The scientific request payload. A configured remote endpoint receives the input at that destination; confirm it before submitting. Follow the client's documented authentication behavior. |
 | `nvcr.io`, `api.ngc.nvidia.com` and associated NVIDIA downloads | Container images, assets or weights; registry/model access may use an NVIDIA credential. |
+| `api.colabfold.com` | Some Complexa MSA workflows submit protein sequences to the public ColabFold service. Check the selected workflow before enabling that step. |
 | `files.rcsb.org`, `alphafold.ebi.ac.uk`, `rest.uniprot.org`, `sparql.uniprot.org` | Structure, sequence and metadata retrieval. Requests can disclose identifiers or search queries to the selected database. |
 | GitHub/raw GitHub, Hugging Face, package registries, PyTorch downloads and model-weight hosting such as `storage.googleapis.com` | Source code, optional tools, libraries or weights used by the selected setup workflow. These downloads can introduce separately licensed code that the workflow later runs. |
 | User-selected project, session, cache and output directories | Helpers can write scientific inputs and outputs, request/response JSON, FASTA/structure files, manifests, logs, downloaded weights and caches. Several clients intentionally retain raw responses for diagnosis. |
@@ -199,7 +192,7 @@ selecting those services.
 | Missing key, HTTP 401 or 403 | Check the required variable's presence and the key's model entitlement in the execution environment. Keep the value private. |
 | Cannot reach a hosted endpoint | Check the selected destination and the execution environment's network permissions. Prepare the request without claiming successful inference if access is unavailable. |
 | Local NIM connection refused | Confirm where the client runs, the configured service URL and its readiness. Service startup is a separate action. |
-| Missing source helper or notebook | Select the matching scientific checkout and working directory described above. |
+| Missing source helper or notebook | Select the matching CodonFM/Complexa checkout and working directory described above. |
 | Missing GPU, model weights or package | Report the exact prerequisite and use a suitable configured environment for the chosen workflow. |
 | Output directory already exists | Choose a fresh run directory to preserve earlier results. |
 
@@ -209,8 +202,8 @@ credentials and confidential input data before sharing logs.
 
 ## Evaluation and verification
 
-The root `evals/evals.json` defines 22 representative offline tasks for the
-reduced 27-skill bundle. Running each task with plugin and baseline variants
+The root `evals/evals.json` defines 22 representative offline tasks, written
+for the earlier 27-skill scope. Running each task with plugin and baseline variants
 on both Codex and Claude produces 88 attempts. Bundled member suites remain
 available; the root suite replaces automatic member-suite fallback.
 
@@ -240,6 +233,12 @@ NOTICE AND DISCLAIMER: This software automatically retrieves, accesses or intera
 - [codonfm-finetune](skills/codonfm-finetune/SKILL.md)
 - [codonfm-score](skills/codonfm-score/SKILL.md)
 - [codonfm-setup](skills/codonfm-setup/SKILL.md)
+- [complexa-binder-design](skills/complexa-binder-design/SKILL.md)
+- [complexa-design](skills/complexa-design/SKILL.md)
+- [complexa-evaluate-pdbs](skills/complexa-evaluate-pdbs/SKILL.md)
+- [complexa-setup](skills/complexa-setup/SKILL.md)
+- [complexa-sweep](skills/complexa-sweep/SKILL.md)
+- [complexa-target](skills/complexa-target/SKILL.md)
 - [cuequivariance](skills/cuequivariance/SKILL.md)
 - [cuequivariance-jax](skills/cuequivariance-jax/SKILL.md)
 - [cuequivariance-torch](skills/cuequivariance-torch/SKILL.md)
@@ -249,16 +248,23 @@ NOTICE AND DISCLAIMER: This software automatically retrieves, accesses or intera
 - [cupotential-openmm](skills/cupotential-openmm/SKILL.md)
 - [cupotential-validate](skills/cupotential-validate/SKILL.md)
 - [diffdock-nim](skills/diffdock-nim/SKILL.md)
+- [drug-discovery-pipeline](skills/drug-discovery-pipeline/SKILL.md)
 - [evo2-nim](skills/evo2-nim/SKILL.md)
+- [genmol-nim](skills/genmol-nim/SKILL.md)
 - [genomics-workflow-acceleration](skills/genomics-workflow-acceleration/SKILL.md)
+- [kermt-add-cmim-pretrain](skills/kermt-add-cmim-pretrain/SKILL.md)
+- [kermt-continue-pretrain](skills/kermt-continue-pretrain/SKILL.md)
 - [kermt-embed](skills/kermt-embed/SKILL.md)
 - [kermt-finetune](skills/kermt-finetune/SKILL.md)
 - [kermt-infer](skills/kermt-infer/SKILL.md)
 - [kermt-monitor](skills/kermt-monitor/SKILL.md)
+- [kermt-pretrain-scratch](skills/kermt-pretrain-scratch/SKILL.md)
 - [kermt-setup](skills/kermt-setup/SKILL.md)
+- [molmim-nim](skills/molmim-nim/SKILL.md)
 - [msa-search-nim](skills/msa-search-nim/SKILL.md)
 - [msa-structure-prediction-pipeline](skills/msa-structure-prediction-pipeline/SKILL.md)
 - [nvmolkit-usage](skills/nvmolkit-usage/SKILL.md)
 - [openfold2-nim](skills/openfold2-nim/SKILL.md)
 - [openfold3-nim](skills/openfold3-nim/SKILL.md)
 - [parabricks](skills/parabricks/SKILL.md)
+- [proteinmpnn-nim](skills/proteinmpnn-nim/SKILL.md)
