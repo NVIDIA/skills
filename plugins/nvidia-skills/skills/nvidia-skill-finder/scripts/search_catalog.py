@@ -23,6 +23,7 @@ def terms(text):
     # Keep model/product identifiers whole as well as their component words.
     split = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
     words = re.findall(r"[a-z0-9]+", (text + " " + split).lower())
+    words.extend(w.replace("-", "") for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)+", text.lower()))
     return {w for w in words if len(w) > 1 and w not in STOP}
 
 
@@ -34,10 +35,10 @@ class NoRedirect(HTTPRedirectHandler):
 def product_terms(product, rows):
     # A mixed-case product can end in a useful acronym. A lowercase fragment of
     # its brand name is not an alias. Recover published casing for lowercase input.
-    names = set(re.findall(r"[a-z0-9]+", product.lower())) - STOP
+    names = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", product.lower())) - STOP
     if not names:
         return set()
-    aliases = set(names)
+    aliases = {name.replace("-", "") for name in names}
     spellings = re.compile(r"\b(?:%s)\b" % "|".join(map(re.escape, names)), re.IGNORECASE)
     for row in rows:
         for spelling in spellings.findall(row["name"] + " " + row["description"]):
@@ -63,8 +64,10 @@ def read_index(snapshot):
     if not isinstance(rows, list) or not rows:
         raise ValueError("catalog has no skill inventory")
     for row in rows:
-        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k].strip()
-                                               for k in ("name", "description")):
+        if (not isinstance(row, dict)
+                or not isinstance(row.get("name"), str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", row["name"])
+                or not isinstance(row.get("description"), str) or not row["description"].strip()):
             raise ValueError("catalog contains an invalid skill record")
     if snapshot is not None and not from_disk:
         # Keep refinements local. Readers only see a complete, validated snapshot.
