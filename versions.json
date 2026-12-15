@@ -732,9 +732,9 @@
     {
       "name": "dicom-series-to-volume",
       "path": "skills/dicom-series-to-volume",
-      "content_digest": "sha256:d85f6a17c03982d4f0e2f2eafa101ca75121c184a79b83acc307c18e6410a56c",
-      "last_commit": "8df252007802af6b51520881281d8c48c8103e2f",
-      "last_modified": "2026-11-20"
+      "content_digest": "sha256:0230a098e91446d1f54d256aa46d607d41bf7477fa68e083f0ca9d5cd850762d",
+      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
+      "last_modified": "2026-12-15"
     },
     {
       "name": "digital-health-clinical-asr-build",
@@ -1523,9 +1523,9 @@
     {
       "name": "i4h-workflow",
       "path": "skills/i4h-workflow",
-      "content_digest": "sha256:aff03a3859ee3f8c46008814678d8b7e11ca2a57fd0647252f0d62303017757e",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
-      "last_modified": "2026-12-14"
+      "content_digest": "sha256:bb7bdfd7da3efedcc2a33f01c18828834a4af1ff8e4f00f8f11136525fe4a662",
+      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
+      "last_modified": "2026-12-15"
     },
     {
       "name": "i4h-workflow-create",
@@ -1586,16 +1586,16 @@
     {
       "name": "i4h-workflow-scene-edit",
       "path": "skills/i4h-workflow-scene-edit",
-      "content_digest": "sha256:0a69345f06fc37fcaa47aa4673a76e4c3280b83a300360d58519c6989aaee8af",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
-      "last_modified": "2026-12-14"
+      "content_digest": "sha256:aaec2da2da924a897cfec391d49a3a252b866868b75917941f33c3b206ccdc01",
+      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
+      "last_modified": "2026-12-15"
     },
     {
       "name": "i4h-workflow-setup",
       "path": "skills/i4h-workflow-setup",
-      "content_digest": "sha256:07084bc1577cf5ff5fe050b4d077ca7ab53884b79fbcf442b29ca074a32a3ef4",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
-      "last_modified": "2026-12-14"
+      "content_digest": "sha256:405b9298b4327895a58316c673a2669dfe8965e8be19688cc5f07c5a529b386f",
+      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
+      "last_modified": "2026-12-15"
     },
     {
       "name": "i4h-workflow-train-rl",
@@ -1607,9 +1607,9 @@
     {
       "name": "i4h-workflow-validate",
       "path": "skills/i4h-workflow-validate",
-      "content_digest": "sha256:a7f7f66d9024311db8d5fe80b64b5c06fb58d5b98b569044396bf256ffeae342",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
-      "last_modified": "2026-12-14"
+      "content_digest": "sha256:794887e2e7f45261b46854881757595c8b9b57811e40b213ff353464b29c6ba4",
+      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
+      "last_modified": "2026-12-15"
     },
     {
       "name": "isaac-cable-insertion-policy-deployment",
@@ -2426,9 +2426,9 @@
     {
       "name": "newton-usage",
       "path": "skills/newton-usage",
-      "content_digest": "sha256:4b3f7ccd2c23b013f7f9b7052204f5dd7fcf602e9b668c72e96935619a9a872d",
-      "last_commit": "858abfaeefb6a0a30dc94614355b53ccc94c9116",
-      "last_modified": "2026-11-12"
+      "content_digest": "sha256:c3f71acac4cacddbaad10a5673f8687496b9e0ac423b307c40efae5ef0975c70",
+      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
+      "last_modified": "2026-12-15"
     },
     {
       "name": "nim-benchmark",
