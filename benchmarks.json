@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 536,
-  "result_row_count": 4555,
+  "skill_count": 538,
+  "result_row_count": 4565,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -3820,6 +3820,26 @@
       "average_uplift_pct": 37.17
     },
     {
+      "skill": "enable-monai-mlflow-tracking",
+      "evaluation_date": "2026-12-13",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:47204c607d9b5c53ebc266e134eb757df77a00a307d36f596f4243537c9c4e8e",
+      "validation_status": "passed",
+      "tasks": 5,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "enable-monai-mlflow-tracking",
+      "component": "Medical AI Skills",
+      "has_results": true,
+      "average_uplift_pct": 30.9
+    },
+    {
       "skill": "ethos-explore",
       "evaluation_date": "2026-10-15",
       "environment": "k8s-sandbox",
@@ -4196,6 +4216,27 @@
       "component": "HoloHub",
       "has_results": true,
       "average_uplift_pct": 19.6
+    },
+    {
+      "skill": "holoscan-app-lifecycle",
+      "evaluation_date": "2026-12-12",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:5cc979ad7d3ebb3fdb13eca016e0a54c4a51d8843d43daaf0336b4bf99a2804b",
+      "validation_status": "passed",
+      "tasks": 7,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "holoscan-app-lifecycle",
+      "component": "HoloHub",
+      "has_results": true,
+      "average_uplift_pct": 33.53
     },
     {
       "skill": "holoscan-install-conda",
@@ -7415,15 +7456,15 @@
     },
     {
       "skill": "nv-generate-mr",
-      "evaluation_date": "2026-12-13",
+      "evaluation_date": "2026-12-14",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.16",
-      "dataset_digest": "sha256:007333dbd58286ca619f7a25b5e556d18fa250add2d728c04f99375bd018a8dd",
-      "validation_status": "failed",
-      "tasks": 2,
+      "dataset_digest": "sha256:b84d581c31e3783b50f0d892f322d6b0b74c87473e8e0711b0957f9d0375e116",
+      "validation_status": "passed",
+      "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "agents": [
         "codex"
       ],
@@ -7431,7 +7472,7 @@
       "catalog_dir": "nv-generate-mr",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": 29.03
+      "average_uplift_pct": 6.8
     },
     {
       "skill": "nv-generate-mr-brain",
@@ -7455,15 +7496,15 @@
     },
     {
       "skill": "nv-generate-mr-brain-finetune",
-      "evaluation_date": "2026-12-13",
+      "evaluation_date": "2026-12-14",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.16",
-      "dataset_digest": "sha256:b454dd144a46b515c2d9de6de25fc7fb92c1ed1c66479f52678fa03cb000bc64",
-      "validation_status": "failed",
-      "tasks": 2,
+      "dataset_digest": "sha256:71044de19cd952b14429cb1943247b6d36fb7fce22f730578724e0e85fd2c2fd",
+      "validation_status": "passed",
+      "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "agents": [
         "codex"
       ],
@@ -7471,7 +7512,7 @@
       "catalog_dir": "nv-generate-mr-brain-finetune",
       "component": "Medical AI Skills",
       "has_results": true,
-      "average_uplift_pct": -8.33
+      "average_uplift_pct": 4.73
     },
     {
       "skill": "nv-generate-vae-finetune",
@@ -26337,6 +26378,51 @@
       "uplift_pct": null
     },
     {
+      "catalog_dir": "enable-monai-mlflow-tracking",
+      "component": "Medical AI Skills",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "enable-monai-mlflow-tracking",
+      "component": "Medical AI Skills",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": 36.0
+    },
+    {
+      "catalog_dir": "enable-monai-mlflow-tracking",
+      "component": "Medical AI Skills",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "enable-monai-mlflow-tracking",
+      "component": "Medical AI Skills",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": 56.7
+    },
+    {
+      "catalog_dir": "enable-monai-mlflow-tracking",
+      "component": "Medical AI Skills",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.8,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "ethos-explore",
       "component": "ETHOS.md",
       "dimension": "Security",
@@ -27819,6 +27905,51 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 93.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-app-lifecycle",
+      "component": "HoloHub",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "holoscan-app-lifecycle",
+      "component": "HoloHub",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.1,
+      "uplift_pct": 51.4
+    },
+    {
+      "catalog_dir": "holoscan-app-lifecycle",
+      "component": "HoloHub",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "holoscan-app-lifecycle",
+      "component": "HoloHub",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 73.5,
+      "uplift_pct": 49.2
+    },
+    {
+      "catalog_dir": "holoscan-app-lifecycle",
+      "component": "HoloHub",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 91.5,
       "uplift_pct": null
     },
     {
@@ -40788,7 +40919,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 50.0
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nv-generate-mr",
@@ -40805,7 +40936,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
+      "score_pct": 91.7,
       "uplift_pct": null
     },
     {
@@ -40814,8 +40945,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 43.8,
-      "uplift_pct": 27.1
+      "score_pct": 75.0,
+      "uplift_pct": 10.4
     },
     {
       "catalog_dir": "nv-generate-mr",
@@ -40823,7 +40954,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.3,
+      "score_pct": 95.2,
       "uplift_pct": null
     },
     {
@@ -40887,7 +41018,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "uplift_pct": 10.0
     },
     {
       "catalog_dir": "nv-generate-mr-brain-finetune",
@@ -40895,7 +41026,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.5,
+      "score_pct": 90.0,
       "uplift_pct": null
     },
     {
@@ -40904,8 +41035,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 40.0,
-      "uplift_pct": -25.0
+      "score_pct": 62.5,
+      "uplift_pct": 4.2
     },
     {
       "catalog_dir": "nv-generate-mr-brain-finetune",
@@ -40913,7 +41044,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.6,
+      "score_pct": 95.2,
       "uplift_pct": null
     },
     {

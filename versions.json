@@ -1276,6 +1276,13 @@
       "last_modified": "2026-12-07"
     },
     {
+      "name": "enable-monai-mlflow-tracking",
+      "path": "skills/enable-monai-mlflow-tracking",
+      "content_digest": "sha256:ad208db29e4d0e8e4a3ea95f346917a91143550d7b2190bf946577004958092e",
+      "last_commit": "16347d27d3ad22a6c9f84a7cb9b8cd551b159dde",
+      "last_modified": "2026-12-14"
+    },
+    {
       "name": "ethos-explore",
       "path": "skills/ethos-explore",
       "content_digest": "sha256:6349e545dcfc8b430e2a1e0cff7069ecc52615d1262b7ae3728a1c7d0b8a0da2",
@@ -1399,6 +1406,13 @@
       "path": "skills/holoscan-app-debug-build-run",
       "content_digest": "sha256:b321c47471169df7b3cebaa9bbf38754eb63ba4501ad2362ffc1be6300b61b49",
       "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "last_modified": "2026-12-14"
+    },
+    {
+      "name": "holoscan-app-lifecycle",
+      "path": "skills/holoscan-app-lifecycle",
+      "content_digest": "sha256:47379a4698b80e1d3e686ce7175f041856709aaea822cf71b79c56d339f23f26",
+      "last_commit": "16347d27d3ad22a6c9f84a7cb9b8cd551b159dde",
       "last_modified": "2026-12-14"
     },
     {
@@ -2482,8 +2496,8 @@
     {
       "name": "nv-generate-mr",
       "path": "skills/nv-generate-mr",
-      "content_digest": "sha256:02424b0a78eb9b39e2bd8d6ff1849f9c44c5a1113ca35489c068a4faf5fe3063",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "content_digest": "sha256:82ff89b8e31e97a71cd25e34cfc53bdd738d77e3c0a3acb0a37e4cff861a9523",
+      "last_commit": "16347d27d3ad22a6c9f84a7cb9b8cd551b159dde",
       "last_modified": "2026-12-14"
     },
     {
@@ -2496,8 +2510,8 @@
     {
       "name": "nv-generate-mr-brain-finetune",
       "path": "skills/nv-generate-mr-brain-finetune",
-      "content_digest": "sha256:873ddc662d024c130cb310709e32c567278f5918b9eb232e35a637d6da335b8d",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
+      "content_digest": "sha256:52149019b42972f8044e4702573663cd4b52f9def83531bcd70ea930247dc747",
+      "last_commit": "16347d27d3ad22a6c9f84a7cb9b8cd551b159dde",
       "last_modified": "2026-12-14"
     },
     {
