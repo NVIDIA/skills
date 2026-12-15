@@ -1,11 +1,11 @@
 # NVIDIA FLARE plugin
 
-`nvidia-nvflare` is an NVIDIA Verified Plugin available for Claude Code, Codex, and Cursor.
-It bundles the nine NVIDIA FLARE 2.9 skills. Plugin versions are independent
+`nvidia-nvflare` bundles the nine NVIDIA FLARE 2.9 skills for Claude Code, Codex,
+and Cursor. The NVIDIA/skills catalog distributes verified releases. Plugin versions are independent
 of the NVFlare Python package and individual skill versions.
 
 For installation commands, see the [NVIDIA/skills marketplace guide](https://github.com/NVIDIA/skills#quickstart).
-The [published plugin](https://github.com/NVIDIA/skills/tree/main/plugins/nvidia-nvflare) includes the Plugin Card,
+The [published NVIDIA Verified Plugin](https://github.com/NVIDIA/skills/tree/main/plugins/nvidia-nvflare) includes the Plugin Card,
 benchmark, and signatures. See the [NVIDIA Skills documentation](https://docs.nvidia.com/skills) for more about verified plugins.
 
 ## Contents
@@ -27,10 +27,10 @@ a support component, not a separate user workflow; some hosts may nevertheless
 list it because they do not interpret NVIDIA's internal-status metadata.
 
 There is no MCP server, hook, or automatic installer. The bundle contains the
-complete skill directories, including evaluation fixtures and retained skill
-reports and signatures. Evaluation fixtures are grading data, not runtime
-instructions. Skill names, instructions, scripts, references, and evaluation
-data are preserved by packaging.
+complete member skill directories, including their evaluation fixtures, reports,
+and signatures. The plugin-level evaluation suites and their additional test
+inputs live in the NVFlare repository. Users supply their own inputs when running
+the installed workflows.
 
 The workflows require NVFlare 2.9.0 or later and the Python/framework dependencies
 specified by the selected workflow. Installing the plugin does not install
@@ -42,9 +42,9 @@ workspace and local simulation for initial testing.
 
 The distributable plugin is committed under `plugins/nvidia-nvflare/`. The
 existing repository `skills/` directories remain the source of truth; edit skills
-there and regenerate the bundle. The root manifests, plugin-level `evals/evals.json` and `regression-evals.json`,
-`evals/config.json`, plugin evaluation fixtures, and this guide are also packaging inputs. The paths below
-are relative to the generated plugin directory.
+there and regenerate the bundle. The root manifests, icons, evaluation runtime
+settings (`evals/config.json`), and this guide are also packaging inputs.
+The paths below are relative to the generated plugin directory.
 
 | Target | Entry point | Skill discovery |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ a byte-for-byte copy of the catalog PNG.
 
 The build copies real files and preserves executable permissions. It packages
 only tracked skill files, the four manifests, the catalog icon, this guide as `README.md`,
-the plugin-level `evals/evals.json` and `regression-evals.json`, `evals/config.json`, evaluation fixtures, `LICENSE`, `LICENSE-CC-BY-4.0`,
+`evals/config.json`, `LICENSE`, `LICENSE-CC-BY-4.0`,
 `SKILLS-LICENSE.md`, and `CONTRIBUTING.md` with the DCO text.
 The maintainer-authored root `plugin-card.md` is preparation material, excluded
 from the bundle; verification CI supplies the final card. Repository development
@@ -120,7 +120,7 @@ packaged file's SHA-256 digest, and the archive digest. ZIP entries use fixed
 timestamps so identical inputs produce identical archives with the same toolchain.
 No private keys, credentials, or local logs are required by the build.
 During preparation, `packaging_matches_source_commit` is false if the manifests,
-guide, evaluation suite, license, contribution guide, or builder have not been committed. Commit the reviewed packaging and
+icons, guide, evaluation runtime settings, licenses, contribution guide, or builder have uncommitted changes. Commit the reviewed packaging and
 rebuild before using the source commit as provenance for a release.
 
 The builder requires all nine skills and checks every bundled skill file against
@@ -165,19 +165,20 @@ retained check evidence for probes already completed.
 
 ### Evaluation
 
-The default evaluation suite contains five plugin cases in `evals/evals.json`. These
+The NVFlare repository's `evals/evals.json` contains five release cases. These
 cover a PyTorch FedAvg conversion, Lightning checkpoint evaluation, federated DICOM
 statistics, a request combining Hugging Face conversion and federated statistics,
 and an unrelated website request for which no NVFlare skill should activate.
 The cases retain the prompts, routing, grading criteria, and fixture bytes used
-in the broader regression suite. The two framework cases also stage their four
-member project files under `evals/skills/` to preserve their workspace paths.
+in the broader regression suite. The release suite stages four member project
+files from the repository's `evals/skills/` directory to preserve their workspace paths.
 
-The plugin root's `regression-evals.json` retains the full 107-case member
-projection for explicitly selected regression runs. CI checks all projected
-cases, the five default cases, and their staged fixtures against the member
-sources and the three plugin-specific revisions below. Both evaluation variants
-receive the same fixtures and project-edit permissions.
+The repository root's `regression-evals.json` retains the full 107-case member
+projection. From a checkout of the matching release revision, explicitly select
+either suite to evaluate the packaged plugin. CI checks both suites and their
+fixtures against the member sources and the three plugin-specific revisions
+below. Both evaluation variants receive the same fixtures and project-edit
+permissions. See the [maintainer evaluation instructions](https://github.com/NVIDIA/NVFlare/blob/2.9/evals/README.md).
 
 The plugin runs `pytorch-convert-basic-v2` in the original conversion slot.
 The signed `pytorch-convert-basic` asks for equal partitions of eight rows across
@@ -195,7 +196,7 @@ retained partition, validation and completion evidence for each attempt.
 
 The plugin runs `lightning-eval-only-v2` in the original Lightning evaluation-only
 slot. Both arms receive the member's Lightning project and the same synthetic CPU
-state dictionary for its `LitNet` model at `evals/files/lightning-eval-only/litnet-eval.pt`.
+state dictionary for its `LitNet` model at `evals/files/lightning-eval-only/litnet-eval.pt` in the evaluation workspace.
 The fixture was generated on CPU with PyTorch 2.15.0, `torch.manual_seed(17)`,
 and `torch.save(dict(LitNet().state_dict()), "litnet-eval.pt")`. To verify compatibility,
 load with `torch.load(path, map_location="cpu", weights_only=True)` and pass the
@@ -203,7 +204,7 @@ result to `LitNet().load_state_dict(..., strict=True)`. The case retains the mem
 grading criteria for safe loading, one-shot evaluation, and per-site validation metrics.
 
 In `fedstats-image-dicom-dependency-v2`, each of the three hospitals has one
-synthetic chest X-ray DICOM file under `evals/files/fedstats-image-dicom-dependency/`.
+synthetic chest X-ray DICOM file under `evals/files/fedstats-image-dicom-dependency/` in the evaluation workspace.
 Both arms receive the same workspace-relative inputs and the member's original
 loader and histogram grading criteria.
 
@@ -217,7 +218,7 @@ both skill and baseline attempts; they do not mount the host's `/proc`.
 Application dependencies belong in a compatible compute image selected by the
 operator, not in the task prompts.
 
-The default suite schedules 20 attempts for five cases, two agents, and both
+The release suite schedules 20 attempts for five cases, two agents, and both
 plugin and baseline arms.
 Inspect the plan, results, scores, security findings, and any capture or grading
 errors for the selected suite. A structurally valid result does not establish a pass.
