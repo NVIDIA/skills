@@ -1,0 +1,106 @@
+# Ported from BioNeMo PR65; fingerprints regenerated for the packaged
+# skill files in nvidia-bionemo 0.2.3. Root tests exercise this package.
+# Fingerprints regenerated for SkillEvaluator 1.6.10 / SkillSpector 2.13.5.
+# A scanner-version mismatch disables exact exceptions; re-review before regenerating.
+# Reviewed 2026-12-01 for PR65; rationale is recorded with each finding below.
+# Exact fingerprints bind complete source text, finding evidence, and scanner
+# version. New source/scanner content requires review. No glob rules are added.
+version: 2
+scanner_version: 2.13.5
+rules: []
+fingerprints:
+  - hash: sha256:8ff50577d20601a74a30de5cadf136947a014d43d30563c03ae513c702d2ca1f
+    rule_id: PE3
+    file: references/complexa-cli.md
+    reason: >-
+      Reviewed setup documentation (2026-12-01, PR65). The matched dotenv token
+      describes complexa init writing the user's own checkout configuration.
+      This document later shows AF2_DIR, RF3_CKPT_PATH, and RF3_EXEC_PATH model
+      and executable paths. It does not read or transmit a credential file.
+  - hash: sha256:602b2c36e2e5c85aa3053f5a1c21bf4a226e3e82c56a696783fb4ce8ce83f1b5
+    rule_id: PE3
+    file: references/setup.md
+    reason: >-
+      Reviewed setup documentation (2026-12-01, PR65). The matched dotenv token
+      documents complexa init writing configuration in the user's own checkout,
+      not access to another application's secrets. The surrounding instructions
+      configure model weights, executable locations, and the selected checkout.
+  - hash: sha256:5ae3e154fa046e83a03c9138cb2442228ea3a589a2d8a90d1c6e5b5cc633a8d3
+    rule_id: PE3
+    file: scripts/validate_binders.py
+    reason: >-
+      Reviewed expected NIM credential loading (2026-12-01, PR65). The match is
+      a comment documenting the skill-local dotenv fallback. load_api_key first
+      checks NVIDIA_API_KEY/NGC_API_KEY in the environment, then parses optional
+      user-selected or skill-local files for those same two keys without shell
+      evaluation. main loads the key for hosted NVIDIA Boltz2 authentication;
+      local mode skips key loading. No SSH/cloud credential directories are
+      searched. tests/test_credential_boundaries.py covers precedence and parsing.
+      This exception does not assert redirect handling or a general network audit.
+  - hash: sha256:c29e46af7935c44032c77ae82044a06278c2ec8f70ac128162bb1ed479428025
+    rule_id: AE4
+    file: prompts/hotspot_paperclip.md
+    reason: >-
+      Reviewed Unicode false positive (2026-12-01, PR65). This literature-search
+      prompt uses scientific delta/Angstrom notation, comparison signs, arrows,
+      and normal punctuation. The mixed-script heuristic is not evidence of
+      hidden instructions here; the decoded file contains no formatting controls.
+  - hash: sha256:b48348815c1649e702963d94d17b9318433452bda21f34f018b30d08800ab3c7
+    rule_id: AE4
+    file: references/target-and-hotspots.md
+    reason: >-
+      Reviewed Unicode false positive (2026-12-01, PR65). Target/hotspot guidance
+      uses scientific delta/beta, squared units, Angstrom, comparisons, and
+      presentation symbols. There are no hidden formatting controls; this exact
+      file is readable scientific documentation rather than encoded instructions.
+  - hash: sha256:29ba025fc509bba7d20c523ab4c7f60c974eace8c044bda410997324db6ec86a
+    rule_id: AE4
+    file: references/validation.md
+    reason: >-
+      Reviewed Unicode false positive (2026-12-01, PR65). The validation guide
+      uses alpha/beta for protein atom names, Angstrom distances, comparisons,
+      arrows, and normal punctuation. The complete decoded text contains no
+      hidden formatting controls or disguised instruction payload.
+  - hash: sha256:bbf72717f841943e7d41cb034cd8319d38874e02d23cb8cf230a1e8a25ebbf1b
+    rule_id: AE4
+    file: scripts/pipeline.py
+    reason: >-
+      Reviewed Unicode false positive (2026-12-01, PR65). Scientific alpha/beta
+      atom labels, Angstrom units, and presentation symbols appear in comments,
+      docstrings, and output text. Token inspection found no non-ASCII Python
+      identifiers, and the decoded file has no hidden formatting controls. This
+      accepts only the mixed-script finding, not subprocess or file-write findings.
+  - hash: sha256:1018017b6e16b672764aa38edd6c181a37d6e004d0b929b1d04bba4b63831f29
+    rule_id: AE4
+    file: scripts/preflight_design.py
+    reason: >-
+      Reviewed Unicode false positive (2026-12-01, PR65). Alpha/beta atom names,
+      Angstrom distances, arrows, and status/heading symbols occur in comments
+      and human-readable output. There are no non-ASCII Python identifiers or
+      hidden formatting controls in the complete scanned file.
+  - hash: sha256:f7014b98e5e357cd8086f97bbd3e3f0e13080c4530ff3a9be382e1a945c3d062
+    rule_id: AE4
+    file: scripts/validate_binders.py
+    reason: >-
+      Reviewed Unicode false positive (2026-12-01, PR65). Alpha/beta atom labels,
+      Angstrom units, and arrows describe structural validation in comments,
+      docstrings, and output strings. There are no non-ASCII Python identifiers
+      or hidden formatting controls. Other rules for this script remain independent.
+  - hash: sha256:7f430e42abdff2b31bf50c2c4f5de07365dbefc1d0578d004ce2441602c8638d
+    rule_id: EA4
+    file: vendor/science-skills/uniprot_database/README.md
+    reason: >-
+      Reviewed warning-text false positive (2026-12-01, PR65). The matched
+      Unlimited queries phrase warns against costly retrieval: count results
+      first, and use search with an explicit limit when bounded output is needed.
+      It does not authorize unbounded agent calls. Bulk mode still requires
+      operator sizing; this exception changes no runtime quotas or limits.
+  - hash: sha256:d18c28e87d93c31ab59db8c8df162e61b90c80642d94914a5759157e78c60dad
+    rule_id: OH3
+    file: vendor/science-skills/uniprot_database/scripts/uniprot_tools.py
+    reason: >-
+      Reviewed pagination-comment false positive (2026-12-01, PR65). No Trimming
+      Needed is a comment explaining when the fetched page already fits. The
+      implementation slices results to the remaining requested limit when one
+      is supplied. Unlimited search and streaming remain potentially large;
+      this exception does not claim a default bound or change vendored code.
