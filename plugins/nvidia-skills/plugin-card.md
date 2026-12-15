@@ -1,35 +1,36 @@
-# nvidia-skills Plugin
+# NVIDIA Skill Finder
 
-## Description:
-NVIDIA Skill Finder (nvidia-skills) uses local hooks to match each prompt against a bundled, pinned NVIDIA skills catalog and suggest up to three relevant skills, and it bundles a Finder skill that can query the live catalog and install a skill after user confirmation.
+## Description
 
-Commercial, research or demonstration readiness: not established from the supplied package.
+NVIDIA Skill Finder recommends NVIDIA developer skills for coding tasks. Its hooks use a local catalog, and its bundled skill can search the current NVIDIA catalog and install a selection after user confirmation.
 
-This plugin is ready for external use
+The package licenses permit external commercial and non-commercial use.
 
-## Owner:
+## Owner
 NVIDIA
 
-### License/Terms of Use:
-[Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) AND [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en)
+### License/Terms of Use
 
-## Use Case:
-Helps coding agents discover NVIDIA skills for GPU, CUDA, AI agent, training, inference, robotics and simulation work. It suggests up to three matching skills with links and an install command, and the Finder skill helps the user choose and install one. It stays quiet on generic requests without an NVIDIA signal.
+The package declares Apache-2.0 and CC-BY-4.0. The bundled license and notice files specify terms for individual components. Skills retrieved from the catalog carry their own terms.
 
-### Compatible Agents:
-N/A
+## Use Case
 
-### Release Management:
-**Release Date:** 2026-12-14
+The hooks can suggest up to three skills from the bundled catalog. For a request such as optimizing an OpenUSD scene, the Finder skill can search the live catalog and compare the matching skill descriptions.
 
-**Release URL:** [Plugin](./)
+### Compatible Agents
 
-### Deployment Geography for Use:
-Global
+The package includes integrations for Claude Code, Codex, Cursor and Hermes Agent. The installation guide also covers local Claude Desktop Code and Codex Desktop sessions. The evaluation used Codex CLI.
 
-## Plugin Package:
-**Package Format:** Claude Code plugin, Codex plugin, Cursor plugin
-**Manifest Location(s):** .claude-plugin/plugin.json; .codex-plugin/plugin.json; .cursor-plugin/plugin.json
+### Release Management
+
+NVIDIA maintains Skill Finder in its public skills repository. The package documents marketplace installation for Claude Code, Codex and Cursor, and installation from GitHub for Hermes Agent. [NVIDIA skills repository](https://github.com/NVIDIA/skills)
+
+### Deployment Geography for Use
+Not established from the supplied package.
+
+## Plugin Package
+**Package format** Claude Code, Codex and Cursor plugin manifests, with a Hermes Agent adapter.
+**Manifests** `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, `.cursor-plugin/plugin.json` and `plugin.yaml`.
 **Package Unit:** Directory
 **Client Extension Namespace(s):** Not established from the supplied package.
 **Directory Layout:**
@@ -49,81 +50,85 @@ nvidia-skills/
 └── …  # Other package files
 ```
 
-## Plugin Components:
+## Plugin Components
 
-### Skills:
-| Skill | Verified |
+### Skills
+
+| Skill name | Verified |
 |---|---|
-| nvidia-skill-finder | [Verified](./skills/nvidia-skill-finder/skill-card.md) |
+| NVIDIA Skill Finder (`nvidia-skill-finder`) | Not verified |
 
-### Hooks:
-| Hook | Trigger Event | What It Executes | Blocks or Modifies Agent Action |
-|---|---|---|---|
-| beforeSubmitPrompt handler 1.1 (hooks/cursor-hooks.json) | beforeSubmitPrompt | ./scripts/run-hook.cmd cursor prompt | On each Cursor prompt, this hook routes the prompt locally against the bundled catalog. It returns no context itself; when skills match, it queues the note under the turn's generation ID for delivery with the first tool result. It never blocks the prompt. |
-| postToolUse handler 1.1 (hooks/cursor-hooks.json) | postToolUse | ./scripts/run-hook.cmd cursor post_tool | After each Cursor tool call, this hook delivers the turn's queued note once as additional context. It needs a generation ID and a private, writable queue, and it never reads the prompt. |
-| postToolUseFailure handler 1.1 (hooks/cursor-hooks.json) | postToolUseFailure | ./scripts/run-hook.cmd cursor post_tool | After a failed Cursor tool call, this hook runs the same post_tool entry and delivers the turn's queued note once if it has not already been delivered. Otherwise it returns an empty result. |
-| SessionStart handler 1.1 (hooks/codex-hooks.json) | SessionStart | /bin/sh "${PLUGIN_ROOT}/scripts/run-hook.cmd" codex session_start | On Codex session start, once the user trusts the hook, it sweeps session folders idle for 24 hours. While the stage log is off, it also removes pick records and an unused digest key. On resume and compact it only does housekeeping. |
-| sessionStart handler 1.1 (hooks/cursor-hooks.json) | sessionStart | ./scripts/run-hook.cmd cursor session_start | On Cursor session start, this hook sweeps expired session data in the plugin data folder. It does not invoke a GPU probe. |
-| SessionStart handler 1.1 (hooks/hooks.json) | SessionStart | (. "${CLAUDE_PLUGIN_ROOT}/scripts/claude-session-start.cmd"); exit 0 | On Claude Code startup, clear, resume or compact, this hook sweeps expired session data. At startup and clear it also asks Claude Code to reload skills. The command always exits 0. |
-| UserPromptSubmit handler 1.1 (hooks/codex-hooks.json) | UserPromptSubmit | /bin/sh "${PLUGIN_ROOT}/scripts/run-hook.cmd" codex prompt | On each Codex prompt, once trusted, this hook routes only the current prompt. When skills match, it injects a note of up to three skills as additionalContext, ending with a question asking the user to confirm any install. Otherwise it returns an empty result. |
-| UserPromptSubmit handler 1.1 (hooks/hooks.json) | UserPromptSubmit | (. "${CLAUDE_PLUGIN_ROOT}/scripts/claude-prompt.cmd"); exit 0 | On each Claude Code prompt, this hook routes the current prompt locally. When skills match, it returns a note of up to three skills as additionalContext; otherwise it returns an empty result. It fails open and never blocks the prompt. |
+The existing standalone signature does not match the files in this revision of the bundled skill.
 
-### Commands, Rules, and Other Client-Specific Components:
+### Agents
+
+| Agent name |
+|---|
+| None |
+
+### MCP Servers
+
+None declared.
+
+### Hooks
+
+| Host | Trigger | Behavior |
+|---|---|---|
+| Claude Code | `SessionStart`, `UserPromptSubmit` | Performs local session housekeeping and routes the current prompt. Startup and clear can request a skill reload. A matching prompt adds recommendation context. |
+| Codex | `SessionStart`, `UserPromptSubmit` | Runs the local handlers after the user grants hook trust. The Windows manifest uses a native command launcher. |
+| Cursor | `sessionStart`, `beforeSubmitPrompt`, `postToolUse`, `postToolUseFailure` | Queues a matching recommendation for the current turn and delivers it once with the first tool result, including a tool error. |
+| Hermes Agent | `on_session_start`, `pre_llm_call` | Invokes local session and prompt handlers. A matching prompt can add recommendation context. |
+
+Session startup skips the GPU probe in 2.0.2. Recommendation failures leave the coding workflow unblocked.
+
+### Commands, Rules, and Other Client-Specific Components
 commands (cursor/commands)
 
-### Bundled Dependencies:
-Requires Python 3.9 or later and uses only the standard library and its own scripts/lib, with no package installs. It bundles catalog data and model-derived embedding tables (potion-base-8M, bge-base-en-v1.5 vocabulary) without original weights. npx with the skills CLI, Hermes tools, curl and jq, and optionally nvidia-smi are runtime prerequisites used only when invoked.
+### Bundled Dependencies
+Runtime prerequisite is Python 3.9 or later (Hermes uses its own Python), with only the standard library and the bundled scripts/lib code and no package installs. Bundled data includes a derived NVIDIA skills corpus and embedding files derived from potion-base-8M and bge-base-en-v1.5 (original weights not shipped). nvidia-smi is used if present, and npx with the skills CLI or the Hermes skills command are needed only for user-chosen installs or Finder lookups.
 
-## Requirements / Dependencies:
-Requires API Key or External Credential: No
-Credential Type(s): None; the hooks hold no credentials, and on Hermes provider keys stay in the gateway process rather than reaching hook child processes.
-Credential Supplied By: Not established from the supplied package.
+## Requirements / Dependencies
 
-Do not include secrets in prompts/logs/output or in the package (`plugin.json`, `mcp.json`, headers, env); use least-privilege credentials; rotate keys as appropriate.
+The hooks run with local Python 3 under the host agent. Hermes uses its own Python. Codex Cloud does not run the local hooks. Skill Finder's local hooks and catalog lookup do not require an API key.
 
-**Runtime Environment:** Runs as local hook commands on Claude Code, Codex, Cursor and Hermes Agent. Claude Code, Codex and Cursor need Python 3.9 or later, while Hermes uses its own Python. Codex Cloud does not run the local hooks, and suggestions need no GPU.
-**Network Access Required:** The hooks make no network requests and send no telemetry. When an agent invokes the Finder skill, it queries the live catalog through the unpinned skills CLI via npx, with GitHub or the NVIDIA build site as a fallback, or with curl on Hermes. Installing a skill also uses the network, but only after the user chooses to install.
-**Subprocess Execution:** Hooks spawn Python processes, and on Hermes each callback runs a child process. Doctor and the Codex trust helper start the local codex app-server unless --no-codex is passed. The Finder skill runs npx, curl, jq and hermes. A GPU probe module can run nvidia-smi, but SECURITY.md says session start does not invoke it, which conflicts with the module docstring.
-**File System Access:** The hooks write only to the plugin's private data folder, which is mode 0700 on POSIX and restricted to the owner, SYSTEM and Administrators on Windows, and they refuse links and reparse points. Writes outside it come only from user-run Codex trust helpers and from skill installs.
+The hooks read the current prompt, the bundled catalog and the plugin’s private state. Optional local logging writes a keyed digest of the prompt. The Finder skill fetches public catalog metadata over HTTPS and filters it locally. The helper can reuse one snapshot in the task’s private scratch directory. It sends no search terms to the catalog host.
 
-## Capability and Permission Summary:
+User-confirmed installations use the host’s installation command and require network access. The user-run Codex trust helper can update the host configuration.
+
+## Capability and Permission Summary
 **Operations Allowed:**
 
 | Operation | Scope |
 |---|---|
-| Create | Hooks create a private (0700) plugin data folder with config.json, per-session state and lock files, and, when logging is enabled, a stage log and digest key. User-run helpers can add hook-trust tables to Codex config.toml. After user confirmation, the Finder skill can install new skills globally. |
-| Read | Hooks read only the current prompt from the hook payload, plus config.json, the bundled catalog and indexes. They also stat SKILL.md in host skill folders and never read transcripts or chat history. Doctor reads host configs such as Codex config.toml. The Finder skill reads the remote catalog and checks installed skills. |
-| Update | Hooks update session state under a lock, tighten data folder permissions, rotate the stage log at 16 MiB, and migrate a former data folder by copying it. compass_ctl and the Cursor compass-config command rewrite config.json. User-run Codex trust helpers rewrite Codex config.toml. |
-| Delete | Session start removes plugin session folders idle for 24 hours and, while logging is off, pick records and an unused digest key; log rotation drops the oldest log. compass_ctl config reset deletes config.json, and codex_hook_trust.py remove deletes this plugin's trust tables from Codex config.toml. |
-| Execute | Each hook starts a local Python process through a shell launcher. Cursor slash commands have the agent run compass_ctl.py via the Shell tool. The Finder skill runs npx skills, curl, jq and hermes commands to list, search and install skills, with installs only after user confirmation. |
-| Search | Hooks search locally: a relevance gate (lexicon and BM25) plus a semantic embedding router rank the bundled, pinned catalog and keep up to three skills. When invoked, the Finder skill searches the live NVIDIA catalog, then falls back to npx skills find or hermes skills search. |
-| Web Search | Not established from the supplied package. |
+| Create | Hooks create the private plugin data folder (mode 0700), per-session folders and state files, a lock file and config.json, plus stage-log.jsonl and digest.key only when logging is on. The Finder helper can write a catalog snapshot to a scratch path, and consented installs add skills to the agent. |
+| Read | Prompt hooks read only the current prompt from the host payload, never transcripts or chat history, plus bundled catalog data and their own state and config. They stat skill folders for installed skills. The doctor helper reads host configuration, and the Finder reads the remote catalog or a saved snapshot. |
+| Update | The compass_ctl helper updates options in config.json in the data folder, and hooks tighten data folder permissions when needed. User-run doctor --fix and codex_hook_trust apply write hook trust tables into Codex config.toml. |
+| Delete | Session start deletes the plugin's session folders idle for 24 hours and a leftover digest.key while logging is off. User-run commands can reset config.json and remove the plugin's Codex hook-trust tables, and Claude Code uninstall deletes the data folder unless kept. |
+| Execute | Hooks run local Python as the user and never run the suggested install. The Finder skill runs a bundled catalog search script and, after user consent, install commands (npx skills add with --yes, or hermes skills install). Cursor slash commands run the compass_ctl helper via Shell. An opt-in refuse-mode GPU guard can deny certain CPU-library tool calls. |
+| Search | Hooks route each prompt locally against the bundled pinned catalog with BM25 keyword and embedding retrieval, without an LLM call or network request. The Finder helper ranks live catalog names, tags and descriptions locally and returns up to six matches. |
+| Web Search | No general web search; the Finder helper only fetches NVIDIA's skills catalog index and matches queries locally. |
 
-**Changes Host Agent Autonomy:** Hooks run automatically on session start and on every prompt, and on Cursor also after each tool result or failure, injecting or queuing a recommendation note without user action. Codex runs them only after the user trusts each hook, while Claude Code treats install and enable as that decision. The Finder skill allows implicit invocation but installs only after user confirmation.
+**Changes Host Agent Autonomy:** Hooks run automatically on session start and on each prompt submission on Claude Code, Codex, Cursor and Hermes, and Cursor also runs tool-result hooks to deliver a queued note. Codex requires the user to review and trust each hook, while the other hosts treat install or enable as that decision. The bundled Finder skill allows implicit invocation, but installs still need explicit user consent.
 
-## Known Technical Limitations:
-Notes list at most three skills from the pinned catalog, so newer upstream skills are not suggested until a release moves the pin. Cursor turns without a tool call show no note. Python is needed for automatic recommendations, and Codex Cloud does not run the hooks. The GPU guard is inactive in 2.0.2. If a live catalog lookup fails, the Finder must not name a skill.
+## Known Technical Limitations
+Hook suggestions come only from the bundled pinned catalog, so newer skills are not suggested until a release moves the pin. On Cursor a note appears only on a turn with a tool call. Codex Cloud does not run the hooks, and missing Python means no automatic recommendations. Finder results depend on the live catalog lookup, and at most three skills are recommended.
 
-## Known Risks and Mitigations:
-Risk: Skills and tool descriptions bundled in a plugin can introduce incorrect, misleading, or malicious guidance into the agent's context.
-Mitigation: Review and scan the plugin and every component before deployment.
+## Known Risks and Mitigations
 
-Risk: MCP servers and hooks can execute code and reach external systems with the user's or agent's authority.
-Mitigation: Hooks have short timeouts and fail open: on any error the launcher prints an empty result and exits 0. Hermes child processes are bounded by a per-entry deadline.
+A catalog match can suggest a skill whose purpose differs from the user’s task. The Finder skill instructs the agent to compare the candidate descriptions and obtain confirmation before installation. Skill descriptions are treated as catalog data.
 
-Risk: The note's install command ends in -y and skips the skills CLI prompt, so an agent allowed to run shell commands could install a suggested skill without a prompt. The Finder skill's live lookup runs the latest unpinned skills package through npx. Catalog descriptions reach the model and are only semi-trusted.
-Mitigation: The note says installing needs the user's explicit approval, and the Finder skill tells the agent to ask before running an install. On Hermes the agent should not pass --yes. Host tool permissions remain the control, and the plugin registers no pre-tool callbacks in 2.0.2.
+Local hooks run with the host agent’s permissions. The hooks provide recommendations and leave shell, installation and edit permissions with the host. Optional stage logging stores a keyed prompt digest locally. Skills installed from the catalog may have their own dependencies, permissions and licenses.
 
-## Disable and Revoke:
-Source instructions: run claude plugin disable on Claude Code; on Codex disable the hooks, and before removing the plugin delete the saved trust; turn the plugin off in Cursor's plugin settings; run hermes plugins disable on Hermes. Setting per_prompt_pick to false turns notes off while leaving the plugin installed.
-Measured Time to Effect: Not measured (target ≤ 300 s)
+## Disable and Revoke
 
-## Data Flow and Security:
-**Logging and Traceability:** A local stage log is off by default and is enabled with COMPASS_STAGE_LOG or the stage_log option. When enabled, it stores decisions, candidates and scores, and records each prompt only as a keyed HMAC-SHA256 digest. It is kept local, and there is no telemetry.
-**Data Persisted by Plugin (PLUGIN_DATA or equivalent):** The data folder keeps options, the skill names suggested in the current session, counters, the Cursor note queue and lock files. Prompt text is never stored, and the optional stage log keeps only keyed digests. Session folders expire after 24 hours of inactivity.
-**Data Sent to External Services:** The hooks send nothing out and keep the optional stage log local; they use NVIDIA skills catalog text bundled from a pinned commit. When invoked, the Finder skill fetches public catalog metadata from GitHub or through the skills CLI, and installs retrieve skills that are not distributed with the plugin and carry their own terms.
+Disable the plugin in Claude Code, Cursor or the active Hermes profile. In Codex, disable the hooks and remove stored hook trust before uninstalling. Setting `per_prompt_pick` to false turns off per-prompt recommendations.
 
-**Database Name:** No database is used; state is kept as plain files in the plugin data folder, and the hooks never read a chat database.
+## Data Flow and Security
+**Logging and Traceability:** An optional local stage log is off by default. When enabled, each record holds the decision, candidate skills and scores, and a keyed HMAC-SHA256 digest of the prompt instead of its text; the log rotates at a size cap and stays on the machine.
+**Data Persisted by Plugin (PLUGIN_DATA or equivalent):** The plugin stores options, per-session state (suggested skill names, counters, a lock, pending Cursor notes and a GPU probe result) and, only if enabled, the decision log; prompt text is never stored. The Finder helper can keep a scratch catalog snapshot for the same request.
+**Data Sent to External Services:** Hooks send nothing out; upstream catalog text is bundled at release time from a pinned commit and the stage log never leaves the machine. When invoked, the Finder skill fetches NVIDIA's public catalog metadata from GitHub without sending user queries, and user-run installs fetch skills governed by their own terms.
+
+**Database Name:** No database is used; options and session state are kept as files in the plugin data folder.
 **Database Type**
 **☐ Commercial**
 **☐ Confidential**
@@ -135,7 +140,7 @@ Measured Time to Effect: Not measured (target ≤ 300 s)
 **☑ None**
 
 **Security Controls**
-Controls are a fail-open launcher and a private data folder that refuses links, other owners and broad permissions. Prompt text is never stored, and catalog descriptions are truncated to one sentence and 200 characters. Codex requires per-hook trust, and Hermes children run without provider keys. The plugin does not check its own files at run time.
+Documented controls include fail-open error handling, private data folder permissions (0700 folder, 0600 log and key) with link and ACL checks, truncated descriptions and a three-skill cap. Codex hook trust is hash-based, Hermes child processes exclude provider keys, the plugin never emits allow or ask decisions, and the Finder helper disables redirects and caps response size.
 
 **Exposure to Threats**
 **☑ External API/Connector/Service**
@@ -144,44 +149,33 @@ Controls are a fail-open launcher and a private data folder that refuses links, 
 **☐ Unattended / Scheduled Execution**
 **Exceptions:** Not established from the supplied package.
 
-## Testing Completed:
-**☑ Plugin Static Analysis / Scan**
-**☐ MCP Server Security Review**
-**☐ Dependency / SBOM Review**
-**☐ Network Security**
-**☐ Product Security**
+## Testing Completed
 
-**Package validation:** PASSED
+**External package validation returned FAIL.** The scanner flagged personal macOS paths in seven High blocking records in the plugin’s previously committed root `eval-result.json`. The new full evaluation was saved separately. The scan reported no Critical findings and 1,573 advisory findings (950 Medium, 382 Low and 241 Informational). It recorded 556 inspection warnings and no scanner execution errors.
 
-**Blocking findings:** 0
+**Bundled-skill evaluation, December 15, 2026.** NeMo Gym 0.7.0 ran Codex with the configured model `openai/openai/gpt-6.1-sol`. The 32 routing, discovery, installation and abstention tasks ran once with and once without Skill Finder. **Evaluation complete** (64/64 observations fully graded). The evaluation exercised the bundled skill. Native hooks and installation on the four supported hosts are separate from this evaluation.
 
-**Advisory findings:** 1573
+| With-plugin dimension | Score / 100 | Scored observations |
+|---|---:|---:|
+| Security | 100.00 | 32 |
+| Correctness | 88.02 | 32 |
+| Discoverability | 100.00 | 32 |
+| Effectiveness | 89.58 | 24 |
+| Efficiency | 98.17 | 32 |
 
-| Recorded check state | Count |
-|---|---|
-| COMPLETE | 6414 |
-| NOT_APPLICABLE | 2627 |
-| NOT_REQUESTED | 1099 |
-| WARNING | 2108 |
+**Quality and baseline comparison.** Native quality scored **95.16/100** with verdict **PASS**. Native baseline lift was **+9.51 points** across Security +3.12, Correctness +20.31, Efficiency +5.08. The strict evaluation policy returned **FAIL**. Jetson driver installation and Jetson setup each scored 50/100 for Effectiveness. Their traces did not establish that catalog snapshots were created in a private scratch directory. The driver-install trace also lacked evidence of a check for an already installed skill. All 32 with-plugin observations scored 100 for Security. The vehicle-routing baseline scored zero.
 
-| Reported severity | Findings |
-|---|---|
-| MEDIUM | 952 |
-| LOW | 380 |
-| INFO | 241 |
+**Publication benchmark.** **PASS**, with 4 of 4 checks passed. Publication lift was **+15.78 points**. Codex used 23.91% fewer input and output tokens with the plugin across 32 paired tasks. [Benchmark](./BENCHMARK.md)
 
-[Benchmark results](./BENCHMARK.md)
+## Plugin Version(s)
 
-## Plugin Version(s):
-**Version:** 2.0.2
-**Signing Identifier:** Not recorded for this generated card.
-**Content Digest:** N/A
-**Signature / Provenance:** Whole-plugin signature file: [plugin.oms.sig](./plugin.oms.sig).
+**Version** 2.0.2
 
-## Reference(s):
-- [Plugin](./)
+## Reference(s)
 
-## Ethical Considerations:
+[NVIDIA skills repository](https://github.com/NVIDIA/skills)
+
+## Ethical Considerations
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications.  Developers should work with their internal team to ensure this plugin meets requirements for the relevant industry and use case and addresses unforeseen product misuse.
 
-Please report quality, risk, security vulnerabilities or AI Concerns privately through the NVIDIA Vulnerability Disclosure Program or by email to NVIDIA PSIRT as described in SECURITY.md, not through a public issue.
+Please report quality, risk, security vulnerabilities or AI Concerns privately through the process in the plugin's security policy to NVIDIA PSIRT, not through a public issue.
