@@ -92,13 +92,13 @@ WORKFLOW=<workflow>
 RUN_DIR="$PWD/runs/$WORKFLOW/$(date +%Y%m%d_%H%M%S)"
 ```
 
-Rule-based, for example `surgical_reach_psm`:
+Rule-based, for example `surgical_coupled_poke`:
 
 ```bash
 ./run.sh "$WORKFLOW" --rule-based --episodes <N> --run-dir "$RUN_DIR" --record "$RUN_DIR/verify.hdf5"
 ```
 
-The workflow declaration carries each workflow's policy flags and launcher options, such as `--duration_s 0.01` for `surgical_reach_star`, `--position_tolerance 0.07` for `surgical_lift_needle_organs`, and Newton for the endoluminal and tablecloth scenes. For “with Newton physics,” add `--presets newton`; never fall back to PhysX silently. `run.sh` enables cameras when the scene declares them; `--no-cameras` turns them off.
+The workflow declaration carries each workflow's policy flags and launcher options, including Newton for the endoluminal and tablecloth scenes. For “with Newton physics,” add `--presets newton`; never fall back to PhysX silently. `run.sh` enables cameras when the scene declares them; `--no-cameras` turns them off.
 
 Served policy, for example GR00T N1.5 on `scissor_pick_and_place`:
 
@@ -182,7 +182,7 @@ Only workflows `./run.sh list` shows, with a mode their declaration gives, are s
 ## Examples
 
 - `Evaluate scissor pick and place for 2 episodes.` → run `./run.sh scissor_pick_and_place --policy --episodes 2` with a run directory and recording, which serves the GR00T N1.5 scissors checkpoint and stops it afterwards, and report successes out of two with the visible outcome.
-- `Run surgical_reach_psm in rule-based mode for 1 episode.` → run `./run.sh surgical_reach_psm --rule-based --episodes 1` with a run directory and recording.
+- `Run surgical_coupled_poke in rule-based mode for 1 episode.` → run `./run.sh surgical_coupled_poke --rule-based --episodes 1` with a run directory and recording.
 
 Default run directories are atomically reserved, with a collision suffix when needed. Preview commands do not create directories. Recording-side `run.json` stores the resolved patient manifest and actual recording path, including external `--record` paths; conflicting anatomy provenance must be rejected. It also stores `physics_preset` (the `--presets` value, null for the scene default) and `physics_backend` (`newton` or `physx`, what the environment was built with); an unrecorded run carries both in `RUN_DIR/metrics/*.hdf5` `env_args`, and every run logs `[i4h] physics backend: ...`. A smoke requires readable native HDF5 episodes with nonempty finite two-dimensional actions and matching completed results. Scored smokes must establish success; static-aorta diagnostics remain unscored.
 

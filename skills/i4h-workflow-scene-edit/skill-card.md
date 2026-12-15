@@ -7,9 +7,9 @@ This skill is ready for commercial/non-commercial use. <br>
 NVIDIA <br>
 
 ### License/Terms of Use: <br>
-Apache 2.0 <br>
+Apache-2.0 <br>
 ## Use Case: <br>
-Developers and robotics/simulation engineers working in an existing Isaac for Healthcare i4h-workflows checkout use this skill to iteratively edit a workflow scene live in Isaac Sim (assets, layout, cameras, randomization, policies, task text, success rules) and, only on explicit bake/save/persist instruction, persist the confirmed state into the owning sources and validate it. <br>
+Developers and robotics engineers working in an existing Isaac for Healthcare (i4h) workflows checkout use this skill to iteratively edit a simulation scene live in Isaac Sim (assets, layout, cameras, randomization, policies, task text, success rules) and, only when explicitly asked, bake the confirmed live state into the owning scene, task, manifest, and policy sources with validation. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,18 +25,18 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [existing-scene-assets.md](references/existing-scene-assets.md) <br>
-- [g1-reach-and-contact.md](references/g1-reach-and-contact.md) <br>
-- [isaacsim-skill-routing.md](references/isaacsim-skill-routing.md) <br>
-- [live-scene-edit-commands.md](references/live-scene-edit-commands.md) <br>
-- [Isaac for Healthcare i4h-workflows repository](https://github.com/isaac-for-healthcare/i4h-workflows) <br>
+- [Existing Scene and Asset Facts](references/existing-scene-assets.md) <br>
+- [G1 Reach and Contact Authoring](references/g1-reach-and-contact.md) <br>
+- [Isaac Sim Skill Routing](references/isaacsim-skill-routing.md) <br>
+- [Live Scene Edit Commands](references/live-scene-edit-commands.md) <br>
+- [i4h-workflows repository](https://github.com/isaac-for-healthcare/i4h-workflows) <br>
 
 
 ## Skill Output: <br>
 **Output Type(s):** [Shell commands, Code, Files, Analysis] <br>
-**Output Format:** [Markdown with inline bash code blocks, plus edits to scene, manifest, policy, and task source files] <br>
+**Output Format:** [Markdown with inline bash code blocks, plus source edits and a live scene JSON snapshot when baking] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Live edits stay in the simulator session until an explicit bake/save/persist instruction; baking writes a live_scene.json snapshot to the session run directory and patches owning sources.] <br>
+**Other Properties Related to Output:** [Live-stage edits are applied one operation per bridge transaction; source files change only on an explicit bake/save/persist instruction.] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -45,7 +45,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-12 evaluation tasks (12 positive), 1 attempt per task, each task attempt run in its own isolated sandbox pod (`k8s-sandbox`); evaluator version `1.6.16`, evaluation date 2026-12-13. Three-tier evaluation: Tier 1 static validation, Tier 2 semantic deduplication, Tier 3 live agent evaluation with and without the skill (baseline). <br>
+12 evaluation tasks (12 positive), 1 attempt per task, each task attempt run in its own isolated sandbox pod (`k8s-sandbox` environment); each task was also attempted without the skill as a baseline. <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -56,44 +56,48 @@ Reported benchmark dimensions: <br>
 - Efficiency: Did it avoid wasted tool calls and token usage? Scored from `skill_efficiency` (50%) + `token_efficiency` (50%). <br>
 
 Underlying evaluation signals used in this run: <br>
-- `security`: Security: unsafe operations, secret leakage, and unauthorized access. <br>
-- `skill_execution`: Skill Execution: whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
-- `skill_efficiency`: Tool Productivity: tool-call productivity (legacy wire id; routing is scored under Discoverability). <br>
-- `accuracy`: Accuracy: final-answer correctness against the reference answer. <br>
-- `goal_accuracy`: Goal Accuracy: whether the user's goal was achieved. <br>
-- `behavior_check`: Behavior Check: whether the expected workflow behavior was followed. <br>
-- `token_efficiency`: Token Efficiency: actual uncached prompt plus completion usage (50% of Efficiency). <br>
+- `security`: Unsafe operations, secret leakage, and unauthorized access. <br>
+- `skill_execution`: Whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
+- `skill_efficiency`: Tool-call productivity (legacy wire id; routing is scored under Discoverability). <br>
+- `accuracy`: Final-answer correctness against the reference answer. <br>
+- `goal_accuracy`: Whether the user's goal was achieved. <br>
+- `behavior_check`: Whether the expected workflow behavior was followed. <br>
+- `token_efficiency`: Actual uncached prompt plus completion usage (50% of Efficiency). <br>
 
 
 
 ## Evaluation Results: <br>
-**Overall verdict: PASS — Recommended for publication**
+> ✅ **Overall verdict: PASS — Recommended for publication**
 
-**Publication Recommendation:** Recommended for publication based on the completed evaluation evidence in this report.
+### Publication Recommendation
+
+Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 93.2% — baseline ran, but no comparable score was available; uplift unavailable | 88.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 94.1% — baseline ran, but no comparable score was available; uplift unavailable | 88.5% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 38.3% → 96.7% (+58.4 points) | 23.3% → 86.7% (+63.4 points) |
-| Discoverability | 97.9% — baseline ran, but no comparable score was available; uplift unavailable | 90.8% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 22.3% → 76.2% (+53.9 points) | 14.0% → 70.8% (+56.8 points) |
-| Efficiency | 95.4% — baseline ran, but no comparable score was available; uplift unavailable | 94.7% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 46.7% → 98.3% (+51.6 points) | 30.0% → 90.0% (+60.0 points) |
+| Discoverability | 98.6% — baseline ran, but no comparable score was available; uplift unavailable | 92.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 23.5% → 78.0% (+54.5 points) | 16.4% → 66.0% (+49.6 points) |
+| Efficiency | 95.6% — baseline ran, but no comparable score was available; uplift unavailable | 94.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
-### Comparison details
+Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92.0%, 45.0 percentage points above its 47.0% no-skill baseline.
+
+#### Comparison details
 
 Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 95.5% → 90.7% (-4.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 95.1% → 91.1% (-4.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 93.1% → 89.3% (-3.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 92.5% → 89.2% (-3.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ### Tier Status
 

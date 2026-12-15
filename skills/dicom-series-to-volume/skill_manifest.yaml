@@ -22,7 +22,7 @@ upstream_refs:
   - kind: pypi_package
     name: nibabel
     version_constraint: ">=5.4,<6"
-license: Apache-2.0
+license: Apache-2.0 AND CC-BY-4.0
 intended_use:
   summary: Engineering-time conversion of a single-series DICOM directory (CT) to a
     NIfTI volume in HU, with affine and axcodes computed from the DICOM headers.
@@ -110,15 +110,18 @@ paired_verifiers:
       orientation, axcodes, and HU range evidence.
 
 limitations:
-  - Single-series only; multi-series input is rejected at preflight.
+  - Supply one CT series. The converter reports modality and series count
+    but can write a volume from mixed input. Check the headers before conversion.
+  - Inconsistent slice shapes produce a null output path and no volume.
   - Multi-frame DICOM (NumberOfFrames > 1 per file) not supported.
   - Compressed transfer syntaxes (JPEG / JPEG2000 / RLE) not supported.
   - No voxel reorientation. The affine is derived from DICOM headers and
     represented in NIfTI/RAS coordinates; a downstream gate (e.g.
     expected_axcodes) is expected to assert orientation before this
     volume is fed to a segmentation model.
-  - Slice-spacing is computed from successive ImagePositionPatient z values;
-    inconsistent spacing is reported but not auto-corrected.
+  - For multiple slices, spacing is the distance between the first and last
+    sorted slice positions divided by the number of intervals. The converter
+    does not check individual gaps for uniformity.
 validation:
   expected_runtime_seconds:
     # No min: conversion is I/O bound and a fast SSD can finish 32 slices in
