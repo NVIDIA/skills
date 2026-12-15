@@ -248,6 +248,13 @@ def _resolved_skill_set(spec: dict[str, Any], source_root: Path) -> tuple[str, .
     """Return the sorted tuple of skill basenames the plugin would ship,
     resolved against `source_root` (so we can call this for both head and
     a worktree at the base ref)."""
+    if spec.get("skill_files") == "bundled":
+        bundled = source_root / "plugins" / spec["name"] / "skills"
+        bundled_names = (
+            manifest.parent.name for manifest in bundled.glob("*/SKILL.md")
+            if manifest.is_file() and not manifest.is_symlink() and not manifest.parent.is_symlink()
+        )
+        return tuple(sorted(bundled_names))
     entries = spec.get("include_skills") or []
     names: set[str] = set()
     for entry in entries:

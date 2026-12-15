@@ -57,6 +57,9 @@ plugins.d/<name>.yml (defaults to `copy` via plugins.d/_defaults.yml):
   copy     rsync each curated skill into plugins/<name>/skills/<skill>/.
            Real files. Required for `codex plugin add` (Codex 0.132
            silently drops symlinks during install).
+  bundled  Keep each plugin-owned skill in place. Each include_skills entry
+           names its standalone catalog counterpart for marketplace metadata.
+
   symlink  Relative symlink plugins/<name>/skills/<skill> →
            ../../../skills/<Product>/<skill>. No duplicated SKILL.md;
            the plugin tree stays in sync with the canonical catalog
@@ -284,7 +287,34 @@ def validate_host_paths(spec: dict[str, Any]) -> None:
         )
 
 
-VALID_MATERIALIZATIONS = ("copy", "symlink")
+VALID_MATERIALIZATIONS = ("copy", "symlink", "bundled")
+
+
+def check_bundled_skills(target: Path, entries: list[str]) -> list[str]:
+    """Check the plugin's own skill directories without overwriting their contents."""
+    if (PLUGINS_DIR.is_symlink() or target.parent.is_symlink()
+            or target.is_symlink() or not target.is_dir()):
+        die(f"expected a real bundled skills directory at {target}")
+    if not isinstance(entries, list):
+        die(f"expected a list of catalog skills for {target.parent.name} in bundled mode")
+    expected: list[str] = []
+    for entry in entries:
+        path = Path(entry) if isinstance(entry, str) else Path()
+        if path.parent != Path("skills") or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", path.name):
+            die(f"expected a catalog skill such as skills/<name>/ in bundled mode, got {entry!r}")
+        expected.append(path.name)
+    declared = set(expected)
+    actual = {child.name for child in target.iterdir()}
+    if declared != actual:
+        die(f"bundled skills differ in {target}: missing {sorted(declared - actual)}, "
+            f"unexpected {sorted(actual - declared)}")
+    for name in expected:
+        skill = target / name
+        manifest = skill / "SKILL.md"
+        if skill.is_symlink() or manifest.is_symlink() or not manifest.is_file():
+            die(f"expected a real bundled skill directory and manifest at {manifest}")
+    log(f"  ✓ skills/  ({len(expected)} bundled)")
+    return expected
 
 
 def rsync_dir(src: Path, dst: Path) -> None:
@@ -303,25 +333,30 @@ def materialize_skills(
     entries: list[str],
     mode: str = "copy",
 ) -> list[str]:
-    """Replace plugins/<name>/skills/ with the curated subset. Returns skill names.
+    """Check or materialize plugins/<name>/skills/. Returns skill names.
 
     `mode` selects materialization strategy:
       - "copy"    rsync each skill into plugins/<name>/skills/<skill>/.
                   Real files. Larger repo. Required for Codex local-install
                   (codex plugin add silently drops symlinks).
+      - "bundled" validate plugin-owned skills in place.
       - "symlink" relative symlinks under plugins/<name>/skills/<skill> →
                   ../../../skills/<Product>/<skill>. No duplicate SKILL.md.
                   Works for Claude install and `npx skills add`. Currently
                   NOT supported by Codex local marketplace install.
     """
+    plugin_dir = PLUGINS_DIR / plugin_name
+    target = plugin_dir / "skills"
     if mode not in VALID_MATERIALIZATIONS:
+        if target.exists() or target.is_symlink():
+            die(f"invalid skill_files={mode!r} for {plugin_name!r}; refusing to replace {target}")
         log(
             f"  ! warning: plugin {plugin_name!r}: invalid skill_files={mode!r}, "
             f"falling back to 'copy' (allowed: {', '.join(VALID_MATERIALIZATIONS)})"
         )
         mode = "copy"
-    plugin_dir = PLUGINS_DIR / plugin_name
-    target = plugin_dir / "skills"
+    if mode == "bundled":
+        return check_bundled_skills(target, entries)
     if target.is_symlink() or target.exists():
         if target.is_symlink():
             target.unlink()
@@ -525,7 +560,6 @@ def build_catalog_plugin(spec: dict[str, Any]) -> str:
     # before specs reach this function.
     name = spec["name"]
     plugin_dir = PLUGINS_DIR / name
-    plugin_dir.mkdir(parents=True, exist_ok=True)
     log(f"── catalog plugin: {name} ──")
 
     mode = spec.get("skill_files", "copy")
