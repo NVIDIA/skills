@@ -1,7 +1,7 @@
 # NVIDIA Skill Finder · Benchmark
 
 > ✅ **Publication benchmark PASS**
-> All four evaluation-based publication checks passed. The separate external package scan failed on seven High privacy findings in the previously committed evaluation file.
+> All four evaluation-based publication checks passed.
 > Tested December 15, 2026 · v2.0.2 · Codex · 32 paired tasks · **Evaluation complete** (64/64 observations fully graded) · Local evaluation
 
 ## Does it help?
@@ -37,7 +37,7 @@ Score: with the plugin installed. Lift: change from the same tasks run without i
 
 ## Known limits
 
-- Codex ran one with-plugin attempt for each of 32 tasks. The evaluation used bundled skills and did not test native plugin loading.
+- The benchmark uses one graded observation per task and variant across 32 paired tasks. The evaluation used bundled skills and did not test native plugin loading.
 - Eight unrelated tasks tested whether the agent would correctly skip an NVIDIA skill recommendation.
 
 ## How this was scored
