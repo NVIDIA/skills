@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "nvidia-bionemo",
-  "version": "0.2.8-lite",
+  "version": "0.2.9-lite",
   "description": "40 NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, genomics, model fine-tuning and inference, simulation, and workflow validation.",
   "author": {
     "name": "NVIDIA BioNeMo",

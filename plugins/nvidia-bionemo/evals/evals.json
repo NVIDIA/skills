@@ -1,8 +1,8 @@
 {
   "skill_name": "nvidia-bionemo",
-  "version": "0.2.8-lite",
+  "version": "0.2.9-lite",
   "description": "Representative BioNeMo plugin workflows, retained fixture cases, routing, failure handling and untrusted-input handling.",
-  "scope_note": "Representative offline workflows for the 27-skill Claude release. Excludes binder and molecule generation, Complexa, and KERMT pretraining workflows. This suite does not execute scientific GPU backends or hosted services.",
+  "scope_note": "The 40-skill Claude release retains the representative offline cases from the earlier 27-skill scope. The suite excludes binder and molecule generation, Complexa, and KERMT pretraining workflows. This suite does not execute scientific GPU backends or hosted services.",
   "baseline_methodology": {
     "inputs": "Identical user prompts and declared public fixtures for skill and baseline attempts; private expected outcomes and routing remain in this suite.",
     "matrix": "Codex and Claude, each with plugin and without plugin, one repetition; all managed grading dimensions retained."
