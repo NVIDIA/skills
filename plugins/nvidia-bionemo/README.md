@@ -1,6 +1,6 @@
 # NVIDIA BioNeMo Agent Toolkit
 
-Install name: `nvidia-bionemo`. Plugin version: `0.2.8-lite`.
+Install name: `nvidia-bionemo`. Plugin version: `0.2.9-lite`.
 
 This reduced Claude edition contains 40 life-science skills for structure
 prediction, molecular docking, generative chemistry, genomics, protein design,
@@ -14,7 +14,7 @@ Scientific tools can require separate API credentials, dependencies, datasets,
 model weights or GPU compute. Configure those resources for the workflow you
 choose; installing the plugin does not create an NVIDIA service connection.
 
-[Documentation](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit/blob/main/verified-plugins/nvidia-bionemo/README.md)
+[Documentation](https://github.com/NVIDIA/skills/tree/marketplace-main/plugins/nvidia-bionemo/skills)
 | [Support](https://github.com/NVIDIA/skills/issues)
 | [NVIDIA privacy policy](https://www.nvidia.com/en-us/about-nvidia/privacy-center/)
 | [NVIDIA developer terms](https://developer.nvidia.com/legal/terms)
@@ -53,15 +53,13 @@ background service. Existing Claude Science credentials and connections are
 not imported. A hosted NVIDIA request can run only where the execution
 environment allows that request and provides the appropriate credential.
 
-Repository marketplaces retain the `bionemo-agent-toolkit` marketplace name;
-the plugin entry is `nvidia-bionemo`. Registration in NVIDIA/skills and marketplace
-publication require verification and release approval. Users of the previous
-`bionemo-agent-toolkit` plugin entry should select `nvidia-bionemo` when upgrading.
+If you previously installed `bionemo-agent-toolkit`, select `nvidia-bionemo`
+when upgrading to the Claude edition.
 
 ## Get started
 
-1. Install `nvidia-bionemo` from its approved listing when available. For a
-   one-session Claude Code preview of a local package, run
+1. Install `nvidia-bionemo` from the Claude plugin directory. To preview a local
+   package for one Claude Code session, run
    `claude --plugin-dir /absolute/path/to/nvidia-bionemo` from your project.
 2. Choose a workflow from the included skills and ask the assistant to check
    its inputs, dependencies, credentials and compute before running it. Use a
@@ -209,7 +207,7 @@ available; the root suite replaces automatic member-suite fallback.
 
 Fresh evaluation of this reduced scope is pending. CI must generate a matching
 benchmark, Plugin Card and package signature after verification for
-`0.2.8-lite`. See [the evaluation scope](evals/README.md) for coverage and
+`0.2.9-lite`. See [the evaluation scope](evals/README.md) for coverage and
 limitations.
 
 ## Licenses and notices
