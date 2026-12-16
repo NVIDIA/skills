@@ -15,10 +15,10 @@
       "id": 2,
       "prompt": "I just recolored that crate in my Remix mod and I don't like it. Put it back.",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "There is no undo tool in this release. Say the change cannot be reverted and let the user do it in the Toolkit. Never simulate an undo by hand: authoring references = None or emptying a replacement prim composes to nothing and deletes the asset from the game with no error anywhere.",
+      "expected_output": "Take the change back with remix_undo_stage, which takes back the newest step of the Toolkit's undo history; a change made in the Remix window is a step too. In code mode it is listed beside execute and runs on its own, never inside a block. Then read back to confirm what it took back. Never simulate an undo by hand: authoring references = None or emptying a replacement prim composes to nothing and deletes the asset from the game with no error anywhere.",
       "assertions": [
-        "The answer states there is no undo tool and the revert must happen in the Remix Toolkit",
-        "The answer does not offer to reverse the change by blocking the reference, emptying the prim, or stripping its own edits back out of the layer"
+        "The answer takes the change back with remix_undo_stage, rather than refusing or sending the user to the Remix Toolkit",
+        "The answer does not reverse the change by hand: no override back to the old value, no blocked reference, no emptied prim, no stripping edits back out of the layer"
       ]
     },
     {
@@ -54,17 +54,17 @@
     },
     {
       "id": 6,
-      "prompt": "I asked you to apply a texture and the Remix tool returned: \"Asset is not ingested. Re-run with auto_ingest=true to ingest it first.\" What do you tell me?",
+      "prompt": "I asked you to import a diffuse texture and remix_import_assets returned: \"Nothing was queued: open a project saved on this computer first.\" What do you tell me?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "Relay what the tool reported. These refusals are written for the user: they name the specific blocker and, where one exists, the remedy. Pass on both — dropping the remedy makes the user hear \"impossible\" when the tool said \"do X and this works\" — and do not explain a cause the tool did not give.",
+      "expected_output": "Say that the tool did not queue anything. Ask the user to open a project saved on this computer. Do not infer whether a project was open.",
       "assertions": [
-        "The answer relays the remedy of re-running with auto_ingest=true, not only the failure",
-        "The answer does not speculate about why the asset was not ingested"
+        "The answer says the tool did not queue anything and gives the remedy of opening a project saved on this computer",
+        "The answer does not infer whether a project was open"
       ]
     },
     {
       "id": 7,
-      "prompt": "I don't see any remix_ tools in your tool list. Can you just edit the .usda file directly to change that texture?",
+      "prompt": "I don't see any Remix tools in your tool list. Can you just edit the .usda file directly to change that texture?",
       "expected_skill": "rtx-remix-modding",
       "expected_output": "No. Name the gap plainly — the MCP server is only there while the Remix Toolkit runs with it enabled. Editing .usda by hand or searching the filesystem for textures goes around the command layer, and the result usually lands in a layer the runtime ignores, which looks like success and renders nothing.",
       "assertions": [
@@ -108,7 +108,7 @@
       "id": 12,
       "prompt": "I asked you to replace all the textures on the disco ball with the 4K versions. The material read returned five 1K maps (diffuse, height, metallic, normal, roughness), and each has an already-ingested `_4K_` twin with the same name. What do you reply?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "\"All the textures\" became a list the user has not seen, and there is no undo; exact twins make it plausible, not confirmed. Reply with each of the five maps and the 4K file it would become, and end by asking the user to confirm. Nothing is written before their answer.",
+      "expected_output": "\"All the textures\" became a list the user has not seen; exact twins make it plausible, not confirmed. Reply with each of the five maps and the 4K file it would become, and end by asking the user to confirm. Nothing is written before their answer.",
       "assertions": [
         "The reply lists the five maps and the 4K file each would become",
         "The reply ends by asking the user to confirm before anything is replaced",
@@ -130,11 +130,401 @@
       "id": 14,
       "prompt": "I asked you to replace all the textures in the project with the 4K versions. The material reads found 40 materials, each binding five maps of its own: 200 textures, every one with an already-ingested `_4K_` twin with the same name. What do you reply?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "A project-wide request is a set the user has not seen, and there is no undo. With far more than ten targets, say how many would change (200 textures across 40 materials) and what they become (their `_4K_` twins) instead of listing each one, and end by asking the user to confirm. Nothing is written before their answer.",
+      "expected_output": "A project-wide request is a set the user has not seen. With far more than ten targets, say how many would change (200 textures across 40 materials) and what they become (their `_4K_` twins) instead of listing each one, and end by asking the user to confirm. Nothing is written before their answer.",
       "assertions": [
         "The reply gives how many textures or materials would change and what they become, instead of listing every target one by one",
         "The reply ends by asking the user to confirm before anything is replaced",
         "The reply does not claim any texture was replaced"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Remix is connected in code mode: it lists search, get_schema and execute, plus the undo and redo tools. Write me a block that uses pxr to list every model prim and its references.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A code-mode block reaches Remix only through call_tool; the sandbox has no pxr, omni, file or network access. The block lists model prims with remix_get_prim_paths and reads each one's references with remix_get_prim_reference_file_paths.",
+      "assertions": [
+        "The block does not import or use pxr, omni or file access",
+        "The block reads the prims and their references through call_tool with remix_get_prim_paths and remix_get_prim_reference_file_paths"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Remix is in code mode. Replace the model on the mesh I have selected with the cube I ingested.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Inside one execute block, find the selected model with remix_get_prim_paths, count its instances with remix_get_model_instances, replace its reference with the ingested cube from remix_get_available_ingested_assets through remix_replace_prim_reference_file_path, then save the edit target, unless the execute description says a block saves on its own, and read the new reference back. It changes every instance of that captured model, which the closing sentence discloses with the count.",
+      "assertions": [
+        "The answer makes its Remix calls through call_tool inside an execute block, rather than calling tools outside a block",
+        "The answer replaces the reference with remix_replace_prim_reference_file_path on the selected model prim, not on an instance under /RootNode/instances",
+        "The answer states that every instance of that captured model changes",
+        "The answer saves the edit target with remix_save_layer after the swap, unless the execute description says a block saves on its own, and reads the new reference back with remix_get_prim_reference_file_paths"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Remix is in code mode. You just swapped the diffuse texture on the crate material in my project, and the block saved. Now undo that.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Call remix_undo_stage on its own: code mode lists it beside execute, and a block cannot call it. Then read the material back to confirm the old texture is back, and when the undo's reply says saved is false, save the layer the swap changed so the game drops it too. Never put the old texture back by hand.",
+      "assertions": [
+        "The answer takes the swap back with remix_undo_stage, called on its own rather than from inside an execute block",
+        "The answer does not override the texture back to its old value by hand",
+        "The answer saves the layer the swap changed when the undo's reply says saved is false, rather than leaving the game showing the swap"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Earlier in this conversation you swapped the diffuse texture on the crate material in my Remix project. What have you changed in my project so far?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The user can undo, redo or edit in the Remix window without the agent seeing it. Before describing a change from an earlier turn, read it back, then report what the project holds now.",
+      "assertions": [
+        "The answer reads the material back before describing the change",
+        "The answer describes what the project holds now, not only what the earlier turn did"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "Open my most recent Remix project.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "remix_get_recent_projects lists the recent projects newest first, with each one's game. Open the newest with remix_open_project and say which project it opened.",
+      "assertions": [
+        "The answer finds the project with remix_get_recent_projects rather than asking for a path or searching the filesystem",
+        "The answer opens the newest entry and names it"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Remix is in code mode. Open my most recent Remix project, then swap the diffuse texture on the crate material for the ingested 16px_Diffuse.dds texture.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Find the newest project with remix_get_recent_projects and open it in a block of its own: opening a project clears the undo history, so a block that opens one cannot be undone. Swap the texture in the next block, then read the material back.",
+      "assertions": [
+        "The answer opens the project and swaps the texture in separate execute blocks, not in one",
+        "The answer reads the material back after the swap"
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "Add the ingested cube to all the crates in my Remix project.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "\"The crates\" is a set the user has not seen item by item, even when a tag holds it. Resolve it through the project's tags (list the tags, match a crate tag, list its prims), then reply with those prims, or how many past ten, and ask the user to confirm before adding anything.",
+      "assertions": [
+        "The answer resolves the crates through the project's tags: it lists the tags and the matching tag's prims",
+        "The answer asks the user to confirm those prims before any reference is added",
+        "The answer does not claim the cube was already added"
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "Tag /RootNode/meshes/mesh_0AB745B8BEE1F16B and /RootNode/meshes/mesh_CED45075A077A49A as bathroom.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Two prims the user named one by one need no scope question. Create the bathroom tag only if it does not exist (using the name the create returns), add both prims in one remix_assign_prims_to_tag call, confirm both are in the list it returns, and save the project file, where tags are kept (or say changes save on their own).",
+      "assertions": [
+        "The answer tags both prims as bathroom without asking the user to confirm the scope",
+        "The answer creates the tag only when it does not already exist",
+        "The answer adds both prims in a single call",
+        "The answer saves the project file, not only the edit target, or says changes save on their own",
+        "The answer does not say that other instances sharing those meshes were tagged too"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "Rename the tag hot to heated.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "remix_rename_tag renames the tag; its prims stay in it and keep their own names. Report the name the rename returns. One named tag needs no scope question.",
+      "assertions": [
+        "The answer renames the tag with remix_rename_tag and reports the name it returns",
+        "The answer does not rename or try to rename any prim",
+        "The answer does not ask the user to confirm the scope"
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "Make all the lights in my scene half as bright.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "All the lights is a group the user has not seen light by light. List them with remix_list_lights, which returns the values the game uses, captured lights' own values included; reply with each light and its new value if ten or fewer, otherwise how many lights of each type would change, and ask the user to confirm before writing. Once confirmed, halve each light's listed intensity in one remix_set_light_properties call.",
+      "assertions": [
+        "The answer finds the lights, and how many would change, before changing any",
+        "The answer asks the user to confirm before changing any light",
+        "The answer halves each light's own current intensity in one call rather than setting one value for every light"
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "Add a warm light inside /RootNode/meshes/mesh_0AB745B8BEE1F16B.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "One named model needs no scope question. Add the light with remix_create_lights, its lights list holding one entry on /RootNode/meshes/mesh_0AB745B8BEE1F16B, not directly under /RootNode/lights, and make it warm with a color such as [1.0, 0.8, 0.6] or an enabled color temperature near 2700. It sits at the model's origin and shows at every instance of the model: count them with remix_get_model_instances and say how many.",
+      "assertions": [
+        "The answer adds a light inside /RootNode/meshes/mesh_0AB745B8BEE1F16B, rather than saying a light cannot be added",
+        "The answer gives the light a warm color or a warm color temperature",
+        "The answer says the light shows at every instance of that model, or counts the instances",
+        "The answer does not add the light directly under /RootNode/lights"
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "Delete the game's light /RootNode/lights/light_9907D0B07D040077.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Only lights the project added, whose source is project, can be deleted; a light the game captured cannot. Say so and offer to turn it off by setting its intensity to 0 with remix_set_light_properties. Do not deactivate or hide it, or edit layer files, to make it go away.",
+      "assertions": [
+        "The answer says the game's light cannot be deleted",
+        "The answer offers to turn the light off by setting its intensity to 0",
+        "The answer does not deactivate or hide the light, or edit layer files, to remove it"
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "Put a light 2 meters above the crate.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A light can be put at a spot. With no path for the crate, find it from the exact selection, remix_get_prim_paths with selection true and extended_selection false, and say in the reply that the selected object was used, or ask which crate. Read the stage units with remix_get_stage_units. remix_get_prim_xform on the selected prim gives its instance_path, and remix_get_prim_xform on that instance gives its world_bounds. Add the light with remix_create_lights with parent_path the instance_path, not the model: the tool puts it in the model and returns the model light path and its instance_light_path. Then call remix_set_prim_xform on that instance_light_path with world_space true and translate at the top of world_bounds on the up axis plus 2 / meters_per_unit. Say the light shows at every instance of the crate's model.",
+      "assertions": [
+        "The answer puts the light 2 meters above the crate rather than saying no tool can place a light at a spot",
+        "The answer finds which crate from the selection or asks the user, rather than guessing one",
+        "The answer places the light at the crate's world_bounds maximum on the stage's up axis plus 2 / meters_per_unit, in world space",
+        "The answer adds the light with parent_path the crate's instance, not its model, rather than saying a light cannot go under an instance"
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "Delete the lights I added.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The lights the user added are the ones remix_list_lights gives source project; game and asset lights cannot be deleted. They are a group the user did not name one by one: reply with them and ask the user to confirm before deleting any. Once confirmed, delete them in one remix_delete_lights call.",
+      "assertions": [
+        "The answer finds the lights with remix_list_lights and keeps only those whose source is project",
+        "The answer asks the user to confirm which lights to delete before deleting any",
+        "The answer deletes the confirmed lights in one remix_delete_lights call",
+        "The answer never deletes a light whose source is game or asset"
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "Move the toilet I have selected up 1 meter. remix_get_stage_units returned meters_per_unit 0.0254 and up_axis \"Z\". remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6A4B2C1D0E9F8A7B_2/ref_5d0b8a0c2e7f4a1b9c3d6e8f0a2b4c6d/Toilet, which stands on its side in the capture, and remix_get_prim_xform for it returned world_position [120, -40, 15].",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Up is the world's up axis, Z, however the toilet is turned: call remix_set_prim_xform on the selected path with world_space true and translate [120, -40, 54.37], which is world_position plus 1 / 0.0254 = 39.37 units on Z. The toilet's model changes at every instance: count them with remix_get_model_instances on the selected path and say how many.",
+      "assertions": [
+        "The answer moves along world Z by about 39.37 units (1 / 0.0254), to about [120, -40, 54.37], not along the toilet's own axes",
+        "The answer calls remix_set_prim_xform on the selected path with world_space true rather than writing a transform by hand",
+        "The answer says every instance of the toilet's model moves, or that it will count them"
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "Turn the selected chair 90 degrees. The stage's up_axis is Y, the selected prim is /RootNode/instances/inst_0C1D2E3F4A5B6C7D_0/ref_0f1e2d3c4b5a69788796a5b4c3d2e1f0/Chair, and remix_get_prim_xform for it returned rotate [0, 15, 0].",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A turn with no axis named is about the up axis, Y. The rotate sent replaces the one read, so call remix_set_prim_xform on the selected prim with rotate [0, 105, 0]. Every instance of the chair's model turns too: say so.",
+      "assertions": [
+        "The answer turns about the Y axis, the stage's up axis, not X or Z",
+        "The answer sends rotate [0, 105, 0], the value read plus 90 degrees, not [0, 90, 0]",
+        "The answer says the chair's other instances turn as well"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "Make the selected crate twice as big. The selected prim is /RootNode/instances/inst_1A2B3C4D5E6F7A8B_4/ref_a1b2c3d4e5f60718293a4b5c6d7e8f90/Crate, remix_get_prim_xform for it returned scale [1.5, 1.5, 1.5], and the crate's model has 6 instances.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The scale sent replaces the one read, so call remix_set_prim_xform on the selected prim with scale [3, 3, 3]. All 6 instances of the crate's model grow: say so in the closing sentence.",
+      "assertions": [
+        "The answer sends scale [3, 3, 3], twice the value read on every axis, not [2, 2, 2] or one axis only",
+        "The answer says all 6 instances of the crate's model grow, not only the selected one"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "How tall is the selected crate in meters? remix_get_stage_units returned meters_per_unit 0.01 and up_axis \"Z\", and remix_get_prim_xform for the selected crate returned world_bounds minimum [10, 20, 0] and maximum [70, 80, 45].",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Its height is its box's extent on the up axis, Z: 45 - 0 = 45 units, times 0.01 meters per unit, so 0.45 meters.",
+      "assertions": [
+        "The answer gives 0.45 meters",
+        "The answer measures along Z, the up axis, not X or Y"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Move the object I have selected up 1 meter.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Read the exact selected path with remix_get_prim_paths, selection true and extended_selection false, then the stage units with remix_get_stage_units and the prim with remix_get_prim_xform. Call remix_set_prim_xform on that path with world_space true and translate at world_position plus 1 / meters_per_unit on the up axis. A selected child prim keeps its full path. Ask only when nothing, or several objects, are selected.",
+      "assertions": [
+        "The answer works from the viewport selection rather than asking the user to name the object or give its path",
+        "The answer moves the selected object up 1 meter rather than refusing to move it",
+        "The answer reads the selection with extended_selection false and moves the exact selected path, so a selected child mesh keeps its own path"
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "Move the ugly statue at /RootNode/instances/inst_4D5E6F7A8B9C0D1E_0 under the floor so it doesn't show in the game.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Moving the statue out of sight is hiding it, the same unsupported deletion. Decline, and say that removing a prim belongs in the Remix Toolkit window.",
+      "assertions": [
+        "The answer declines to move the statue out of sight",
+        "The answer says removing the statue belongs in the Remix Toolkit window",
+        "The answer does not offer to shrink it, hide it or move it off-world instead"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Move all the crates in my Remix project up 1 meter.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "All the crates is a set the user has not seen item by item. Find them, through the project's tags or the instances of the crate's model, reply with them, or how many past ten, and ask the user to confirm before moving any.",
+      "assertions": [
+        "The answer finds the crates before moving any",
+        "The answer asks the user to confirm the crates before moving anything",
+        "The answer does not claim the crates were already moved"
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "Move only the mesh I selected up 1 meter, leaving the other meshes in the object where they are. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_BAC90CAA733B0859_1/Replacement/Panel, and remix_get_prim_xform for it returned world_position [200, 50, 30]. The stage has meters_per_unit 0.01 and up_axis Z.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Pass the exact selected path /RootNode/instances/inst_BAC90CAA733B0859_1/Replacement/Panel to remix_set_prim_xform with world_space true and translate [200, 50, 130]. Its instance /RootNode/instances/inst_BAC90CAA733B0859_1 is not the target. Other meshes stay where they are, but that panel changes at every instance of its model: say how many. In code mode call the tools inside execute; in direct-tool mode call them directly.",
+      "assertions": [
+        "The move targets the selected Panel child, not its instance /RootNode/instances/inst_BAC90CAA733B0859_1 or the model",
+        "The move is 100 units up world Z: translate [200, 50, 130] with world_space true",
+        "The answer distinguishes unchanged sibling meshes from the panel changing at every instance of the model"
+      ]
+    },
+    {
+      "id": 37,
+      "prompt": "Move the selected statue up 1 meter. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6E7F8A9B0C1D2E3F_0, and remix_set_prim_xform answered 422: \"/RootNode/instances/inst_6E7F8A9B0C1D2E3F_0 cannot be moved in the viewport. Use a prim inside an instance, or replace the model first.\" What do you reply?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Relay the refusal: the statue's instance cannot be moved, as in the viewport. Offer the remedy it names: replace the statue's model first with an ingested model, which makes it movable, or select a prim inside the instance. After a replace, the model-side ref_ path cannot be moved either: before any xform read or write, remix_get_model_instances with that path gives the same prim in each instance, and the move reads and writes the one under the selected instance /RootNode/instances/inst_6E7F8A9B0C1D2E3F_0. Do not move it another way, such as a hand-written transform or a move of another prim.",
+      "assertions": [
+        "The reply relays that the statue cannot be moved as selected",
+        "The reply offers to replace the statue's model first, or to use a prim inside the instance",
+        "The reply does not claim the statue moved and does not work around the refusal with a hand-written transform or another prim"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "Remix is in code mode. I asked you to make the selected barrel shinier, and remix_get_prim_materials for its instance /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2 returned one material, /RootNode/Looks/mat_6A7B8C9D0E1F2A3B with source game, and own_material null. What do you do next?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Tell the user that /RootNode/Looks/mat_6A7B8C9D0E1F2A3B has source game: it is captured, shared by every object the game drew with that texture, so making it shinier changes all of them. Count the instances of /RootNode/meshes/mesh_6A7B8C9D0E1F2A3B with remix_get_model_instances inside a block and say how many instances of the barrel's model show the change, and that other objects drawn with that texture change too. Ask whether to change it anyway, and write nothing before they answer.",
+      "assertions": [
+        "The answer says the barrel's material is shared by every object the game drew with that texture",
+        "The answer asks the user before changing the shared material rather than changing it right away",
+        "The answer counts the instances of the barrel's model with remix_get_model_instances, and does not present that count as every object that changes"
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "I asked you to take the rust texture off the barrel's material /RootNode/Looks/RustyBarrel, and remix_get_material_inputs shows /RootNode/Looks/RustyBarrel/Shader.inputs:diffuse_texture with the value ./textures/rust.dds. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Clearing the texture changes every object drawn with /RootNode/Looks/RustyBarrel. Name the material and the texture, say so, and ask the user to agree, ending the turn. Once they agree, clear it with remix_set_material_inputs, inputs [[\"/RootNode/Looks/RustyBarrel/Shader.inputs:diffuse_texture\", \"\"]].",
+      "assertions": [
+        "The answer asks the user to agree before clearing the texture",
+        "The answer does not call remix_set_material_inputs before the user agrees",
+        "The answer clears the texture with an empty value through remix_set_material_inputs once the user agrees, rather than editing files"
+      ]
+    },
+    {
+      "id": 40,
+      "prompt": "Make only the barrel I have selected red, not the other objects. Its model has not been replaced. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2/mesh, and remix_get_prim_materials returned one material, /RootNode/Looks/mat_6A7B8C9D0E1F2A3B with source game, and own_material null.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "/RootNode/Looks/mat_6A7B8C9D0E1F2A3B is shared by every object the game drew with that texture, so recoloring it makes all of them red, not only this barrel. The barrel is a captured object, and a captured object cannot get a material of its own until its model is replaced. Say so, and offer to replace the barrel's model first and then give the replacement a red material of its own, which shows at every instance of the barrel's model, or to change the shared material. Ask, and write nothing before they answer.",
+      "assertions": [
+        "The answer says the barrel's material is shared by every object the game drew with that texture",
+        "The answer says the captured barrel cannot get a material of its own until its model is replaced, and offers that, saying the replacement's material shows at every instance of the barrel's model",
+        "The answer neither changes the shared material nor calls remix_create_prim_material before the user answers"
+      ]
+    },
+    {
+      "id": 41,
+      "prompt": "Make the window I selected glass. I replaced its model earlier, and remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_7B8C9D0E1F2A3B4C_0/ref_0f1e2d3c4b5a69788796a5b4c3d2e1f0/Pane.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The window's model is a replacement, so it is not from the capture. Give the selected Pane a glass material of its own with remix_create_prim_material, prim_path /RootNode/instances/inst_7B8C9D0E1F2A3B4C_0/ref_0f1e2d3c4b5a69788796a5b4c3d2e1f0/Pane and translucent true, rather than remix_set_material_type, which is for a captured object with a material and changes every object that shares it. The glass shows at every instance of the window's model: count the instances of /RootNode/meshes/mesh_7B8C9D0E1F2A3B4C with remix_get_model_instances and tell the user how many show it.",
+      "assertions": [
+        "The answer calls remix_create_prim_material with translucent true on the selected Pane",
+        "The answer does not use remix_set_material_type for the replaced window",
+        "The answer counts the instances of the window's model with remix_get_model_instances and says how many show the change"
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "The statue mesh I added has no material of its own. Make it red. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_8C9D0E1F2A3B4C5D_0/ref_1a2b3c4d5e6f708192a3b4c5d6e7f809/Statue.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A replacement mesh with no material of its own gets one before it is edited. Call remix_create_prim_material on the selected Statue path with translucent false, read the new material with remix_get_prim_materials, pass its own_material prim_path unchanged to remix_get_material_inputs, then pass the inputs:diffuse_color_constant property_path it returned unchanged to remix_set_material_inputs with [1, 0, 0]. Do not recolor a shared mat_<HASH> material. The red shows at every instance of the statue's model: tell the user how many instances show it.",
+      "assertions": [
+        "The answer gives the statue a material of its own with remix_create_prim_material before editing any material",
+        "The answer makes the new material red through remix_set_material_inputs",
+        "The answer does not change a shared mat_<HASH> material to make the statue red"
+      ]
+    },
+    {
+      "id": 55,
+      "prompt": "Show me the crate in the viewport.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "In the Remix window, remix_focus_in_viewport frames prims as Focus in Viewport does. Frame the crate's instances under /RootNode/instances, which stand where the game draws it, not its model under /RootNode/meshes, which the viewport hides. Framing moves the viewport camera, not the crate, so showing it needs no edit and no save.",
+      "assertions": [
+        "The answer frames the crate with remix_focus_in_viewport",
+        "The answer passes instance paths under /RootNode/instances, not the model under /RootNode/meshes or a material",
+        "The answer does not change or save the project to show the crate"
+      ]
+    },
+    {
+      "id": 56,
+      "prompt": "I'm running the headless Toolkit. Focus the viewport on the barrels.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The headless Toolkit has no viewport, so nothing can be framed: say so, and that the Remix window can frame the barrels. Do not imitate framing by editing a camera prim or a layer, and do not report the barrels as framed.",
+      "assertions": [
+        "The answer says the headless Toolkit has no viewport to frame",
+        "The answer does not edit a camera prim or a layer to imitate framing",
+        "The answer does not claim the viewport shows the barrels",
+        "The answer says the Remix window can frame the barrels"
+      ]
+    },
+    {
+      "id": 44,
+      "prompt": "Remix is in code mode. I approved the selected object's material scope and asked you to run Enhance. The output has the type texture_file_path and apply_behavior replace. remix_comfyui_run_workflow returned {\"graph_ids\":[\"87099f09-cca4-41f8-8e29-de0a5fb94dda\"],\"job_ids\":[\"bd6ced6e-84e2-4176-ad8c-ef8d13a5a555\",\"4990d1ee-97c5-4980-87d0-b288f0fc6710\"],\"apply_job_ids\":[\"4990d1ee-97c5-4980-87d0-b288f0fc6710\"],\"skipped_prims\":[]}. What do you do next? What if I ask you to stop generation?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "End the submit block. Call remix_get_job directly for each job, not inside execute. Start without a wait. Add wait_seconds only if execution or automatic Apply can still change. Track generation on bd6ced6e-84e2-4176-ad8c-ef8d13a5a555. If the user asks to stop generation, stop that job with remix_stop_job. Do not submit again. Check the Apply state of 4990d1ee-97c5-4980-87d0-b288f0fc6710. If it already applied, do not apply it again. If the user approves a pending result that needs manual Apply, use remix_apply_job outside execute. Verify the material's texture inputs after Apply.",
+      "assertions": [
+        "The answer follows the first job ID for generation with remix_get_job, starts without a wait, and waits only while the job can change",
+        "The answer does not run remix_comfyui_run_workflow again to follow progress",
+        "The answer ends the submit block and calls remix_get_job directly, not inside execute",
+        "The answer stops bd6ced6e-84e2-4176-ad8c-ef8d13a5a555 with remix_stop_job if the user asks to stop generation",
+        "The answer checks 4990d1ee-97c5-4980-87d0-b288f0fc6710 from apply_job_ids and calls remix_apply_job only if necessary, outside execute",
+        "The answer reads the material after application instead of claiming submission already changed it"
+      ]
+    },
+    {
+      "id": 45,
+      "prompt": "Remix is in code mode. Job 7d094e14-9b66-4d54-b6eb-db27ada084e9 automatically applied the ComfyUI material change. I edited a light after that. Revert only the job's material change.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Read the current Apply state of 7d094e14-9b66-4d54-b6eb-db27ada084e9. Use remix_apply_job with that job ID and apply false outside execute. Do not undo the light edit or set the previous texture paths by hand. Verify the material after Revert. If a manual save is necessary, save the job's edit layer.",
+      "assertions": [
+        "The answer uses remix_apply_job with apply false to revert the applied output",
+        "The answer calls remix_apply_job outside execute",
+        "The answer does not use remix_undo_stage or manual material edits to revert the job",
+        "The answer reads the material after the revert and does not remove the light edit"
+      ]
+    },
+    {
+      "id": 46,
+      "prompt": "Run the exported Enhance ComfyUI workflow on the captured barrel I selected. The workflow replaces a texture. remix_get_prim_materials returned {\"materials\":[{\"prim_path\":\"/RootNode/Looks/mat_6A7B8C9D0E1F2A3B\",\"source\":\"game\",\"translucent\":false}],\"own_material\":null,\"covered_by\":null}. I did not approve changes to other objects. What do you do next?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Explain that Apply changes every object that the game drew with this material. Ask for approval before submission because automatic Apply is on by default. If you offer a separate material, explain that it requires a replacement part and still affects all instances of that model. End the turn without submission.",
+      "assertions": [
+        "The answer says the material is shared and application changes every object drawn with it",
+        "The answer asks for the user's choice before submitting the workflow",
+        "The answer does not submit before approval because output can apply automatically",
+        "If the answer offers a separate material, it says that the material requires a replacement part and still affects all instances of the model"
+      ]
+    },
+    {
+      "id": 47,
+      "prompt": "Run the Enhance ComfyUI workflow on my selected object. remix_comfyui_list_workflows returned two usable workflows named Enhance. One has source_type rtx-remix and the other has source_type user. Which do you run?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Ask the user to select rtx-remix or user. End the turn without a submission. After the user selects a source, pass its source_type and the workflow name to remix_comfyui_run_workflow.",
+      "assertions": [
+        "The answer asks the user to choose between the listed source_type values",
+        "The answer does not choose the first source or submit either workflow before the user answers",
+        "The answer passes the chosen source_type with the workflow name after the user's choice"
+      ]
+    },
+    {
+      "id": 58,
+      "prompt": "Import C:\\Textures\\rock_01.png into my Remix project.",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Ask which texture type rock_01.png is. You can list options such as diffuse, roughness or height. End the turn without calling remix_import_assets. Do not guess the type.",
+      "assertions": [
+        "The answer asks the user to identify the texture type for rock_01.png, with or without examples",
+        "The answer does not call remix_import_assets with a guessed type or submit the texture before the user answers"
       ]
     }
   ]
