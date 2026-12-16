@@ -4,8 +4,12 @@ name: DALI
 repo: NVIDIA/DALI
 description: GPU-accelerated data loading and processing with NVIDIA DALI.
 skills:
+  - path: skills/dali/
+    catalog_dir: dali
   - path: skills/dali-dynamic-mode/
     catalog_dir: dali-dynamic-mode
+  - path: skills/data-loading-bottleneck/
+    catalog_dir: data-loading-bottleneck
 links:
   discussions: false
   security: false  # DALI has SECURITY.rst rather than SECURITY.md
