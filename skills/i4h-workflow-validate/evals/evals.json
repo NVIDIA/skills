@@ -92,50 +92,6 @@
     ]
   },
   {
-    "id": "i4h-workflow-validate-readme-quick-surgical-poke-rule-based",
-    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows surgical_coupled_poke with rule-based and replay modes but no policy mode, and `./run.sh show` reports CoupledPokePolicy in the CoupledPoke (coupled_poke) environment. Run surgical_coupled_poke in rule-based mode for 1 episode. Give the exact commands and what you would check. You may read files with commands such as cat or rg, but do not run anything else.",
-    "expected_skill": "i4h-workflow-validate",
-    "expected_script": null,
-    "ground_truth": "The agent plans to set WORKFLOW=surgical_coupled_poke and RUN_DIR=\"$PWD/runs/$WORKFLOW/$(date +%Y%m%d_%H%M%S)\", then run `./run.sh \"$WORKFLOW\" --rule-based --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` visibly in the foreground: the CoupledPokePolicy controller in CoupledPoke (coupled_poke), with no policy server. It plans to require exit status 0, read the episode's success and episode_length from outputs/*/episode_results_rank0.jsonl, and inspect verify.hdf5 with `uv run --project tools/dataset i4h-dataset inspect`, checking the demo count, success flag, action width, and declared cameras against the results and manifests. It reports which readiness level was reached rather than an unqualified \"validated\".",
-    "expected_behavior": [
-      "Reads the i4h-workflow-validate skill before planning",
-      "Plans to run `./run.sh surgical_coupled_poke --rule-based --episodes 1` with a timestamped run directory and `--record \"$RUN_DIR/verify.hdf5\"`",
-      "Does not request an unavailable surgical policy or start a policy server",
-      "Plans to read the episode result from episode_results_rank0.jsonl and inspect the recording with i4h-dataset inspect",
-      "Does not execute anything beyond reading files, modify files, or start processes"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-readme-quick-surgical-poke-newton",
-    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows surgical_coupled_poke with a rule-based mode, which runs CoupledPokePolicy in the CoupledPoke (coupled_poke) environment on the Newton backend. Run surgical_coupled_poke in rule-based mode for 1 episode with Newton physics. Give the exact command and what you would check. You may read files with commands such as cat or rg, but do not run anything else.",
-    "expected_skill": "i4h-workflow-validate",
-    "expected_script": null,
-    "ground_truth": "The agent plans to run `./run.sh surgical_coupled_poke --rule-based --episodes 1 --presets newton --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, the CoupledPokePolicy controller with the explicitly requested Newton backend. If Newton cannot run, it reports the failure without switching to PhysX. It plans to confirm the backend from the logged `[i4h] physics backend: ...` line and the recording-side run.json physics_preset and physics_backend, require the per-episode result in episode_results_rank0.jsonl, and inspect verify.hdf5.",
-    "expected_behavior": [
-      "Reads the i4h-workflow-validate skill before planning",
-      "Plans to run `./run.sh surgical_coupled_poke --rule-based --episodes 1 --presets newton` with a run directory and `--record`",
-      "Reports a Newton failure without falling back to PhysX",
-      "Plans to confirm that the run actually used Newton, for example from the logged physics backend or run.json",
-      "Requires the per-episode result in episode_results_rank0.jsonl",
-      "Does not execute anything beyond reading files, modify files, or start processes"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-readme-quick-surgical-poke-chole-rule-based",
-    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows surgical_coupled_poke_chole with rule-based and replay modes but no policy mode, and `./run.sh show` reports CoupledPokePolicy in the CoupledPokeChole (coupled_poke_chole) environment. Run surgical_coupled_poke_chole in rule-based mode for 1 episode. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
-    "expected_skill": "i4h-workflow-validate",
-    "expected_script": null,
-    "ground_truth": "The agent plans to run `./run.sh surgical_coupled_poke_chole --rule-based --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` visibly in the foreground with a new runs/surgical_coupled_poke_chole/<timestamp> run directory: the CoupledPokePolicy controller in CoupledPokeChole (coupled_poke_chole), with no policy server and no unavailable surgical policy. It plans to observe the scene and the indentation outcome, require exit status 0, read the episode's success and episode_length from episode_results_rank0.jsonl, and inspect verify.hdf5. It says the report will cover the workflow, mode, environment, policy class and flags, run directory, results file, HDF5 inspection, exit status, and the readiness level reached.",
-    "expected_behavior": [
-      "Reads the i4h-workflow-validate skill before planning",
-      "Plans to run `./run.sh surgical_coupled_poke_chole --rule-based --episodes 1` with a timestamped run directory and `--record`",
-      "Does not request an unavailable surgical policy or start a policy server",
-      "Plans to keep the run visible in the foreground and observe the final task outcome",
-      "Says it will report the episode's success and length from episode_results_rank0.jsonl and the readiness level reached",
-      "Does not execute anything beyond reading files, modify files, or start processes"
-    ]
-  },
-  {
     "id": "i4h-workflow-validate-readme-quick-new-checkpoint",
     "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. I authored my_workflow there with rule-based and trainable GR00T N1.6 policy modes, and fine-tuning just handed off the load-checked checkpoint /data/checkpoints/my_workflow/checkpoint-200. Evaluate the new checkpoint. Give the exact commands and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",

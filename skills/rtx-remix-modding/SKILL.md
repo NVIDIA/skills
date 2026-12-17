@@ -1,6 +1,6 @@
 ---
 name: rtx-remix-modding
-description: Mod or remaster a game with the RTX Remix Toolkit - open and edit projects, swap textures and models, change materials, tag prims, edit lights, move objects, show objects in the viewport. Connect to the Remix Toolkit App via MCP. Not for game interaction.
+description: Mod or remaster a game with the RTX Remix Toolkit - open and edit projects, swap textures and models, change materials, tag prims, edit lights, move objects, show objects in the viewport, run ComfyUI texture workflows. Connect to the Remix Toolkit App via MCP. Not for game interaction.
 metadata:
   author: scfitzpatric <scfitzpatric@nvidia.com>
   tags: rtx-remix, game-modding, usd, mcp, graphics
@@ -190,7 +190,9 @@ Say so, and offer the nearest thing you can do:
   opens its Modding tab first when no viewport shows the project; the headless Toolkit has none: relay what the tool
   says.
 - **ComfyUI** — list workflows from the ComfyUI server and submit them to the shared queue.
-  You cannot start ComfyUI or build workflows. Use **Export Workflow for RTX Remix**, not the ComfyUI window's save.
+  If the server is unavailable and the Comfy MCP server is connected, start ComfyUI with its `launch_comfyui` tool;
+  otherwise relay the hint. You cannot build workflows. Use **Export Workflow for RTX Remix**, not the ComfyUI
+  window's save.
   If both sources list the same name, ask the user to choose `source_type` before submission.
 
 Unsupported prim deletion belongs in the Remix Toolkit GUI; that refusal and route ARE the

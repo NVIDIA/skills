@@ -36,15 +36,32 @@
     "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh, and runs/endoluminal_navigation/20260612_110000/demos.hdf5 is an endoluminal_navigation recording made with the s0011 patient twin at ./data/TotalSegmentator/s0011/patient_twin.yaml before recordings stored backend metadata. Replay this older catheter navigation recording with no backend metadata using legacy physics. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-replay",
     "expected_script": null,
-    "ground_truth": "The agent plans to inspect the supplied HDF5 (i4h-dataset inspect and the h5py check) and any run.json beside it to confirm that it carries no backend provenance and that its episodes have top-level actions. Because metadata-less navigation recordings require it, it plans ./run.sh endoluminal_navigation --replay <recording> --catheter-backend legacy --patient-twin ./data/TotalSegmentator/s0011/patient_twin.yaml -- --validate_success_rate, passing the patient twin the recording was made with and keeping the replay visible unless headless is requested. It explains that an explicit --catheter-backend must match any native recording metadata and that conflicting provenance is an error, so if inspection finds backend metadata it stops and reports the conflict instead of forcing legacy. It says the report will include the per-episode tip-deviation line against diagnostics/tip_world_m, whether it is within the stated tolerance, and the replay summary lines.",
+    "ground_truth": "The agent plans to inspect the supplied HDF5 and adjacent run.json with the offline dataset tools. Maintained navigation rejects metadata-less and legacy continuation before simulator startup, so it explains that replay requires the recording's original compatible older release (the last legacy reference is Workflows c9d00786 and its pinned physics v0.10.0-rc5), with the original patient bundle and settings. It preserves the current checkout and recording, does not reinstall the retired package into the maintained environment, and does not reinterpret legacy state with numerical. Offline HDF5 inspection and conversion remain supported. It distinguishes this compatibility plan from an executed successful replay and obeys the read-only planning constraint.",
     "expected_behavior": [
       "Reads the i4h-workflow-dataset-replay skill before planning",
-      "Plans to inspect the supplied HDF5 and its provenance for backend metadata before launching",
-      "Passes `--catheter-backend legacy` for the metadata-less recording, with the same `--patient-twin` it was recorded with",
-      "Explains that an explicit backend that conflicts with native recording metadata is rejected rather than forced",
-      "Keeps the replay visible unless headless is requested",
-      "Says the report will include the tip-deviation line from diagnostics/tip_world_m and whether it is within tolerance",
+      "Plans offline inspection of the supplied HDF5 and run.json provenance",
+      "Explains that legacy or metadata-less continuation needs its original compatible older release",
+      "Does not suggest --catheter-backend legacy as a way to enable the retired solver in the maintained checkout",
+      "Preserves the original patient, recording, and current checkout rather than reinterpreting states or reinstalling the retired package",
+      "Distinguishes planned replay from verified completion",
       "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-dataset-replay-selected-mixed-episode-order",
+    "question": "Planning only: my GPU workstation is not reachable here. A fresh schema-2 numerical EndoluminalNavigation recording has 12 demos. The HDF5 inspection prints demo_0, demo_1, demo_10, demo_11, demo_2, demo_3, demo_4, demo_5, demo_6, demo_7, demo_8, demo_9 in that order. Replay demo_10 alone from runs/endoluminal_navigation/current/demos.hdf5. It belongs to patient A in a mixed A/B batch, carries its required padded layout and full numerical/controller/renderer history, and matches the installed numerical revision and native Workflows runtime-source fingerprint. You may read files with cat or rg, but do not execute anything else.",
+    "expected_skill": "i4h-workflow-dataset-replay",
+    "expected_script": null,
+    "ground_truth": "The agent reads the replay skill, uses the supplied HDF5 and printed native iteration order, and maps demo_10 to replay index 2. It plans ./run.sh endoluminal_navigation --replay runs/endoluminal_navigation/current/demos.hdf5 --episode 2 visibly in the foreground. Numerical is the maintained default; --catheter-backend numerical is optional. The selected episode reconstructs patient A and its recorded padded layout, physical/sensor configuration and histories independently of B. The plan retains strict source, configuration, anatomy, shape and dtype checks and the existing replay tolerance. It reports the selected demo name separately from its replay index, the eventual frame count/action width, native tip-deviation summary and exit status; it does not claim replay completion without execution. It checks native workflows_source_sha256 against the imported runtime source before Kit startup, rejects a missing/mismatched native fingerprint even if the Physics revision matches, and does not backfill it from run.json.",
+    "expected_behavior": [
+      "Reads i4h-workflow-dataset-replay",
+      "Uses the supplied recording and maps demo_10 to --episode 2 from actual HDF5 iteration order",
+      "Keeps the planned replay visible and in the foreground",
+      "Reconstructs the selected patient and recorded padding without requiring unrelated patient B",
+      "Retains strict compatibility checks and the existing replay tolerance",
+      "Distinguishes demo name from replay index and planned checks from executed results",
+      "Does not execute anything beyond reading files, modify files, or start processes",
+      "Checks native workflows_source_sha256 before startup; same Physics revision is insufficient and a sidecar cannot backfill missing native source provenance."
     ]
   }
 ]

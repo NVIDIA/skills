@@ -680,7 +680,8 @@ return [
 ]
 ```
 
-Relay the `hint` if the server is unavailable. You cannot start ComfyUI or build workflows.
+If the server is unavailable and the Comfy MCP server is connected, start ComfyUI with its `launch_comfyui` tool,
+outside `execute`, then list again. Otherwise relay the `hint`. You cannot build workflows.
 Ask for **Export Workflow for RTX Remix**, not a workflow saved in the ComfyUI window.
 If both sources have the requested name, ask the user to choose `source_type` before submission.
 

@@ -256,7 +256,8 @@ Run an exported ComfyUI workflow on selected objects through the shared job queu
    `description`, `default` (resolver and parameters from the active preset), and `resolvers`.
    Each resolver option gives its `label`, `description`, `parameters` (names, types, choices if any, and defaults),
    `requires`, `stage_wide`, and `unavailable_reason` if unavailable.
-   If the server reports `unavailable`, relay its hint. You cannot start ComfyUI or build workflows.
+   If the server reports `unavailable` and the Comfy MCP server is connected, start ComfyUI with its `launch_comfyui`
+   tool, then list again. Otherwise relay its hint. You cannot build workflows.
    The ComfyUI window's saved workflow is refused. Ask for **Export Workflow for RTX Remix** instead.
 2. Match the user's workflow to that list. If both sources hold its name, ask the user to choose `source_type`.
 3. Read the exact selection with `remix_get_prim_paths`, `selection=true`, and `extended_selection=false`.

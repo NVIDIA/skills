@@ -92,7 +92,7 @@ WORKFLOW=<workflow>
 RUN_DIR="$PWD/runs/$WORKFLOW/$(date +%Y%m%d_%H%M%S)"
 ```
 
-Rule-based, for example `surgical_coupled_poke`:
+Rule-based, for example `scissor_pick_and_place`:
 
 ```bash
 ./run.sh "$WORKFLOW" --rule-based --episodes <N> --run-dir "$RUN_DIR" --record "$RUN_DIR/verify.hdf5"
@@ -110,7 +110,7 @@ Served policy, for example GR00T N1.5 on `scissor_pick_and_place`:
 
 For “300 timesteps,” pass `--episode-steps 300`. It replaces the manifest's `max_steps`, so use it only to lower the budget; never raise the validated budget. If the request exceeds `max_steps`, say so and stop. Remote inference waits do not consume simulation steps.
 
-For the current catheter RL post-training profiles, demonstrations, the IL baseline and checkpoint evaluation must all use legacy. The armless scene defaults to numerical, so pass `--catheter-backend legacy` explicitly. Use the same solver and embodiment as the training data. Solver consistency is currently a manual requirement; automated checkpoint provenance enforcement is tracked separately.
+Both maintained catheter RL post-training profiles use numerical, as do the free and mounted scenes. `--catheter-backend numerical` remains a compatibility alias. Legacy, metadata-less and older numerical recordings require their original compatible release; offline inspection and conversion remain supported. Use the same solver, embodiment, anatomy and image configuration as the training data. Older checkpoints remain unqualified until evaluated on a compatible release. Automated checkpoint provenance enforcement is tracked separately.
 
 ### Supplied-checkpoint preflight
 
@@ -126,7 +126,7 @@ Report either message as the result; the fix is a checkpoint trained for this sc
 What these checks cannot see still needs the manual comparison: a checkpoint for another robot with the same cameras, group names and widths (for example, another 6-joint arm), or a PI0 checkpoint for an arm of equal width. Compare the checkpoint's training data and embodiment tag with the task manifest under `tasks/<stack>/i4h_tasks/<stack>/manifest/` and the Arena client's layout (`LAYOUTS` in `arena/i4h_arena/policies/gr00t_n15.py` or `gr00t_n17.py`, the adapter in `pi0.py`). For example, the `endoluminal_navigation` N1.7 mode, whose task names no published checkpoint:
 
 ```bash
-./run.sh endoluminal_navigation --mode policy_n17 --catheter-backend legacy \
+./run.sh endoluminal_navigation --mode policy_n17 --catheter-backend numerical \
   --checkpoint /absolute/path/to/checkpoint \
   --patient-twin /absolute/path/to/patient_twin.yaml --episodes <N> --run-dir "$RUN_DIR" --record "$RUN_DIR/verify.hdf5"
 ```
@@ -182,7 +182,7 @@ Only workflows `./run.sh list` shows, with a mode their declaration gives, are s
 ## Examples
 
 - `Evaluate scissor pick and place for 2 episodes.` → run `./run.sh scissor_pick_and_place --policy --episodes 2` with a run directory and recording, which serves the GR00T N1.5 scissors checkpoint and stops it afterwards, and report successes out of two with the visible outcome.
-- `Run surgical_coupled_poke in rule-based mode for 1 episode.` → run `./run.sh surgical_coupled_poke --rule-based --episodes 1` with a run directory and recording.
+- `Run scissor_pick_and_place in rule-based mode for 1 episode.` → run `./run.sh scissor_pick_and_place --rule-based --episodes 1` with a run directory and recording.
 
 Default run directories are atomically reserved, with a collision suffix when needed. Preview commands do not create directories. Recording-side `run.json` stores the resolved patient manifest and actual recording path, including external `--record` paths; conflicting anatomy provenance must be rejected. It also stores `physics_preset` (the `--presets` value, null for the scene default) and `physics_backend` (`newton` or `physx`, what the environment was built with); an unrecorded run carries both in `RUN_DIR/metrics/*.hdf5` `env_args`, and every run logs `[i4h] physics backend: ...`. A smoke requires readable native HDF5 episodes with nonempty finite two-dimensional actions and matching completed results. Scored smokes must establish success; static-aorta diagnostics remain unscored.
 
