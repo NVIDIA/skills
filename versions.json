@@ -1523,9 +1523,9 @@
     {
       "name": "i4h-workflow",
       "path": "skills/i4h-workflow",
-      "content_digest": "sha256:bb7bdfd7da3efedcc2a33f01c18828834a4af1ff8e4f00f8f11136525fe4a662",
-      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
-      "last_modified": "2026-12-15"
+      "content_digest": "sha256:cd99829abc2884553526b9bc03bd41995435f579ca158af3402f0eedc4657699",
+      "last_commit": "17b43a3551656ba8004d163929ec2d483992ea94",
+      "last_modified": "2026-12-17"
     },
     {
       "name": "i4h-workflow-create",
@@ -1558,9 +1558,9 @@
     {
       "name": "i4h-workflow-dataset-replay",
       "path": "skills/i4h-workflow-dataset-replay",
-      "content_digest": "sha256:cbb65f315a73c39f319a3bc4ddb69515d81e9328116c2f02cdd30ac848010cb4",
-      "last_commit": "3b9c41a7e9054376580266d1b228b4e3cdaa3f23",
-      "last_modified": "2026-12-14"
+      "content_digest": "sha256:96b3ec875fffbcfa902cd766670ccb7de2af9d56ce7257a974126b5814c023c5",
+      "last_commit": "17b43a3551656ba8004d163929ec2d483992ea94",
+      "last_modified": "2026-12-17"
     },
     {
       "name": "i4h-workflow-dataset-teleop",
@@ -1593,9 +1593,9 @@
     {
       "name": "i4h-workflow-setup",
       "path": "skills/i4h-workflow-setup",
-      "content_digest": "sha256:405b9298b4327895a58316c673a2669dfe8965e8be19688cc5f07c5a529b386f",
-      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
-      "last_modified": "2026-12-15"
+      "content_digest": "sha256:fd6f6ace2ee61822ac573c7286ef46a17e251ce605077abc8e32e72963744850",
+      "last_commit": "17b43a3551656ba8004d163929ec2d483992ea94",
+      "last_modified": "2026-12-17"
     },
     {
       "name": "i4h-workflow-train-rl",
@@ -1607,9 +1607,9 @@
     {
       "name": "i4h-workflow-validate",
       "path": "skills/i4h-workflow-validate",
-      "content_digest": "sha256:794887e2e7f45261b46854881757595c8b9b57811e40b213ff353464b29c6ba4",
-      "last_commit": "4c26f978cae6534f10634677219727f3194328e1",
-      "last_modified": "2026-12-15"
+      "content_digest": "sha256:951cb3f19dce848bbc984cbd97f54471ed41f4dcbfae2b7da71a4f9a46cb06c0",
+      "last_commit": "17b43a3551656ba8004d163929ec2d483992ea94",
+      "last_modified": "2026-12-17"
     },
     {
       "name": "isaac-cable-insertion-policy-deployment",
@@ -2958,9 +2958,9 @@
     {
       "name": "rtx-remix-modding",
       "path": "skills/rtx-remix-modding",
-      "content_digest": "sha256:d39d3006fe1799c48d1fceab97c707ad73f37ced7bfbf41e8d49dc2235e47ee3",
-      "last_commit": "c5b21e5ad5469066ca2ef1389aba11272c5d15a2",
-      "last_modified": "2026-12-15"
+      "content_digest": "sha256:0e9ef774342f8362f532a805f4c1a8472be3d60aad96daaa466c86834ffa7a1c",
+      "last_commit": "17b43a3551656ba8004d163929ec2d483992ea94",
+      "last_modified": "2026-12-17"
     },
     {
       "name": "runai-audit-assigned-quota",
