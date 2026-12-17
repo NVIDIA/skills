@@ -60,7 +60,7 @@ Reading these files needs no component environment. If `arena/.venv` is missing,
 
 Keep the summary precise:
 
-- A scene owns the simulated world (assets, cameras, randomization, reset events), its embodiment, and its task, whose success termination is the workflow's success criterion. `arena/i4h_arena/environments.py` exposes every scene manifest as an IsaacLab-Arena external environment under its CamelCase name (`coupled_poke` → `CoupledPoke`).
+- A scene owns the simulated world (assets, cameras, randomization, reset events), its embodiment, and its task, whose success termination is the workflow's success criterion. `arena/i4h_arena/environments.py` exposes every scene manifest as an IsaacLab-Arena external environment under its CamelCase name (`soarm_scissors` → `SoarmScissors`).
 - The scene manifest declares the scene's capabilities and the step budget its workflows were validated with; episodes end on the success termination or time out at that budget.
 - A workflow id is the user-facing name for one environment plus its modes, declared as data in `workflows/<specialty>/<workflow>.yaml`: per mode, the Arena policy, the policy server, or the teleoperation devices. `./run.sh <workflow> --<mode>` runs the Arena or Isaac Lab tool for it, and `./run.sh show` prints the command; there is no workflow engine or workflow module.
 - Policies are IsaacLab-Arena `PolicyBase` classes. Rule-based controllers and remote-policy clients live in `arena/i4h_arena/policies/`; Arena also provides its own, such as `zero_action`, `rsl_rl`, and its GR00T client. Arena's policy runner steps the environment and writes per-episode results.

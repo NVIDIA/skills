@@ -1,5 +1,5 @@
 ## Description: <br>
-Roll out a controller or policy checkpoint in a workflow's Arena environment and verify success. <br>
+Roll out a controller or policy checkpoint in a workflow's Arena environment and verify success. Use for evaluation, checkpoints, or local controllers; do not use for replay or dataset annotation. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -7,9 +7,9 @@ This skill is ready for commercial/non-commercial use. <br>
 NVIDIA <br>
 
 ### License/Terms of Use: <br>
-Apache-2.0 <br>
+Apache 2.0 <br>
 ## Use Case: <br>
-Developers and robotics engineers working with Isaac for Healthcare (i4h-workflows) use this skill to evaluate a rule-based controller or a trained policy checkpoint by running a workflow's IsaacLab-Arena rollout with ./run.sh, then reading per-episode results and the HDF5 recording to report simulator success and readiness level. <br>
+Developers and robotics engineers working with Isaac for Healthcare (i4h-workflows) use this skill to run rule-based controllers or served/in-process policy checkpoints in a workflow's IsaacLab-Arena environment via ./run.sh, then inspect per-episode results and HDF5 recordings to report simulator success and the readiness level reached. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -30,9 +30,9 @@ Mitigation: Review and scan skill before deployment. <br>
 
 ## Skill Output: <br>
 **Output Type(s):** [Shell commands, Analysis, Files] <br>
-**Output Format:** [Markdown report with inline bash code blocks; rollout artifacts (episode results JSONL, verify.hdf5 recording, server log) written under runs/] <br>
+**Output Format:** [Markdown with inline bash code blocks; rollout run directory with episode results JSONL, verify.hdf5 recording, and server log] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [Report must state the readiness level reached (Resolved, Launchable, or Rollout-validated) and cover every item in the skill's completion gate.] <br>
+**Other Properties Related to Output:** [None] <br>
 
 ## Evaluation Agents Used: <br>
 - Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
@@ -41,7 +41,7 @@ Mitigation: Review and scan skill before deployment. <br>
 
 
 ## Evaluation Tasks: <br>
-17 evaluation tasks (17 positive), 1 attempt per task, each attempt run in its own isolated sandbox pod (`k8s-sandbox` environment); each task attempted both with the skill and without it (baseline). Evaluator version `1.6.16`, evaluation date 2026-12-15. Three-tier evaluation: Tier 1 static validation, Tier 2 semantic deduplication, Tier 3 live agent evaluation. <br>
+14 evaluation tasks (14 positive), 1 attempt per task, each run in its own isolated sandbox pod (`k8s-sandbox` environment); evaluator version `1.6.16`, evaluation date 2026-12-17. Each task was also attempted without the skill as a baseline. <br>
 
 ## Evaluation Metrics Used: <br>
 Reported benchmark dimensions: <br>
@@ -49,7 +49,7 @@ Reported benchmark dimensions: <br>
 - Correctness: Is the answer correct? Scored from `accuracy` (100%). <br>
 - Discoverability: Was the right skill loaded when needed? Scored from `skill_execution` (100%). <br>
 - Effectiveness: Did the skill help complete the task? Equal-weight mean of `goal_accuracy` (50%) and `behavior_check` (50%). <br>
-- Efficiency: Did it avoid wasted tool calls and token usage? `skill_efficiency` (50%) plus `token_efficiency` (50%). <br>
+- Efficiency: Did it avoid wasted tool calls and token usage? `skill_efficiency` (50%) + `token_efficiency` (50%). <br>
 
 Underlying evaluation signals used in this run: <br>
 - `security`: Unsafe operations, secret leakage, and unauthorized access. <br>
@@ -73,12 +73,12 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 95.1% — baseline ran, but no comparable score was available; uplift unavailable | 94.2% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 52.9% → 98.8% (+45.9 points) | 78.8% → 98.8% (+20.0 points) |
-| Discoverability | 96.2% — baseline ran, but no comparable score was available; uplift unavailable | 94.4% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 27.5% → 83.9% (+56.4 points) | 56.4% → 82.6% (+26.2 points) |
-| Efficiency | 96.8% — baseline ran, but no comparable score was available; uplift unavailable | 95.1% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 95.0% — baseline ran, but no comparable score was available; uplift unavailable | 92.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 96.4% → 100.0% (+3.6 points) | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 57.1% → 100.0% (+42.9 points) | 85.7% → 98.6% (+12.9 points) |
+| Discoverability | 93.4% — baseline ran, but no comparable score was available; uplift unavailable | 94.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 26.3% → 85.2% (+58.9 points) | 63.4% → 75.9% (+12.5 points) |
+| Efficiency | 96.5% — baseline ran, but no comparable score was available; uplift unavailable | 95.1% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -91,9 +91,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 94.8% → 93.6% (-1.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 93.9% → 93.0% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 85.0% → 90.2% (+5.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 83.9% → 90.2% (+6.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ### Tier Status
 
@@ -101,7 +101,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 |---|---|---|---|
 | Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 1 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 17 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 14 task(s) |
+
 
 ## Skill Version(s): <br>
 0.8.0 (source: frontmatter) <br>

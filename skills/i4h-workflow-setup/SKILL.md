@@ -130,4 +130,4 @@ Setup does not download every optional checkpoint or prove any rollout succeeds.
 
 Before the final reply, check it against every item below: give each one, or say why it does not apply.
 
-Report every host check, synced project, first failing component if any, the scene list and CPU check results, and the smallest next smoke command, such as the `HoldPolicy` `coupled_poke` run in `AGENTS.md`. Do not claim simulator or policy success from setup alone.
+Report every host check, synced project, first failing component if any, the scene list and CPU check results, and the smallest next smoke command, such as `./run.sh soarm_scissors` with `HoldPolicy`. Do not claim simulator or policy success from setup alone.

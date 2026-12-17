@@ -45,7 +45,7 @@ Use this map after reading `./AGENTS.md` and `./DESIGN.md`. Inspect the concrete
 - G1 trocar: `assemble_trocar` as `G1Trocar` (`g1_trocar`); GR00T N1.5 with `Gr00tN15RemotePolicy`; separate RLinf PPO post-training through `./train.sh rl assemble_trocar`.
 - Ultrasound reach: `ultrasound_probe_reach` as `UltrasoundProbeReach`; RSL-RL PPO training through `./train.sh rl`, evaluated with Arena's `rsl_rl` policy and the scene's `--rl_observations` flag.
 - Ultrasound liver scan: `ultrasound_liver_scan` as `PandaPhantom` (`panda_phantom`); PI0 served by `i4h_tasks.openpi_pi0.serve` with `i4h_arena.policies.pi0.LiverScanPi0Policy`; the rule-based `i4h_arena.policies.scan.ProbeSweepPolicy`; `record_demos.py` keyboard teleop; `replay_demos.py`; and the e2e loop in `scripts/e2e/run.sh`.
-- Surgical workflows use i4h Numerical Sim. Choose `ThreePsmChole` for keyboard exploration, `CoupledPoke` or `CoupledPokeChole` for STAR indentation, and `LiverReachRetract` for liver retraction.
+- Surgical workflows use i4h Numerical Sim. Choose `ThreePsmChole` for keyboard or MiniMou exploration and `LiverReachRetract` for liver retraction.
 - Endoluminal: `endoluminal_navigation` and `endoluminal_navigation_arm` as `EndoluminalNavigation` and `EndoluminalNavigationArm` on `--presets newton`; `i4h_arena.policies.catheter.CatheterSweepPolicy`, `FluoroscopyCArmSweepPolicy`, the `catheter_keyboard` device, the scene's `--patient_twin` flag, and GR00T N1.7 `catheter_navigation`.
 - Tablecloth: `spread_tablecloth_g1` and `spread_tablecloth_h2` as `G1Tablecloth` and `H2Tablecloth` on `--presets newton`; XR teleop through Isaac Teleop, replay, and `HoldPolicy` inspection.
 
