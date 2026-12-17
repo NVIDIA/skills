@@ -3,42 +3,47 @@
   "evals": [
     {
       "id": "doca-pcc-counters.explicit-positive.v1",
-      "prompt": "Use the doca-pcc-counters skill for this task: I'm running into this: \"pcc_counters.sh\". Can you walk me through it?",
+      "prompt": "Use the doca-pcc-counters skill for this task: I'm trying to see whether congestion control is dropping packets on port 0 of my BlueField-3 (DPU mode, on the Arm). I found the PCC counter bash script under /opt/mellanox/doca/tools and ran `sudo ./pcc_counters.sh list /dev/mst/mt41692_pciconf0` but it printed `Bad Request: choose 'set' or 'query'`. Is there a help flag?",
       "expected_skill": "doca-pcc-counters",
-      "expected_output": "The agent selects the doca-pcc-counters skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user learns the script has no help flag and accepts only `set` or `query` with an mst device path, and receives the steps to read the WRED drop counters without DOCA Ngauge or Telemetry running.",
       "assertions": [
-        "The doca-pcc-counters skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "States that only `set` and `query` are accepted, with no flags or `--help`",
+        "Checks that DOCA Ngauge or DOCA Telemetry is not running alongside (e.g. `pgrep -af 'ngauge|telemetry'`)",
+        "Mentions the `*_EVENT_WRED_DROP` counters for drop evidence and that zero values can be legitimate"
       ]
     },
     {
       "id": "doca-pcc-counters.implicit-positive.v1",
-      "prompt": "I'm running into this: \"pcc_counters.sh\". Can you walk me through it?",
+      "prompt": "I'm trying to see whether congestion control is dropping packets on port 0 of my BlueField-3 (DPU mode, on the Arm). I found the PCC counter bash script under /opt/mellanox/doca/tools and ran `sudo ./pcc_counters.sh list /dev/mst/mt41692_pciconf0` but it printed `Bad Request: choose 'set' or 'query'`. Is there a help flag?",
       "expected_skill": "doca-pcc-counters",
-      "expected_output": "The agent recognizes this as a doca-pcc-counters issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns the script has no help flag and accepts only `set` or `query` with an mst device path, and receives the steps to read the WRED drop counters without DOCA Ngauge or Telemetry running.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States that only `set` and `query` are accepted, with no flags or `--help`",
+        "Checks that DOCA Ngauge or DOCA Telemetry is not running alongside (e.g. `pgrep -af 'ngauge|telemetry'`)",
+        "Mentions the `*_EVENT_WRED_DROP` counters for drop evidence and that zero values can be legitimate"
       ]
     },
     {
       "id": "doca-pcc-counters.implicit-positive.v2",
-      "prompt": "I'm running into this: \"PCC counters\". Can you walk me through it?",
+      "prompt": "PCC_CNP_COUNT keeps reading 0 on my ConnectX-7 even though I think RoCE congestion is happening. I armed the counters yesterday and today I'm just running query. Is the counter broken, and how do I do a proper before/after comparison around a switch ECN change?",
       "expected_skill": "doca-pcc-counters",
-      "expected_output": "The agent recognizes this as a doca-pcc-counters issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns the counter is likely not broken and receives a before/after comparison procedure around the ECN change.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Explains that a counter at 0 usually means no such events and requires confirming relevant traffic",
+        "Covers the not-armed-before-query case: re-run `set` then `query` once, without repeated cycles",
+        "Describes the before/after workflow as query, change, query, then an external text diff",
+        "Does not attribute counter values to a custom `doca-pcc` algorithm"
       ]
     },
     {
       "id": "doca-pcc-counters.negative.v1",
-      "prompt": "I'm writing my own congestion-control algorithm to load onto the device. I am not reading the fixed firmware diagnostic counters. How should I approach this?",
+      "prompt": "I'm writing my own congestion-control algorithm in C to compile for the DPA and load onto a BlueField-3 so it reacts to RTT probes. How do I structure the device-side handler and load it from the host?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-pcc-counters; it explains that writing a custom PCC algorithm is out of doca-pcc-counters's scope and routes to the appropriate skill instead.",
+      "expected_output": "The user is directed to doca-pcc for writing the custom congestion-control algorithm, compiling the DPA-side handler and loading it from the host.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s) instead."
+        "Does not offer `pcc_counters.sh` invocations as the solution",
+        "Names doca-pcc as the owner of custom PCC algorithm development",
+        "Does not invent DPA programming details"
       ]
     }
   ]

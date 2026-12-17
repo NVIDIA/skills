@@ -20,10 +20,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - erasure-coding
-    - reed-solomon
+  tags: "doca, erasure-coding, reed-solomon"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -61,7 +58,10 @@ changed block instead of re-encoding everything.
 
 Follow Loading order below. Open the tasks companion for configure /
 recover / debug. Open the capabilities companion for create /
-recover / update and matrix policy. Do not open every companion file.
+recover / update and matrix policy.
+Open only the companion the question needs; open both when the question
+spans capabilities and a workflow (for example "is X supported, and how
+do I build it").
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on erasure-coding work** on a BlueField /
@@ -72,17 +72,15 @@ is *what can DOCA Erasure Coding express* on this version. If the
 user has not installed DOCA yet, route to
 `doca-setup/SKILL.md` first. If the user is
 asking *"should I even use erasure coding here, or just replicate
-the data?"*, the path-selection rule in
-## Capabilities and modes
-is the first stop — erasure coding is a **storage-resilience**
-primitive (RAID-6 / distributed file system parity / object-storage
-erasure-coded buckets), not a network primitive and not a
-replication substitute.
+the data?"*, the path-selection rule in CAPABILITIES.md
+## Capabilities and modes is the first stop; the
+storage-primitive definition lives there too (domain reminder).
 
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+search the web for docs; open guide pages only through the entry points in
+`doca-public-knowledge-map`. Give
 environment checks as commands for the user's DOCA host. For out-of-scope
 requests, name the skill that owns them and stop.
 
@@ -98,10 +96,8 @@ single instance.
   *"I am writing a distributed object store that wants RAID-6-like
   resilience across 12 disks; is doca-erasure-coding the right
   primitive, or should I just keep three copies?"*. Answered by
-  the path-selection table in
-  ## Capabilities and modes
-  + the *"when NOT to use doca-erasure-coding"* bullets in
-  ## Safety policy.
+  the path-selection table in ## Capabilities and modes
+  and its *"Do NOT use"* bullets.
 - **"Does my device support the EC task type, block size, N+K
   layout, and matrix type I want?"** — worked example: *"is
   `doca_ec_task_create` on this BlueField, what is the maximum
@@ -114,41 +110,33 @@ single instance.
   EC accelerator, `doca_ec_cap_get_max_block_size`,
   `doca_ec_cap_get_max_buf_list_len`, and per-variant
   `doca_ec_matrix_create()` constructor success — the public
-  header does NOT ship a `doca_ec_cap_get_matrix_*` family) in
-  ## Capabilities and modes
-  + the discovery step in
-  ## configure.
+  header does NOT ship a `doca_ec_cap_get_matrix_*` family) in ## Capabilities and modes
+  + the discovery step in ## configure.
 - **"One source block changed — do I have to recompute all the
   parity from scratch?"** — worked example: *"I have 8 data + 4
   parity blocks on disk; one data block was just rewritten. How
   do I express the parity update without re-running the full
   encode?"*. Answered by the `doca_ec_task_update` row in the
-  task-type table in
-  ## Capabilities and modes
-  + the update-vs-re-encode rule in
-  ## Safety policy
+  task-type table in ## Capabilities and modes
+  + the update-vs-re-encode rule in CAPABILITIES.md ## Capabilities and modes
   + the modify-from-sample slot for switching between create and
-  update tasks in
-  ## modify.
+  update tasks in ## modify.
 - **"K of my N+K blocks went missing — how do I reconstruct
   them?"** — worked example: *"a disk failed; the 8 data blocks
   are intact but 2 of the 4 parity blocks are gone; can DOCA
   recover them?"*. Answered by the
-  `doca_ec_task_recover` row in the task-type table in
-  ## Capabilities and modes
+  `doca_ec_task_recover` row in the task-type table in ## Capabilities and modes
   + the recover smoke (encode → drop a block → recover → bit-compare)
   in ## test.
 - **"What permissions does the source / destination mmap need?"** —
   worked example: *"my `doca_ec_task_create` returns
   `DOCA_ERROR_NOT_PERMITTED`"*. Answered by the permission matrix
   in ## Safety policy
-  + the mmap-set-permissions checklist in
-  ## test.
+  + the mmap-set-permissions checklist in ## test.
 - **"Is this DOCA Erasure Coding API available on my installed
   DOCA version?"** — worked example: *"is `doca_ec_task_update` in
   the DOCA I have installed, or do I have to recompute parity from
-  scratch?"*. Answered by the version-compatibility overlay in
-  ## Version compatibility,
+  scratch?"*. Answered by the version-compatibility overlay in ## Version compatibility,
   which cross-links the canonical detection chain in
   `doca-version/SKILL.md` and adds the
   EC-specific *"discover per-task support + matrix type via cap
@@ -156,10 +144,8 @@ single instance.
 - **"What does this `DOCA_ERROR_*` from an EC call mean and which
   layer caused it?"** — worked example: *"`DOCA_ERROR_INVALID_VALUE`
   on `doca_ec_task_create_allocate_init` with block_size = 4 MiB"*.
-  Answered by the EC overlay on the cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  Answered by the EC overlay on the cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -171,15 +157,11 @@ another language) to offload Reed-Solomon erasure coding onto a
 BlueField DPU or ConnectX accelerator. It is *not* for NVIDIA
 developers contributing to DOCA Erasure Coding itself.
 
-The canonical fit is **distributed storage**: RAID-6-style block
-layouts, distributed file system parity, object-storage
-erasure-coded buckets, and any data-durability workload where the
-N data + K redundancy block model lets the system tolerate K
-simultaneous block losses without data loss. The skill keeps the
-agent oriented to that domain: erasure coding is operationally
-distinct from pure replication (which keeps M whole copies) and
-from RAID-6 the disk layout (which is one specific instance of
-the N=k, K=2 case); confusing them produces wrong recommendations.
+The canonical fit is **distributed storage**. The authoritative
+domain definition, the *Do NOT confuse EC with RAID-6* rule, the
+replication-vs-EC distinction, and the update-vs-re-encode agent
+rule live in CAPABILITIES.md ## Capabilities and modes; this
+loader does not restate them.
 
 **Language scope.** DOCA Erasure Coding ships as a C library with
 `pkg-config` module name `doca-erasure-coding`. The shipped samples
@@ -259,8 +241,8 @@ needed to pick the right next file. The substantive
 EC-specific material lives in two companion files:
 
 - the capabilities companion — what DOCA Erasure Coding can express on
-  this version: the three task types (create / recover / update,
-  each independently capability-gated), the matrix-type + N + K +
+  this version: the four task types (create / recover / update /
+  galois_mul, each independently capability-gated), the matrix-type + N + K +
   block-size configuration surface, the capability-query family
   (`doca_ec_cap_*` for task support, max block size, max N+K,
   supported matrix types), the EC error taxonomy (mapped onto
@@ -294,8 +276,7 @@ contain — and pull requests should not add:
   prescribe a minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the EC-specific overrides in
-  ## modify.
+  layered with the EC-specific overrides in ## modify.
 - **Pre-computed parity tables for arbitrary N + K layouts.**
   The skill tells the agent to use a *known-vector* smoke
   (encode a tiny N + K layout from a fixed input, simulate
@@ -319,8 +300,8 @@ contain — and pull requests should not add:
    scope (storage-domain resilience — N data + K redundancy
    blocks — and not a network or replication question
    misclassified as erasure coding).
-2. **For the EC capability matrix, the three task types
-   (create / recover / update), the matrix-type + N + K +
+2. **For the EC capability matrix, the four task types
+   (create / recover / update / galois_mul), the matrix-type + N + K +
    block-size configuration surface, the capability-query rules,
    permission matrix, error taxonomy, observability, and safety /
    path-selection policy, see the capabilities companion.**

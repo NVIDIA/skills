@@ -117,10 +117,13 @@ The Comm Channel Admin Tool exposes one operation: a
 zero-application-argument scan-and-print.
 
 1. **Confirm the binary is present** under
-   `/opt/mellanox/doca/tools/`. If absent, route to
-   [`## configure`](#configure) above.
+   `/opt/mellanox/doca/tools/` and that MFT `resourcedump` resolves
+   (`command -v resourcedump`). If the binary is absent, route to
+   [`## configure`](#configure) above; if `resourcedump` is missing,
+   route to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`).
 2. **Run the binary with no arguments** on the side
-   where the user reports the problem. Do not add a device selector
+   where the user reports the problem (or hand the command to the user
+   and ask for exit status, stdout and stderr back). Do not add a device selector
    or a list/inspect token; the binary itself scans every
    comch-capable `doca_dev` on that side.
 3. **Capture the process result as one artifact:** exit status,
@@ -128,8 +131,9 @@ zero-application-argument scan-and-print.
    stderr.
 4. **Check the `resourcedump` dependency before interpreting empty
    output.** Missing MFT, `resourcedump` absent from `PATH`,
-   insufficient privilege, non-zero child exit, or child stderr is
-   a setup failure. Route it to
+   insufficient privilege, non-zero child exit, or child stderr
+   reporting a privilege / `PATH` / MFT failure is a setup failure.
+   Route it to
    `doca-setup ## debug` (`doca-setup/TASKS.md#debug`); do not
    call it an empty inventory.
 5. **Read the relevant row.** Locate the expected server or
@@ -189,9 +193,9 @@ layers in order. The shape of the diagnosis:
    is installed, `resourcedump` resolves through `PATH`, and the
    documented privilege requirement is met. Capture the admin
    tool's exit status and stderr and the child `resourcedump`
-   exit/stderr. Any non-zero exit or diagnostic output is routed
-   to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`);
-   do not interpret absent tables.
+   exit/stderr. Any non-zero exit or privilege / `PATH` / MFT
+   diagnostic is routed to `doca-setup ## debug`
+   (`doca-setup/TASKS.md#debug`); do not interpret absent tables.
 3. **Device-binding layer.** The scan cannot read one or more
    devices on this side. Use the captured exit/stderr and
    `resourcedump` diagnostics as ground truth and route driver,
@@ -210,8 +214,9 @@ layers in order. The shape of the diagnosis:
    `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
    layer 2 and apply the admin-tool overlay in
    [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility).
-   When the tool and the `*.so` came from different installs, the
-   fix is a consistent reinstall, not a code change.
+   When the tool and the loaded `*.so` (check `ldd`, not just
+   `pkg-config`) came from different installs, the fix is a
+   consistent reinstall, not a code change.
 6. **Cross-cutting layer.** All layers above are clean but the
    scan and program-side evidence disagree. Escalate to
    `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)

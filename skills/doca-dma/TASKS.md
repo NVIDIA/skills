@@ -1,7 +1,7 @@
 # DOCA DMA workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (capability
 check → permission check → small-buffer smoke → bulk → loop back
 if a cap or permission boundary changed), not a one-shot pass —
@@ -103,7 +103,11 @@ Steps the agent should walk the user through:
    are unclear, stop and report the missing inputs explicitly
    (source mmap owner, destination mmap owner, intended memcpy
    length, or the queried maximum buffer size) so the caller can
-   supply them before re-invocation — do not invent values.
+   supply them before re-invocation — do not invent values. On
+   re-invocation, resume at this sanity check (step 5) with the
+   supplied inputs; do not repeat steps 1-4 unless the user asks
+   for a full re-configure or the supplied inputs change the
+   device, DOCA version, or copy path chosen in steps 1-3.
 
 If any step fails with a `DOCA_ERROR_*`, route through the error
 taxonomy in
@@ -126,12 +130,10 @@ This skill carries only the DMA-specific overlay:
 | `pkg-config` module name | `doca-dma` | The library's `.pc` file installed by the DOCA host packages. Wrong module name = `pkg-config: Package 'doca-dma' was not found` |
 | Required runtime libs | `libdoca-common`, `libdoca-dma`, plus whatever `pkg-config --libs doca-dma` resolves transitively | DMA depends on Core; the resolver pulls in the right transitive set |
 | Header check | the artifact's public header resolvable under whichever include directory `pkg-config --cflags` reports (do not hardcode the include path — the install layout can move) | If `pkg-config --cflags doca-dma` resolves but the include is missing, the install is partial — route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) layer 2 |
-| Minimum required DOCA version | Query with `pkg-config --modversion doca-dma`; never hardcode in build files | Cross-version build/runtime mixing breaks per [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility) |
+| Minimum required DOCA version | The oldest release whose public API covers the calls the source uses (from the release notes); check it against `pkg-config --modversion doca-dma` | Cross-version build/runtime mixing breaks per [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility) |
 
 For non-C consumers (Rust, Go, Python), the link surface is the
-same `*.so` files; the FFI wrapper layer is the language-specific
-binding and is out of scope for this skill — but the four slots
-above are still the load-bearing inputs the wrapper needs.
+same `*.so` files; the FFI wrapper is out of scope for this skill.
 
 ## modify
 
@@ -192,7 +194,8 @@ Steps the agent should walk the user through:
    completion events but doesn't error is almost always a
    missed `doca_pe_progress()` call in the user's main loop.
    Confirm the PE is being driven on the side that submits
-   tasks.
+   tasks, and bound the wait for completions with a deadline (see
+   [`## test`](#test) step 4) rather than progressing forever.
 
 ## test
 
@@ -231,19 +234,31 @@ Iteration shape:
    permission set and lifecycle for that tested path are correct.
    For a cross-peer copy, the smoke must exercise the exported and
    imported mmap path before its permissions are considered valid.
+   A completion event alone is not a pass: after the success
+   callback fires, compare the destination bytes with the source
+   bytes over the full copied length (for example `memcmp` of the
+   two buffers on the side that can read both, or a checksum of
+   each side when they live on different peers). A mismatch is a
+   failed smoke even with `DOCA_SUCCESS` completions.
    Any subsequent oversize-buffer failure then narrows cleanly to
-   the cap-query / size axis. Skipping this step is the most common
-   reason *"bulk DMA fails and we don't know why"*.
+   the cap-query / size axis.
 4. **Completion drain.** Confirm a per-task completion event
    arrives on the PE for every submitted memcpy. *Submitted but
    no completion* is the most expensive class of bug to discover
    late; confirm it on the smoke pair before adding bulk
-   submissions.
+   submissions. Bound the wait: progress the PE in a loop with a
+   wall-clock deadline chosen by the user (a few seconds is ample
+   for a few-KiB smoke). If the deadline passes with completions
+   outstanding, record it as *no completion* (the trigger row
+   below), record the DOCA context state (`doca_ctx_get_state`)
+   and the trace log, and do not keep waiting.
 5. **Bulk run.** Once the smoke is green, scale up to the user's
    intended length and submission rate. Watch for
    `DOCA_ERROR_AGAIN` (drain the PE before retrying) and for
    `DOCA_ERROR_INVALID_VALUE` (a length boundary was crossed —
-   re-narrow to the cap-query axis).
+   re-narrow to the cap-query axis). Repeat the byte compare from
+   step 3 on the bulk output (all buffers, or a user-agreed sample
+   plus a full-length checksum) before declaring the run green.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -254,10 +269,15 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | Submitted task produces no completion | `doca_task_submit()` returned `DOCA_SUCCESS`; the PE produces nothing | The PE is not being progressed, or the context is not in `RUNNING`. Wire the lifecycle trace per `doca-debug ## debug` (`doca-debug/TASKS.md#debug`) |
 | Cross-peer submit returns `NOT_PERMITTED` after smoke worked locally | The local smoke used a local source mmap; the cross-peer case requires the source to be exported via `doca_mmap_export_*` | Re-walk the cross-peer rule in [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy) |
 | `DOCA_ERROR_AGAIN` on bulk submit | First N submissions succeed, then `AGAIN` | The task queue is full. Drain completions on the PE before re-submitting; or raise `max-num-tasks` at configure time |
+| Byte mismatch with `DOCA_SUCCESS`, or an error completion | Compare fails, or the error callback fires | Re-check buffer addresses/lengths and (cross-peer) the exported region; map an error status to its row above |
 
-Loop termination: run one initial sweep. If it is not green, make at
-most one correction justified by the captured evidence and re-run the
-same sweep once. If that rerun is not green, stop changing the system
+Loop termination: the bound is **one correction total**, not one per
+trigger. Run one initial sweep. If it is not green, select the single
+highest-priority trigger present in the captured evidence (priority
+order: `NOT_SUPPORTED` > `INVALID_VALUE` > no completion >
+`NOT_PERMITTED` > `AGAIN` > byte mismatch / error completion), make the one correction listed for that
+trigger, and re-run the same sweep once. If that rerun is not green
+(even if a different trigger now fires), stop changing the system
 and escalate to
 `doca-debug ## debug` (`doca-debug/TASKS.md#debug`) with the
 captured layer-1-through-5 evidence.
@@ -271,8 +291,10 @@ specific layer and act on it.
 The cross-library debug ladder lives in
 `doca-debug ## debug` (`doca-debug/TASKS.md#debug`). Walk
 through it in order — install → version → build → link →
-runtime → program → driver — *before* recommending DMA-specific
-fixes. This skill's overlay names the DMA-specific manifestation
+runtime → program → driver. A named DMA `DOCA_ERROR_*` enters at the
+layer its overlay below names (disambiguated per CAPABILITIES
+`## Error taxonomy`); if that does not isolate it, walk the full
+ladder. This skill's overlay names the DMA-specific manifestation
 at layers 5 (runtime) and 6 (program):
 
 **Layer 5 (runtime) — DMA overlay.**
@@ -332,9 +354,18 @@ so the agent does not invent guidance:
 - **rollback.** Coordinated rollback across multiple hosts /
   DPUs — out of scope for this skill. For a single in-session DMA
   configuration rollback, the right answer in this skill is
-  destroying the context (`doca_ctx_stop` → `doca_dma_destroy`)
-  and re-running [`## configure`](#configure) with the corrected
-  parameters; do not invent a "rollback" workflow.
+  destroying the context and re-running [`## configure`](#configure) with the corrected
+  parameters; do not invent a "rollback" workflow. Teardown order:
+  stop submitting, keep progressing the PE (same deadline) until every in-flight
+  task has completed (success or error callback) and been freed,
+  call `doca_ctx_stop`, and keep progressing until the context
+  reports idle (`doca_ctx_get_state`, or the state-changed
+  callback) — stop can be asynchronous while tasks drain. Bound
+  that wait with a deadline; if it expires, capture the state and
+  outstanding-task count and escalate to
+  `doca-debug ## debug` (`doca-debug/TASKS.md#debug`) instead of
+  destroying underneath live tasks. Only then call
+  `doca_dma_destroy`, then release the `doca_buf`s and mmaps.
 - **kernel-level driver install / firmware burn.** If the debug
   ladder lands on a driver-layer issue
   (`DOCA_ERROR_DRIVER` from a memcpy submit, repeated mlx5
@@ -369,7 +400,12 @@ the agent should:
    manual command in the row below. Report *"using structured
    `<tool>`"*.
 3. If the probe fails, fall back to the manual command in the row.
-   Report *"falling back to manual chain"*.
+   Report *"falling back to manual chain"*. Also fall back, per
+   row, when the helper's output does not cover that row's
+   question (for example a version-only helper says nothing about
+   the DMA `doca_dma_cap_task_memcpy_*` values or sample list), or
+   when it errors or emits output that does not match its schema;
+   report which rows came from the helper and which were manual.
 4. The schemas the structured tools emit are defined in
    `doca-structured-tools-contract ## Schemas` (`doca-structured-tools-contract/SKILL.md#schemas`);
    the version-handling semantics (four-way match, NGC, headers-win)

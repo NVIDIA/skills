@@ -1,7 +1,7 @@
 # DOCA Erasure Coding workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (cap check →
 permission cross-check → known-vector recover smoke → update
 smoke → small-bulk → full-bulk → loop back if a task-type or
@@ -10,7 +10,7 @@ eval-loop overlay in `## test` below.
 
 Read this file when the loader sent you here from
 [SKILL.md](SKILL.md). For the underlying capability surface, the
-three task types (create / recover / update), the
+four task types (create / recover / update / galois_mul), the
 matrix-type + N + K + block-size configuration surface, per-task
 capability-query rules, error taxonomy, observability, and
 safety / path-selection policy, see
@@ -60,9 +60,17 @@ Steps the agent should walk the user through:
    types the device advertises. The capability surface to
    compare against lives in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes).
+   **If any required `doca_ec_cap_task_*_is_supported` returns
+   false:** stop EC context bring-up for that task type, tell the
+   user the device lacks it (quote the query and the device), and
+   offer: (a) a CPU Reed-Solomon library for that task (outside
+   this skill; do not invent its API), (b) a device / DOCA install
+   that advertises it (route to `doca-version/SKILL.md`), or, for
+   update only, (c) re-encoding via create if create is supported. Continue configure only for task types that returned
+   true.
 3. **Confirm Erasure Coding is the right primitive for this
    workload at all.** Per the path-selection bullets in
-   [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
+   [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
    doca-erasure-coding is the right answer ONLY for
    storage-domain resilience workloads (RAID-6-style block
    layouts, distributed file system parity, object-storage
@@ -77,7 +85,10 @@ Steps the agent should walk the user through:
    (`doca_ec_task_create`) for first-time encoding of N data → K
    redundancy; recover (`doca_ec_task_recover`) for
    reconstruction workers; update (`doca_ec_task_update`) for
-   in-place editors that touch one source block at a time. **A
+   in-place editors that touch one source block at a time;
+   galois_mul (`doca_ec_task_galois_mul`) for the matrix-builder
+   fast path — a first-class task that is enabled, cap-queried
+   (step 2), and tested like the other three. **A
    user who describes editing one source block in an existing
    N + K layout should be steered to update, not to a fresh
    create** — re-encoding all N data blocks just to refresh K
@@ -101,14 +112,16 @@ Steps the agent should walk the user through:
 6. **Configure the EC instance.** Mandatory before
    `doca_ctx_start()`: enable at least one task type
    (`doca_ec_task_create_set_conf` / `_recover_set_conf` /
-   `_update_set_conf`, each with its success and error
+   `_update_set_conf` / `_galois_mul_set_conf` — confirm the
+   galois_mul setter name in the installed header — each with its success and error
    completion callbacks plus its max-num-tasks budget); commit
    the four coding parameters (matrix type, N, K, block size)
    per the device cap query in step 2; set source mmap
    permissions
    (`doca_mmap_set_permissions` to include
    `DOCA_ACCESS_FLAG_LOCAL_READ_ONLY`) on EVERY source buffer
-   (N data buffers for create / update; up to N + K surviving
+   (N data buffers for create; for update, the old and new
+   content of the changed block plus its K parity; up to N + K surviving
    buffers for recover); set destination mmap permissions
    (`DOCA_ACCESS_FLAG_LOCAL_READ_WRITE`) on EVERY destination
    buffer (K redundancy buffers for create; up to K recovered
@@ -118,10 +131,9 @@ Steps the agent should walk the user through:
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
 7. **Sanity check before any task submission.** Confirm with
    the user: which task type(s), matrix type, N, K, block size,
-   and the buffer count on each side. Run a known-vector
-   recover smoke (encode a tiny N + K layout from a fixed
-   input, drop one block, recover, bit-compare against the
-   original) before any real storage data flows. If any step
+   and the buffer count on each side. Run the known-vector
+   smoke for each enabled task (*Which smokes apply* in [`## test`](#test))
+   before any real storage data flows. If any step
    fails with a `DOCA_ERROR_*`, route through the error
    taxonomy in
    [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
@@ -172,8 +184,8 @@ before recommending any code-level edit:
 | Slot | What the agent asks the user | EC-specific consideration |
 | --- | --- | --- |
 | 1. Starting sample | Which sample under `/opt/mellanox/doca/samples/doca_erasure_coding/`? | Pick the closest in *task direction* (create vs recover vs update) to the user's intent. Do NOT bridge across directions — a smaller diff is always safer than a re-architecture. A user editing one source block at a time should start from an update sample, not from a create sample with the encode ripped out |
-| 2. Task type(s) added or removed | Which of the three task types — create, recover, update? | Each enabled task needs its own `doca_ec_task_*_set_conf` call before `doca_ctx_start()`, plus its matching cap-query in [`## configure`](#configure) step 2. Removing an unused task type from a sample shrinks the configuration surface and is recommended for single-purpose pipelines |
-| 3. Matrix-type change | Switching the Reed-Solomon matrix variant? | Re-attempt `doca_ec_matrix_create()` (or `_from_raw()`) against the active `doca_dev` for the new variant; constructor failure = "not supported on this device." The public header does NOT ship a `doca_ec_cap_get_matrix_*` family. Matrix-type drift between configure and submit returns `DOCA_ERROR_NOT_SUPPORTED` |
+| 2. Task type(s) added or removed | Which of the four task types — create, recover, update, galois_mul? | Each enabled task needs its own `doca_ec_task_*_set_conf` call before `doca_ctx_start()`, plus its matching cap-query in [`## configure`](#configure) step 2. Removing an unused task type from a sample shrinks the configuration surface and is recommended for single-purpose pipelines |
+| 3. Matrix-type change | Switching the Reed-Solomon matrix variant? | Re-attempt `doca_ec_matrix_create()` (or `_from_raw()`) against the active `doca_dev` for the new variant; only a `DOCA_ERROR_NOT_SUPPORTED` from the constructor (with valid N, K and resources) means "not supported on this device" — other errors (e.g. `INVALID_VALUE`, `NO_MEMORY`) are parameter or resource problems. The public header does NOT ship a `doca_ec_cap_get_matrix_*` family. Matrix-type drift between configure and submit returns `DOCA_ERROR_NOT_SUPPORTED` |
 | 4. N + K layout change | Changing the number of data or redundancy blocks? | Confirm `N + K ≤ doca_ec_cap_get_max_buf_list_len(devinfo, &max_buf_list_len)`. Changing K changes the durability target (tolerates K simultaneous losses); the agent should surface that trade-off rather than picking K silently |
 | 5. Block-size change | Changing the per-block size? | Confirm `block_size ≤ doca_ec_cap_get_max_block_size(devinfo)`. ALL N + K buffers in a single task share this block size; mismatched block sizes within a task return `DOCA_ERROR_INVALID_VALUE` at submit. Resize every buffer, not just one |
 | 6. Permissions on the extra buffers | Are the source mmaps RO and destination mmaps RW on EVERY block (not just the first)? | EC tasks have multiple source / destination buffers (N + K total per layout); a missing permission flag on ANY one of them surfaces as `DOCA_ERROR_NOT_PERMITTED`. Over-broad permissions are a silent security regression |
@@ -202,14 +214,10 @@ Steps the agent should walk the user through:
    --list-devs` (`doca-caps/SKILL.md`)
    and confirm the device the binary opens is the same one the
    cap-query ran against.
-2. **Run the known-vector recover smoke first.** A binary that
-   encodes a tiny N + K layout from a fixed input, simulates
-   losing one block, runs recover, and bit-compares the
-   recovered block against the original — that is the cheapest
-   correctness signal. Do not bulk-encode storage data before
-   this passes. If the user's workflow includes update, run an
-   update smoke (encode → update one block → re-encode the new
-   state → compare parity byte-for-byte) as the second smoke.
+2. **Run the known-vector smoke for each enabled task first**
+   (*Which smokes apply* in [`## test`](#test); for create + recover:
+   encode a tiny fixed N + K layout, drop one block, recover,
+   bit-compare). Do not bulk-encode storage data before it passes.
 3. **Capture the structured log.** Set `DOCA_LOG_LEVEL=trace`
    for the first run (see
    `doca-debug CAPABILITIES.md ## Observability` (`doca-debug/CAPABILITIES.md#observability`)).
@@ -253,13 +261,16 @@ Iteration shape:
    `doca_ec_cap_task_create_is_supported(devinfo)`,
    `_task_recover_is_supported(devinfo)`,
    `_task_update_is_supported(devinfo)`,
+   `_task_galois_mul_is_supported(devinfo)` (if the context
+   enables galois_mul),
    `doca_ec_cap_get_max_block_size(devinfo)`,
-   `doca_ec_cap_get_max_buf_list_len(devinfo)`, and the
+   `doca_ec_cap_get_max_buf_list_len(devinfo, &max_buf_list_len)`, and the
    `doca_ec_matrix_create()` constructor success per variant
    against the active
    `doca_devinfo`. If any required task type or matrix type
-   returns false / unexpected → that's the answer; the user's
-   device or DOCA version does not support the requested config.
+   returns false (or the constructor returns `DOCA_ERROR_NOT_SUPPORTED`)
+   → the device or DOCA version does not support the requested config;
+   any other constructor error is a parameter / resource bug to fix first.
    Update the intent or update the install.
 2. **Permission cross-check.** Compare the configured source +
    destination mmap permissions against the matrix in
@@ -267,15 +278,28 @@ Iteration shape:
    on EVERY one of the N + K buffers (not just the first).
    Mismatches surface as `DOCA_ERROR_NOT_PERMITTED` on the
    first task submission, not at configure time.
+   **Which smokes apply.** Run one smoke per task the context
+   enables and skip the rest: create → step 3's encode half
+   (plus a recover or reference-parity check of its output when
+   available); recover → step 3; update → step 4. A combined
+   context runs every applicable smoke, each through its own
+   `set_conf`-registered callbacks, before step 6.
 3. **Known-vector recover smoke.** Encode a small fixed N + K
    layout (e.g. N = 4, K = 2, block_size = 4 KiB), drop one
    block, run recover, and bit-compare the recovered block
-   against the original. If the recovered block differs, the
+   against the original. For a recover-only context (create not
+   enabled), take the N + K fixture from elsewhere — a separate
+   scratch context with create enabled on the same device, or an
+   existing known-good layout with the same matrix type, N, K and
+   block size — then drop one block and recover; do not enable
+   create on the production recover context just for the smoke. If the recovered block differs, the
    configuration is wrong — do not proceed to bulk input. The
    most common bugs at this step are wrong matrix type (asked
    for Vandermonde, configured Cauchy or vice versa), wrong
    N or K, and source / destination buffer swap.
-4. **Update smoke (if update is in scope).** Encode a small
+4. **Update smoke (if update is in scope).** (If create is not
+   enabled on this context, encode the fixture and the reference
+   re-encode on a separate scratch context, as in step 3.) Encode a small
    fixed N + K layout, update one data block (changing its
    contents), then re-encode the modified data via create from
    scratch and compare the two parity sets byte-for-byte. They
@@ -290,7 +314,7 @@ Iteration shape:
    submissions.
 6. **Small-bulk test.** Submit a small series of EC tasks at
    block sizes approaching `_get_max_block_size` and N + K
-   layouts approaching `_get_max_num_blocks` but staying under
+   layouts approaching `doca_ec_cap_get_max_buf_list_len` but staying under
    both ceilings; verify recover round-trips (encode →
    intentionally drop K blocks → recover → bit-compare) and
    update consistency (update → re-encode → compare parity).
@@ -307,11 +331,19 @@ Iteration shape:
    variant set advertised via `doca_ec_matrix_create()`
    constructor success, a block size larger than
    `_get_max_block_size`, an N + K layout larger than
-   `_get_max_num_blocks`, or a recover task with more than K
+   `doca_ec_cap_get_max_buf_list_len`, or a recover task with more than K
    missing blocks; confirm the failure is the expected
    `DOCA_ERROR_NOT_SUPPORTED` / `DOCA_ERROR_INVALID_VALUE`.
    This validates the agent's capability-discovery is itself
-   correct.
+   correct. Pick only cases that exist on this device: if step 1
+   reported every task type and every wanted matrix variant as
+   supported, skip the unsupported-task / unsupported-variant
+   cases and record *"skipped — nothing unsupported to probe"*
+   (the size / N + K / >K-missing cases remain available). Run
+   negatives on a scratch context and scratch buffers that hold
+   no production data; if a call expected to fail unexpectedly
+   succeeds, discard its output, tear that context down, and
+   re-check the step 1 discovery before trusting it.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -319,7 +351,7 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | --- | --- | --- |
 | `DOCA_ERROR_NOT_SUPPORTED` on a task we expected to work | The doc page lists the task but the cap query returns false | The agent quoted the *library* surface; the *device* capability per `doca_devinfo` is the real gate. Re-narrow to the device-level query for the specific task type. |
 | `DOCA_ERROR_NOT_SUPPORTED` on the configured matrix type | Configure accepts the matrix-type enum but submit (or `set_conf`) returns NOT_SUPPORTED | The matrix variant is not supported by the active device's accelerator. Re-attempt `doca_ec_matrix_create()` (or `_from_raw()`) per variant the user wants and re-pick from those that succeed; the public header does NOT ship a `doca_ec_cap_get_matrix_*` family. |
-| `DOCA_ERROR_INVALID_VALUE` on first submit | Block size larger than `_get_max_block_size`, OR N + K larger than `_get_max_num_blocks`, OR mismatched block sizes between source / destination buffers in a single task | Re-size the buffer using the cap-query output (block size) or re-narrow the layout (N + K). Confirm every block in the task is the same size. The error is sizing-vs-cap mismatch, not corruption. |
+| `DOCA_ERROR_INVALID_VALUE` on first submit | Block size larger than `_get_max_block_size`, OR N + K larger than `doca_ec_cap_get_max_buf_list_len`, OR mismatched block sizes between source / destination buffers in a single task | Re-size the buffer using the cap-query output (block size) or re-narrow the layout (N + K). Confirm every block in the task is the same size. The error is sizing-vs-cap mismatch, not corruption. |
 | `DOCA_ERROR_INVALID_VALUE` on a recover task | Recover request lists more than K missing blocks | The layout is unrecoverable. Stop; do not invent a workaround. Restore from another replica (if the system layers replication on top of EC) or accept the data loss. |
 | Recover smoke produces wrong byte content | Configuration accepted but the recovered block does not match the original | Wrong matrix type, wrong N + K, or source / destination buffer swap. Re-check the matrix type in the `_set_conf` call, re-check the N and K against the device cap, and re-check the source / destination wiring before any other diagnosis. |
 | Update smoke produces parity that disagrees with re-encode | Update task accepted, but the refreshed parity does not match the parity a fresh create would produce | Wrong matrix type, wrong index identification of the changed source block, or stale source buffer wiring. Walk the update inputs (which source block changed, what was its old content, what is its new content) before any other diagnosis. |
@@ -327,9 +359,14 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | Bulk submit returns `DOCA_ERROR_AGAIN` | First M submissions succeed, then `AGAIN` | The task queue is full. Drain completions between bursts via `doca_pe_progress()`, or raise the configured queue depth at configure time. |
 | User asks "I changed one block, should I run create again?" | The user's instinct is to re-encode N data → K parity from scratch | Route to `doca_ec_task_update`; re-encoding is wasteful when one source block changed. This is a workflow-design correction, not a bug. |
 
-Loop termination: stop iterating once two consecutive iterations
-of the same kind don't change anything — that means the cause is
-below DOCA Erasure Coding. Escalate to
+Loop termination: cap the loop at five iterations. Stop earlier
+once two consecutive iterations of the same kind don't change
+anything — "unchanged" means the same failing step, the same
+`DOCA_ERROR_*` on the same call, the same cap-query values, and
+the same recovered-vs-original (or update-vs-re-encode) byte
+diff; timestamps and throughput jitter are excluded. Reaching
+either limit points to a cause below DOCA Erasure Coding; it does
+not prove it. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured cap-query snapshot + recover smoke diff as
 evidence.
@@ -343,8 +380,10 @@ specific layer and act on it.
 The cross-library debug ladder lives in
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`).
 Walk through it in order — install → version → build → link →
-runtime → program → driver — *before* recommending EC-specific
-fixes. This skill's overlay names the EC-specific manifestation
+runtime → program → driver. A named EC `DOCA_ERROR_*` is first
+disambiguated per CAPABILITIES `## Error taxonomy` at the layer its
+overlay below names; if that does not isolate it, walk the full
+ladder. This skill's overlay names the EC-specific manifestation
 at layers 5 (runtime) and 6 (program):
 
 **Layer 5 (runtime) — EC overlay.**
@@ -427,10 +466,19 @@ so the agent does not invent guidance:
 - **deploy.** Deploying EC-using applications at scale (storage
   daemons running create / recover / update on many nodes,
   rebuild workers, Kubernetes operator workflows) — out of scope for this skill.
+  Owner: for the deployment shape (container vs bare-metal), route
+  to `doca-setup TASKS.md ## recognize` (`doca-setup/TASKS.md#recognize`),
+  which hands off to `doca-container-deployment/SKILL.md` or
+  `doca-bare-metal-deployment/SKILL.md`; fleet orchestration of the
+  user's storage daemons has no owning skill in this bundle — it is
+  the user's responsibility, so say so and do not invent guidance.
   For single-host first-run testing, the right verb in this
   skill is `## run`; do not invent a "deploy" workflow.
 - **rollback.** Coordinated rollback of EC-using applications
-  across many hosts — out of scope. For a single in-session
+  across many hosts — out of scope, and no skill in this bundle
+  owns it; tell the user so and do not invent guidance (for a
+  DOCA version rollback on one host, route to
+  `doca-upgrade/SKILL.md`). For a single in-session
   EC configuration rollback, the right verb in this skill is
   destroying the context (`doca_ctx_stop` →
   `doca_ec_destroy`) and re-running [`## configure`](#configure)
@@ -440,7 +488,9 @@ so the agent does not invent guidance:
   durability target across many nodes, how to rebalance after
   node failure — outside this skill. EC is one primitive
   inside the user's storage stack; the stack design lives
-  upstream of this skill.
+  upstream of this skill. No skill in this bundle owns storage
+  architecture — tell the user it is outside DOCA EC scope and do
+  not invent guidance.
 - **kernel-level driver install / firmware burn.** EC depends
   on the underlying ConnectX firmware and BlueField BFB; if
   the debug ladder lands on a driver-layer issue

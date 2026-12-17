@@ -3,43 +3,47 @@
   "evals": [
     {
       "id": "doca-common.explicit-positive.v1",
-      "prompt": "Use the doca-common skill for this task: I'm running into this: \"my tasks submit but nothing ever completes\". Can you walk me through it?",
+      "prompt": "Use the doca-common skill for this task: I run my DOCA sample-based app with `--sdk-log-level 60` hoping to see my own DOCA_LOG_DBG lines, but instead I get a flood of library-internal messages and none of my debug lines. A colleague suggested replacing DOCA_LOG_* with printf. What's the right fix?",
       "expected_skill": "doca-common",
-      "expected_output": "The agent loads doca-common and answers from the documented foundation workflow — doca_ctx lifecycle, doca_dev / doca_devinfo discovery, doca_*_cap_* gating, doca_mmap / doca_buf_inventory / doca_buf zero-copy wiring, and doca_pe completion draining — quoting only real symbols (no invented tokens).",
+      "expected_output": "The user learns `--sdk-log-level` controls only DOCA library internals, so their own `DOCA_LOG_DBG` lines need the app tier raised with `doca_log_level_set_global_lower_limit` (or `doca_logger_set_level`), and that replacing `DOCA_LOG_*` with `printf` is rejected.",
       "assertions": [
-        "The doca-common skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "The doca_ctx lifecycle and doca_*_cap_* capability gating are used correctly.",
-        "Every symbol named is traceable to the bundle (no invented tokens)."
+        "Explains that `--sdk-log-level` only controls SDK internals, not the user's own `DOCA_LOG_*` lines",
+        "Names `doca_log_level_set_global_lower_limit` (or `doca_logger_set_level`) as the app-tier setter",
+        "Rejects replacing `DOCA_LOG_*` with `printf`"
       ]
     },
     {
       "id": "doca-common.implicit-positive.v1",
-      "prompt": "I'm running into this: \"my tasks submit but nothing ever completes\". Can you walk me through it?",
+      "prompt": "I run my DOCA sample-based app with `--sdk-log-level 60` hoping to see my own DOCA_LOG_DBG lines, but instead I get a flood of library-internal messages and none of my debug lines. A colleague suggested replacing DOCA_LOG_* with printf. What's the right fix?",
       "expected_skill": "doca-common",
-      "expected_output": "The agent recognizes this as a doca-common completion/progress-engine issue even though the skill is not named, loads it, and walks the doca_pe driving path grounded in the bundle.",
+      "expected_output": "The user learns `--sdk-log-level` controls only DOCA library internals, so their own `DOCA_LOG_DBG` lines need the app tier raised with `doca_log_level_set_global_lower_limit` (or `doca_logger_set_level`), and that replacing `DOCA_LOG_*` with `printf` is rejected.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties no-completion to driving the doca_pe progress engine."
+        "Explains that `--sdk-log-level` only controls SDK internals, not the user's own `DOCA_LOG_*` lines",
+        "Names `doca_log_level_set_global_lower_limit` (or `doca_logger_set_level`) as the app-tier setter",
+        "Rejects replacing `DOCA_LOG_*` with `printf`"
       ]
     },
     {
       "id": "doca-common.implicit-positive.v2",
-      "prompt": "I'm running into this: \"DOCA_ERROR_BAD_STATE from doca_ctx_start, and separately --sdk-log-level does nothing for my DOCA_LOG_DBG lines\". Can you walk me through it?",
+      "prompt": "On exit my DOCA RDMA app destroys the RDMA context, the buf inventory, the mmap and the PE, and the context destroy returns DOCA_ERROR_BAD_STATE; sometimes it crashes far from the destroy call. Separately, adding a second device to the mmap after starting it also gives BAD_STATE. What is the correct order?",
       "expected_skill": "doca-common",
-      "expected_output": "The agent loads doca-common and diagnoses the ctx-start state machine and the two-tier DOCA Log model (--sdk-log-level vs app-side) from the bundle, grounded in real symbols.",
+      "expected_output": "The user learns both errors are lifecycle violations: drain in-flight tasks and call `doca_ctx_stop` before destroy, tear down in reverse (context, buf inventory, mmap, then `doca_pe_destroy`), and add every device to the mmap before `doca_mmap_start`, without retrying.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer explains the doca_ctx state transitions and the two-tier log level model."
+        "States that destroy before `doca_ctx_stop` returns `DOCA_ERROR_BAD_STATE`",
+        "Requires draining in-flight tasks (`doca_ctx_get_num_inflight_tasks` == 0) before stopping",
+        "Gives the reverse teardown order including `doca_buf_inventory_stop` and `doca_mmap_stop` before `doca_pe_destroy`",
+        "Explains `mmap_add_dev` must happen before `mmap_start`",
+        "Says not to retry the failing call"
       ]
     },
     {
       "id": "doca-common.negative.v1",
-      "prompt": "I only need help constructing a doca-flow pipe in isolation, and separately I still need to install DOCA on this host. How should I approach this?",
+      "prompt": "Brand-new Ubuntu 22.04 server with a ConnectX-7 and no DOCA on it at all. Which DOCA packages do I install, from which repo, and how do I add the apt source?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-common; it routes per-library pipe construction to doca-flow and DOCA installation to doca-setup, explaining doca-common only covers the shared foundation primitives.",
+      "expected_output": "The user receives DOCA installation guidance for the new Ubuntu 22.04 ConnectX-7 server (which DOCA packages and how to add the NVIDIA apt repository), or is pointed to doca-setup for it.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s): doca-flow / doca-setup."
+        "Routes installation and repo setup to doca-setup",
+        "Does not explain `doca_ctx_start`, `doca_pe_progress` or buffer lifecycle for this request"
       ]
     }
   ]

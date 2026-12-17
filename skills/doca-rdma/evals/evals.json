@@ -3,42 +3,47 @@
   "evals": [
     {
       "id": "doca-rdma.explicit-positive.v1",
-      "prompt": "Use the doca-rdma skill for this task: I'm running into this: \"one-sided read returns permission denied\". Can you walk me through it?",
+      "prompt": "Use the doca-rdma skill for this task: My sender submits a Write task over RoCE, doca_task_submit returns success, but the completion callback never runs and the program just sits there. Connection was established via RDMA CM. What am I missing?",
       "expected_skill": "doca-rdma",
-      "expected_output": "The agent selects the doca-rdma skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives an explanation that the missing completion most likely means the main loop never calls `doca_pe_progress()`, since a successful `doca_task_submit()` is not the task's completion.",
       "assertions": [
-        "The doca-rdma skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Names a missing doca_pe_progress() call in the main loop as the primary cause",
+        "States the doca_task_submit() return value alone is not the completion status; the per-task completion event must be inspected",
+        "Keeps the fix on the DOCA RDMA API rather than rewriting the program with raw libibverbs/rdma_cm"
       ]
     },
     {
       "id": "doca-rdma.implicit-positive.v1",
-      "prompt": "I'm running into this: \"one-sided read returns permission denied\". Can you walk me through it?",
+      "prompt": "My sender submits a Write task over RoCE, doca_task_submit returns success, but the completion callback never runs and the program just sits there. Connection was established via RDMA CM. What am I missing?",
       "expected_skill": "doca-rdma",
-      "expected_output": "The agent recognizes this as a doca-rdma issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation that the missing completion most likely means the main loop never calls `doca_pe_progress()`, since a successful `doca_task_submit()` is not the task's completion.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Names a missing doca_pe_progress() call in the main loop as the primary cause",
+        "States the doca_task_submit() return value alone is not the completion status; the per-task completion event must be inspected",
+        "Keeps the fix on the DOCA RDMA API rather than rewriting the program with raw libibverbs/rdma_cm"
       ]
     },
     {
       "id": "doca-rdma.implicit-positive.v2",
-      "prompt": "I'm running into this: \"completions never arrive after submit\". Can you walk me through it?",
+      "prompt": "I need to move a buffer between two ConnectX-7 hosts using DOCA 3.3 and want a first working test before I write my own code. Which shipped program should I start from and how do I run both ends so it's green?",
       "expected_skill": "doca-rdma",
-      "expected_output": "The agent recognizes this as a doca-rdma issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives instructions to start from the shipped `rdma_receive`/`rdma_send` samples, build them with meson, run the receiver first, and treat the receiver's received-payload line plus successful completion on both sides as green.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Starts from the shipped doca_rdma rdma_send / rdma_receive samples rather than writing a new RDMA program or using ib_write_bw/rping",
+        "Builds the samples in place with meson/ninja into a build directory outside /opt",
+        "Uses the -ld / -re descriptor flags with -d device and -g GID, receiver first",
+        "Names a concrete success signal in both samples' output (the receiver printing what it got from the sender and both sides reporting successful completion), not just the absence of errors"
       ]
     },
     {
       "id": "doca-rdma.negative.v1",
-      "prompt": "I want to understand the memory model and queue-pair state machine conceptually, independent of any vendor library. How should I approach this?",
+      "prompt": "For a course I'm teaching, I want to explain what a queue pair and a memory region are in ibverbs, and how RoCE differs from InfiniBand at the link layer. No code, no specific SDK. Can you outline it?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-rdma's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-rdma as the answer.",
+      "expected_output": "The user receives an SDK-neutral course outline explaining ibverbs queue pairs and memory regions and how RoCE differs from InfiniBand at the link layer.",
       "assertions": [
-        "The answer does not apply doca-rdma's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not present the DOCA RDMA lifecycle, doca_rdma_* calls, or doca_rdma samples as the answer",
+        "Identifies the request as general RDMA/ibverbs theory (QPs, MRs, RoCE vs IB)",
+        "Points to upstream RDMA / InfiniBand documentation as the owning source"
       ]
     }
   ]

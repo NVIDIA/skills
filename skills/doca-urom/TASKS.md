@@ -1,7 +1,7 @@
 # DOCA UROM workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop
 (single-pair smoke → multi-op smoke → small collective → full
 HPC pattern → loop back if a precondition changes), not a
@@ -39,26 +39,32 @@ Steps the agent should walk the user through:
    on the target BlueField — BEFORE any host-side code change.**
    Per the env-precondition matrix in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
-   this is the load-bearing precondition the agent MUST surface
-   FIRST: the host library cannot offload to a service that is
-   not there. Walk the user through the DPU-side service health
+   surface this FIRST. Walk the user through the DPU-side service health
    check per the public *DOCA UROM Service* guide via
    `doca-public-knowledge-map ## DOCA services` (`doca-public-knowledge-map/SKILL.md#doca-services`).
+   From the host, a started `doca_urom_service` returning a non-empty
+   `doca_urom_service_get_plugins_list` confirms it; `NOT_PERMITTED`
+   at Service start or an empty list means it is not ready. If the
+   user cannot reach the BlueField to fix it, STOP and report.
    If the service is not running, this is a service-side env
    problem to fix BEFORE writing any host-side `doca_urom_*`
-   code — NOT a host-side library bug. An agent that
-   jumps to `doca_urom_*` calls without confirming the
-   DPU-side service is up has the model wrong for every
-   version of UROM.
+   code — NOT a host-side library bug.
 2. **Confirm the host-side DOCA install and that the BlueField
    is enumerable as a `doca_dev`.** Use the procedure in
    `doca-setup CAPABILITIES.md ## Version compatibility` (`doca-setup/CAPABILITIES.md#version-compatibility`).
    Quote the version observed (`pkg-config --modversion
    doca-urom`, then `doca_caps --version`); do not assume
-   "latest". Obtain the DPU-side service version through the
-   public *DOCA UROM Service* guide; this skill provides no
-   host-side command for that value, so stop if it cannot be
-   obtained. Cross-check both versions against the pairing rule in
+   "latest". Obtain the DPU-side UROM Service version through the
+   public *DOCA UROM Service* guide (via
+   `doca-public-knowledge-map ## DOCA services`,
+   `doca-public-knowledge-map/SKILL.md#doca-services`); this
+   host-library skill provides no host-side command for that value,
+   and the DPU-side service checks themselves are out of its scope
+   (they belong to the service-side skill, `doca-urom-svc/SKILL.md`).
+   If the user cannot obtain the value (for example, no access to the
+   BlueField), ask whoever operates that BlueField to report it. If
+   the version still cannot be obtained, stop and escalate rather
+   than claim a compatible pair. Cross-check both versions against the pairing rule in
    [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility)
    per the [DOCA Compatibility Policy](https://docs.nvidia.com/doca/sdk/doca-compatibility-policy/index.html).
    Disagreement = a paired-version gap to fix BEFORE proceeding,
@@ -285,7 +291,8 @@ Iteration shape:
    disposable buffer, never application data); verify the host-side
    completion event fires AND the peer-side memory contains
    the expected bytes. Then enqueue one get to read the same
-   region back; verify both completions. This is the cheapest
+   region back; verify both completions. If no put/get plugin was
+   discovered, round-trip one op of the targeted family instead. This is the cheapest
    place to identify *service-side*, *version-axis*,
    *RDMA-substrate*, or *memory-descriptor* gaps before any
    HPC stack effort is wasted. Per the safety-policy smoke
@@ -307,12 +314,20 @@ Iteration shape:
    disposable test buffers from step 1 (never a production Worker
    or application memory), intentionally try to enqueue
    an operation family the agent expects to be *not supported*
+   (pass that absent plugin's id to `doca_urom_worker_set_plugins`;
+   no Command task is built for it)
    on this device + DOCA + UROM Service combo (per the
-   triple-axis cap-query result from
-   [`## configure`](#configure) step 4) and confirm the
-   reported `DOCA_ERROR_NOT_SUPPORTED` matches the discovery.
-   Validates the agent's capability-discovery itself is
-   correct.
+   `doca_urom_service_get_plugins_list` result from
+   [`## configure`](#configure) step 4 — plugin discovery is the
+   only capability surface; there is no `doca_urom_cap_*` query) and
+   confirm the reported `DOCA_ERROR_NOT_SUPPORTED` matches the
+   discovery. Validates the agent's capability-discovery itself is
+   correct. **Skip path:** if every operation family the plugins list
+   could cover is present (no absent plugin to probe), record
+   *"negative test skipped: no absent plugin"* rather than inventing
+   one. If the enqueue unexpectedly succeeds, drain its completion,
+   stop and destroy the test Worker, and report the discovery
+   mismatch.
 5. **Full HPC pattern.** Once 1-4 are green, scale to the
    user's actual intended HPC pattern (full collective across
    the cluster, dense MPI window). At this point any failure
@@ -325,11 +340,11 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | Iteration trigger | What it looks like | What changes next iteration |
 | --- | --- | --- |
 | `DOCA_ERROR_NOT_PERMITTED` on the first enqueue, `doca_dev` access otherwise fine | Host-side `doca_urom_service_create` + Worker start succeeded; first enqueue rejects | DPU-side UROM Service is most likely not deployed / not running / at a non-pairing version. Re-check the service per the public service guide BEFORE diagnosing as a host-OS permission problem |
-| `DOCA_ERROR_NOT_SUPPORTED` on an operation the agent expected to work | `doca_urom_service_get_plugins_list` listed the plugin; runtime rejected anyway | The plugins list answered for the *library / discovery* axis; the DPU-side *service* axis (a different UROM Service version, or the Worker not having selected the plugin via `doca_urom_worker_set_plugins`) is the real gate. Re-narrow to the host-library + DPU-service version pair per the DOCA Compatibility Policy |
+| `DOCA_ERROR_NOT_SUPPORTED` on an operation the agent expected to work | `doca_urom_service_get_plugins_list` listed the plugin; runtime rejected anyway | The plugins list comes from the started DPU-side Service, so it already *is* the service-side discovery answer (per [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) plugin-discovery rule). A rejection despite a listed plugin therefore points to (a) the Worker not having selected that plugin via `doca_urom_worker_set_plugins` before start, (b) the wrong plugin index in the Command task, or (c) host-library ↔ DPU-service version skew in the command format. Check (a) and (b) first, then re-narrow to the host-library + DPU-service version pair per the DOCA Compatibility Policy |
 | `DOCA_ERROR_IO_FAILED` on enqueue / completion | UROM API surface error that points downward | The underlying RDMA substrate has failed; route to `doca-rdma TASKS.md ## debug` (`doca-rdma/TASKS.md#debug`) layer 5-7. UROM did not cause it; UROM exposed it |
 | Enqueue returns `DOCA_SUCCESS`; completion never fires | PE not progressed, OR the DPU-side service queue is stuck, OR the algorithm body on the service side is hung | Confirm `doca_pe_progress()` is being driven in the host loop; consult the service-side observability per [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability) |
 | Bulk enqueue starts returning `DOCA_ERROR_AGAIN` after N successful submits | First N submissions succeed, then `AGAIN` | The Worker's in-flight task queue is sized below the user's intended in-flight depth. Raise it via `doca_urom_worker_set_max_inflight_tasks` at configure time OR drain completions between bursts |
-| Single-pair smoke passes; collective smoke fails | The operation family the collective uses (most often a specific atomic or active-message variant) is supported in single-pair shape but not in the collective primitive the user picked, OR the UROM Service version does not have that collective | Re-run the cap query for the specific collective variant; the answer may be that the user needs to upgrade the UROM Service or pick a different collective algorithm at the MPI / UCX layer |
+| Single-pair smoke passes; collective smoke fails | The operation family the collective uses (most often a specific atomic or active-message variant) is supported in single-pair shape but not in the collective primitive the user picked, OR the UROM Service version does not have that collective | Re-run `doca_urom_service_get_plugins_list` and confirm the plugin for that collective variant is listed and selected on the Worker (UROM has no separate cap query); the answer may be that the user needs to upgrade the UROM Service or pick a different collective algorithm at the MPI / UCX layer |
 
 Loop terms are exact: an iteration's **kind** is the `Iteration
 trigger` row selected above; its **prescribed change** is that row's
@@ -340,9 +355,13 @@ is **resolved** when the named smoke turns green, **shape-changed**
 when the re-run selects a different trigger row or materially changes
 that evidence, and **unchanged** when the prescribed change was
 applied but the re-run selects the same trigger row with the same
-outcome and materially unchanged evidence. The baseline occurrence
+outcome and materially unchanged evidence ("materially" = the same
+`DOCA_ERROR_*` code from the same call, the same plugins list and
+version pair, and the same completion / peer-memory outcome;
+timestamps, PIDs and buffer addresses are excluded). The baseline occurrence
 and that post-change re-run are the two consecutive iterations; on
-`unchanged`, the cause is below UROM (DPU-side service, RDMA
+`unchanged`, the cause most likely sits below UROM — this points to,
+but does not prove, a lower layer (DPU-side service, RDMA
 substrate, firmware, fabric, MPI / UCX stack), so stop and escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured layer-1-through-5 evidence, the public *DOCA
@@ -365,17 +384,13 @@ UROM-specific manifestation at layers 5 (runtime) and 6
 
 **Layer 5 (runtime) — UROM overlay.**
 
-- The single most common runtime failure is *DPU-side UROM
-  Service not deployed and running* on the BlueField the host
-  is enqueueing to. The host-side library cannot offload to a
-  service that is not there; symptoms surface as
-  `DOCA_ERROR_NOT_PERMITTED` at the first enqueue even though
-  `doca_urom_service_create` looked fine. On this error, verify
-  that the process can enumerate and open the target `doca_dev`,
-  and verify service state/version through the public *DOCA
-  UROM Service* guide via
-  `doca-public-knowledge-map ## DOCA services` (`doca-public-knowledge-map/SKILL.md#doca-services`)
-  because the API error alone cannot select between those causes.
+- `DOCA_ERROR_NOT_PERMITTED` at the first enqueue (even though
+  `doca_urom_service_create` looked fine) cannot by itself
+  distinguish a `doca_dev` access gap from a DPU-side UROM Service
+  that is not running. Re-walk the env-precondition matrix in
+  [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)
+  (the single authoritative copy of the env preconditions and the
+  paired-contract safety rules) rather than restating it here.
 - `DOCA_ERROR_IO_FAILED` from UROM enqueue / completion is
   almost always an underlying RDMA substrate failure (link
   down, RoCE / IB config skew between host and BlueField or
@@ -403,18 +418,11 @@ UROM-specific manifestation at layers 5 (runtime) and 6
   registration + peer export + payload-size choices against
   the discovered plugin for the operation family.
 - Lifecycle order: configure → start → enqueue → progress /
-  observe → stop → destroy, and Workers must be destroyed
-  before the Service they attach to. Out-of-order returns
-  `DOCA_ERROR_BAD_STATE` (or `DOCA_ERROR_IN_USE` when Workers
-  are still attached); the most common case is enqueueing
-  before the context has finished starting, or destroying the
-  Service / Worker while operations are still in flight (the
-  in-flight ones may leak DPU-side resources the next
-  `doca_urom_service_create` has to recover from). If a later
-  create reports either error after an out-of-order teardown,
-  stop blind retries and route recovery to the public *DOCA
-  UROM Service* guide; do not invent a service-side cleanup
-  command.
+  observe → stop → destroy. `DOCA_ERROR_BAD_STATE` / `DOCA_ERROR_IN_USE`
+  most often means enqueueing before the context finished starting
+  or tearing down out of order; the Worker-before-Service teardown
+  rule and the no-blind-retry recovery rule are in
+  [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
 - Paired-version mismatch: a host-side `pkg-config --modversion
   doca-urom` upgraded without the matching DPU-side UROM
   Service upgrade (or vice versa) returns

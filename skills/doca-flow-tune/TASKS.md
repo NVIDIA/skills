@@ -70,12 +70,17 @@ Steps the agent should walk the user through, in order:
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
    operating-modes table; offline mode consumes a captured JSON
    only, online mode requires the application.
-3. **Capture the baseline first.** Per the *measure, then tune*
+3. **Plan the baseline first.** Per the *measure, then tune*
    rule in
-   [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes);
-   if the user's question is *"what is the baseline number"*,
-   answer it with a monitor-mode capture (and its CSV export)
-   before any recommendation.
+   [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
+   the baseline precedes any recommendation — but it is still an
+   invocation, so it is **captured only after steps 4-9 below
+   pass** (scope, mode, and JSON config are prerequisites for the
+   capture). Here, record that a baseline is required and what it
+   must measure; if the user's question is *"what is the baseline
+   number"*, the answer is the monitor-mode capture (and its CSV
+   export) taken as the first invocation in [`## run`](#run)
+   step 3.
 4. **Axis 1 — pick the tuning axis.** Per the three-axis table in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
    commit explicitly to which class of change is being explored
@@ -101,7 +106,11 @@ Steps the agent should walk the user through, in order:
 8. **Populate the JSON config file.** Start from the configuration-file example in the public DOCA Flow Tune guide
    (`flow_tune_cfg.json`; remove the `hardware` or `software`
    section to disable that part);
-   set `outputs_directory`, the `network.server_uds` socket path,
+   set `outputs_directory`, the `network.server_uds` socket path
+   (it must be the path the Flow application's tune-server side is
+   using — the application owns that endpoint, see
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
+   layer 2),
    the `dumper` / `analyze` / `visualize` / `monitor` sections
    per the chosen scope and mode. The guide's example and `--help` are the
    schema source of truth on the user's installed version; do
@@ -177,7 +186,12 @@ The pattern:
 3. **Obtain explicit confirmation for this recommendation.**
    Present the exact recommendation, target pipe / scope,
    selected tuning axis, proposed minimum diff, expected
-   measurement direction, and rollback snapshot. Ask the user
+   measurement direction, and rollback snapshot. The rollback
+   snapshot is the **deployable** pre-change state of the Flow
+   program — the source revision (e.g. commit / patch base), the
+   built artifact, and the runtime configuration it was launched
+   with — recorded before the diff lands; tune output files are
+   evidence, not something that can be redeployed. Ask the user
    to confirm this specific change before modifying the Flow
    program. Confirmation of one recommendation does not cover
    another; without confirmation, stop at the proposal.
@@ -262,8 +276,14 @@ command lines (per
 When recording the run for downstream consumers, write down: the
 DOCA version, the host (host x86 / Arm, BlueField Arm, or NGC
 container), the full JSON config file used, the exact command
-line, the device target (PCI address set), and the full
-unredacted dumper / analyze / visualize output. The downstream
+line, the device target (PCI address set), and the full dumper /
+analyze / visualize output (untrimmed, not paraphrased). **Redact
+before sharing**: strip passwords, tokens, keys, and credentials
+from the JSON config, command line, and environment; replace
+hostnames / IP addresses with stable placeholders when the
+artifact leaves the operator's site; keep PCI addresses and port
+IDs only where the comparison needs them, and share unredacted
+originals only over a private channel the operator controls. The downstream
 [`## test`](#test) and [`## debug`](#debug) workflows depend on
 those fields.
 
@@ -307,7 +327,10 @@ The smoke-before-bulk shape:
    measurement does not move in the direction the recommendation
    predicted, reselect exactly one of the three axes and run one
    new confirmed recommendation. If that second attempt is also
-   non-green, restore the pre-change snapshot via
+   non-green, restore the pre-change snapshot (redeploy the
+   recorded pre-change source revision / build / runtime config from
+   [`## modify`](#modify) step 3, then re-capture once to confirm the
+   before-leg numbers return) via
    `doca-flow TASKS.md ## rollback` (`doca-flow/TASKS.md#rollback`),
    report both diffs, and escalate the unresolved gap. Do not
    start a third tuning attempt.
@@ -345,8 +368,17 @@ layers in order:
    `doca-flow TASKS.md ## test` (`doca-flow/TASKS.md#test`);
    confirm the `network.server_uds` path matches the
    application's actual setting; confirm filesystem permissions
-   and namespace boundary. Re-attempt only after the application
-   is on the snapshot.
+   and namespace boundary. Re-attempt the attach only after the
+   application is confirmed running by its own check (the
+   `doca-flow ## test` green signal) and the socket path in the
+   JSON matches the application's — attach success is the thing
+   being tested, so it cannot be a precondition. A *correction* is
+   one concrete change: a config-field fix in the JSON, aligning the
+   socket path with the application's `network.server_uds`, a
+   namespace / permission fix, or an application restart. Cap
+   re-attempts at 2 after a correction; if attach still fails, escalate to layer 6
+   / 7 with the JSON config, the application's socket path, and the
+   tool's stderr.
 3. **Pipe-not-found.** Confirm the pipe set against the Flow
    application's own view per
    `doca-flow TASKS.md ## modify` (`doca-flow/TASKS.md#modify`);
@@ -487,7 +519,7 @@ the agent should:
 | Run offline analyze / visualize against a captured config | The documented offline-mode invocation against a captured pipeline-description JSON | [`## run`](#run) step 2 | The analyze JSON and visualize mermaid render without error; the captured config is the only input. |
 | Snapshot a live Flow pipeline (online read-only) | The documented online-mode invocation against a JSON config naming `network.server_uds` and the scope | [`## run`](#run) step 3 | The dumper CSV, analyze JSON, and visualize mermaid land in the `outputs_directory`; live Flow state is not changed. |
 | Diff two captured tune sessions | Compare the two analyze JSON files and dump files | [`## test`](#test) step 5 | The agent quotes the differing fields verbatim; never paraphrased. |
-| Save a session snapshot for debug | Capture the full `outputs_directory` (CSV + JSON + mermaid + log files) plus the four-tuple of (cmd line, JSON config, DOCA version, device, env) | [`## test`](#test) step 1 + `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`) | The saved bundle is consumed by the cross-cutting debug ladder as the Flow-side evidence pair. |
+| Save a session snapshot for debug | Capture the full `outputs_directory` (CSV + JSON + mermaid + log files) plus the four-tuple of (cmd line, JSON config, DOCA version, device, env), redacted per the [`## run`](#run) recording rule before it is shared | [`## test`](#test) step 1 + `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`) | The saved bundle is consumed by the cross-cutting debug ladder as the Flow-side evidence pair. |
 
 Three cross-cutting rules for this appendix:
 
@@ -496,10 +528,14 @@ Three cross-cutting rules for this appendix:
   the installed binary plus the public DOCA Flow Tune guide via
   `doca-public-knowledge-map ## DOCA tools` (`doca-public-knowledge-map/SKILL.md#doca-tools`)
   are the joint contract.
-- **Smoke before bulk.** Every row presumes the offline smoke or
-  the online read-only smoke succeeded first; a state-changing
-  application of a recommendation without the smoke is the
-  canonical dataplane-disruption failure mode.
+- **Smoke before bulk.** Every invocation row (offline analyze /
+  visualize, online snapshot, diff, session snapshot) presumes the
+  offline smoke or the online read-only smoke succeeded first; a
+  state-changing application of a recommendation without the smoke
+  is the canonical dataplane-disruption failure mode. The
+  **discovery rows** (`--help`, reading the JSON config schema,
+  `pkg-config --modversion doca-flow`) are exempt — they are the
+  read-only inputs the smoke itself needs.
 - **Cross-link instead of duplicate.** Cross-cutting commands
   (`pkg-config --modversion`, `doca_caps --list-devs`, `dmesg`)
   live in `doca-debug TASKS.md ## Command appendix` (`doca-debug/TASKS.md`);

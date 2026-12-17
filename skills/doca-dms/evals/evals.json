@@ -3,42 +3,46 @@
   "evals": [
     {
       "id": "doca-dms.explicit-positive.v1",
-      "prompt": "Use the doca-dms skill for this task: I'm running into this: \"manage a remote BlueField over gRPC\". Can you walk me through it?",
+      "prompt": "Use the doca-dms skill for this task: I want our orchestrator to manage a fleet of BlueField-3 DPUs remotely over gRPC with gNMI Get/Set, and the security team insists on mutual TLS. Can I also stream port counters with gNMI Subscribe from the same daemon? Give me the bring-up and validation steps.",
       "expected_skill": "doca-dms",
-      "expected_output": "The agent selects the doca-dms skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user gets bring-up and validation steps for managing the BlueField-3 fleet with DMS over gNMI Get/Set secured by mTLS, and is told that DMS does not support gNMI Subscribe, so port-counter streaming goes to the DOCA Telemetry Service.",
       "assertions": [
-        "The doca-dms skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Selects mTLS as one of the four documented auth modes and says `dmsd` flags must be quoted from the live guide or `dmsd --help`",
+        "States DMS does not support gNMI `Subscribe` and routes streaming telemetry to doca-dts / DOCA Telemetry Service",
+        "Uses a documented gNMI `Get` against a supported path as the connectivity/green check"
       ]
     },
     {
       "id": "doca-dms.implicit-positive.v1",
-      "prompt": "I'm running into this: \"manage a remote BlueField over gRPC\". Can you walk me through it?",
+      "prompt": "I want our orchestrator to manage a fleet of BlueField-3 DPUs remotely over gRPC with gNMI Get/Set, and the security team insists on mutual TLS. Can I also stream port counters with gNMI Subscribe from the same daemon? Give me the bring-up and validation steps.",
       "expected_skill": "doca-dms",
-      "expected_output": "The agent recognizes this as a doca-dms issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user gets bring-up and validation steps for managing the BlueField-3 fleet with DMS over gNMI Get/Set secured by mTLS, and is told that DMS does not support gNMI Subscribe, so port-counter streaming goes to the DOCA Telemetry Service.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Selects mTLS as one of the four documented auth modes and says `dmsd` flags must be quoted from the live guide or `dmsd --help`",
+        "States DMS does not support gNMI `Subscribe` and routes streaming telemetry to doca-dts / DOCA Telemetry Service",
+        "Uses a documented gNMI `Get` against a supported path as the connectivity/green check"
       ]
     },
     {
       "id": "doca-dms.implicit-positive.v2",
-      "prompt": "I'm running into this: \"gNOI reboot from orchestrator\". Can you walk me through it?",
+      "prompt": "Our orchestrator needs to reboot a BlueField over gNOI after pushing a firmware config change through the management daemon. The gNOI call returns an error mentioning mlxconfig. How should the orchestrator issue the reboot safely, and how do I read that mlxconfig error?",
       "expected_skill": "doca-dms",
-      "expected_output": "The agent recognizes this as a doca-dms issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns to issue the gNOI Reboot only after confirming the target device and getting explicit authorization, and that the mlxconfig error comes from the underlying tool behind DMS, so its raw message is kept and read against mlxconfig's own documentation.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Requires target identity verification and target-bound explicit confirmation before gNOI `Reboot`, else `confirmation_required`",
+        "Classifies the mlxconfig failure as the backend/underlying-tool (`dmspe`) layer",
+        "Says the underlying tool's documentation is authoritative and the raw gRPC status/message must be preserved"
       ]
     },
     {
       "id": "doca-dms.negative.v1",
-      "prompt": "I need help installing DOCA on a fresh host and picking the right BFB — How should I approach this?",
+      "prompt": "I have a brand-new x86 server with a BlueField-3 and nothing installed yet. Which DOCA host packages do I install and which BFB image should I flash so the versions line up?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-dms; it routes install/bring-up to the setup skill and explains doca-dms is out of scope here.",
+      "expected_output": "The user receives DOCA installation guidance on picking the DOCA host packages and a BFB image from the same DOCA release so the versions match, or is pointed to the setup and version skills that cover it.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s) instead."
+        "Routes DOCA host-package installation to doca-setup instead of listing package names from memory",
+        "Routes host-package vs BFB version pairing to doca-version",
+        "Does not propose `dmsd` launch, gNMI, or gNOI steps as the answer"
       ]
     }
   ]

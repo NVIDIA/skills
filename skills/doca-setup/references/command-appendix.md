@@ -15,13 +15,13 @@ to and the H2 anchor in this file or in
 | Wire build | `pkg-config --cflags doca-<library>` | [`## configure`](../TASKS.md#configure) step 2 | Returns `-I/opt/mellanox/doca/include` (or trace-flavor equivalent). |
 | Wire build | `pkg-config --libs doca-<library>` | [`## configure`](../TASKS.md#configure) step 2 / [`## run`](../TASKS.md#run) checklist | Returns `-L/opt/mellanox/doca/lib/<arch>-linux-gnu -ldoca_<library>` plus deps. |
 | Wire runtime | `mount \| grep huge` | [`## configure`](../TASKS.md#configure) step 7 / [CAPABILITIES.md ## Observability](../CAPABILITIES.md#observability) | Shows a `hugetlbfs` mount. Empty ⇒ no hugetlbfs mount (pages may still be reserved; the `/proc/meminfo` row is the reservation check). |
-| Wire runtime | `cat /proc/meminfo \| grep -i huge` | [`## configure`](../TASKS.md#configure) step 7 | Shows `HugePages_Total` > 0 and `HugePages_Free` > 0. |
+| Wire runtime | `grep -i huge /proc/meminfo` | [`## configure`](../TASKS.md#configure) step 7 | Shows `HugePages_Total` > 0 and `HugePages_Free` > 0. |
 | Wire runtime | `devlink dev show` | [`## configure`](../TASKS.md#configure) step 8 | Lists the expected BlueField / ConnectX PCIe BDF. |
 | Wire runtime | `cat /sys/class/net/*/phys_port_name` | [`## configure`](../TASKS.md#configure) step 8 | Shows the representor port names for the device. |
 | Wire runtime | `lsmod \| grep mlx5` | [CAPABILITIES.md ## Error taxonomy](../CAPABILITIES.md#error-taxonomy) | Shows `mlx5_core`, `mlx5_ib` loaded. |
 | Detect mode | `mlxconfig -d <pcie> q INTERNAL_CPU_MODEL` | [CAPABILITIES.md ## Capabilities and modes](../CAPABILITIES.md#capabilities-and-modes) | Matches the mode the program expects (`EMBEDDED_CPU(1)` for switch mode). |
 | Reach an install | `docker pull <ngc-doca-image>:<tag-from-catalog-tags-page>` | [`## no-install`](../TASKS.md#no-install) Path 0 | Pull succeeds; tag exists on NGC. |
-| Reach an install | `docker run -it --mount type=bind,src="$HOME/dev",dst=/work <ngc-doca-image>:<tag-from-catalog-tags-page> bash` | [`## no-install`](../TASKS.md#no-install) Path 0 | Shell starts; `/opt/mellanox/doca` is populated inside. |
+| Reach an install | `mkdir -p "$HOME/dev/doca-work"`, then `docker run -it --mount type=bind,src="$HOME/dev/doca-work",dst=/work <ngc-doca-image>:<tag-from-catalog-tags-page> bash` | [`## no-install`](../TASKS.md#no-install) Path 0 | Shell starts; `/opt/mellanox/doca` is populated inside. |
 
 The appendix lists the *families* of commands; the verbs above describe
 the *when* and *why*. New commands must come from a public NVIDIA source

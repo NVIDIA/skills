@@ -3,43 +3,48 @@
   "evals": [
     {
       "id": "doca-comch.explicit-positive.v1",
-      "prompt": "Use the doca-comch skill for this task: I'm running into this: \"I need to send a control message from the host to the BlueField over PCIe\". Can you walk me through it?",
+      "prompt": "Use the doca-comch skill for this task: Host-side client of my host-to-BlueField PCIe messaging app: `doca_ctx_start()` returns DOCA_ERROR_IN_PROGRESS so my code bails out. When I ignore that and send anyway, the first send submit gives DOCA_ERROR_BAD_STATE, and under load later I see DOCA_ERROR_AGAIN. How should the client handle these?",
       "expected_skill": "doca-comch",
-      "expected_output": "The agent loads doca-comch and answers from the documented workflow — server=DPU / client=host role selection, slow-path (send-task/recv-callback) vs fast-path (producer/consumer), and capability queries (max-msg-size, max-clients) — quoting only real symbols from the bundle (no invented tokens).",
+      "expected_output": "The user learns `DOCA_ERROR_IN_PROGRESS` is an asynchronous start (progress the PE until `DOCA_CTX_STATE_RUNNING`), `DOCA_ERROR_BAD_STATE` means sending before the connection is up, and `DOCA_ERROR_AGAIN` is a full send queue, the only error worth retrying after draining with `doca_pe_progress()`.",
       "assertions": [
-        "The doca-comch skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Server(DPU)/client(host) roles and the slow-path vs fast-path distinction are correctly applied.",
-        "Every symbol and capability named is traceable to the bundle (no invented tokens)."
+        "States `DOCA_ERROR_IN_PROGRESS` from `doca_ctx_start()` is asynchronous start and the client should progress the PE until `DOCA_CTX_STATE_RUNNING`",
+        "Explains `DOCA_ERROR_BAD_STATE` as sending before the connection is established",
+        "Explains `DOCA_ERROR_AGAIN` as a full send queue fixed by draining with `doca_pe_progress()` before resubmitting",
+        "States that only `_AGAIN` warrants a retry and other errors need investigation"
       ]
     },
     {
       "id": "doca-comch.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I need to send a control message from the host to the BlueField over PCIe\". Can you walk me through it?",
+      "prompt": "Host-side client of my host-to-BlueField PCIe messaging app: `doca_ctx_start()` returns DOCA_ERROR_IN_PROGRESS so my code bails out. When I ignore that and send anyway, the first send submit gives DOCA_ERROR_BAD_STATE, and under load later I see DOCA_ERROR_AGAIN. How should the client handle these?",
       "expected_skill": "doca-comch",
-      "expected_output": "The agent recognizes this as a doca-comch task even though the skill is not named, loads it, and walks the host->DPU control-plane messaging setup grounded in the bundle.",
+      "expected_output": "The user learns `DOCA_ERROR_IN_PROGRESS` is an asynchronous start (progress the PE until `DOCA_CTX_STATE_RUNNING`), `DOCA_ERROR_BAD_STATE` means sending before the connection is up, and `DOCA_ERROR_AGAIN` is a full send queue, the only error worth retrying after draining with `doca_pe_progress()`.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the Comch control-plane path rather than generic networking advice."
+        "States `DOCA_ERROR_IN_PROGRESS` from `doca_ctx_start()` is asynchronous start and the client should progress the PE until `DOCA_CTX_STATE_RUNNING`",
+        "Explains `DOCA_ERROR_BAD_STATE` as sending before the connection is established",
+        "Explains `DOCA_ERROR_AGAIN` as a full send queue fixed by draining with `doca_pe_progress()` before resubmitting",
+        "States that only `_AGAIN` warrants a retry and other errors need investigation"
       ]
     },
     {
       "id": "doca-comch.implicit-positive.v2",
-      "prompt": "I'm running into this: \"my connect callback never fires and task_send submit returns DOCA_ERROR_AGAIN\". Can you walk me through it?",
+      "prompt": "I'm moving telemetry from a host driver to a BlueField agent over the PCIe channel: a 64 KiB chunk every 100 µs, and occasionally a 4 MiB snapshot. Sending the 4 MiB snapshot as one message fails with DOCA_ERROR_INVALID_VALUE at task alloc. How should I design this?",
       "expected_skill": "doca-comch",
-      "expected_output": "The agent loads doca-comch and diagnoses the connection-callback / AGAIN-on-submit path from the bundle's Comch error taxonomy and progress-engine expectations.",
+      "expected_output": "The user learns the 4 MiB message exceeds `doca_comch_cap_get_max_msg_size(devinfo)`, so bulk telemetry belongs on the fast-path `doca_comch_producer`/`doca_comch_consumer` with slow-path kept for control, or oversized messages are fragmented at the application layer.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties AGAIN/connect-callback to the documented Comch behavior, not generic advice."
+        "Attributes the error to exceeding `doca_comch_cap_get_max_msg_size(devinfo)`",
+        "Recommends the fast-path `doca_comch_producer` / `doca_comch_consumer` for the bulk stream",
+        "Mentions application-layer fragmentation as the alternative for oversized messages"
       ]
     },
     {
       "id": "doca-comch.negative.v1",
-      "prompt": "I need to install DOCA and flash the BFB firmware onto my BlueField first. No host-to-DPU messaging is involved yet. How should I approach this?",
+      "prompt": "I just racked a new host with a BlueField-3 and nothing DOCA is on it yet. I need to install the DOCA host packages and bring the BlueField up with a fresh BFB before anyone writes application code. Where do I begin?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-comch's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-comch as the answer.",
+      "expected_output": "The user receives a getting-started plan that installs the DOCA host packages first and treats flashing the fresh BFB as a separate BlueField bring-up step, or is pointed to doca-setup for it.",
       "assertions": [
-        "The answer does not apply doca-comch's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not describe `doca_comch_server_create` / client setup or any messaging code",
+        "Routes DOCA installation to doca-setup",
+        "Treats BFB flashing as a separate bring-up / hardware-safety step rather than part of a messaging workflow"
       ]
     }
   ]

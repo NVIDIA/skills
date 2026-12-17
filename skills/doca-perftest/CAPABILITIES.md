@@ -7,14 +7,14 @@ What the tool measures, which backends and memory types it supports, and what it
 | Metric | Flag | Notes |
 |---|---|---|
 | Bandwidth | `-m bw` | Reported per device, node and test in multi-node mode. |
-| Latency | `-m lat` | Mode matters: one-way uses local send-completion timing. |
+| Latency | `-m lat` | Mode matters (`--lat_mode`): `full_round_trip` (default) reports RTT/2; `one_way` measures requestor-side post-to-send-completion time. Neither is a clock-synchronized endpoint-to-endpoint one-way latency. |
 | Message rate | (bandwidth/latency runs report it) | For small messages the rate, not the bandwidth, is the limit. |
 
 ## Verbs
 
 - `-v write` (RDMA write) and `-v send` are the primary verbs.
-- Atomic verbs are documented in the guide's "Atomic Verbs" section; check it for the exact supported set before relying on them.
-- Multi-verb operations exist (one run, several verbs). Read the section before using them in a comparison.
+- Atomic verbs: the 3.5 guide shows `-v atomic_fa` (fetch-and-add) and `-v atomic_cs` (compare-and-swap); check its "Atomic Verbs" section or `doca_perftest -h` for the full set on your release before relying on others.
+- Multi-verb operations: `--operations <verb>:<size>,...` (for example `--operations write:65536,atomic_fa:8,atomic_cs:8`) runs several verbs in one test. The reported number is a mix, so do not compare it with a single-verb run.
 
 ## Transports
 
@@ -30,7 +30,7 @@ What the tool measures, which backends and memory types it supports, and what it
 ## Memory types
 
 - `host` (default), `nullmr`, `device`.
-- CUDA: `cuda_auto_detect` (recommended), `cuda_peermem`, `cuda_dmabuf`, `cuda_data_direct`. Needs CUDA and the matching kernel path.
+- CUDA: `cuda` / `cuda_auto_detect` (recommended; equivalent spellings of auto-detect, which tries Data Direct → DMA-BUF → Peermem), `cuda_peermem`, `cuda_dmabuf`, `cuda_data_direct`. Needs CUDA and the matching kernel path. The `--cuda <gpu-id>` option is deprecated syntax for auto-detect; see `TASKS.md ## select-memory`.
 
 ## Engines
 
@@ -47,8 +47,8 @@ What the tool measures, which backends and memory types it supports, and what it
 
 - Auto-launch of the remote server over passwordless SSH (CLI only).
 - Multi-node runs use OpenMPI bundled with DOCA. A JSON scenario defines many tests in one file.
-- Structured JSON output to stdout and a non-interactive mode exist for CI; performance thresholds can fail a run.
-- Results file: explicit via CLI option, or the default path in the guide.
+- Structured JSON output to stdout and a non-interactive mode (`--non_interactive`) exist for CI; performance thresholds (`--bw_threshold <Gbit/s>` fails if average NIC bandwidth is below it; `--lat_threshold <usec>` fails if the worst NIC median latency exceeds it; both default to 0 = disabled) can fail a run.
+- Results file: `-j <file>` (CLI) or `"outputFile"` (JSON scenario); `-j` with no file uses the default path in the guide. The report carries a `versionInfo` block with the schema and DOCA Perftest version.
 
 ## Not supported or not in scope
 

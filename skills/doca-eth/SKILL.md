@@ -22,10 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - ethernet
-    - queues
+  tags: "doca, ethernet, queues"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -63,7 +60,14 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 build / run. Open the capabilities companion for the RX-type taxonomy
-and send surface. Do not open every companion file.
+and send surface.
+Open only the companion the question needs; open both when the question
+spans capabilities and a workflow. Detection rule: a question spans both
+when it contains a capability query ("is X supported", "what is the max
+Y", "which RX type") AND a workflow intent ("how do I configure / build /
+run / test / debug"). Example: "Is managed-mempool supported on my NIC,
+and how do I configure it?" opens both; "which RX type fits fixed-size
+frames?" opens only the capabilities companion.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on packet-queue work** on a host or
@@ -95,31 +99,23 @@ instance.
   physical port?"** — worked example: *"set up a `doca_eth_rxq`
   plus a `doca_eth_txq` on a single BlueField representor for
   first-run testing"*. Answered by two independent Core
-  contexts (each with its own start) in
-  ## configure +
-  ## Capabilities and modes
+  contexts (each with its own start) in TASKS.md ## configure + CAPABILITIES.md ## Capabilities and modes
   RX / TX object table.
-- **"Which RX type fits my data shape — regular, cyclic, or
-  managed-recv?"** — worked example: *"line-rate ingress with
+- **"Which RX type fits my data shape — regular, cyclic,
+  managed-mempool, or shared-mempool?"** — worked example: *"line-rate ingress with
   fixed-size frames into a pre-allocated buffer ring"*. Answered
-  by the RX-type taxonomy in
-  ## Capabilities and modes
+  by the RX-type taxonomy in CAPABILITIES.md ## Capabilities and modes
   + the capability-query rule (`doca_eth_rxq_cap_is_type_supported`
-  against a `doca_devinfo`) in
-  ## configure.
+  against a `doca_devinfo`) in TASKS.md ## configure.
 - **"How do I send a packet from user code through `doca_eth_txq`?"**
   — worked example: *"allocate a packet `doca_buf`, attach the
   payload, submit one send-task, wait for the completion event"*.
-  Answered by the TX submission shape in
-  ## Capabilities and modes
-  + the property-set workflow in
-  ## modify.
+  Answered by the TX submission shape in CAPABILITIES.md ## Capabilities and modes
+  + the property-set workflow in TASKS.md ## modify.
 - **"My queue is up but no packets arrive — why?"** — worked
   example: *"`doca_eth_rxq` started cleanly but the recv callback
-  never fires"*. Answered by the steering-dependency rule in
-  ## Safety policy
-  + the env-prep checklist in
-  ## configure step 1, which
+  never fires"*. Answered by the steering-dependency rule in CAPABILITIES.md ## Safety policy
+  + the env-prep checklist in TASKS.md ## configure step 1, which
   routes the steering side to
   `doca-flow/SKILL.md` and the
   promiscuous-mode side to
@@ -128,18 +124,14 @@ instance.
   installed DOCA?"** — worked example: *"does this device
   advertise L3 checksum offload"*. Answered by the
   capability-query rule (`doca_eth_txq_cap_is_l3_checksum_offload_supported`
-  against a `doca_devinfo`) in
-  ## Capabilities and modes
-  + the version-and-device overlay in
-  ## Version compatibility.
+  against a `doca_devinfo`) in CAPABILITIES.md ## Capabilities and modes
+  + the version-and-device overlay in CAPABILITIES.md ## Version compatibility.
 - **"What does this `DOCA_ERROR_*` from an Ethernet call mean and
   which layer caused it?"** — worked example: *"`DOCA_ERROR_AGAIN`
   on `doca_task_submit` for an `eth_txq` send-task at high rate"*.
   Answered by the Ethernet overlay on the cross-library taxonomy
-  in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  in CAPABILITIES.md ## Error taxonomy
+  + the layered ladder in TASKS.md ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 **Picking the root-cause layer when several could explain a symptom.**
@@ -180,7 +172,7 @@ work, in any language. Concretely:
 
 - Initializing a `doca_eth_rxq` on a `doca_dev` opened against a
   physical port, a representor, or an SF — choosing among the
-  regular / cyclic / managed-recv RX types based on data shape
+  regular / cyclic / managed-mempool / shared-mempool RX types based on data shape
   before `doca_ctx_start()`.
 - Initializing a `doca_eth_txq` on the same or a different
   `doca_dev` and posting send-tasks against packet `doca_buf`s
@@ -191,9 +183,9 @@ work, in any language. Concretely:
   (max burst size, RX-type support, max scatter-gather length,
   checksum-offload presence).
 - Confirming the port is up and that traffic is actually steered
-  to the chosen RX queue — either via DOCA Flow rules (the
-  canonical path) or via kernel-side promiscuous mode (the
-  expedient first-run path).
+  to the chosen RX queue via DOCA Flow rules (kernel-side
+  promiscuous mode only widens what the port accepts; it does not
+  steer packets to a DOCA RX queue).
 - Wiring an Ethernet queue to a higher-level data plane: GPU
   packet processing via DOCA GPUNetIO, custom user-space
   forwarding agents, or telemetry mirrors that snap a copy of
@@ -222,7 +214,7 @@ specific material lives in two companion files:
 
 - the capabilities companion — what a DOCA Ethernet queue can express on
   this version: the RX / TX object split, the RX-type taxonomy
-  (regular / cyclic / managed-recv), the send-task / frame
+  (regular / cyclic / managed-mempool / shared-mempool), the send-task / frame
   submission surface, the capability-query surface
   (`doca_eth_rxq_cap_*` / `doca_eth_txq_cap_*`), the Ethernet
   error taxonomy (mapped onto the cross-library `DOCA_ERROR_*`
@@ -256,8 +248,7 @@ contain — and pull requests should not add:
   a minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the Ethernet-specific overrides in
-  ## modify.
+  layered with the Ethernet-specific overrides in ## modify.
 - **Standalone build manifests** (`meson.build`,
   `CMakeLists.txt`, `Cargo.toml`, …) parked inside the skill.
   The agent constructs the build manifest *in the user's project
@@ -296,7 +287,7 @@ guidance".
   and the on-disk layout of an installed DOCA package. The
   Ethernet URL slug is `DOCA-Ethernet`.
 - `doca-setup/SKILL.md` — env preparation,
-  install verification, port-state checks (`devlink dev show`,
+  install verification, port-state checks (`devlink port show`,
   `ip link`), permission and group-membership requirements for
   opening a `doca_dev`. This skill assumes its preconditions
   are satisfied.

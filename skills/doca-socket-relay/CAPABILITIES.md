@@ -25,7 +25,7 @@ DOCA install that ships the relay, not just one platform.
 | Relay pattern | Class shape | Where the substance lives |
 | --- | --- | --- |
 | 1. Migrate a socket-based app onto the DOCA fabric | Use the relay to terminate the application's host-side socket locally and forward the bytes across the host ↔ DPU boundary, without rewriting the application against the DOCA programming surface | [`## Capabilities and modes`](#capabilities-and-modes) use-case framing + [TASKS.md ## configure](TASKS.md#configure) |
-| 2. Pick the deployment shape | Choose how the relay runs on the host ↔ DPU pair (in-process beside the app vs sidecar process / container vs service container on the BlueField) for the operator's environment | [`## Capabilities and modes`](#capabilities-and-modes) deployment-shape axis + [TASKS.md ## configure](TASKS.md#configure) step 2 |
+| 2. Pick the deployment shape | Choose how the relay runs on the host ↔ DPU pair (co-resident beside the app vs sidecar process / container vs service container on the BlueField) for the operator's environment | [`## Capabilities and modes`](#capabilities-and-modes) deployment-shape axis + [TASKS.md ## configure](TASKS.md#configure) step 2 |
 | 3. Configure the socket and the forwarding endpoint | Point the relay at the host application's AF_UNIX (UDS) socket via `-s/--socket <path>` and select the DPU-side Comch service name via `-n/--cc-name` plus the DOCA device PCIe address (`-p/--pci-addr`, plus `-r/--rep-pci` on the DPU side). The shipped binary uses an AF_UNIX socket on the host side — no TCP / UDP framing; the relay's network leg is Comch, not raw IP. | [`## Capabilities and modes`](#capabilities-and-modes) socket-type and forwarding-endpoint axes + [TASKS.md ## configure](TASKS.md#configure) steps 3-4 |
 | 4. Smoke-before-bulk admit a fleet | Bind one relay endpoint, confirm one host application client connects, confirm one round-trip succeeds end-to-end, only then admit the rest of the fleet | [TASKS.md ## test](TASKS.md#test) eval loop + [`## Safety policy`](#safety-policy) data-path posture |
 | 5. Diagnose a stuck or silent relay | Map the symptom (host app cannot connect, bytes leave the host but never arrive, fleet works in test but breaks in production) to the right layer of the error taxonomy before any state-changing intervention | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
@@ -67,7 +67,9 @@ documented bridge for **migrating an existing socket-based
 application onto the DOCA fabric without rewriting it**. The host
 application keeps speaking its socket protocol locally, exactly
 as it does today; the relay terminates that socket on the host
-side, forwards the byte stream / datagram across the host ↔ DPU
+side, forwards the byte stream (SOCK_STREAM only; the shipped binary
+has no datagram support in the release this skill targets — verify
+via `--help` on the installed version) across the host ↔ DPU
 boundary, and a DPU-side terminator (the relay's far half, or a
 documented service container on the BlueField) re-presents the
 traffic to the DPU-side peer. From the application's point of
@@ -80,11 +82,11 @@ flag back to the user.
 
 | Axis | What it picks | Why the agent must name it |
 | --- | --- | --- |
-| 1. Deployment shape | How and where the relay process runs — *in-process* (linked or co-resident next to the host application), *sidecar* (a separate process / container next to the application on the same host), or *container* (a service container on the BlueField via the documented kubelet-standalone runtime). | Each shape has a different precondition surface (host-OS permissions for in-process; lifecycle coupling for sidecar; image-pull + static-pod + per-service config mount per `doca-container-deployment CAPABILITIES.md ## Capabilities and modes` (`doca-container-deployment/CAPABILITIES.md#capabilities-and-modes`) for the container shape). An answer that picks one shape without naming the alternatives has silently narrowed the relay to a single use case. |
+| 1. Deployment shape | How and where the relay process runs — *co-resident* (also called *in-process*: the prebuilt `doca_socket_relay` executable runs as its own process beside the host application, launched and stopped with it; the relay is an executable, not a library, so it is never linked into the application), *sidecar* (a separate process / container next to the application on the same host), or *container* (a service container on the BlueField via the documented kubelet-standalone runtime). | Each shape has a different precondition surface (host-OS permissions for co-resident; lifecycle coupling for sidecar; image-pull + static-pod + per-service config mount per `doca-container-deployment CAPABILITIES.md ## Capabilities and modes` (`doca-container-deployment/CAPABILITIES.md#capabilities-and-modes`) for the container shape). An answer that picks one shape without naming the alternatives has silently narrowed the relay to a single use case. |
 | 2. Socket type / protocol on the host leg | The shipped `doca_socket_relay` binary uses AF_UNIX (Unix Domain Sockets, SOCK_STREAM) on its host leg per the public guide, and the relay's `-s/--socket` argument is a filesystem path, not an IP/port pair. The DPU-network leg is the DOCA Comch transport (`-n/--cc-name` selects the named Comch service). If the public DOCA Socket Relay guide on the user's installed version adds TCP / UDP / etc. variants in a later release, the agent verifies that on the user's `--help` output before quoting any non-AF_UNIX behavior — it does not invent transport modes the shipped binary does not support. | Treating the relay as protocol-agnostic and quoting TCP / UDP debug rules against a UDS-only binary is a category error: framing, error semantics, file-descriptor permissions, and peer-credential propagation are AF_UNIX-shaped, not socket-API-generic. |
 | 3. Forwarding endpoint | Where on the DPU side the relay forwards traffic to — the DPU-side terminator (the relay's far half, a DPU-side service, or a documented service container on the BlueField that re-presents the bytes to the DPU peer). | This is the most consequential axis for safety: a *correct* host-side bind with a *wrong* forwarding endpoint produces a relay that the host application can connect to but whose bytes go to the wrong place (or nowhere). The agent's diagnosis ladder in [`## Error taxonomy`](#error-taxonomy) treats forwarding-endpoint misconfiguration as its own layer for that reason. |
 
-The three axes are **independent**; an in-process AF_UNIX relay
+The three axes are **independent**; a co-resident AF_UNIX relay
 forwarding to one DPU-side terminator and a service-container
 AF_UNIX relay forwarding to a different DPU-side terminator are
 two separate deployments and the agent must keep them separate
@@ -99,8 +101,8 @@ exactly as the comm-channel-admin tool partitions its surface
 for the same shape):
 
 - **Read-only operations.** Inspect the relay's running state —
-  whether it is bound, on which side, against which socket /
-  port / path, against which forwarding endpoint, with what
+  whether it is bound, on which side, against which UDS socket
+  path, against which forwarding endpoint, with what
   current connection / session set. These cost nothing to run,
   do not interrupt traffic, and are the agent's default reach
   when the user reports a relay-side issue. They are the
@@ -164,13 +166,13 @@ distinguish, in escalating order:
    `doca-setup ## install` (`doca-setup/TASKS.md#configure`)
    and the version-compatibility overlay above.
 2. **Relay-not-bound (port / socket).** The relay process / container
-   starts but cannot bind the host-side socket / port / UDS path
-   the operator configured. Cause: the address is in use by
-   another process, the configured path is on a filesystem the
-   relay user cannot write to, the configured port is below 1024
-   without the privileges the public guide requires, or the
-   configured socket family is not supported by the installed
-   version. The relay's own message is ground truth; do not guess.
+   starts but cannot bind the host-side UDS path the operator
+   configured (`-s/--socket`; the shipped binary binds AF_UNIX
+   only, so there is no IP port to bind). Cause: another process
+   is listening on that path, a stale socket file from an earlier
+   run is left over, the parent directory is on a filesystem the
+   relay user cannot write to, or the configured path does not
+   match what the installed version accepts. The relay's own message is ground truth; do not guess.
    Routing: re-quote the configuration from the public guide and
    `--help` on the installed binary; route filesystem / privilege
    issues to the host-OS team and to
@@ -180,10 +182,12 @@ distinguish, in escalating order:
    reach the relay (`ECONNREFUSED`, connect timeout, write to a
    UDS path that does not exist from the application's
    perspective). Cause: the application is configured to connect
-   to a different socket / port / path than the relay actually
-   bound, the application is in a different network namespace /
-   container / mount namespace than the relay, or a host
-   firewall rule is dropping the connect. The agent must
+   to a different UDS path than the relay actually bound, the
+   application is in a different container / mount namespace
+   than the relay (so the same path names a different file), or
+   the socket file's owner / mode does not let the application's
+   user connect. (AF_UNIX connects do not traverse IP, so host
+   firewall rules and port numbers are not causes here.) The agent must
    reconcile the application-side configuration with the
    relay-side bound endpoint *before* declaring either
    *"the relay is broken"* or *"the application is broken"*.
@@ -208,12 +212,12 @@ distinguish, in escalating order:
    without root-cause analysis is the wrong move.
 5. **Permission layer.** The relay runs and accepts the
    configured options but reports it cannot bind the socket,
-   open the UDS path, or join the network namespace it needs
+   open the UDS path, or open the DOCA device it needs
    because the invoking user lacks the privileges the public
    guide names (typically sudo on the BlueField Arm side to
-   open a socket that bridges to the host, or specific group
-   membership on the host side for low-numbered ports / shared
-   UDS paths). The relay's own message is ground truth; the
+   open the Comch endpoint that bridges to the host, or write
+   access / group membership on the host side for a shared UDS
+   path's directory). The relay's own message is ground truth; the
    fix is to re-run with the correct privileges per the public
    guide and the host-OS rules, not to bypass the check.
 6. **Version layer.** The relay runs but its behavior disagrees
@@ -230,7 +234,7 @@ distinguish, in escalating order:
 7. **Cross-cutting layer.** The relay is bound, the host
    application connects, the forwarding endpoint is verified
    reachable, the version four-way match passes — and the
-   symptom remains. The cause is below the relay: kernel /
+   symptom remains. The cause most likely sits below the relay: kernel /
    driver, BlueField mode, firmware, host networking
    misconfiguration, or hardware. Escalate to
    `doca-debug ## debug` (`doca-debug/SKILL.md`) with the
@@ -264,8 +268,12 @@ Three primary signals the agent should reach for:
   `--sdk-log-level`, `--log-level` are inherited from DOCA argp),
   and its visibility into "what is the relay actually doing" is
   delivered via **DOCA logger output** controlled by `-l/--log-level`
-  (numeric, e.g. 50=INFO, 60=DEBUG; `--sdk-log-level` only raises DOCA
-  library internals), NOT via a dedicated `--list-channels` /
+  (numeric, e.g. 50=INFO, 60=DEBUG). Two separate knobs: `-l/--log-level`
+  sets the relay program's own log (accepts, forwarding, disconnects);
+  `--sdk-log-level` sets the DOCA SDK libraries' internal log (for
+  example Comch connection state) and does not make the relay itself more
+  verbose. Raise `-l` first; add `--sdk-log-level` only when layer 4 points
+  at the Comch leg. Observability is NOT via a dedicated `--list-channels` /
   `--list-connections` flag — those flags do NOT exist in the
   shipped binary as of DOCA 3.5. For the container deployment shape,
   ENTRYPOINT log per
@@ -353,11 +361,20 @@ observes as a generic socket error.
   [`TASKS.md ## test`](TASKS.md#test). A state-changing operation
   issued without that sequence is a guess against a possibly-OK
   relay — exactly the failure mode this rule exists to prevent.
+  Restoring the recorded known-good invocation (rollback) is exempt;
+  the smoke runs right after it. The **first bind of a new deployment** is the one exception: it
+  cannot be preceded by a smoke that itself needs a bound relay, so
+  it may proceed once the `TASKS.md ## configure` steps are done,
+  the risk has been disclosed and the rollback (stop the relay,
+  remove its socket file, repoint clients back) is planned; the
+  smoke then runs immediately after that bind and is required
+  before any subsequent mutation of the running relay and before
+  fleet admission.
 - **Never retry a state-changing operation as a workaround.** If
   a bind, repoint, drain, or restart does not resolve the
-  symptom, the cause is in a layer below the relay (host
-  network, BlueField mode, partial install, kernel / driver,
-  hardware). Re-issuing the same state-changing operation is
+  symptom, the operation is not the fix: the cause is a relay
+  configuration defect (endpoint, namespace) or a lower layer
+  (host network, BlueField mode, kernel / driver). Re-issuing the same state-changing operation is
   the wrong move; route to
   [`TASKS.md ## debug`](TASKS.md#debug) layer 7 and escalate to
   `doca-debug/SKILL.md`.

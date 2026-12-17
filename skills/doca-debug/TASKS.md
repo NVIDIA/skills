@@ -22,11 +22,11 @@ Steps the agent should walk the user through:
 
 1. **Capture the baseline first** (read-only). Before changing anything, record what the user has now: `doca_caps --version` and `doca_caps --list-devs` (if available — see [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility) for when `doca_caps` is present), `pkg-config --modversion doca-common`, `cat /opt/mellanox/doca/applications/VERSION`, and the user's current `DOCA_LOG_LEVEL` if any. Save the output. The baseline is what every later observation is compared against; without it the agent cannot tell what changed.
 
-2. **Raise the SDK log level.** For a *first run* of any new code path, default to `--sdk-log-level 70` (TRACE). For an ongoing debug session where TRACE is too noisy to read, drop to `60` (DEBUG). The log-level mechanics are documented in [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability). The agent's rule: never debug with the production default of `50` (INFO) unless the user explicitly asks to reproduce a production observation that happens at `50`.
+2. **Raise the SDK log level** (the first sanctioned mutation — it changes the program's observability, not its function, so it is allowed right after the step 1 baseline). For a *first run* of any new code path, default to `--sdk-log-level 70` (TRACE). For an ongoing debug session where TRACE is too noisy to read, drop to `60` (DEBUG). The log-level mechanics are documented in [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability). The agent's rule: never debug with the production default of `50` (INFO) unless the user explicitly asks to reproduce a production observation that happens at `50`.
 
 3. **Switch to the trace build flavor for the affected library, if it has one.** Not every library ships a trace flavor: check `pkg-config --exists doca-<library>-trace` first, and when it fails keep the release flavor and rely on the log level alone. Linking against `pkg-config doca-<library>-trace` instead of `pkg-config doca-<library>` selects the trace `.so`. The build-side mechanics live in `doca-programming-guide ## build` (`doca-programming-guide/TASKS.md#build`); the env-side mechanics (where the trace `*.so` is on disk, how to point `LD_LIBRARY_PATH` at it without rebuilding) live in `doca-setup CAPABILITIES.md ## Capabilities and modes` (`doca-setup/CAPABILITIES.md#capabilities-and-modes`). After the switch, the same code path will emit additional log lines at `DEBUG` / `TRACE` level that the release flavor does not emit no matter how high the log level.
 
-4. **Decide whether to attach a debugger now or later.** `gdb` and `valgrind` change the program's wall-clock behavior (gdb pauses; valgrind slows by 10x+) and are invasive. Capture the read-only picture (steps 1–3) first; reach for the debugger when the read-only picture has not produced enough evidence — see [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy) item 3.
+4. **Decide whether to attach a debugger now or later.** `gdb` and `valgrind` change the program's wall-clock behavior (gdb pauses; valgrind slows by 10x+) and are invasive. Capture the step 1 read-only baseline and apply the observability-only changes of steps 2–3 (log level, trace flavor) first; reach for the debugger when the read-only picture has not produced enough evidence — see [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy) item 3.
 
 5. **Document what you changed.** Before declaring the debug session over, list every env / build mutation made during it (log level, trace flavor, kernel-module reload, hugepage change). The user must be able to revert. Mutating without a paper trail leaves the system in an unknown state.
 
@@ -65,7 +65,7 @@ debug session, not when authoring a new app):
 | Log `doca_error_t` from every lifecycle call | The layer-classifier ([`## debug`](#debug) layer 5) needs the *exact* `doca_error_get_descr()` text; samples often silently propagate the error and lose it | [`## debug`](#debug) layer 5 + `doca-programming-guide CAPABILITIES.md ## Error taxonomy` (`doca-programming-guide/CAPABILITIES.md#error-taxonomy`) |
 | Print `cfg → init → start` call order before each | `DOCA_ERROR_BAD_STATE` is almost always lifecycle out of order; logging the order is the cheapest way to confirm or refute the hypothesis | [`## debug`](#debug) layer 6 + `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`) |
 | Insert read-only capability dumps before commit | Confirms hardware/firmware actually exposes what the program is about to ask for (`doca_caps` cross-check); turns layer 5 / 7 ambiguity into layer 7 evidence | `doca-caps/SKILL.md` + [`## debug`](#debug) layer 5 |
-| Reduce scope to one unit of damage (one rep, one QP, one channel, one device) | Per [`## test`](#test) step 1: a symptom that disappears at scope=1 is a contention bug, not per-unit | [`## test`](#test) step 1 |
+| Reduce scope to one unit of damage (one rep, one QP, one channel, one device) | Per [`## test`](#test) step 1: a symptom that disappears at scope=1 points to contention / scaling (not proof), not a per-unit bug | [`## test`](#test) step 1 |
 | Add a hash / sequence number to per-packet / per-event logs | Timing-dependent symptoms need ordering evidence the unprefixed log does not preserve | [`## test`](#test) step 4 |
 
 The agent's rule for the *modify* verb in a debug context: every row
@@ -85,7 +85,7 @@ every DOCA program, not just one library):
 | --- | --- | --- |
 | `--sdk-log-level 70` (TRACE) on first run | Default INFO hides the lifecycle calls and pipe-construction details a debug session needs | [`## configure`](#configure) step 2 + [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability) |
 | Link against `doca-<library>-trace` (trace flavor) | Trace `.so` emits TRACE/DEBUG lines the release `.so` does not, regardless of log level | [`## configure`](#configure) step 3 |
-| Run on the smallest unit of damage first | A symptom that disappears at scope=1 is a contention bug, not a per-unit bug | [`## test`](#test) step 1 |
+| Run on the smallest unit of damage first | A symptom that disappears at scope=1 points to a contention / scaling bug rather than a per-unit bug | [`## test`](#test) step 1 |
 | Restart between attempts | DOCA programs accumulate state (handles, pools, registered loggers); reuse hides repro flakiness | [`## test`](#test) step 2 |
 | Capture stdout / stderr / system / DOCA view in parallel | One-channel capture is incomplete; the agent must not theorize from a partial picture | [`## test`](#test) step 3 |
 | Time-stamp every captured line | Timing-dependent symptoms require ordering evidence the unprefixed log does not preserve | [`## test`](#test) step 4 |
@@ -102,7 +102,7 @@ Goal: produce a **reproducible capture** of the symptom. A debug session that ca
 
 Steps the agent should walk the user through:
 
-1. **Reduce the scope to the smallest unit of damage.** Every DOCA library has a *unit of damage* — a representor for Flow, a queue-pair for RDMA, a channel for Comch, a service config for DMS. The library skill names it. For debug, run the failing program against *one* of those units before trying to reproduce against many. A symptom that disappears at the smallest scope is a contention / scaling problem; a symptom that survives is a per-unit problem.
+1. **Reduce the scope to the smallest unit of damage.** Every DOCA library has a *unit of damage* — a representor for Flow, a queue-pair for RDMA, a channel for Comch, a service config for DMS. The library skill names it. For debug, run the failing program against *one* of those units before trying to reproduce against many. A symptom that disappears at the smallest scope *points to* a contention / scaling / interaction problem (it does not prove contention — check that scope=1 also removed the trigger, e.g. the load, a specific unit, or timing); a symptom that survives is a per-unit problem.
 
 2. **Reproduce the symptom on a fresh process.** Many DOCA programs accumulate state across runs (handles, registered loggers, library-internal pools). A symptom that appears only on the *Nth* run after a long-running session is a different bug than one that appears on the first run. For debug, restart the process between attempts so each reproduction is from a clean state.
 
@@ -111,7 +111,7 @@ Steps the agent should walk the user through:
    - **System view** — `dmesg | tail -200`, `journalctl --since "5 min ago"`, the matching service's log directory if relevant.
    - **DOCA view** — `doca_caps --list-devs` (capability snapshot at the time of failure), `pkg-config --modversion doca-<library>` (re-confirms the version). If `doca_caps` is absent, use a per-library C capability probe only when the exact probe already exists in an installed shipped sample or the user's program; never generate one. With no existing probe, record the capability view as unavailable and route to `doca-setup ## configure` (`doca-setup/TASKS.md#configure`) to install the documented tools/samples component or repair the install.
 
-   These three views together are *the artifact* the debug session is operating on. If any one of the three is missing, the picture is incomplete and the next debug step is to capture the missing view, not to form a hypothesis from the partial picture.
+   These three views together are *the artifact* the debug session is operating on. If any one of the three is missing, the picture is incomplete and the next debug step is to capture the missing view, not to form a hypothesis from the partial picture. The only exception is an item the user confirms cannot be provided: record it as `unavailable: <reason>` and continue only with hypotheses the observed views support, naming those the gap leaves untestable — per the evidence gate in [`CAPABILITIES.md ## Universal debug-loop contract`](CAPABILITIES.md#universal-debug-loop-contract).
 
 4. **Note timing and ordering.** When the failure is timing-dependent (intermittent, only-on-cold-start, only-after-long-uptime), the sequence and the wall-clock spacing of operations matters. Prefer capturing logs with timestamps (`--log-format` if available; otherwise `awk '{print strftime("%H:%M:%S"), $0}'`) and noting which operations happened immediately before the failure.
 
@@ -158,7 +158,8 @@ The loop shape:
    |    3. Read the picture: hypothesis or escalation?
    |
    |    4. If hypothesis: apply ONE change; back to (1) and re-capture
-   |       If symptom unchanged: layer was wrong; back to (1) at next layer
+   |       If symptom unchanged: hypothesis or layer wrong; one alternative
+   |         hypothesis at this layer, then back to (1) at next layer
    |       If symptom changed: hypothesis correct; back to (1) to confirm new state
    |       If ladder exhausted at layer 7: escalate to Developer Forum
    '----- (single-trip walks are the failure mode this loop replaces)
@@ -166,7 +167,7 @@ The loop shape:
 
 Termination invariant: as defined in
 [`CAPABILITIES.md ## Universal debug-loop contract`](CAPABILITIES.md#universal-debug-loop-contract)
-— unchanged advances to the next plausible layer toward 7,
+— unchanged allows one alternative hypothesis while evidence still points at the layer, then advances toward 7,
 shape-changed restarts require a materially different triple, and a
 repeat `(symptom, layer, triple)` state escalates.
 

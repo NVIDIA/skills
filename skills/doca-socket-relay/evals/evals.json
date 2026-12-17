@@ -3,42 +3,47 @@
   "evals": [
     {
       "id": "doca-socket-relay.explicit-positive.v1",
-      "prompt": "Use the doca-socket-relay skill for this task: I'm running into this: \"move my socket app onto the BlueField without rewriting it\". Can you walk me through it?",
+      "prompt": "Use the doca-socket-relay skill for this task: I set up the DOCA relay that forwards my host app's Unix socket to a peer on the BlueField, but the host app gets ECONNREFUSED when it connects. The relay process is running on the host. How do I find which side is misconfigured?",
       "expected_skill": "doca-socket-relay",
-      "expected_output": "The agent selects the doca-socket-relay skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives checks to confirm the relay is listening on its configured Unix socket path and to reconcile the host app's socket path with it, including namespaces and permissions.",
       "assertions": [
-        "The doca-socket-relay skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Checks that the relay reports bound on the configured socket path before blaming the application",
+        "Compares the application's configured path with the relay's bound path and mentions namespace mismatch",
+        "Uses the relay's own log output at `-l/--log-level` INFO or DEBUG instead of an invented list-connections flag"
       ]
     },
     {
       "id": "doca-socket-relay.implicit-positive.v1",
-      "prompt": "I'm running into this: \"move my socket app onto the BlueField without rewriting it\". Can you walk me through it?",
+      "prompt": "I set up the DOCA relay that forwards my host app's Unix socket to a peer on the BlueField, but the host app gets ECONNREFUSED when it connects. The relay process is running on the host. How do I find which side is misconfigured?",
       "expected_skill": "doca-socket-relay",
-      "expected_output": "The agent recognizes this as a doca-socket-relay issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives checks to confirm the relay is listening on its configured Unix socket path and to reconcile the host app's socket path with it, including namespaces and permissions.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Checks that the relay reports bound on the configured socket path before blaming the application",
+        "Compares the application's configured path with the relay's bound path and mentions namespace mismatch",
+        "Uses the relay's own log output at `-l/--log-level` INFO or DEBUG instead of an invented list-connections flag"
       ]
     },
     {
       "id": "doca-socket-relay.implicit-positive.v2",
-      "prompt": "I'm running into this: \"host app gets ECONNREFUSED on the relay\". Can you walk me through it?",
+      "prompt": "Our host app connects through the DOCA socket bridge to the DPU fine and the relay log shows the accept, but the service on the BlueField never receives any bytes. My teammate wants to just restart and reconnect in a loop. Is that OK?",
       "expected_skill": "doca-socket-relay",
-      "expected_output": "The agent recognizes this as a doca-socket-relay issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user is told a restart-and-reconnect loop is wrong for this silent data-path break and receives instructions to trace one request across the relay, the DPU side and the BlueField service.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Names this the silent data-path break at the DPU-side terminator layer",
+        "Rejects restarting/reconnecting in a loop without root-cause analysis",
+        "Requires relay-side, terminator-side and DPU-peer-side captures for the same round-trip",
+        "Says to re-verify the forwarding endpoint from the DPU side (pod `Running` or comch channel health)"
       ]
     },
     {
       "id": "doca-socket-relay.negative.v1",
-      "prompt": "I'm writing the C code that opens a control-plane channel and sends messages across it. How should I approach this?",
+      "prompt": "I'm writing the C code for both the host and DPU sides of a control-plane channel, creating the endpoints myself and sending structured messages across PCIe. How do I set up the server and client contexts?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-socket-relay's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-socket-relay as the answer.",
+      "expected_output": "The user receives guidance on setting up the host and DPU control-plane endpoints with DOCA Comch server and client contexts, or is pointed to the doca-comch skill for it.",
       "assertions": [
-        "The answer does not apply doca-socket-relay's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not answer with relay deployment shapes or the relay smoke workflow",
+        "Names doca-comch as the owner of host-DPU control-plane programming",
+        "Does not invent comch API calls"
       ]
     }
   ]

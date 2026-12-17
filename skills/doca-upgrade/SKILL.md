@@ -20,10 +20,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - upgrade
-    - version
+  tags: "doca, upgrade, version"
 compatibility: >
   No DOCA install required to read this skill (it is a cross-cutting
   overlay loaded against any DOCA artifact skill); the detection,
@@ -43,23 +40,34 @@ compatibility: >
   installed, report the gap, then STOP and ask. Never auto-upgrade.
 - **"apt upgrade drifted my DOCA packages."** — this is recovery,
   not a silent repair. Detect, report, ask, then guide.
-- **"An upgrade broke my app — get me back to known-good."** Roll back to
-  the state the operator captured, never to a version recalled from memory:
-  pin or reinstall the captured prior DOCA package set (or redeploy the
-  prior base image / container tag), re-align the BFB if it changed, then
-  re-verify the four-way match against the captured baseline.
 
 ## Quick answers (answer from this file)
 
+- **"An upgrade broke my app — what is the rollback shape?"** Restore
+  the operator's CAPTURED pre-upgrade state, never a version from memory
+  or `pkg-config` (it reads the new release): (1) pin/reinstall the
+  captured prior package set, or redeploy the prior base image /
+  container tag, from the pre-upgrade record; (2) re-align the BFB if it
+  changed; (3) re-verify the four-way match against the captured baseline.
 - **Not changing versions** (a runtime error on the current, pinned
-  install)? This skill does not apply: name `doca-debug` and stop.
+  install)? Not an upgrade: name `doca-debug` as the owner of the runtime diagnosis and keep packages and BFB unchanged.
 
-These two answers are complete here; open `TASKS.md` only for a guided
-upgrade after the user confirms. Run only the read-only detection
+The quick answers in this section are complete here. Open `TASKS.md`
+when the user goes beyond them: `## configure` to detect and report a
+gap (before any confirmation), `## run` for the guided upgrade only
+after the user confirms, `## test` to verify, and `## debug` for a
+failed, partial, or drifted move. Run only the read-only detection
 commands yourself. Package commands (`sudo dpkg`, `apt`, `apt-get`) need
 root and change the system: give them to the user to run and stop; in an
 agent shell `sudo` waits for a password and the session stalls.
 
+- **"Host shows the new release but `bfver` still shows the old BFB."**
+  State it as the diagnosis, not a guess: host/BFB version skew, the host
+  packages moved and the BFB did not. The fix is to bring the BFB to the
+  release matching the host through the `doca-hardware-safety` reflash gate
+  (confirmation, out-of-band console, rollback BFB), not app-code changes or
+  another host upgrade; then re-check the four-way match, including `bfver`.
+  Give this full answer even when companion skills are not installed.
 - **"Can I just `apt upgrade` to the next DOCA?"** Never upgrade
   automatically. Detect the installed release with the `doca-version`
   four-source chain (`pkg-config --modversion doca-common`,
@@ -68,34 +76,26 @@ agent shell `sudo` waits for a password and the session stalls.
   STOP and ask for explicit confirmation. BFB, firmware or reboot steps follow
   `doca-hardware-safety`.
 - **"The upgrade aborted half-way and dpkg reports an interrupted
-  transaction."** Recover the package database first:
-  after the user explicitly confirms (both commands change system package
-  state), the user runs `sudo dpkg --configure -a`, then
-  `sudo apt-get -f install` (Debian/Ubuntu). Do not re-run the upgrade as the first action; re-detect
-  the release with `doca-version` before deciding the next step.
+  transaction."** Do not re-run the upgrade first. In the same reply, give
+  the user the recovery commands to run themselves (they change package
+  state; the agent does not run them): `sudo dpkg --configure -a`, then
+  `sudo apt-get -f install` (Debian/Ubuntu). Then re-detect the release with
+  the `doca-version` four-source chain before deciding the next step. If
+  either command fails, stop: do not repeat it, force-remove packages,
+  or edit the `dpkg` database; capture its error output (redacted of
+  credentials and internal repo tokens) and follow `TASKS.md ## debug`.
 
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for detect →
 report → ASK → guided upgrade. Open the capabilities companion for
-the upgrade-mode taxonomy and refuse-auto-upgrade rule. Do not open
-every companion file.
-
-**Where to start:** This skill is the bundle's single source of
-truth for the discipline that wraps a DOCA *upgrade or downgrade*.
-Open the tasks companion when the user wants to *do* something
-with an upgrade (detect the gap, ask for confirmation, walk the
-guided upgrade, verify it, or diagnose a failed one); open
-the capabilities companion when the question is *what does
-an upgrade even cover* (the host apt-upgrade vs BFB reflash vs
-container-tag bump vs downgrade/rollback modes, the never-auto rule,
-the confirmation gate, the sunset-awareness concern, the error
-taxonomy, and the upgrade-specific safety overlay).
+the upgrade-mode taxonomy and refuse-auto-upgrade rule. Open only the companion the question needs; when it spans both (for example a capability check followed by a workflow), open both — that is expected.
 
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+search the web for docs; open guide pages only through the entry points in
+`doca-public-knowledge-map`. Give
 environment checks as commands for the user's DOCA host. For out-of-scope
 requests, name the skill that owns them and stop.
 
@@ -106,7 +106,9 @@ installed DOCA env and what newer release is available, reports the
 gap clearly, then STOPS and asks the user for explicit confirmation.
 Only on an explicit "yes" does it walk a guided upgrade. A failed or
 partial move instead enters the recovery ladder without presenting a
-new target move. In both paths every hardware / firmware / reboot
+new target move; its rollback is the Quick-answers shape (captured
+state, BFB re-align, four-way re-verify), not "identify the previous
+version". In both paths every hardware / firmware / reboot
 step is delegated to
 `doca-hardware-safety/SKILL.md`, never
 redefined here. Version detection itself is owned by
@@ -122,45 +124,37 @@ load-bearing piece — the worked example is a single instance.
 - **"Is there a newer DOCA than what I have, and how far behind am
   I?"** — worked example: *"`pkg-config --modversion doca-common`
   says `<installed X.Y.Z>`; what's current and what does moving cost me?"*.
-  Answered by the detect-and-report-the-gap workflow in
-  ## configure, which routes the
+  Answered by the detect-and-report-the-gap workflow in ## configure, which routes the
   detection to `doca-version/SKILL.md` and the
   *what is current* lookup to
   `doca-public-knowledge-map/SKILL.md`.
 - **"Should I just run `apt upgrade` to move to the next DOCA
   release?"** — worked example: *"I want the newest Flow features;
   can I upgrade in place right now?"*. Answered by the never-auto
-  rule and the confirmation gate in
-  ## Safety policy
-  plus the ask-before-acting step in
-  ## run — the agent reports the gap and
+  rule and the confirmation gate in ## Safety policy
+  plus the ask-before-acting step in ## run — the agent reports the gap and
   STOPS for explicit confirmation before any upgrade command runs.
 - **"My upgrade left the host on a different release than the
   BlueField — what happened?"** — worked example: *"after the
   upgrade `pkg-config` reports the new release but `bfver` still reports the old one"*.
-  Answered by the host/BFB-skew row in
-  ## Error taxonomy
-  and the failed-upgrade diagnosis in
-  ## debug, which re-routes the
+  Answered by the host/BFB-skew row in ## Error taxonomy
+  and the failed-upgrade diagnosis in ## debug, which re-routes the
   detection to `doca-version ## test`.
 - **"The upgrade aborted half-way and now `dpkg` is wedged — how do
   I recover?"** — worked example: *"`apt upgrade` was interrupted;
   `dpkg` reports an interrupted transaction"*. Answered by the
-  partial-upgrade and aborted-transaction rows in
-  ## Error taxonomy
+  partial-upgrade and aborted-transaction rows in ## Error taxonomy
   plus the recovery ladder in ## debug.
 - **"The upgrade needs me to reflash the BFB / flip BlueField mode /
   reboot — is that safe?"** — worked example: *"the target release
   requires a new BFB; can I reflash now?"*. Answered by routing
   every hardware / firmware / reboot step to
-  `doca-hardware-safety/SKILL.md` via
-  ## run; this skill never redefines the
+  `doca-hardware-safety/SKILL.md` via ## run; this skill never redefines the
   reflash, mode-flip, or cold-power-cycle discipline.
 - **"My installed component is being sunset — should I keep building
   on it or move?"** — worked example: *"I rely on a component my
   release notes mark deprecated; what now?"*. Answered by the sunset / deprecation
-  awareness concern in
-  ## Capabilities and modes,
+  awareness concern in ## Capabilities and modes,
   which routes the user to the public release notes via
   `doca-public-knowledge-map/SKILL.md`
   to confirm lifecycle status rather than recommending continued
@@ -204,14 +198,12 @@ For a planned move, the agent MUST:
 1. Route planned-upgrade version detection to
    `doca-version ## configure`.
    For failed or partial upgrades, start with
-   `doca-version ## debug` and
-   ## debug. Do NOT restate the
+   `doca-version ## debug` and ## debug. Do NOT restate the
    four-source detection chain here; this skill consumes the detected
    state and four-way match status.
 2. **Report the gap and STOP for explicit confirmation.** Present
    the installed release, the available target release, and what
-   moving costs (per
-   ## Version compatibility),
+   moving costs (per ## Version compatibility),
    then ask the user to confirm. Do NOT proceed to any upgrade
    command until the user explicitly says yes.
 3. Route every hardware / firmware / reboot step to
@@ -259,6 +251,10 @@ lives in two companion files:
 
 ## Loading order
 
+The companion files `CAPABILITIES.md` and `TASKS.md` must be present
+next to this file; if either is missing, say so and stop rather than
+improvising the upgrade workflow from memory.
+
 1. Read this skill first to confirm the user's question is in
    scope (an upgrade / downgrade is being contemplated or recovered).
 2. **For the upgrade-mode taxonomy, the never-auto rule, the
@@ -300,3 +296,12 @@ lives in two companion files:
   the JSON schemas the agent prefers when present; the upgrade
   detect step reuses the same site-provided env-report helper the
   version skill uses, when the site provides one.
+
+**Required companions.** This skill fails closed without them:
+`doca-version` (four-source detection chain + four-way match rule),
+`doca-hardware-safety` (every hardware / firmware / reboot step),
+`doca-setup` (apt-source path and package-set convergence), and
+`doca-public-knowledge-map` (release notes and Compatibility Policy
+URLs). `doca-debug` is needed only for residual software-layer
+symptoms. If a required companion is unavailable, report which one and
+stop before recommending any upgrade action it owns.

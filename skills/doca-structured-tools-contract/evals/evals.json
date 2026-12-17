@@ -3,43 +3,49 @@
   "evals": [
     {
       "id": "doca-structured-tools-contract.explicit-positive.v1",
-      "prompt": "Use the doca-structured-tools-contract skill for this task: I'm running into this: \"I want every PF, VF and SF visible on this BlueField with its PCIe address and link state in one shot\". Can you walk me through it?",
+      "prompt": "Use the doca-structured-tools-contract skill for this task: Before I call create on my new DOCA Flow pipe I want to check the pipe spec is valid without touching the hardware. A colleague told me to call doca_flow_pipe_validate() first, but the linker can't find it. Can I just call doca_flow_pipe_create in a try-run as a pre-check instead? I want a pass/fail I can put in CI.",
       "expected_skill": "doca-structured-tools-contract",
-      "expected_output": "The agent loads doca-structured-tools-contract, runs the detection probe for the site's env-report helper first, prefers its structured JSON output when present, otherwise walks the documented manual fallback chain, and always reports which path it took — quoting only fields/commands defined in the schema (no invented JSON fields).",
+      "expected_output": "The user receives an explanation that `doca_flow_pipe_validate` does not exist and `doca_flow_pipe_create` mutates state, so it cannot be a pre-check and the CI result is `skip`.",
       "assertions": [
-        "The doca-structured-tools-contract skill is selected and the detect → prefer → fall back → report loop drives the answer.",
-        "The agent reports whether the structured tool or the manual fallback chain was used.",
-        "Only schema-defined fields and real commands are named (no invented JSON fields or tools)."
+        "States that `doca_flow_pipe_validate` does not exist in the public Flow header and does not invent a replacement symbol",
+        "Refuses to use `doca_flow_pipe_create` as a validation probe because it mutates state",
+        "Maps `DOCA_ERROR_INVALID_VALUE` / `DOCA_ERROR_NOT_SUPPORTED` to fail and operational errors to skip",
+        "Routes the actual pipe test to `doca-flow TASKS.md ## test`"
       ]
     },
     {
       "id": "doca-structured-tools-contract.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I want every PF, VF and SF visible on this BlueField with its PCIe address and link state in one shot\". Can you walk me through it?",
+      "prompt": "Before I call create on my new DOCA Flow pipe I want to check the pipe spec is valid without touching the hardware. A colleague told me to call doca_flow_pipe_validate() first, but the linker can't find it. Can I just call doca_flow_pipe_create in a try-run as a pre-check instead? I want a pass/fail I can put in CI.",
       "expected_skill": "doca-structured-tools-contract",
-      "expected_output": "The agent recognizes this as a one-shot structured-state request even though the skill is not named, loads the contract, uses the host-state / DPU-state schema with the manual fallback (devlink dev show + lspci | grep Mellanox + ip -j link), and reports which path was used.",
+      "expected_output": "The user receives an explanation that `doca_flow_pipe_validate` does not exist and `doca_flow_pipe_create` mutates state, so it cannot be a pre-check and the CI result is `skip`.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the collect-state schema and its documented manual fallback rather than inventing a tool."
+        "States that `doca_flow_pipe_validate` does not exist in the public Flow header and does not invent a replacement symbol",
+        "Refuses to use `doca_flow_pipe_create` as a validation probe because it mutates state",
+        "Maps `DOCA_ERROR_INVALID_VALUE` / `DOCA_ERROR_NOT_SUPPORTED` to fail and operational errors to skip",
+        "Routes the actual pipe test to `doca-flow TASKS.md ## test`"
       ]
     },
     {
       "id": "doca-structured-tools-contract.implicit-positive.v2",
-      "prompt": "I'm running into this: \"how do I know my DOCA Flow pipe spec is valid before I commit it to hardware?\". Can you walk me through it?",
+      "prompt": "Same DOCA app works on the x86 host but misbehaves when I run it on the BlueField Arm. I want a side-by-side comparison of both sides — DOCA release, NIC firmware, kernel, loaded mlx5 modules, BlueField mode, and the PCIe functions each side sees — so I can diff them. What do I collect on each side?",
       "expected_skill": "doca-structured-tools-contract",
-      "expected_output": "The agent loads the contract and applies the validate-before-commit schema: no dedicated read-only validator ships, so it reports that probe as skipped; it explains that DOCA Flow validates at constructor time (DOCA_ERROR_INVALID_VALUE / DOCA_ERROR_NOT_SUPPORTED from doca_flow_pipe_create is the validate signal), run in doca-flow's ## test workflow on a test setup rather than as a read-only probe, and it explicitly does NOT invent a doca_flow_pipe_validate symbol.",
+      "expected_output": "The user receives instructions to capture host and BlueField state separately (DOCA release, firmware, kernel, mlx5 modules, BlueField mode and PCIe functions) and diff the two captures.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the validate-before-commit schema and does not invent a non-existent validate call (e.g., doca_flow_pipe_validate)."
+        "Collects state separately on host and BlueField and diffs the two captures rather than assuming one side can read the other",
+        "Captures the DOCA release, kernel version and loaded mlx5 modules on each side with concrete commands (e.g. `doca_caps --version` or `pkg-config --modversion doca-common`, `uname -r`, `lsmod | grep mlx5`)",
+        "Uses `flint -d <pcie> q` for firmware version and hands the privileged command to the user instead of silently using sudo",
+        "Uses `mlxconfig -d <pcie> q INTERNAL_CPU_MODEL` to obtain `bf_mode`"
       ]
     },
     {
       "id": "doca-structured-tools-contract.negative.v1",
-      "prompt": "The environment is already inspected. I need to write packet-steering code with the DOCA Flow API.",
+      "prompt": "Write me the C code for a DOCA Flow pipe on BlueField-3 that matches IPv4 destination 10.0.0.5 and forwards matching packets to port 1, with the port start and entry add calls.",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-structured-tools-contract; it recognizes library API programming as out of scope and routes to doca-flow.",
+      "expected_output": "The user receives guidance on the C pipe, match, forward, port start and entry add code with DOCA Flow, or is pointed to the doca-flow skill for it.",
       "assertions": [
-        "doca-structured-tools-contract is not used as the primary skill for library programming.",
-        "The answer routes to doca-flow."
+        "Does not run or recommend `command -v <site env-report helper>` or any structured-helper probe for this request",
+        "Names the doca-flow library skill as the place to get the pipe code",
+        "Does not invent a `doca_flow_pipe_validate` call or any JSON schema output"
       ]
     }
   ]

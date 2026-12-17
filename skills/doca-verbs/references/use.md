@@ -9,6 +9,12 @@ This verb is the *use-the-verbs-context* counterpart to
 can quote it the same way every time, whether the user is on the
 RDMA-side, the Ethernet-queue side, or porting from libibverbs.
 
+Steps 1–10 below are the **authoritative** object-by-object form of
+[`## configure`](../TASKS.md#configure) step 7, which only summarizes
+them; when the two ever read differently, follow this list (and the
+shipped sample on your release over both). Steps 11–14 are the
+use-only part.
+
 The use sequence, in order, on top of the doca-common foundation
 walked in `doca-common TASKS.md ## use` (`doca-common/TASKS.md#use`):
 
@@ -82,9 +88,16 @@ walked in `doca-common TASKS.md ## use` (`doca-common/TASKS.md#use`):
     in the main loop. Comp-channel path: `doca_verbs_req_notify_cq`
     to arm → `epoll`/`poll` on the
     `doca_verbs_comp_channel_get_handle` fd → on event,
-    `doca_verbs_get_cq_event(chan, ...)` to drain →
-    `doca_verbs_ack_cq_events(cq, n)` to ACK → re-arm with
-    `doca_verbs_req_notify_cq`.
+    `doca_verbs_get_cq_event(chan, ...)` to retrieve the *event*
+    (which CQ fired) → `doca_verbs_ack_cq_events(cq, n)` to ACK →
+    re-arm with `doca_verbs_req_notify_cq` → then drain the CQ's
+    *completions* (CQEs) with the CQ poll call
+    (`doca_verbs_bridge_poll_cq` in this bundle's surface; confirm in
+    the installed header / shipped sample) until it returns none. The
+    event only signals that completions exist; it does not consume
+    them, and draining after re-arming avoids missing CQEs that land
+    between the event and the re-arm. The path is chosen per CQ —
+    see [`## configure`](../TASKS.md#configure) step 6.
 13. **(Optional) Wire async events.** `doca_verbs_get_async_event_handle(ctx)`
     returns an OS handle; `epoll` it and call
     `doca_verbs_get_async_event` / `doca_verbs_ack_async_event` on

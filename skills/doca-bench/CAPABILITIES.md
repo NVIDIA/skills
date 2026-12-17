@@ -84,7 +84,9 @@ GPUNetIO (task submission and processing offloaded to a GPU), the
 DOCA Bench guide lists three requirements beyond `doca_bench`
 itself: DOCA GPUNetIO, the **DOCA Bench Extension** package (it
 installs `libdoca_bench_cuda_impl`), and the NVIDIA GDRCopy
-library, with `GDRCOPY_PATH_L` set. Documented limits: both
+library, with `GDRCOPY_PATH_L` set (in the root environment the
+bench runs in — see [TASKS.md ## configure](TASKS.md#configure)
+step 3 for the check). Documented limits: both
 `doca_bench` and `doca_bench_companion` run as root, only
 throughput testing is supported (duration by time, job count or
 byte limit), one CPU core, and no multi-step tests. GPU device
@@ -241,9 +243,11 @@ in escalating order:
     - *Warm-up not applied / too short.* Reported numbers
       include cold-cache / cold-pipeline iterations and are
       lower than steady-state. Fix: confirm the warm-up
-      configuration matches the public guide's documented
-      default and is appropriate for the chosen library /
-      mode.
+      value in the bench's invocation echo matches the default
+      reported by `doca_bench --help` on the installed binary
+      (or the value the public guide documents for this
+      release) and is appropriate for the chosen library /
+      mode; do not quote a default from memory.
     - *Steady-state not reached.* Run duration / job count is
       too small for the pipeline to settle, and the reported
       number is in the transient region. Fix: lengthen the
@@ -265,7 +269,7 @@ in escalating order:
    the install. Routing: walk
    `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
    before any further investigation.
-7. **Cross-cutting.** The cause is below DOCA — driver /
+7. **Cross-cutting.** The evidence points below DOCA (not proof of it) — driver /
    firmware / NUMA / hugepages / OS. Symptoms that do not fit
    layers 1-6 (e.g. throughput numbers that fall sharply only
    on one NUMA node, latency spikes correlated with kernel-
@@ -341,7 +345,16 @@ out-of-band channel. The safety rules:
   surface this warning whenever the user proposes running bench
   on a host that also serves production traffic, and must not
   recommend running the companion app over an untrusted network
-  segment without the public guide's secure-channel guidance.
+  segment without the public guide's secure-channel guidance (as
+  written on the guide page reached through
+  `doca-public-knowledge-map`). If that guidance cannot be located
+  or applied, the only acceptable transport is an isolated segment
+  reachable solely by the two bench endpoints — see
+  [TASKS.md ## configure](TASKS.md#configure) step 6.
+  This is a gate, not a notice: without the user's confirmation
+  that the segment carries no production traffic, backed by the
+  read-only `ip` checks in that step, the agent stops
+  before starting the companion app or any remote run.
 - **Smoke-before-bulk; never run a long sweep first.** A swept
   run on the wrong device, wrong workload, or wrong mode
   consumes hours and produces unusable data. The agent's rule

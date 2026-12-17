@@ -122,7 +122,7 @@ Worked examples:
 | --- | --- |
 | Forward to port 1/2 by IPv4 src+dst | **1 pipe** — match the IPv4 5-tuple, `DOCA_FLOW_FWD_PORT` to either port |
 | Forward by IP (v4 **or** v6) src+dst | **3 pipes** — a root control/classifier pipe branching on `parser_meta.outer_l3_type`, plus one IPv4 and one IPv6 pipe |
-| If tunnel: decap, then check inner IP src, send to port 1 | **2 pipes** — a tunnel classifier (matches `tun.type` / `parser_meta.outer_l3_type`, branches {tunnel, no-tunnel} × {inner-v4, inner-v6}) chaining via `DOCA_FLOW_FWD_PIPE` into the IPv4 / IPv6 src-match + `DOCA_FLOW_FWD_PORT` pipe |
+| If tunnel: decap, then check inner IP src, send to port 1 | **3 pipes** (2 if only one inner IP version is in scope) — a tunnel classifier (matches `tun.type` / `parser_meta.outer_l3_type`, branches {tunnel, no-tunnel} × {inner-v4, inner-v6}) chaining via `DOCA_FLOW_FWD_PIPE` into one IPv4 and one IPv6 inner-src-match + `DOCA_FLOW_FWD_PORT` pipe |
 | Gateway: forward most flows, drop a few | **2 pipes** — a high-priority drop pipe (explicit drop entries) chained via `fwd_miss` into a default forward pipe |
 | Large encap: many flows, few distinct encap headers | **2 pipes** — Pipe 1 (large) matches per-flow criteria and only sets `meta.pkt_meta` to an encap tag (no encap action); Pipe 2 (small, one entry per distinct header) matches `meta.pkt_meta` and does the encap + FWD. Keeps the big pipe's per-entry action set tiny (cheaper HW, faster insertion) |
 
@@ -274,7 +274,7 @@ is in [`TASKS.md ## configure`](TASKS.md#configure).
 
 The entry-flag constants carry the full `DOCA_FLOW_ENTRY_FLAGS_`
 container
-prefix (`_NO_WAIT`, `_WAIT_FOR_BATCH`, `_NONE`); a compiler
+prefix (`_NO_WAIT`, `_WAIT_FOR_BATCH`; there is no `_NONE` — pass `0`); a compiler
 `did you mean 'DOCA_FLOW_…'` suggestion is a string-distance match, not the
 real symbol — re-grep the prefix. If the compiler points at a name ending
 in `_vN` (e.g. `doca_flow_pipe_basic_add_entry_v1`), that suffix is

@@ -222,6 +222,17 @@ Per the public RDMA guide:
   warning when the user asks about production deployment; do not
   paraphrase or omit. The full text lives on
   [docs.nvidia.com/doca/sdk/doca-rdma/index.html](https://docs.nvidia.com/doca/sdk/doca-rdma/index.html).
+- **What "secure channel" means in practice.** The DOCA RDMA library
+  does not itself negotiate encryption; the channel must be secured
+  at the fabric / OS layer before `doca_ctx_start()`. Typical
+  options are, for RoCE, link- or network-layer encryption on the
+  underlying Ethernet (for example IPsec or MACsec where the site
+  supports it) plus VLAN isolation; for InfiniBand, partition keys
+  (P_Keys) and physical fabric isolation. Which of these the
+  deployment uses is a site decision — confirm support for the
+  chosen mechanism in the installed DOCA / NIC release guide rather
+  than assuming it, and keep the out-of-band connection-descriptor
+  exchange on a trusted channel too.
 - **Permission matrix is asymmetric and per-task.** The agent must
   consult the matrix before recommending permission flags:
 

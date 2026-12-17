@@ -37,14 +37,16 @@ Steps the agent should walk the user through, in order:
    `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`)
    (or `doca-setup TASKS.md ## no-install` (`doca-setup/TASKS.md#no-install`)
    for the public NGC DOCA container path).
-2. **Start mst and identify the device path.** First check
-   `sudo mst status -v` — if the mst service is not running,
-   `sudo mst start` is a state change to a hardware-adjacent
-   service and follows
+2. **Confirm mst is running and identify the device path.** Run
+   the read-only `sudo mst status -v`. If the mst service is not
+   running (or MFT is absent), STOP here: starting mst is a
+   host-state change this skill does not perform. Tell the
+   operator and route the remediation to
+   `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`),
+   which owns MFT / mst service bring-up under
    `doca-hardware-safety ## configure` (`doca-hardware-safety/TASKS.md#configure`)
-   discipline: confirm the device is not mid-firmware-work, note
-   the pre-existing `mst status -v` output, then apply. Read off
-   the exact device path
+   discipline; resume at this step once `mst status -v` lists the
+   device. Read off the exact device path
    for the target NIC (e.g. `/dev/mst/mt41692_pciconf0`). The
    script's second positional argument MUST be a path that
    appears in `mst status -v`; otherwise it prints
@@ -58,7 +60,9 @@ Steps the agent should walk the user through, in order:
    Ngauge or DOCA Telemetry. Check both, read-only, before any
    `set`: `lspci -s <pci> | grep -Ei 'connectx-7|bluefield-3'` must
    match the target device (otherwise stop and confirm support in the public PCC Counter Tool guide), and `pgrep -af 'ngauge|telemetry'`
-   must show no DOCA Ngauge or DOCA Telemetry process. If either
+   must show no DOCA Ngauge or DOCA Telemetry process (this sees only
+   local processes: ask the operator to confirm the other BlueField
+   side and other containers are not collecting either). If either
    check fails, stop and tell the operator which one; do not arm
    counters. On BlueField-3, run it on the Arm side in DPU mode
    and on the host side in NIC mode.
@@ -114,14 +118,22 @@ arguments and nothing else. Run the examples from the script directory found
 in `## configure`, or replace `./pcc_counters.sh` with that discovered absolute
 path; do not assume the current working directory.
 
+0. **Match versions first (mandatory gate).** Before quoting any
+   counter, compare the installed `doca-pcc-counters` package version
+   (`dpkg-query -W -f='${Version}' doca-pcc-counters` or
+   `rpm -q doca-pcc-counters`; the script has no `--version`),
+   `pkg-config --modversion doca-pcc` and `doca_caps --version`, per
+   [`SKILL.md ## Examples`](SKILL.md#examples). A mismatch goes to
+   `doca-version ## debug` layer 2 (`doca-version/TASKS.md#debug`)
+   before any counter is read or quoted; a missing source is recorded
+   as `unavailable` and the remaining sources are compared. With
+   fewer than two sources available the gate does not pass: stop
+   and report rather than quoting counters.
 1. **Confirm the configure baseline.** Per
    [`## configure`](#configure): script present, mst device
    path known, debugfs mounted, sudo available.
-2. **Arm the counters with `set`.** Run:
-
-```bash
-sudo ./pcc_counters.sh set /dev/mst/mt41692_pciconf0
-```
+2. **Arm the counters with `set`.** Run
+   `sudo ./pcc_counters.sh set /dev/mst/mt41692_pciconf0`.
 
    This resolves the device to a PCI address and writes the
    fixed counter-ID list + sampling params to
@@ -129,11 +141,8 @@ sudo ./pcc_counters.sh set /dev/mst/mt41692_pciconf0
    device's diagnostic counter collection. Before executing it, show the
    resolved mst path and PCI BDF, explain this privileged debugfs write, and
    obtain the operator's explicit confirmation.
-3. **Read the counters with `query`.** Run:
-
-```bash
-sudo ./pcc_counters.sh query /dev/mst/mt41692_pciconf0
-```
+3. **Read the counters with `query`.** Run
+   `sudo ./pcc_counters.sh query /dev/mst/mt41692_pciconf0`.
 
    This reads `diag_cnt/dump` and prints each known counter as
    `Counter: <NAME>   Value: <n>` (e.g. `PCC_CNP_COUNT`, the
@@ -192,9 +201,10 @@ IN ORDER:
    to `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`).
 2. **Bad-device (`ERROR: Bad Device`).** The mst device path
    does not match `sudo mst status -v`. If mst is not running,
-   start it under the same hardware-safety confirmation as
-   [`## configure`](#configure) step 2, re-list with
-   `sudo mst status -v`, and use the exact path.
+   do not start it from this skill: stop and route to
+   `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`)
+   as in [`## configure`](#configure) step 2. Otherwise re-list with
+   `sudo mst status -v` and use the exact path.
 3. **Bad-request (`Bad Request: choose 'set' or 'query'`).**
    The first argument was not `set` or `query` (e.g. a guessed
    `list` / `--help`). Use exactly `set` or `query`.
@@ -213,7 +223,10 @@ IN ORDER:
    traffic before treating it as a finding. If a malformed or non-integer
    value appears, stop parsing that capture, preserve the full stdout, and
    treat it as a script/firmware-interface error rather than silently coercing
-   it to zero.
+   it to zero; route it per
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
+   layer 6 (`doca-setup ## debug` for driver/debugfs causes,
+   `doca-debug ## debug` for firmware/driver behaviour).
 7. **Cross-cutting.** The question is really about the custom
    `doca-pcc` algorithm, firmware PCC configuration, or
    driver / firmware behaviour. Route to
@@ -260,8 +273,8 @@ counter names beyond the fixed set in
 
 | Purpose | Invocation | Owning step | Reads as healthy when … |
 | --- | --- | --- | --- |
-| Find the target device path | `sudo mst start` then `sudo mst status -v` | [`## configure`](#configure) step 2 | The target NIC appears with a `/dev/mst/...` device path the script can take as its second argument |
-| Arm the diagnostic counters | `sudo ./pcc_counters.sh set <mst-device>` | [`## run`](#run) step 2 | Exit without `ERROR: Bad Device`; the device's `diag_cnt` is now configured |
+| Find the target device path | `sudo mst status -v` (read-only; if mst is stopped, stop and route to `doca-setup` per [`## configure`](#configure) step 2) | [`## configure`](#configure) step 2 | The target NIC appears with a `/dev/mst/...` device path the script can take as its second argument |
+| Arm the diagnostic counters | `sudo ./pcc_counters.sh set <mst-device>` | [`## run`](#run) step 2 | Exit status 0 with no `ERROR:` and no permission / debugfs write error; the device's `diag_cnt` is now configured |
 | Read the counters | `sudo ./pcc_counters.sh query <mst-device>` | [`## run`](#run) step 3; [`## test`](#test) | Prints `Counter: <NAME>   Value: <n>` lines for the fixed counter set with finite integer values |
 | Confirm debugfs is reachable | `mount \| grep debugfs` and `ls /sys/kernel/debug/mlx5/` | [`## debug`](#debug) layer 5 | debugfs is mounted and the mlx5 per-PCI directory exists with a `diag_cnt/` subtree |
 

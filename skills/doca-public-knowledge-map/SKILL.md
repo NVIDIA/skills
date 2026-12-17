@@ -6,10 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: knowledge
   doca_version: "3.6"
-  tags:
-    - doca
-    - documentation
-    - routing
+  tags: "doca, documentation, routing"
 compatibility: >
   No DOCA install required to read this skill (it is an overlay
   loaded against any DOCA artifact skill); the validation steps
@@ -28,9 +25,15 @@ first; then jump to the routing-table section that matches the user's intent.
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+run free web searches for docs. Fetching the URLs this map lists (and
+following links from those pages on the same NVIDIA docs sites) is
+allowed and expected when a step needs the live guide; that is the only
+browsing this skill permits. Give
 environment checks as commands for the user's DOCA host. For out-of-scope
-requests, name the skill that owns them and stop.
+requests, name the skill that owns them; for a local crash or error that is
+`doca-debug` plus the library skill, and give its first reproduce-and-narrow
+steps (debug build, rerun under `gdb` for a backtrace, `--sdk-log-level 70`)
+instead of doc links.
 
 ## When to load this skill
 
@@ -44,9 +47,6 @@ the authoritative answer; hands-on installation, building, tutorials, and
 debugging route to the workflow-owning skills named in the frontmatter and
 [`## Related skills`](#related-skills).
 
-This skill is intentionally a **routing table**, not a tutorial. Pick the
-entry that matches the user's intent, fetch the URL or inspect the local
-install path, and only then answer.
 
 ## First-contact discovery — the four questions to ask before any drill-down
 
@@ -55,7 +55,10 @@ DOCA, how do I start?”*, *“can you guide me?”*, *“what's the easiest way
 try DOCA?”*), the agent does **not** have enough information yet to pick a
 path. Asking these four questions before drilling avoids wasted recommendations
 that the user cannot actually execute on their setup. Ask them as a single
-short message; do not interrogate one-at-a-time.
+short message; do not interrogate one-at-a-time. That same reply still
+defines DOCA in one line (NVIDIA's SDK for BlueField DPUs and ConnectX NICs)
+and gives one first step that needs no answers (read the DOCA Overview and
+Developer Quick Start Guide from `## Public documentation entry points`).
 
 | Question | Why it matters | What it routes |
 | --- | --- | --- |
@@ -67,10 +70,14 @@ short message; do not interrogate one-at-a-time.
 The four-question gate applies when an open-ended orientation, install,
 build, or run recommendation depends on the user's environment. For that
 class, **never recommend a specific install path, container tag, or runnable
-sample without first having the answers to questions 1–3** (question 4 is
-needed for the first-app workflow but not for orientation itself). Pure
+sample without first having the answers to questions 1–3**. Pure
 documentation lookups — a URL, API reference, sample location, version
 reference, or stale-link recovery — skip this gate and route directly.
+The same split applies to the routing table below: a row that only names
+a document (for example *"How do I install DOCA?"* → Installation Guide +
+Downloads page) may be answered directly; once the answer would choose an
+install path, container tag or runnable sample for the user, the gate
+applies first.
 A *"what is the latest NGC tag"* question is such a lookup: answer it with
 `doca-setup`'s tag rule (catalog Tags page, tag shape, architecture and
 host/BlueField target, `pkg-config --modversion doca-common` inside the
@@ -78,8 +85,7 @@ pulled container), not with this gate.
 If the user cannot or will not answer a required question, state which
 environment-dependent recommendation cannot be made, give only the safe
 version-agnostic umbrella documentation route, and do not guess the missing
-value. Volunteering specific commands before this is the single most common
-failure mode for DOCA orientation.
+value.
 
 If the user has already volunteered some of the information in their first
 message, mark those questions answered and only ask the rest. Do not re-ask
@@ -87,18 +93,20 @@ what the user has already told you.
 
 ## Topic to "where to look first" routing table
 
-When the user asks something, route as follows:
+When the user asks something, route as follows (only once the conversation
+names DOCA, BlueField, ConnectX or `/opt/mellanox`).
 
 | User intent | First place to look |
 | --- | --- |
 | "How do I install DOCA?" | Installation Guide + Downloads page (Public documentation entry points). |
 | "How do I start with DOCA — what's the very first thing?" | Developer Quick Start Guide *if* the user has BlueField + host hardware; otherwise `doca-setup ## no-install` (`doca-setup/TASKS.md#no-install`) Path 0 (NGC container). Use the four questions in [*First-contact discovery*](#first-contact-discovery--the-four-questions-to-ask-before-any-drill-down) to pick. |
-| "Do I need a BlueField? A SmartNIC? Or just DOCA-Host?" | Overview page (`doca-overview/index.html`) plus the Installation Guide's *DOCA installation profiles* section. The bundle does not pick the hardware for the user — these two pages do. |
+| "Do I need a BlueField? A SmartNIC? Or just DOCA-Host?" | Overview page (`doca-overview/index.html`) plus the Installation Guide's *DOCA installation profiles* section. |
 | "Which package gives me library X?" | Installation Guide section on package matrix; then verify on the user's system with `pkg-config --list-all`. |
 | "Show me a sample that uses library X." | `/opt/mellanox/doca/samples/doca_<X>/` if installed; otherwise the per-library guide on `docs.nvidia.com/doca/sdk/` (each library guide documents the samples shipped with it). |
 | "How do I build a DOCA sample?" | Library guide + the sample's own `meson.build` inside `/opt/mellanox/doca/samples/...`. |
 | "What is the API for X?" | Library guide; confirm by inspecting headers under `$(pkg-config --variable=includedir doca-common)` (commonly `/opt/mellanox/doca/include/`). |
 | "Why does my build fail with `pkg-config` not finding `doca-...`?" | "Layout of an installed DOCA package" (`PKG_CONFIG_PATH`), then load `doca-setup/SKILL.md` for environment preparation and debugging; do not silently mutate the environment. |
+| "My saved DOCA docs link now 404s." | Usually a renamed page. First sentence: "your old link is stale" plus why (Comm Channel was renamed Comch in DOCA 2.5). Then give the current page from `references/libraries.md` (Comch: https://docs.nvidia.com/doca/sdk/DOCA-Comch/index.html) or the index https://docs.nvidia.com/doca/sdk/; never invent or cite an `archive/` URL. |
 | "What is the latest version / what changed?" | Release Notes. |
 | "Is there a newer DOCA — should I upgrade / downgrade / roll back?" | `doca-upgrade/SKILL.md` for the detect → report → ASK → guided-upgrade discipline (never auto-upgrade); Release Notes for what the target release contains. |
 | "Is the component I depend on being sunset / deprecated?" | Release Notes (lifecycle / deprecation notices), reached via the `doca-upgrade/SKILL.md` sunset-awareness check; do not assert deprecation from memory. |
@@ -171,9 +179,18 @@ Question shapes this skill routes live under `references/map.md`.
 
 ## Instructions
 
-Load this file first. Then open **only** the matching companion under
-`references/` — one file, not the whole directory. Do not follow a
-second companion for the same answer.
+**Step 0 — re-confirm activation.** Before routing any row, confirm
+the conversation names DOCA, BlueField, ConnectX, or `/opt/mellanox`
+(the frontmatter activation rule). If none is present, do not route:
+answer without this skill or ask the user which product they mean.
+
+Load this file first. Then open the matching companion under
+`references/` — normally one file, not the whole directory. Open a second
+companion only when (a) the first one explicitly continues there (for
+example `external-dpu.md` → `external-fabric.md`), or (b) the question
+spans two classes in the table (for example a library guide plus the
+version route in `map.md`); otherwise do not follow a second companion
+for the same answer.
 
 | Question class | Open this filename under `references/` |
 | --- | --- |
@@ -185,9 +202,17 @@ second companion for the same answer.
 
 Each of those files carries its own three-part route-not-answer
 contract (recognize the class, name the boundary, give the public URL).
-Do not open every companion. For fabric, orchestration, firmware, and
-switch products, start at `external-dpu.md` and continue from its last
-section.
+Do not open companions the question does not need. For fabric,
+orchestration, firmware, and switch products, start at `external-dpu.md`
+and continue from its last section.
+
+**Pre-send verification gate (every answer from this skill).** Before
+sending, check that: (1) every NVIDIA URL in the answer was copied from
+a row of the opened companion, not recalled; (2) the answer names the
+row / companion it came from; and (3) for an externally-productized
+product, all three parts of the route-not-answer contract below are
+present. If any check fails, fix the answer (or say the route is not
+in the map) instead of sending it.
 
 ## Public documentation entry points
 
@@ -249,6 +274,15 @@ The 25-product route-not-answer table starts in
 [`references/external-dpu.md`](references/external-dpu.md#externally-productized-doca-software--not-in-this-bundle-but-here-is-where-to-route)
 and continues from its last section for fabric, orchestration, firmware
 and switch products.
-Recognize the class, name the DOCA SDK boundary, and route with a public
-URL plus a Developer Forum search hint. Do not synthesize those products
-from training knowledge.
+Every external-product answer has three required parts, in order:
+
+1. **Recognize the class** — name the product and its class (DPU
+   microservice, orchestration, fabric, firmware, switch …) from the
+   companion row.
+2. **Name the boundary** — say explicitly that it is outside this DOCA
+   SDK bundle and which team / product documentation owns it.
+3. **Route with substance** — give the public URL from that row plus
+   a Developer Forum search hint.
+
+Verify all three are present before sending (the pre-send gate
+above). Do not synthesize those products from training knowledge.

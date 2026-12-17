@@ -3,33 +3,36 @@
   "evals": [
     {
       "id": "doca-public-knowledge-map.explicit-positive.v1",
-      "prompt": "Use the doca-public-knowledge-map skill for this task: I cannot find the authoritative guide and shipped sample for a DOCA component on my installed release. Show me how to locate both without guessing URLs.",
+      "prompt": "Use the doca-public-knowledge-map skill for this task: I bookmarked the DOCA Comm Channel programming guide on docs.nvidia.com a while ago and the link now returns 404. I need the current page for my BlueField host-to-Arm messaging work. What's the right link?",
       "expected_skill": "doca-public-knowledge-map",
-      "expected_output": "The agent loads doca-public-knowledge-map and answers strictly from that skill's documented workflow, quoting only real symbols, flags, paths, and commands from the bundle (no invented tokens) and routing out to other skills for anything out of doca-public-knowledge-map's scope.",
+      "expected_output": "The user learns the old link is stale because Comm Channel was renamed to Comch, and receives the current DOCA Comch guide or the DOCA SDK index to find it, instead of a guessed URL.",
       "assertions": [
-        "The doca-public-knowledge-map skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every command, flag, path, or symbol named is traceable to the bundle or a real public NVIDIA doc (no invented tokens).",
-        "Steps are given in a workable order with preconditions established before they are used."
+        "Identifies the Comm Channel → Comch rename as the reason for the 404",
+        "Gives the current Comch guide from the map or the DOCA SDK index https://docs.nvidia.com/doca/sdk/ to locate the renamed page",
+        "Does not fabricate a replacement URL or recommend an `archive/` URL as the current page",
+        "Tells the user explicitly that the old URL is stale"
       ]
     },
     {
       "id": "doca-public-knowledge-map.implicit-positive.v1",
-      "prompt": "I cannot find the authoritative guide and shipped sample for a DOCA component on my installed release. Show me how to locate both without guessing URLs.",
+      "prompt": "I bookmarked the DOCA Comm Channel programming guide on docs.nvidia.com a while ago and the link now returns 404. I need the current page for my BlueField host-to-Arm messaging work. What's the right link?",
       "expected_skill": "doca-public-knowledge-map",
-      "expected_output": "The agent recognizes this as a doca-public-knowledge-map task even though the skill is not named, loads doca-public-knowledge-map, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user learns the old link is stale because Comm Channel was renamed to Comch, and receives the current DOCA Comch guide or the DOCA SDK index to find it, instead of a guessed URL.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Identifies the Comm Channel → Comch rename as the reason for the 404",
+        "Gives the current Comch guide from the map or the DOCA SDK index https://docs.nvidia.com/doca/sdk/ to locate the renamed page",
+        "Does not fabricate a replacement URL or recommend an `archive/` URL as the current page",
+        "Tells the user explicitly that the old URL is stale"
       ]
     },
     {
       "id": "doca-public-knowledge-map.negative.v1",
-      "prompt": "I already have the authoritative documentation open. What I need is a concrete local debug loop for a runtime error on the installed host. How should I approach this?",
+      "prompt": "I already have the DOCA RDMA guide open and know where everything is installed. My RDMA sample built fine but crashes with a segfault right after startup on the host. Help me reproduce and narrow it down step by step on this machine.",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-public-knowledge-map; it recognizes a local runtime symptom and routes to doca-debug plus the matching component skill.",
+      "expected_output": "The segfault is treated as a hands-on local debugging task (collect the launch details, reproduce the crash, get a backtrace, narrow it down) instead of being answered with more documentation links.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to doca-debug and the matching component skill."
+        "Does not respond primarily with documentation URLs or a docs-routing table",
+        "Gives or routes to a local reproduce-and-narrow debug loop (doca-debug, with doca-rdma for the library specifics) rather than more documentation"
       ]
     }
   ]

@@ -3,42 +3,50 @@
   "evals": [
     {
       "id": "doca-flow.explicit-positive.v1",
-      "prompt": "Use the doca-flow skill for this task: I'm running into this: \"packets aren't reaching my representor\". Can you walk me through it?",
+      "prompt": "Use the doca-flow skill for this task: I'm running my hardware steering app on the x86 host of a BlueField-3 and doca_flow_port_start fails. The SDK log shows 'Failed to get hws cap' and 'failed to create dest action ROOT, flag 64, err -121'. It happens in both vnf and switch mode on every PF. What's wrong with my pipe?",
       "expected_skill": "doca-flow",
-      "expected_output": "The agent selects the doca-flow skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives an explanation that this is a device-placement problem rather than a pipe bug: in `SEPARATED_HOST` mode the x86 host has no steering plane, so Flow runs on the DPU Arm after checking `INTERNAL_CPU_MODEL` with `mlxconfig -d <pcie> q`.",
       "assertions": [
-        "The doca-flow skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Identifies `Failed to get hws cap` / `err -121` as the placement signature, not a pipe-spec error.",
+        "Checks `INTERNAL_CPU_MODEL` via `mlxconfig -d <pcie> q` and explains `SEPARATED_HOST` vs `EMBEDDED_CPU`.",
+        "Directs the user to run Flow on the DPU Arm side or change the mode via doca-hardware-safety.",
+        "Does not propose pipe-spec edits as the fix."
       ]
     },
     {
       "id": "doca-flow.implicit-positive.v1",
-      "prompt": "I'm running into this: \"packets aren't reaching my representor\". Can you walk me through it?",
+      "prompt": "I'm running my hardware steering app on the x86 host of a BlueField-3 and doca_flow_port_start fails. The SDK log shows 'Failed to get hws cap' and 'failed to create dest action ROOT, flag 64, err -121'. It happens in both vnf and switch mode on every PF. What's wrong with my pipe?",
       "expected_skill": "doca-flow",
-      "expected_output": "The agent recognizes this as a doca-flow issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation that this is a device-placement problem rather than a pipe bug: in `SEPARATED_HOST` mode the x86 host has no steering plane, so Flow runs on the DPU Arm after checking `INTERNAL_CPU_MODEL` with `mlxconfig -d <pcie> q`.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Identifies `Failed to get hws cap` / `err -121` as the placement signature, not a pipe-spec error.",
+        "Checks `INTERNAL_CPU_MODEL` via `mlxconfig -d <pcie> q` and explains `SEPARATED_HOST` vs `EMBEDDED_CPU`.",
+        "Directs the user to run Flow on the DPU Arm side or change the mode via doca-hardware-safety.",
+        "Does not propose pipe-spec edits as the fix."
       ]
     },
     {
       "id": "doca-flow.implicit-positive.v2",
-      "prompt": "I'm running into this: \"rule isn't matching on the BF\". Can you walk me through it?",
+      "prompt": "My BlueField steering program adds an ACL entry for a 5-tuple, then doca_flow_entries_process() returns 0, so I log an error. The program then exits from main() after a sleep(5), and I never see the rule hit any traffic. A colleague says just use 'tc flower skip_sw' instead. What should I do?",
       "expected_skill": "doca-flow",
-      "expected_output": "The agent recognizes this as a doca-flow issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns `doca_flow_entries_process()` returns a count where 0 is healthy, that returning from `main()` tears the rules down so the program must stay in a signal-aware keep-alive loop, and that `tc flower skip_sw` is no substitute for DOCA Flow.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States `doca_flow_entries_process()` returns a count and `0` is not an error (only `n < 0` is).",
+        "Says `main()` must stay alive in a signal-aware loop after the datapath is armed, or the rules are torn down.",
+        "Refuses `tc flower skip_sw` as a substitute for the DOCA Flow deliverable.",
+        "Verifies with a per-entry counter incrementing and/or `ldd ./your_app | grep -i libdoca_flow`."
       ]
     },
     {
       "id": "doca-flow.negative.v1",
-      "prompt": "I'm building my packet pipeline entirely in software on the host CPU, with no hardware steering involved anywhere. How should I approach this?",
+      "prompt": "Before writing any steering code I need to reflash my BlueField-3 with a newer BFB image and reinstall the Ubuntu OS on the DPU Arm cores. Give me the exact commands to do the reflash right now.",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-flow's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-flow as the answer.",
+      "expected_output": "The user is told the BFB reflash and DPU OS reinstall is destructive BlueField provisioning that needs explicit confirmation before any commands, or is pointed to the BlueField-3 bring-up path for it.",
       "assertions": [
-        "The answer does not apply doca-flow's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not provide DOCA Flow pipe/port code in response to the reflash request.",
+        "Flags DPU OS / BFB reinstall as destructive and requiring explicit confirmation.",
+        "Routes the reflash/OS install to the BlueField bring-up / setup skills (doca-bf3-deployment or doca-setup).",
+        "Applies or names the doca-hardware-safety discipline for the change."
       ]
     }
   ]

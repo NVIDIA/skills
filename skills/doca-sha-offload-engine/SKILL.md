@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - sha
-    - openssl
+  tags: "doca, sha, openssl"
 compatibility: >
   Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
   22.04/24.04 or RHEL/SLES) with a BlueField-2 DPU (not BF-3)
@@ -59,7 +56,13 @@ compatibility: >
 3. **Positive test:** `openssl dgst -sha256 -engine <engine .so> -engine_impl <file>`
    reports the engine was set.
 4. **Negative test:** an unsupported digest (`-sha224`) must fail with the
-   engine selected; it must not silently fall back.
+   engine selected; it must not silently fall back. It is a two-step
+   check: the load probe (step 2) must have succeeded first (engine name,
+   `[SHA1, SHA256, SHA512]`, `set_pci_addr` printed), and the SHA-224 run
+   must then fail with the engine's digest rejection (`Error setting
+   digest` in the shipped readme; other OpenSSL builds may word it
+   differently, e.g. "not supported"). A load error means the engine
+   never ran and is never a pass.
 5. **Performance:** compare `openssl speed -evp sha256` with and without
    the engine (add `-async_jobs` for parallelism). Report measured numbers
    only; never quote numbers from memory.
@@ -67,9 +70,11 @@ compatibility: >
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for
-configure / run. Open the capabilities companion for when
-offload wins and how to verify it. Do not open every
-companion file.
+configure / run / test / debug. Open the capabilities companion
+for when offload wins and how to verify it. Open only the
+companion the question needs; when it spans both (for example
+*"prove the engine ran, then benchmark it"*), opening both is
+expected.
 
 **Where to start:** This is a tool skill for the OpenSSL
 ENGINE installed by the `doca-sha-offload-engine` package
@@ -194,23 +199,25 @@ two companion files:
   one-shot SHA-1, SHA-256, SHA-512 via the OpenSSL
   `EVP_Digest` high-level interface), what it does NOT
   offload (anything else — including SHA-224, MD5,
-  SHA-3, HMAC-SHA, and any chained
-  `EVP_DigestInit_ex` / `EVP_DigestUpdate` /
-  `EVP_DigestFinal_ex` pattern that the engine implements
-  by buffering and then calling DOCA SHA in one shot at
-  `Final`), the engine-vs-library selection rule, the
+  SHA-3, HMAC-SHA; chained `EVP_DigestInit_ex` /
+  `EVP_DigestUpdate` / `EVP_DigestFinal_ex` patterns are
+  outside the documented one-shot surface and treated as
+  unverified — the algorithm-coverage matrix there is
+  authoritative), the engine-vs-library selection rule, the
   message-size-window rule for when offload is a perf
   win, the verified ctrl-cmd surface (`set_pci_addr`),
   the version overlay (OpenSSL ≥ 1.1.1; the shipped
   `engine_readme.md` documents testing on OpenSSL 1.1.1f and 3.0.2; OpenSSL 3.x deprecates the ENGINE
-  API but still supports it via the legacy code path),
+  API and currently keeps it via the legacy code path — later 3.x
+  releases beyond the tested 3.0.2 are unverified and may remove it),
   the layered error taxonomy, the observability surface
   (the *“prove offload engaged”* pattern using the
   SHA-224 negative test and `-engine_impl`), and the
   safety overlay.
 - the tasks companion — step-by-step workflows for the in-scope
   task verbs: `install`, `configure` (PCIe address
-  selection — the engine defaults to `03:00.0` and
+  selection — mandatory `doca_caps --list-devs` confirmation; the
+  `03:00.0` default is a hint only, and the engine
   exposes the `set_pci_addr` ctrl-cmd), `build` (none:
   the package ships the engine pre-built), `modify` (refuses
   engine patching; modify the load-time invocation and the

@@ -22,10 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - pcc
-    - spcx
+  tags: "doca, pcc, spcx"
 compatibility: >
   Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
   host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with the SPCX optional
@@ -52,9 +49,11 @@ compatibility: >
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for
-configure / run. Open the capabilities companion for the
-SPCX-vs-PCC tradeoff and safety. Do not open every companion
-file.
+configure / run / test / debug / use. Open the capabilities
+companion for the SPCX-vs-PCC tradeoff, error taxonomy and
+safety. Open only the companion the question needs; when it
+spans both (for example a debug walk that needs the error
+taxonomy), opening both is expected.
 
 **Where to start:** This is a tool skill for invoking
 `doca_spcx_cc` — the host-side CLI that exercises

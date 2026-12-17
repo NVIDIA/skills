@@ -417,7 +417,7 @@ response.
 | Error | DPA context where it shows up | DPA-specific cause |
 | --- | --- | --- |
 | `DOCA_ERROR_NOT_SUPPORTED` | `doca_dpa` create / start; `doca_dpa_cap_*` family; first kernel launch | The BlueField in this host does not have a DPA processor exposed to the host (older generation, or the BlueField is in a mode that does not expose the DPA), or the specific DPA feature the kernel uses is not in this hardware generation. Run the matching `doca_dpa_cap_*` against the active `doca_devinfo`; surface BOTH which DOCA version is installed AND which BlueField generation the host sees. Do not paper over with a retry. |
-| `DOCA_ERROR_INVALID_VALUE` | `doca_dpa_kernel_launch_update_*`; image-load helpers | The host-side launch arguments do not match the DPA-side kernel's signature (size, count, or type), or the launch argument buffer is oversized for the version-quoted limit. Re-read the DPA-side function signature in the user's DPA-side source; rebuild via `dpacc` if the signature changed and the host launch call was not updated. Do not adjust the launch call without confirming the DPA-side signature. |
+| `DOCA_ERROR_INVALID_VALUE` | `doca_dpa_kernel_launch_update_*`; image-load helpers | The host-side launch arguments do not match the DPA-side kernel's signature (size, count, or type) — when the library detects it; a mismatch is not always reported and can instead show up as wrong results or a non-terminating kernel — or the launch argument buffer is oversized for the version-quoted limit. Re-read the DPA-side function signature in the user's DPA-side source; rebuild via `dpacc` if the signature changed and the host launch call was not updated. Do not adjust the launch call without confirming the DPA-side signature. Proactive prevention (prototype comparison + known-answer smoke launch) is [TASKS.md ## configure](TASKS.md#configure) step 8. |
 | `DOCA_ERROR_BAD_STATE` | Any `doca_dpa_kernel_launch_update_*` call before the `doca_dpa` is started; teardown ordering between the `doca_dpa_thread`, the loaded `doca_dpa_app`, and the parent `doca_dpa` | Lifecycle violation. The most common case is launching a DPA kernel before `doca_ctx_start()` has been called on the `doca_dpa`, or destroying the `doca_dpa` while a `doca_dpa_thread` still references it. Walk the universal Core lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); reverse the configure order on teardown. |
 | `DOCA_ERROR_AGAIN` | `doca_dpa_kernel_launch_update_*` when the DPA-side completion queue is full; `doca_dpa_completion` drain from the host | The DPA-side queue feeding the `doca_dpa_completion` is full. This is *not* a hardware error; the host must drain pending completions via the progress engine before re-submitting. Same as the cross-library *"would-block, retry after progress"* pattern. |
 | `DOCA_ERROR_DRIVER` | `doca_dpa` create; `doca_dpa_kernel_launch_update_*`; image-load helpers when DOCA + DPACC versions are skewed | The DPA driver layer reported failure to DOCA. Most common cause is a DOCA + DPACC version mismatch per the DOCA Compatibility Policy; second most common is the DPA-side image was built against a different DOCA install than the host runtime. Route to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`) layer 5 (driver) AND to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) for the version-skew side. |
@@ -445,11 +445,14 @@ Tools.
 Three primary signals the agent should reach for:
 
 1. **Host-side per-launch completions via `doca_dpa_completion`.**
-   Every kernel launch the host submits produces a completion
-   (success or failure) the host reads through the
-   `doca_dpa_completion` attached to that launch's
-   `doca_dpa_thread`. Absence of a completion for a submitted
-   launch is *always* a host-side missing-progress bug OR a
+   Every kernel launch the host submits **with a
+   `doca_dpa_completion` attached** to that launch's
+   `doca_dpa_thread` produces a completion (success or failure)
+   the host reads through that completion. Without an attached
+   completion the host has no portable way to observe that the
+   launch finished (see the launch + completion rule in
+   [`## Capabilities and modes`](#capabilities-and-modes)). Absence of a completion for a submitted
+   launch is *most often* a host-side missing-progress bug OR a
    DPA-side kernel that has not yet exited (commonly because
    the kernel is in an infinite loop with no termination
    signal). Confirm by progressing the PE before reaching for

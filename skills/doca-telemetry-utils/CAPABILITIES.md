@@ -81,8 +81,9 @@ Telemetry Utils guide:
 Running the tool with no arguments prints a help
 banner; the exact subcommand
 strings and option names are authoritative on `--help`
-on the installed version and on the public DOCA
-Telemetry guide.
+on the installed version, then on the public DOCA
+Telemetry guide, in the precedence order defined under
+[`## Version compatibility`](#version-compatibility).
 
 **Property-dimension model.** Diagnostic counters carry
 documented property dimensions; the same counter name
@@ -98,8 +99,12 @@ binary):
 | `depth` | Which depth (0-63) the counter refers to. In DOCA 3.5, `node`, `pcie_index`, and `depth` are fields encoded in the `pcie_link_*` Data IDs; they are not a queue-depth condition. |
 | Unit-specific axes (per the counter's `Unit:` line) | Each counter belongs to a `Unit` (e.g. `PCIE`, the host-RX-transport group, the TX-port group); each unit can expose unit-specific property axes beyond the generic three. |
 
-A worked example (counter name and Data ID from the public DOCA
-Telemetry Diag counter list; re-verifiable on a local DOCA install):
+A worked example of how properties are encoded into the Data ID
+(counter name and Data ID from the public DOCA Telemetry Diag
+counter list; re-verifiable on a local DOCA install). **Encoding
+illustration only — do not copy the `1 2 3` property values:** on
+DOCA 3.5 they are not valid input for `pcie_link_*` counters (see
+the caveat below, which requires `0 0 0`):
 
 ```
 $ doca_telemetry_utils pcie_link_write_stalled_time_no_posted_header_credits_ns 1 2 3
@@ -115,7 +120,10 @@ depth: 3
 Data IDs that take `node`, `pcie_index`, and `depth`, the only
 valid values today are `0 0 0`. The `1 2 3` example above only
 shows how the Data ID is encoded; use `0 0 0` when sampling a
-real `pcie_link_*` counter.
+real `pcie_link_*` counter — for example
+`doca_telemetry_utils pcie_link_write_stalled_time_no_posted_header_credits_ns 0 0 0`
+— and take the Data ID from what the installed binary prints for
+that invocation, not from the illustration above.
 
 The agent's rule for *any* counter the operator names:
 run `doca_telemetry_utils <name>` once without
@@ -202,10 +210,15 @@ lives there; this skill does not duplicate it.
   differ on which counters are exposed. The per-
   device probe (`<device PCI>`) is the runtime
   authority on top of the schema-side catalog.
-- **Public DOCA Telemetry page is the source of
-  truth for the tool's command-line surface.** When
-  that page disagrees with this skill, the live
-  guide wins.
+- **Precedence (the one rule this skill uses).** (1) The
+  installed binary's own output (`--help`, `get-counters`,
+  resolve / probe output) decides what the user's run accepts.
+  (2) The public DOCA Telemetry Utils guide for the user's
+  installed DOCA version decides documented meaning and fills
+  anything the binary does not print. (3) This skill's text
+  is guidance and yields to both. When (1) and (2) disagree,
+  use (1) for the run, quote both, and treat the disagreement
+  as possible version skew for `doca-version`.
 
 ## Error taxonomy
 
@@ -253,7 +266,11 @@ time on the wrong fix.
    constructed by hand (Data IDs encode property
    values and must come from a forward resolve).
    Routing: cross-check the Data ID against a fresh
-   forward resolve from the same DOCA version.
+   forward resolve from the same DOCA version; the
+   step-by-step recovery (reverse-resolve on the
+   producer's host, else forward-resolve candidate
+   names from the producer's config, else report
+   unresolved) is in `TASKS.md ## debug` layer 4.
 5. **Property-value-out-of-range.** Counter is
    known, but a property value is outside the
    documented range. Cause: the operator passed
@@ -312,7 +329,11 @@ is no file output, no daemon, no live-streaming mode.
   the resolved output is the (Data ID, Name, Unit,
   property-axis values) tuple. Capture stdout for
   every invocation the operator commits to an
-  exporter config; it is the audit trail.
+  exporter config; it is the audit trail. Redact
+  workload-sensitive fields (for example port utilization,
+  retransmit counts, sensor readings, host or tenant identifiers)
+  per your data-handling policy before storing or transmitting the
+  captured output; store the capture only where that policy allows.
 - **Per-device probe outcome.** When `<device PCI>`
   is provided, the printed tuple is the union of
   the schema-side answer and the device-side
