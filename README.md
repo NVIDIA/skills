@@ -251,7 +251,7 @@ The `nvidia-skills` discovery plugin is the one exception: it is built in this r
 | Plugin | Description | Version | Skills | Source |
 |--------|-------------|---------|--------|--------|
 | `nvidia-bionemo` | NVIDIA BioNeMo skills for biomolecular research: structure prediction, docking, generative chemistry, genomics, protein design, and workflow validation. | `0.2.8` | 43 | [BioNeMo](https://github.com/NVIDIA-BioNeMo/bionemo-agent-toolkit) |
-| `nvidia-doca` | NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices. | `1.0.1` | 53 | [DOCA](https://github.com/NVIDIA-DOCA/doca-skills) |
+| `nvidia-doca` | NVIDIA DOCA skills for developing, deploying, operating, and debugging applications on BlueField DPUs and ConnectX networking devices. | `1.0.2` | 53 | [DOCA](https://github.com/NVIDIA-DOCA/doca-skills) |
 | `nvidia-nvflare` | NVIDIA FLARE skills for federated learning conversion, job diagnosis, federated statistics, and Auto-FL optimization and reporting. | `1.0.3` | 9 | [NVIDIA FLARE](https://github.com/NVIDIA/NVFlare) |
 | `nvidia-skills` | Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows. | `2.0.2` | 1 | This repo (built from `plugins.d/`) |
 | `nvidia-tao-toolkit` | NVIDIA TAO skill bank with generated capability discovery for model training, data processing, application workflows, AutoML, and platform execution. | `0.1.22` | 82 | [TAO Toolkit](https://github.com/NVIDIA-TAO/tao-skill-bank) |

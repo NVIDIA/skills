@@ -3,42 +3,45 @@
   "evals": [
     {
       "id": "doca-flow-tune.explicit-positive.v1",
-      "prompt": "Use the doca-flow-tune skill for this task: I'm running into this: \"Flow rule-install rate is low on BlueField\". Can you walk me through it?",
+      "prompt": "Use the doca-flow-tune skill for this task: I pointed the Flow pipeline tuning/analyzer binary at my running doca-flow app in online mode and it fails to attach; the outputs directory stays empty. The app is definitely up and forwarding traffic. What do I check?",
       "expected_skill": "doca-flow-tune",
-      "expected_output": "The agent selects the doca-flow-tune skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives instructions to treat this as an online-mode attach failure and check that the JSON config's `network.server_uds` matches the app's socket, plus filesystem permissions and namespace boundaries.",
       "assertions": [
-        "The doca-flow-tune skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Classifies the problem as the attach-failed (online mode) layer",
+        "Checks that `network.server_uds` in the JSON config matches the application's setting",
+        "Checks filesystem permissions and namespace boundary between the tool and the app"
       ]
     },
     {
       "id": "doca-flow-tune.implicit-positive.v1",
-      "prompt": "I'm running into this: \"Flow rule-install rate is low on BlueField\". Can you walk me through it?",
+      "prompt": "I pointed the Flow pipeline tuning/analyzer binary at my running doca-flow app in online mode and it fails to attach; the outputs directory stays empty. The app is definitely up and forwarding traffic. What do I check?",
       "expected_skill": "doca-flow-tune",
-      "expected_output": "The agent recognizes this as a doca-flow-tune issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives instructions to treat this as an online-mode attach failure and check that the JSON config's `network.server_uds` matches the app's socket, plus filesystem permissions and namespace boundaries.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Classifies the problem as the attach-failed (online mode) layer",
+        "Checks that `network.server_uds` in the JSON config matches the application's setting",
+        "Checks filesystem permissions and namespace boundary between the tool and the app"
       ]
     },
     {
       "id": "doca-flow-tune.implicit-positive.v2",
-      "prompt": "I'm running into this: \"table sizing looks wrong for this pipe\". Can you walk me through it?",
+      "prompt": "The Flow tuning analyzer's JSON says to increase the table size for my ACL pipe, but our doca-flow program hard-codes that size. I applied a different change last week and the before/after counters didn't move at all. What should I do next?",
       "expected_skill": "doca-flow-tune",
-      "expected_output": "The agent recognizes this as a doca-flow-tune issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives a plan to check that last week's change was actually deployed and recapture a valid before baseline, then expose the hard-coded ACL table size in the Flow program, with explicit approval, before applying the recommendation.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Labels the hard-coded-size case recommendation-unactionable and proposes modifying the Flow program to expose the knob",
+        "Explains an empty before/after diff as an undeployed change or a before-leg captured after the change",
+        "Requires explicit confirmation of the specific recommendation before changing the program"
       ]
     },
     {
       "id": "doca-flow-tune.negative.v1",
-      "prompt": "I need to benchmark how many rules per second my pipeline can insert before I change anything about how it is built. How should I approach this?",
+      "prompt": "I'm starting a new DPU project and need to write a doca-flow application from scratch: initialize ports, create a basic pipe that matches on 5-tuple and forwards to a representor, and build it with meson. Where do I start?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-flow-tune's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-flow-tune as the answer.",
+      "expected_output": "The user receives guidance on writing, building and running the new 5-tuple forwarding application with DOCA Flow rather than the tuning tool, or is pointed to the doca-flow skill for it.",
       "assertions": [
-        "The answer does not apply doca-flow-tune's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Routes application authoring to the doca-flow library skill",
+        "Does not propose a tune JSON config or tune run as the way to build the application"
       ]
     }
   ]

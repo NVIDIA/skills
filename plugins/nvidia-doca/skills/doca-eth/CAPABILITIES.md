@@ -27,8 +27,8 @@ every Ethernet release and every host / BlueField pair.
 | --- | --- | --- |
 | 1. Pick the queue side | Decide whether the user needs RX, TX, or both; instantiate as separate `doca_eth_rxq` and `doca_eth_txq` contexts (each with its own DOCA Core lifecycle) | [`## Capabilities and modes`](#capabilities-and-modes) RX / TX object table + [TASKS.md ## configure](TASKS.md#configure) step 2 |
 | 2. Pick the RX type | Choose one of the **four** real `enum doca_eth_rxq_type` values — `DOCA_ETH_RXQ_TYPE_CYCLIC`, `_MANAGED_MEMPOOL`, `_REGULAR`, `_SHARED_MEMPOOL` — based on per-packet vs ring-buffer vs library-managed vs library-shared-pool data shape; cap-query before assuming the chosen type works on this device | [`## Capabilities and modes`](#capabilities-and-modes) RX-type taxonomy + [TASKS.md ## configure](TASKS.md#configure) step 3 |
-| 3. Discover capabilities | Query `doca_eth_rxq_cap_*` / `doca_eth_txq_cap_*` for max burst size, supported RX types, scatter-gather depth, and checksum-offload presence — against the active `doca_devinfo` | [`## Capabilities and modes`](#capabilities-and-modes) capability-query rule + [TASKS.md ## configure](TASKS.md#configure) step 3 |
-| 4. Honor preconditions | Verify the device opens under the user's access (sudo or `mlnx` group), the port reports linkup, and traffic is steered to the RX queue (via DOCA Flow or kernel promiscuous mode) | [`## Safety policy`](#safety-policy) precondition matrix + [TASKS.md ## configure](TASKS.md#configure) step 1 |
+| 3. Discover capabilities | Version first (`pkg-config --modversion doca-eth`); query `doca_eth_rxq_cap_*` / `doca_eth_txq_cap_*` (burst, RX types, SG depth, checksum offload) on the active `doca_devinfo` | [`## Capabilities and modes`](#capabilities-and-modes) capability-query rule + [TASKS.md ## configure](TASKS.md#configure) step 3 |
+| 4. Honor preconditions | Verify the device opens under the user's access (sudo or `mlnx` group), the port reports linkup, and traffic is steered to the RX queue (via a DOCA Flow rule; promiscuous mode alone does not steer) | [`## Safety policy`](#safety-policy) precondition matrix + [TASKS.md ## configure](TASKS.md#configure) step 1 |
 | 5. Diagnose an Ethernet error | Map symptom (`DOCA_ERROR_BAD_STATE`, `_AGAIN`, `_NOT_PERMITTED`, `_NOT_SUPPORTED`, `_NO_MEMORY`, `_DRIVER`) to root cause without leaving the Ethernet layer prematurely | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
 
 Two cross-cutting rules that apply to *every* pattern above:
@@ -43,9 +43,10 @@ Two cross-cutting rules that apply to *every* pattern above:
 - **An RX queue without steering is silent, not broken.** Bringing
   a `doca_eth_rxq` to STARTED state does not by itself cause
   packets to arrive. The user must either program a DOCA Flow
-  rule that steers matching packets to this queue, or enable
-  kernel-side promiscuous mode on the underlying interface so
-  every packet on the wire reaches the queue. The agent must
+  rule that steers matching packets to this queue. Kernel-side
+  promiscuous mode on the underlying interface only makes the port
+  accept all frames; on its own it does not direct them to a DOCA
+  RX queue, so confirm the steering the shipped sample uses. The agent must
   surface this before any code change when the user reports
   *"no packets arriving"*.
 
@@ -63,7 +64,7 @@ context; the public header exposes `doca_eth_rxq_as_ctx()` and
 | Object | What it does | Key calls | Sizing inputs |
 | --- | --- | --- | --- |
 | `doca_eth_rxq` | Receive queue on a physical port, representor, or SF; surfaces inbound packets to user code as DOCA tasks or library-managed buffers depending on RX type | `doca_eth_rxq_create`, `_set_type`, `_set_cqe_format`, `_set_shared_mempool`, `_set_max_inflight_packets`, `doca_ctx_start` | `doca_eth_rxq_cap_is_type_supported(devinfo, type)`; `doca_eth_rxq_cap_is_cqe_format_supported(devinfo, format)`; `doca_eth_rxq_cap_get_max_inflight_packets(devinfo, &max_inflight_packets)` |
-| `doca_eth_txq` | Transmit queue on the same device class; user submits send-tasks that carry a packet `doca_buf` plus the target queue | `doca_eth_txq_create`, `_set_max_send_buf_list_len`, `_set_max_inline_data_size`, `doca_ctx_start`, send-task allocator + submit | `doca_eth_txq_cap_get_max_send_buf_list_len(devinfo)`; `doca_eth_txq_cap_get_max_inline_data_size(devinfo)`; `doca_eth_txq_cap_get_max_inflight_packets(devinfo, max_send_buf_list_len, max_lso_header_size, &max_inflight_packets)` |
+| `doca_eth_txq` | Transmit queue on the same device class; user submits send-tasks that carry a packet `doca_buf` plus the target queue | `doca_eth_txq_create`, `_set_max_send_buf_list_len`, `_set_max_inline_data_size`, `doca_ctx_start`, send-task allocator + submit | `doca_eth_txq_cap_get_max_send_buf_list_len(devinfo)`; `doca_eth_txq_cap_get_max_inline_data_size(devinfo, &max_inline_data_size)`; `doca_eth_txq_cap_get_max_inflight_packets(devinfo, max_send_buf_list_len, max_lso_header_size, &max_inflight_packets)` |
 | Packet payload | The shipped public surface carries packet bytes as a plain `doca_buf *` attached to the send-task. There is **no** `doca_eth_frame` struct family in the public header — do not invent one. | `doca_buf_*` allocators + the send-task packet setter | — (sized by the user's MTU and scatter-gather plan) |
 
 **RX-type taxonomy.** Picking the right type is data-shape-dependent;
@@ -72,9 +73,9 @@ the cap query is the only authority on what the device supports.
 | RX type (`enum doca_eth_rxq_type`) | What the user sees | Right shape for | Wrong shape for |
 | --- | --- | --- | --- |
 | `DOCA_ETH_RXQ_TYPE_REGULAR` (the default) | One DOCA task per inbound packet; the user posts a recv buffer per packet via the recv-task allocator. | Small fan-out, per-packet user logic, debug-friendly first-run path | Line-rate ingress — per-packet task overhead dominates |
-| `DOCA_ETH_RXQ_TYPE_CYCLIC` | A ring of fixed-size buffers preallocated by the user; the library writes packets in order; the user reads the ring head. | Max packet-rate ingress with fixed-MTU traffic; GPU packet-processing on a pre-pinned buffer | Variable-sized packets bigger than the ring slot, or workloads that need per-packet completion semantics |
-| `DOCA_ETH_RXQ_TYPE_MANAGED_MEMPOOL` | The library allocates and reclaims the receive buffers from an internal mempool; the user just consumes completion events. Completion events expose per-packet metadata through the managed-mempool receive getter families: single-event getters (`doca_eth_rxq_event_managed_mempool_recv_get_flow_tag`, `_get_l3_ok`, `_get_l4_ok`, `_get_metadata_array`, `_get_rx_hash`, `_get_status`, `_get_timestamp`) and batch getters (`doca_eth_rxq_event_batch_managed_mempool_recv_get_flow_tag_array`, `_get_l3_ok_array`, `_get_l4_ok_array`, `_get_metadata_array`, `_get_rx_hash_array`, `_get_timestamp_array`). | Hands-off line-rate ingress with no preallocated buffer plan; lowest-friction first app | Workloads that need to control buffer placement (GPU pinned memory, NUMA-affinity, registered memory regions for downstream RDMA) |
-| `DOCA_ETH_RXQ_TYPE_SHARED_MEMPOOL` | The library manages a **shared** memory pool across multiple RX queues / consumers; receive buffers are drawn from the shared pool. See `doca_eth_rxq_shared_mempool.h` for the shared-mempool surface. | Multi-queue ingress where memory must be shared across RX queues; the appropriate type when several `doca_eth_rxq` instances on the same device want a unified buffer plan. | Single-queue ingress (use `_REGULAR` / `_CYCLIC` / `_MANAGED_MEMPOOL` instead) |
+| `DOCA_ETH_RXQ_TYPE_CYCLIC` | GPU datapath only (DOCA GPUNetIO): the library writes packets into a user-supplied `doca_mmap` ring and may overwrite unprocessed packets. | Max packet-rate GPU packet processing with deterministic per-packet time | Any CPU receiver: on the CPU datapath use `_MANAGED_MEMPOOL` for line rate, or `_REGULAR` |
+| `DOCA_ETH_RXQ_TYPE_MANAGED_MEMPOOL` | The library allocates and reclaims the receive buffers from an internal mempool; the user just consumes completion events. Completion events expose per-packet metadata through the managed-mempool receive getter families: single-event getters (`doca_eth_rxq_event_managed_mempool_recv_get_flow_tag`, `_get_l3_ok`, `_get_l4_ok`, `_get_metadata_array`, `_get_rx_hash`, `_get_status`, `_get_timestamp`) and batch getters (`doca_eth_rxq_event_batch_managed_mempool_recv_get_flow_tag_array`, `_get_l3_ok_array`, `_get_l4_ok_array`, `_get_metadata_array`, `_get_rx_hash_array`, `_get_timestamp_array`). | CPU line-rate ingress (e.g. fixed-MTU 100 Gb/s) with no preallocated buffer plan; packets can be forwarded to other DOCA libraries | Workloads that need to control buffer placement (GPU pinned memory, NUMA-affinity, registered memory regions for downstream RDMA) |
+| `DOCA_ETH_RXQ_TYPE_SHARED_MEMPOOL` | The library manages a **shared** memory pool across multiple RX queues / consumers; receive buffers are drawn from the shared pool. See `doca_eth_rxq_shared_mempool.h` for the shared-mempool surface. Receive completions arrive through the event batch shared-mempool receive families (`doca_eth_rxq_event_batch_shared_mempool_recv_register` and the `doca_eth_rxq_event_batch_shared_mempool_recv_get_*` array getters: flow tag, L3 / L4 OK, metadata, RX hash, timestamp), and buffers go back through the `doca_eth_rxq_shared_mempool_*` free calls — confirm the exact names and signatures in the installed header (TASKS.md `## run` step 4). | Multi-queue ingress where memory must be shared across RX queues; the appropriate type when several `doca_eth_rxq` instances on the same device want a unified buffer plan. | Single-queue ingress (use `_REGULAR` / `_CYCLIC` / `_MANAGED_MEMPOOL` instead) |
 
 **CQE format selection.** The public API exposes the
 `DOCA_ETH_RXQ_CQE_FORMAT_*` constant family (regular and
@@ -103,7 +104,7 @@ active `doca_devinfo`:
 | CQE format supported on this RX queue | `doca_eth_rxq_cap_is_cqe_format_supported(devinfo, format)` | Not every device supports every CQE format; agent must not assume compressed formats are present |
 | Maximum RX inflight packets | `doca_eth_rxq_cap_get_max_inflight_packets(devinfo, &max_inflight_packets)` | Device-dependent; the agent must query and then set via `doca_eth_rxq_set_max_inflight_packets()` instead of assuming a fixed inflight limit |
 | Maximum send scatter-gather list length | `doca_eth_txq_cap_get_max_send_buf_list_len(devinfo)` | Used to size the scatter-gather plan; assuming "1" works everywhere but "N" does not |
-| Maximum TX inline data size | `doca_eth_txq_cap_get_max_inline_data_size(devinfo)` | Device-dependent; setting above the cap fails at start |
+| Maximum TX inline data size | `doca_eth_txq_cap_get_max_inline_data_size(devinfo, &max_inline_data_size)` | Device-dependent; setting above the cap fails at start |
 | Maximum TX inflight packets | `doca_eth_txq_cap_get_max_inflight_packets(devinfo, max_send_buf_list_len, max_lso_header_size, &max_inflight_packets)` | Device-dependent and depends on the send scatter-gather length and LSO header size; the agent must query with the actual planned values rather than assume a fixed limit |
 
 **Configuration shape.** *Mandatory* configurations before
@@ -209,7 +210,7 @@ there; this skill does not duplicate it.
   cap-query rule in
   `doca-version CAPABILITIES.md ## Observability` (`doca-version/CAPABILITIES.md#observability`),
   the agent must call `doca_eth_rxq_cap_is_type_supported(devinfo, type)`
-  before promising the user that managed-recv or cyclic is on
+  before promising the user that managed-mempool or cyclic is on
   this device + DOCA version; checksum offload likewise gates on
   the current TXQ checksum-offload capability query in the public
   DOCA Ethernet header.
@@ -241,7 +242,7 @@ response.
 | `DOCA_ERROR_NOT_SUPPORTED` | `doca_eth_rxq_set_type` with a type the device does not advertise; `doca_eth_txq_set_*` for L3 checksum offload on a device that does not support it; oversized burst | Re-run the matching `doca_eth_<side>_cap_*` query against the active `doca_devinfo`; if the cap query says false, that is the answer — the user's device or DOCA version does not support the request. |
 | `DOCA_ERROR_NOT_PERMITTED` | `doca_dev_open` for a port or representor that the user has no access to; queue create after a permission downgrade | The device was not opened with the required access. Confirm sudo or `mlnx`-group membership per [`## Safety policy`](#safety-policy); do not modify the program. |
 | `DOCA_ERROR_AGAIN` | `doca_task_submit` for a TX send-task when the queue is full | The send queue is full. This is *not* a hardware error; drain completions via `doca_pe_progress()` before re-submitting. Same as the cross-library *"would-block, retry after progress"* pattern. |
-| `DOCA_ERROR_NO_MEMORY` | RX recv-task allocator or managed-recv internal buffer pool; large TX scatter-gather attempts | The descriptor or buffer pool is exhausted. The fix is to raise queue / pool sizing (within the cap) or to drain inbound completions faster, not to retry the allocation in a tight loop. |
+| `DOCA_ERROR_NO_MEMORY` | RX recv-task allocator or managed-mempool internal buffer pool; large TX scatter-gather attempts | The descriptor or buffer pool is exhausted. The fix is to raise queue / pool sizing (within the cap) or to drain inbound completions faster, not to retry the allocation in a tight loop. |
 | `DOCA_ERROR_DRIVER` | Any submit / completion call | The layer below DOCA reported failure. Capture state (`dmesg | tail`, `mlxconfig -d <pcie> q`) and route to env-class debug (`doca-setup ## debug` (`doca-setup/TASKS.md#debug`)) — the layer below DOCA is the suspect, not the program. |
 | Any non-success `doca_error_t` from the managed-mempool receive event status getter | Inside the success event handler for a managed-mempool receive event | The event status getter (`doca_eth_rxq_event_managed_mempool_recv_get_status` in the DOCA Ethernet public header) reports per-packet receive errors that the success/error handler split does not capture. Check it before consuming packet data; treat a non-success value as an Ethernet receive error, not as a reason to retry the registration. |
 
@@ -253,11 +254,10 @@ investigation, not retry. For managed-mempool receive events,
 the success/error handler split is not the full error surface:
 check the event status getter before applying the rows above.
 And *"no packets arriving"* is
-**never** a `DOCA_ERROR_*` — it is the steering side; route to
-`doca-flow/SKILL.md` or to the
-promiscuous-mode workaround in
-`doca-setup/SKILL.md`, not to the Ethernet
-error taxonomy.
+**never** a `DOCA_ERROR_*` — it is most often the steering side
+(route to `doca-flow/SKILL.md`; promiscuous mode is not a
+workaround), else PE progress or RX-type handling per
+[`## Observability`](#observability).
 
 ## Observability
 
@@ -273,10 +273,10 @@ Three primary signals the agent should reach for:
 
 1. **Per-queue task completion events on the PE.** Each RX queue
    produces a completion event on every received packet (regular
-   type) or per ring-buffer slot consumed (cyclic / managed-recv,
+   type) or per ring-buffer slot consumed (cyclic / managed-mempool,
    shape-specific). Each TX queue produces a completion event on
    every send-task that finishes (success or error). Absence of
-   completions on a started queue is *always* either a missing
+   completions on a started queue is *most often* either a missing
    `doca_pe_progress()` call or — for RX — a steering / port-
    state precondition gap. Route to [`## Safety policy`](#safety-policy)
    first. For RX event payloads, the per-packet flow tag, L3/L4
@@ -284,14 +284,17 @@ Three primary signals the agent should reach for:
    `doca_eth_rxq_event_batch_managed_mempool_recv_get_*_array`
    family for batch receive and the
    `doca_eth_rxq_event_managed_mempool_recv_get_*` scalar family
-   for single-event receive; see the DOCA Ethernet public header.
+   for single-event receive (managed-mempool RX type; shared-mempool
+   uses the batch shared-mempool receive families named in the
+   RX-type table); see the DOCA Ethernet public header.
 2. **Capability snapshot at configure time.** The output of every
    `doca_eth_rxq_cap_*` / `doca_eth_txq_cap_*` query is a
    snapshot of *what the library said was possible* before any
    task was submitted. Save it as the baseline; if a task later
    returns `DOCA_ERROR_NOT_SUPPORTED` the diff against this
    snapshot is the bug.
-3. **Port and link state from the env side.** `devlink dev show`,
+3. **Port and link state from the env side.** `devlink port show`
+   (port / representor → netdev mapping),
    `ip -j link show <dev>`, and `ethtool <dev>` together tell
    the agent whether the port the user opened is up at the
    driver layer at all. A linkdown port is a silent ingress
@@ -322,8 +325,8 @@ DOCA Ethernet setup:
 | Precondition | What must be true before `doca_ctx_start()` | How the agent verifies | Where to fix |
 | --- | --- | --- | --- |
 | Device access | The `doca_dev` was opened against a port / representor / SF the user has permission to use (typically requires sudo or `mlnx`-group membership) | `id` for group membership; the open call failing with `DOCA_ERROR_NOT_PERMITTED` is the runtime symptom | `doca-setup/SKILL.md` for the env-side; do not modify the program |
-| Port up | The underlying port reports linkup at the driver layer (`devlink dev show` reports `state: PORT_ACTIVE`; `ip link` shows the device `UP,LOWER_UP`) | `devlink dev show`; `ip -j link show <dev>`; `ethtool <dev>` | `doca-setup CAPABILITIES.md ## Capabilities and modes` (`doca-setup/CAPABILITIES.md#capabilities-and-modes`) port-bring-up; do not modify the program |
-| Traffic actually reaches the RX queue | Either a DOCA Flow rule steers matching packets to this `doca_eth_rxq`, OR the underlying interface is in promiscuous mode at the kernel layer so every packet on the wire reaches the queue | Inspect the flow rule programmed for this queue (or the absence of one); `ip link show <dev>` reports the `PROMISC` flag if promiscuous mode is on | `doca-flow/SKILL.md` for the steering side (canonical); `doca-setup/SKILL.md` for the promiscuous-mode workaround (expedient first-run path only) |
+| Port up | The underlying port reports linkup at the driver layer (`ip link` shows the device `UP,LOWER_UP`; `ethtool <dev>` reports `Link detected: yes`) | `ip -j link show <dev>`; `ethtool <dev>`; `devlink port show` to map the port to its netdev | `doca-setup CAPABILITIES.md ## Capabilities and modes` (`doca-setup/CAPABILITIES.md#capabilities-and-modes`) port-bring-up; do not modify the program |
+| Traffic actually reaches the RX queue | A DOCA Flow rule steers matching packets to this `doca_eth_rxq`. Kernel promiscuous mode on the interface only widens what the port accepts; it does not steer packets to a DOCA RX queue | Inspect the flow rule programmed for this queue (or the absence of one) | `doca-flow/SKILL.md` for the steering side |
 
 **RX and TX queues are independent — do not share lifecycles.**
 A `doca_eth_rxq` and a `doca_eth_txq` each have their own

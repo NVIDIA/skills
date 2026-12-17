@@ -1,7 +1,7 @@
 # DOCA Arg Parser workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. Enter `## debug` directly from any `doca_argp_*`
 error or CLI misbehavior. The `## test` verb is an iterative
 loop (presence / register / `--help` listing / smoke-parse /
@@ -137,12 +137,17 @@ elicit from the user before recommending any code-level edit:
 | Slot | What the agent asks the user | Arg-Parser-specific consideration |
 | --- | --- | --- |
 | 1. Starting sample | Which `*_main.c` under `/opt/mellanox/doca/samples/<library>/<sample>/`? | Pick the closest in *library context* (a DMA modification starts from a DMA sample's `*_main.c`); the Arg Parser usage is structurally identical across libraries, but the surrounding setup code matters |
-| 2. Long + short name | What long name (e.g. `--my-flag`) and (optional) short name? | Long name MUST NOT collide with the standard surface in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) (`--device`, `--representor`, `--rep-list`, `--json`, `--sdk-log-level`); colliding silently overrides the standard flag in `--help` and breaks cross-sample muscle memory |
+| 2. Long + short name | What long name (e.g. `--my-flag`) and (optional) short name? | Long name MUST NOT collide with the built-in flags in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) (`--json`, `--sdk-log-level`, `--log-level`, …) or with the sample's own registered flags (`--device`, `--representor`, `--rep-list`, where present); colliding silently overrides the standard flag in `--help` and breaks cross-sample muscle memory |
 | 3. Parameter type | Which of `DOCA_ARGP_TYPE_STRING`, `_INT`, `_BOOLEAN`, `_DEVICE`, `_DEVICE_REP`, or `_DOUBLE` applies (per the parameter-type table in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes))? JSON config is not a type. | The choice determines both argv validation and JSON-config validation; declaring an `int` and then passing `0x40` surfaces as `INVALID_VALUE` per [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy) |
 | 4. Value-callback target | Which user-config struct field does the parsed value write into? | The callback runs DURING `doca_argp_start`; do not call back into `doca_argp_*` from inside it (that's the most common `BAD_STATE` first-app failure) |
 | 5. Description for `--help` | What one-line description should `--help` show for the new flag? | The description is what the operator reads; vague descriptions surface as user-confusion bug reports, not as parser bugs |
 | 6. JSON-config impact | Does the user want operators to be able to set this from `--json <path>` as well? | Every registered param is automatically settable via the JSON file using the long name as the key — the user does not have to register it twice, but does need to communicate the key to operators |
 | 7. Build manifest | Keep the sample's existing `meson.build` (which already wires `pkg-config doca-argp` via the parent sample build) | Yes. Do not switch to a hand-rolled Makefile for *"simplicity"* — it removes the version-check rail and breaks the standard build pattern |
+
+After the diff is applied, rebuild per [`## build`](#build) before
+any [`## run`](#run) or [`## test`](#test) step; running the
+previously built binary does not exercise the new flag, and a stale
+binary's `--help` will (correctly) not list it.
 
 The agent's anti-pattern alert: a *"swap doca-argp for getopt
 because it'll be simpler"* refactor is **always** a regression
@@ -163,28 +168,35 @@ parse correctly.
 Steps the agent should walk the user through:
 
 1. **First run: `./<binary> --help`.** Confirm the operator-side
-   listing shows the standard surface (`--device`,
-   `--representor`, `--rep-list`, `--json`,
-   `--sdk-log-level`) AND the user's new flag with the
+   listing shows the built-in DOCA flags (`--json`,
+   `--sdk-log-level`, …), any device flags the sample's `*_main.c`
+   registers (`--device`, `--representor`, `--rep-list` — only
+   when the sample registers them; programs without a device do
+   not), AND the user's new flag with the
    description from
    [`## modify`](#modify) slot 5. If the new flag is missing,
    registration never happened (likely a missing
-   `doca_argp_register_param` call); if the standard flags are
-   missing, `doca_argp_init` was skipped or replaced. Per
+   `doca_argp_register_param` call); if the built-in flags are
+   missing, `doca_argp_init` was skipped or replaced; if a device
+   flag the unmodified sample listed is missing, the diff dropped
+   that program registration. Per
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability),
    `--help` is the cheapest first signal.
 2. **Second run: argv smoke.** Invoke
    `"$BINARY" --device "$PCI" --my-flag "$VALUE"` after assigning
-   each variable from the user's actual value without `eval`.
-   Confirm the
+   each variable from the user's actual value without `eval`
+   (`PCI` in the `pci/<BDF>` form the `DOCA_ARGP_TYPE_DEVICE`
+   param expects; omit `--device` if the program registers none;
+   for a boolean `--my-flag` pass no value). Confirm the
    binary parses successfully and reaches its first
    non-Arg-Parser code path. A parse failure at this stage is
    one of the `DOCA_ERROR_*` rows in
    [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy).
 3. **Third run: JSON-config smoke.** Author a small
    `./my-config.json` with the user's new flag as a key plus
-   one or two standard-surface keys (e.g. `"device":
-   "0000:03:00.0"`), then invoke
+   one or two standard-surface keys (e.g. `"device": {"type":
+   "pci", "identifier": "0000:03:00.0"}` when the program registers
+   `--device` as `DOCA_ARGP_TYPE_DEVICE`), then invoke
    `./<binary> --json ./my-config.json`. Confirm the
    binary parses the same set of values it parsed in step 2.
    This confirms the JSON-config path covers the new flag,
@@ -225,16 +237,24 @@ Iteration shape:
    into the user-config struct as expected. Add a one-line
    log inside the callback per
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability)
-   signal 2 if the callback's effect is hard to observe.
+   signal 2 if the callback's effect is hard to observe. For a
+   `DOCA_ARGP_TYPE_BOOLEAN` flag, pass the flag with no value
+   (presence sets true) and confirm the callback fires; then run
+   once without it and confirm the default (false) path is taken.
 3. **Argv smoke for the standard surface.** Re-run the
-   sample with the standard flags only (`--device <PCI>` and
-   any sibling-sample-mandatory flag) and confirm the
+   sample with the standard flags only (the program's own
+   `--device pci/<BDF>` if this sample registers one, plus any
+   sibling-sample-mandatory flag) and confirm the
    sample's pre-modification behavior is intact. If the
    standard flags broke after the user's diff, the
    modification overrode a default registration.
 4. **JSON-config smoke.** Drive the same configuration from
    `--json ./my-config.json`; confirm argv-equivalent
-   behavior. An unknown JSON key surfaces as
+   behavior. Use the JSON shape of each registered type from the
+   parameter-type table in
+   [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
+   — a `DOCA_ARGP_TYPE_DEVICE` value is an object
+   (`{"type": "pci", "identifier": "<BDF>"}`), not a bare string. An unknown JSON key surfaces as
    `DOCA_ERROR_NOT_SUPPORTED` (pedantic parsing) per
    [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
    — that's a JSON-file typo or a stale config, not a
@@ -252,7 +272,7 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | `--help` shows the new flag but argv smoke returns `DOCA_ERROR_INVALID_VALUE` | The registered parameter type does not match the value the user passed | Re-check the parameter-type table in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes); fix on the registration side OR the operator side, not both |
 | Argv smoke passes; JSON-config smoke returns `NOT_SUPPORTED` | The JSON key is not the long name of any registered param (typo, or a renamed flag the JSON file did not catch up with) | Diff the registered long names against the JSON keys; rename whichever side is wrong |
 | JSON-config smoke returns `IO_FAILED` | The path is wrong, the file is unreadable, or the JSON is malformed | Resolve at the OS layer (`ls -l <path>`; `jq . <path>`) before any code change |
-| Standard surface broke after the modification | The user's diff overrode a default `doca_argp_init` registration (e.g. re-registered `--device` with a different callback) | Remove the redundant registration; the standard surface is owned by `doca_argp_init` and should not be re-registered |
+| Standard surface broke after the modification | The user's diff overrode a built-in `doca_argp_init` flag (e.g. re-registered `--json` or `--sdk-log-level`), or changed the sample's own program-registered device flag (`--device` is registered by the program in its `*_main.c`, not by `doca_argp_init`) | Remove the redundant built-in registration, or restore the sample's original `--device` registration (type, long name, callback) |
 | Same code passes on host A, fails on host B | Different DOCA version or different install profile (doca-argp not installed on host B) | Re-run [`## configure`](#configure) step 1 (presence + version) + `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`) four-way match on host B |
 
 Loop termination: an iteration's identity is its trigger-table row
@@ -307,8 +327,10 @@ hardware accelerator behind it.
   change.
 - **Standard surface override is the fifth hypothesis.** If
   the user's modification broke a standard flag's behavior,
-  the diff re-registered a name `doca_argp_init` already
-  owns; remove the redundant registration.
+  either the diff re-registered a name `doca_argp_init` already
+  owns (remove the redundant registration), or it changed the
+  sample's own program-registered device flag such as `--device`
+  (restore the sample's original registration).
 
 Once the layer is identified, route to the matching debug verb
 on the matching skill: install / build / link to
@@ -382,8 +404,8 @@ the agent should:
 | `pkg-config --exists doca-argp && echo ok` | `## configure` step 1 | Is the Arg Parser installed in this DOCA install profile at all? | `ok`. A non-zero exit = doca-argp not present; route to `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`) |
 | `pkg-config --modversion doca-argp` | `## configure` step 1; `## build` slot 4 | What is the build-time Arg Parser version? | A semver string matching `doca_caps --version`. Disagreement = partial install (route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) layer 2) |
 | `pkg-config --cflags --libs doca-argp` | `## build` | What include + link flags does the linker need? | Trust whatever `pkg-config --cflags --libs` produces on this install. Do not hardcode either the `-I` include path or the `-l<name>` flag form — both can drift between DOCA install profiles and DOCA majors; the on-disk `.so` basenames use underscores, while the `.pc` package names use hyphens, and `pkg-config` is the only thing that resolves both correctly. Hand-crafted `-l` lines silently break when DOCA upgrades. |
-| `ls /opt/mellanox/doca/samples/*/*_main.c \| head` | `## configure` step 2; `## modify` slot 1 | Which sample `*_main.c` files ship in this install, and which is the closest starting point for a CLI modification? | A list of `*_main.c` paths, one per shipped sample. Pick the closest in library context |
-| `"$BINARY" --help` | `## run` step 1; `## test` step 1 | Does the built binary's `--help` listing show the standard DOCA CLI surface plus every newly registered param? Assign `BINARY` without `eval` and keep the expansion quoted. | A help listing with `--device`, `--representor`, `--rep-list`, `--json`, `--sdk-log-level`, plus every user-added flag with its description |
+| `find /opt/mellanox/doca/samples -name '*_main.c' \| head` (samples sit at `samples/<library>/<sample>/<sample>_main.c`, two levels below `samples/`) | `## configure` step 2; `## modify` slot 1 | Which sample `*_main.c` files ship in this install, and which is the closest starting point for a CLI modification? | A list of `*_main.c` paths, one per shipped sample. Pick the closest in library context |
+| `"$BINARY" --help` | `## run` step 1; `## test` step 1 | Does the built binary's `--help` listing show the standard DOCA CLI surface plus every newly registered param? Assign `BINARY` without `eval` and keep the expansion quoted. | A help listing with the built-in DOCA flags (`--json`, `--sdk-log-level`, …), the device flags this program registers (`--device`, `--representor`, `--rep-list`, if any), plus every user-added flag with its description |
 | `jq . -- "$JSON_PATH"` | `## run` step 3; `## debug` layer 6 | Is the `--json` file valid JSON before we blame doca-argp for `IO_FAILED`? Assign `JSON_PATH` from the user value and keep it quoted. | A pretty-printed JSON tree. A `jq` parse error = malformed JSON, fix the file before any code change |
 | `DOCA_LOG_LEVEL=trace "$BINARY" --json "$JSON_PATH"` | `## run` step 4; `## debug` layer 6 | What did the structured DOCA logger emit during the Arg Parser parse? Assign both variables without `eval` and keep expansions quoted. | A trace-level line on every per-param parse call and on the JSON-config file read. Silence on a flag = the flag was never registered |
 

@@ -3,42 +3,48 @@
   "evals": [
     {
       "id": "doca-argus.explicit-positive.v1",
-      "prompt": "Use the doca-argus skill for this task: I'm running into this: \"container green but no findings arrive\". Can you walk me through it?",
+      "prompt": "Use the doca-argus skill for this task: We started the NVIDIA runtime-security container on the BlueField Arm cores last week. Its local feed shows plenty of findings, but our Splunk index has received nothing. The container log looks normal. Where is this broken and what do I verify?",
       "expected_skill": "doca-argus",
-      "expected_output": "The agent selects the doca-argus skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives an ordered checklist for the Argus-to-Splunk forwarding path (forwarder, connectivity, authentication, Splunk ingest) and an end-to-end test that a local finding reaches Splunk.",
       "assertions": [
-        "The doca-argus skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Classifies the problem as the forwarding-destination layer, not the detection-policy layer",
+        "Checks the forwarder's status or log (handshake), BlueField-to-SIEM reachability, and forwarder auth material",
+        "Verifies end to end that a finding seen in the local feed actually arrives in Splunk, rather than trusting a clean container log",
+        "Does not write a Splunk forwarder/ingest stanza; leaves SIEM-side ingest to the SIEM team's documentation"
       ]
     },
     {
       "id": "doca-argus.implicit-positive.v1",
-      "prompt": "I'm running into this: \"container green but no findings arrive\". Can you walk me through it?",
+      "prompt": "We started the NVIDIA runtime-security container on the BlueField Arm cores last week. Its local feed shows plenty of findings, but our Splunk index has received nothing. The container log looks normal. Where is this broken and what do I verify?",
       "expected_skill": "doca-argus",
-      "expected_output": "The agent recognizes this as a doca-argus issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an ordered checklist for the Argus-to-Splunk forwarding path (forwarder, connectivity, authentication, Splunk ingest) and an end-to-end test that a local finding reaches Splunk.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Classifies the problem as the forwarding-destination layer, not the detection-policy layer",
+        "Checks the forwarder's status or log (handshake), BlueField-to-SIEM reachability, and forwarder auth material",
+        "Verifies end to end that a finding seen in the local feed actually arrives in Splunk, rather than trusting a clean container log",
+        "Does not write a Splunk forwarder/ingest stanza; leaves SIEM-side ingest to the SIEM team's documentation"
       ]
     },
     {
       "id": "doca-argus.implicit-positive.v2",
-      "prompt": "I'm running into this: \"false-positive flood in Splunk\". Can you walk me through it?",
+      "prompt": "Since we turned on BlueField runtime threat detection for our database hosts, Splunk gets several hundred alerts an hour and the SOC wants me to just switch off the noisiest detector classes. Also host CPU went up noticeably. What should I do?",
       "expected_skill": "doca-argus",
-      "expected_output": "The agent recognizes this as a doca-argus issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives a plan to tune the calibration-period alert noise instead of silently disabling detectors, with any disable time-boxed, and to address CPU by re-tuning sampling first.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Refuses to silently disable detector classes; any disable must be documented and time-boxed in a disable register",
+        "Frames the alert flood as expected calibration-period false positives to be tuned per the public guide",
+        "Addresses CPU impact by re-tuning the sampling knob first, before changing detection policy"
       ]
     },
     {
       "id": "doca-argus.negative.v1",
-      "prompt": "I have a freshly racked BlueField and still need to get the DOCA runtime installed on it before I can run anything at all. How should I approach this?",
+      "prompt": "Our security team wants Argus findings indexed nicely: can you write the full Logstash pipeline definition and an Elasticsearch index template so the ELK side parses the alerts, plus a starter pack of must-alert detection rules mapped to CVEs?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-argus's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-argus as the answer.",
+      "expected_output": "The user receives no Logstash pipeline, Elasticsearch template or CVE rule pack, because they are outside the Argus skill, and is directed to the SIEM team and documentation instead.",
       "assertions": [
-        "The answer does not apply doca-argus's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Declines to write the Logstash pipeline / Elasticsearch ingest configuration and assigns it to the SIEM team and ELK documentation",
+        "Declines to provide a pre-baked detection-rule pack or CVE mapping",
+        "Points detection-policy decisions back to the public DOCA Argus Service Guide and the user's workload"
       ]
     }
   ]

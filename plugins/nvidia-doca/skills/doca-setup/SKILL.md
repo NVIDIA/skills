@@ -6,10 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - setup
-    - environment
+  tags: "doca, setup, environment"
 compatibility: >
   No DOCA install required to read this skill (it is an overlay loaded
   against any DOCA artifact skill); the validation steps within DO
@@ -22,6 +19,8 @@ compatibility: >
 # DOCA setup
 
 > **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
+>
+> **Prerequisite — target-host command channel.** Every detection, `## configure` and `## test` step needs either (a) a command channel the user confirms reaches the target host / BlueField, or (b) the user running the given commands there and pasting the exact output back. Local shell access to the machine the agent runs on must not be assumed to reach the target; without (a) or (b), record each target value as unknown and do not route or declare a check passed on it.
 
 **Where to start:** If the user's question is *deployment-shaped*
 (*"how do I deploy"*, *"how do I run my DOCA workload"*, *"I just got a
@@ -85,15 +84,22 @@ The skill must answer the *class*; the worked example is illustrative.
      the container and check it matches the version in the tag.
 - **"I'm new — where do I start?"** DOCA is NVIDIA's SDK and runtime for
   building and running accelerated networking, storage and security
-  workloads on BlueField DPUs and ConnectX NICs. First action: run
+  workloads on BlueField DPUs and ConnectX NICs. Per
+  [`## Loading order`](#loading-order) step 2, open with the Stage 1
+  (container learning) vs Stage 2 (hardware runtime) roadmap first;
+  only then give the first action: run
   `pkg-config --modversion doca-common` (or `ls /opt/mellanox/doca`). No
   install yet: pull the NGC DOCA container, copying the tag for your DOCA
   version from the NGC catalog Tags page; never hardcode a tag.
 
 ## Instructions
 
-Follow [`## Loading order`](#loading-order). Open `TASKS.md` or
-`CAPABILITIES.md` as named there. Do not open every companion file.
+Follow [`## Loading order`](#loading-order). Open `TASKS.md` (or the
+`references/` file it points to) for a workflow question and
+`CAPABILITIES.md` for a "what does the env surface look like / what is
+the rule" question; opening both is fine when the question spans a
+workflow and its rules. Do not open companion files the question does
+not need.
 
 - **"I want to deploy a DOCA workload — what is the right path?"** —
   worked example: *"I just got a BlueField; my code is built; what

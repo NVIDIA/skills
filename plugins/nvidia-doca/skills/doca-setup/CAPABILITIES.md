@@ -102,31 +102,28 @@ What *"healthy install"* looks like under observation. The agent should run thes
 
 **Install layer:**
 
-```bash
-ls /opt/mellanox/doca                                  # SDK root present
-ls /opt/mellanox/doca/samples                          # samples shipped
-ls $(pkg-config --variable=includedir doca-common)           # headers shipped
-ls /opt/mellanox/doca/lib/$(uname -m)-linux-gnu/pkgconfig/    # *.pc files shipped
-pkg-config --list-all | grep -i doca                   # what the build env can find
-pkg-config --modversion doca-common                    # the unified version
-```
+- Install-health check, install layer (read-only).
+- `ls /opt/mellanox/doca                                  # SDK root present`
+- `ls /opt/mellanox/doca/samples                          # samples shipped`
+- `ls $(pkg-config --variable=includedir doca-common)           # headers shipped`
+- `ls /opt/mellanox/doca/lib/$(uname -m)-linux-gnu/pkgconfig/    # *.pc files shipped`
+- `pkg-config --list-all | grep -i doca                   # what the build env can find`
+- `pkg-config --modversion doca-common                    # the unified version`
 
 **Capability layer (DPU and Flow):**
 
-```bash
-doca_caps                                              # device capabilities snapshot
-doca_caps --version                                    # runtime version
-```
+- Install-health check, capability layer (read-only).
+- `doca_caps                                              # device capabilities snapshot`
+- `doca_caps --version                                    # runtime version`
 
 **Runtime layer (host or DPU):**
 
-```bash
-mount | grep huge                                      # hugepages mounted
-cat /proc/meminfo | grep -i huge                       # hugepages reserved
-devlink dev show                                       # devices visible
-ls /sys/class/net/                                     # network interfaces
-cat /sys/class/net/*/phys_port_name                    # representor names
-```
+- Install-health check, runtime layer (read-only): hugepages, devices, representors.
+- `mount | grep huge                                      # hugepages mounted`
+- `grep -i huge /proc/meminfo                       # hugepages reserved`
+- `devlink dev show                                       # devices visible`
+- `ls /sys/class/net/                                     # network interfaces`
+- `cat /sys/class/net/*/phys_port_name                    # representor names`
 
 On a hardware target, the presence of all of the above (without errors
 or empty output where output is expected) is the precondition for
@@ -159,9 +156,13 @@ Every answer that recommends a change (build / deploy / configure / modify / ins
 contract then governs a change recommendation. On Stage-1 NGC
 containers without hardware, hardware preconditions and traffic
 counters are explicitly not applicable; green means the selected
-sample builds, starts and exits cleanly at the no-traffic baseline,
-and `doca_caps`/`pkg-config` report the versions expected for the
-copied catalog tag. Never fabricate PCIe or representor evidence.
+sample builds cleanly and `pkg-config` (plus `doca_caps` where it is
+present in the image) reports the versions expected for the copied
+catalog tag. A run attempt is optional there: a sample that needs no
+device may start and exit cleanly, while a sample that opens a DOCA
+device is expected to fail at device open inside a hardware-less
+container — record that as the documented Stage-1 boundary, not as a
+red result. Never fabricate PCIe or representor evidence.
 
 | Step | What the agent must do | Why this step exists | Forbidden shortcut |
 | --- | --- | --- | --- |
@@ -201,6 +202,6 @@ instantiate are:
 | **PCIe presence** | `lspci -d 15b3:` | Device visible to the host kernel? |
 | **Driver / device state** | `devlink dev show` | Driver bound; representors / SR-IOV visible? |
 | **NUMA topology** | `cat /sys/class/net/<iface>/device/numa_node` | NIC NUMA node vs worker placement |
-| **IRQ affinity** | `cat /proc/interrupts \| grep <iface>` | MSI-X IRQ-to-CPU mapping |
+| **IRQ affinity** | `grep <iface> /proc/interrupts` | MSI-X IRQ-to-CPU mapping |
 | **Firmware / configuration snapshot** | `mlxconfig -d <bdf> q` | Firmware NV config (read-only) |
 | **Kernel module state** | `lsmod \| grep -E 'mlx5_core\|mlx5_ib\|mlx_compat'` | `mlx5_core` loaded at the expected version |

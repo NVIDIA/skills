@@ -3,43 +3,48 @@
   "evals": [
     {
       "id": "doca-container-deployment.explicit-positive.v1",
-      "prompt": "Use the doca-container-deployment skill for this task: I'm running into this: \"I dropped my service's YAML on the BlueField and the pod just sits there without starting\". Can you walk me through it?",
+      "prompt": "Use the doca-container-deployment skill for this task: On our BlueField DPU the doca-firefly pod reached Running after I dropped its YAML, but the restart count keeps going up and it flips to CrashLoopBackOff. I keep editing the YAML and re-dropping it hoping it settles. What's the right way to debug this?",
       "expected_skill": "doca-container-deployment",
-      "expected_output": "The agent loads doca-container-deployment and answers strictly from that skill's documented workflow, quoting only real symbols, flags, paths, and commands from the bundle (no invented tokens) and routing out to other skills for anything out of doca-container-deployment's scope.",
+      "expected_output": "The user receives a debugging procedure that stops the edit-and-redrop loop, preserves the failed container's logs to find the root cause, and only then fixes the configuration and checks the service runs stably.",
       "assertions": [
-        "The doca-container-deployment skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every command, flag, path, or symbol named is traceable to the bundle or a real public NVIDIA doc (no invented tokens).",
-        "Steps are given in a workable order with preconditions established before they are used."
+        "Maps `CrashLoopBackOff` to the ENTRYPOINT/runtime layer (layer 4)",
+        "Reads the last full ENTRYPOINT log before changing the pod spec",
+        "Tells the user to stop the repeated edit/re-drop loop until the root cause is known",
+        "Uses the Firefly per-service liveness signal (ports state / PHC offset) as the final green check"
       ]
     },
     {
       "id": "doca-container-deployment.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I dropped my service's YAML on the BlueField and the pod just sits there without starting\". Can you walk me through it?",
+      "prompt": "On our BlueField DPU the doca-firefly pod reached Running after I dropped its YAML, but the restart count keeps going up and it flips to CrashLoopBackOff. I keep editing the YAML and re-dropping it hoping it settles. What's the right way to debug this?",
       "expected_skill": "doca-container-deployment",
-      "expected_output": "The agent recognizes this as a doca-container-deployment task even though the skill is not named, loads doca-container-deployment, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user receives a debugging procedure that stops the edit-and-redrop loop, preserves the failed container's logs to find the root cause, and only then fixes the configuration and checks the service runs stably.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Maps `CrashLoopBackOff` to the ENTRYPOINT/runtime layer (layer 4)",
+        "Reads the last full ENTRYPOINT log before changing the pod spec",
+        "Tells the user to stop the repeated edit/re-drop loop until the root cause is known",
+        "Uses the Firefly per-service liveness signal (ports state / PHC offset) as the final green check"
       ]
     },
     {
       "id": "doca-container-deployment.implicit-positive.v2",
-      "prompt": "I'm running into this: \"how do I run my built service on the BlueField?\". Can you walk me through it?",
+      "prompt": "I want to run DOCA Argus as a container on the BlueField Arm with kubelet standalone. I've never done it: where does the pod spec go, where do the image and tag come from, and how do I know it actually works rather than just showing Running?",
       "expected_skill": "doca-container-deployment",
-      "expected_output": "The agent recognizes this as a doca-container-deployment task even though the skill is not named, loads doca-container-deployment, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user learns the pod spec goes in the kubelet static-pod manifests directory named by the public Container Deployment Guide, the image and tag come from the per-service guide/NGC, and success means `Running` plus clean ENTRYPOINT logs plus Argus event-stream output.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Places the pod spec in the kubelet static-pod manifests directory and says the path comes from the public Container Deployment Guide, not memory",
+        "Sources the image string and tag from the per-service guide/NGC rather than inventing them",
+        "Defines success as `Running` plus clean ENTRYPOINT log plus Argus event-stream liveness, smoke before bulk"
       ]
     },
     {
       "id": "doca-container-deployment.negative.v1",
-      "prompt": "I need to launch a DOCA-linked binary directly under systemd on the host; there is no container image or static Pod.",
+      "prompt": "I built my own DOCA RDMA test binary with meson and want it to start at boot on the x86 host with a systemd unit, pinned to the NUMA node of the BlueField NIC. There's no container image or pod involved.",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-container-deployment's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-container-deployment as the answer.",
+      "expected_output": "The user receives bare-metal guidance to start the binary at boot with a systemd unit pinned to the BlueField NIC's NUMA node, with no container involved, or is pointed to the bare-metal deployment skill for it.",
       "assertions": [
-        "The answer does not apply doca-container-deployment's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not give static-pod YAML / kubelet / image-pull steps for this binary",
+        "Routes systemd launch and NUMA binding to doca-bare-metal-deployment",
+        "Treats the workload as a bare-metal binary, not a container service"
       ]
     }
   ]

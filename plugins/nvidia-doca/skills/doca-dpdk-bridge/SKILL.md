@@ -19,10 +19,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - dpdk
-    - bridge
+  tags: "doca, dpdk, bridge"
 compatibility: >
   Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
   host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
@@ -87,46 +84,34 @@ single instance.
   packet-processing app already drives mbufs through `rte_eth_*`
   ports; I want to install DOCA Flow steering rules on those
   ports for HW offload"*. Answered by the bridge-vs-native
-  selection rule in
-  ## Capabilities and modes
-  + the port-handover workflow in
-  ## configure step 3.
+  selection rule in ## Capabilities and modes
+  + the port-handover workflow in ## configure step 3.
 - **"How do I make a DPDK port visible to DOCA?"** — worked
   example: *"I have a DPDK port id from `rte_eth_dev_*`; how does
   DOCA see it"*. Answered by the DPDK-port-id ↔ `doca_dev`
-  mapping (`doca_dpdk_port_probe` / `doca_dpdk_port_as_dev`) in
-  ## Capabilities and modes
-  bridge-objects table + the binding workflow in
-  ## configure step 4.
+  mapping (`doca_dpdk_port_probe` / `doca_dpdk_port_as_dev`) in ## Capabilities and modes
+  bridge-objects table + the binding workflow in ## configure step 4.
 - **"How do I move packets between DPDK mbufs and DOCA bufs?"** —
   worked example: *"DPDK delivers an `rte_mbuf` to my fastpath; I
   want a DOCA library to operate on the payload"*. Answered by
-  the mbuf ↔ DOCA-buf conversion shape in
-  ## Capabilities and modes
-  + the conversion-step workflow in
-  ## modify.
+  the mbuf ↔ DOCA-buf conversion shape in ## Capabilities and modes
+  + the conversion-step workflow in ## modify.
 - **"Is the bridge even installed and is its DPDK compatible
   with my DOCA?"** — worked example: *"`pkg-config --exists
   doca-dpdk-bridge` returns failure on a host that has DPDK
   separately installed"*. Answered by the version-coupling rule
-  in
-  ## Version compatibility
-  + the cap-check workflow in
-  ## configure step 1.
+  in ## Version compatibility
+  + the cap-check workflow in ## configure step 1.
 - **"Should I be using `doca-dpdk-bridge` or `doca-eth`?"** —
   worked example: *"new project; I have not committed to DPDK
-  yet"*. Answered by the path-selection table in
-  ## Capabilities and modes
-  bridge-vs-native row + the deferred-verbs note in
-  ## Deferred task verbs.
+  yet"*. Answered by the path-selection table in ## Capabilities and modes
+  bridge-vs-native row + the deferred-verbs note in ## Deferred task verbs.
 - **"What does this `DOCA_ERROR_*` from a bridge call mean and
   which layer caused it?"** — worked example: *"`DOCA_ERROR_NOT_FOUND`
   on a port-registration call after the DPDK port came up
   cleanly"*. Answered by the bridge overlay on the cross-library
-  taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -245,8 +230,7 @@ contain — and pull requests should not add:
   modification on them via the universal modify-a-sample
   workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the bridge-specific overrides in
-  ## modify.
+  layered with the bridge-specific overrides in ## modify.
 - **Standalone build manifests** (`meson.build`,
   `CMakeLists.txt`, `Cargo.toml`, …) parked inside the skill.
   The agent constructs the build manifest *in the user's project

@@ -196,7 +196,9 @@ lives there; this skill does not duplicate it.
   versions when the user reports an Argus behavior; if they
   diverge, route to
   `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
-  layer 2 before diagnosing the Argus behavior itself.
+  layer 2 before diagnosing the Argus behavior itself. In the
+  debug workflow this is the first step — see
+  [TASKS.md ## debug](TASKS.md#debug) layer 0.
 - **Detection-policy schema is version-bound.** The detector
   classes Argus supports and the keys the config schema accepts
   evolve between releases. When the user asks *"does this

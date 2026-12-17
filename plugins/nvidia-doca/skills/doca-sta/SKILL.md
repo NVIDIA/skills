@@ -17,10 +17,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - sta
-    - nvme
+  tags: "doca, sta, nvme"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -48,7 +45,10 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 target / debug. Open the capabilities companion for queue limits
-and NVMe-oF caps. Do not open every companion file.
+and NVMe-oF caps. Open only the companion the question needs; open
+both when the question spans both (for example a configure step that
+depends on a queue-limit or cap decision) — that is expected, not a
+violation.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on NVMe-over-Fabrics storage-target work** on

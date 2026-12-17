@@ -57,22 +57,12 @@ flows, not a credentials / images / firmware bundle. To keep the
 boundary clean, it deliberately does not contain — and pull requests
 should not add:
 
-- **BlueField-3 bring-up.** BF3 is a different platform with different
-  methods; route to `doca-bf3-deployment`. This skill is
-  BlueField-4-specific (Grace, the dpu-bmc Redfish surface, the BF4
-  install methods).
-- **Container or bare-metal application launch.** Running a DOCA
-  service container or a DOCA-linked binary on an already-working
-  BlueField is owned by
-  `doca-container-deployment/SKILL.md`
-  and
-  `doca-bare-metal-deployment/SKILL.md`.
-  This skill stops at "Grace installed, firmware at the target level."
-- **The hardware-change meta-policy.** The preflight / OOB-console /
-  maintenance-window / rollback discipline that wraps every PLDM burn,
-  ISO reflash, power cycle, and BMC factory reset is owned by
-  `doca-hardware-safety/SKILL.md`. This
-  skill cross-links it and never redefines it.
+- **Out-of-scope workflows** (BlueField-3 bring-up, container or
+  bare-metal application launch, library-API questions, env prep on
+  Grace, the hardware-change meta-policy itself, fleet-scale
+  provisioning). The authoritative list with routing targets is
+  [`TASKS.md ## Deferred task verbs`](../TASKS.md#deferred-task-verbs);
+  it is not repeated here.
 - **Real credentials, internal hostnames, internal paths, or
   pre-release firmware version strings.** This skill uses only
   placeholders ({bmc-ip}, {bmc-user}, {bmc-password}, {iso-uri},

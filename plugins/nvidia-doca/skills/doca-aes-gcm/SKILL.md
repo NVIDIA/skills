@@ -22,10 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - aes-gcm
-    - aead
+  tags: "doca, aes-gcm, aead"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -52,7 +49,7 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 test / debug. Open the capabilities companion for key types and
-the AEAD safety note. Do not open every companion file.
+the AEAD safety note. Open only the companion the question needs; when it spans both (for example a capability check followed by a workflow), open both — that is expected.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on AES-GCM-acceleration work** on a
@@ -63,8 +60,7 @@ question is *what can DOCA AES-GCM express* on this version. If the
 user has not installed DOCA yet, route to
 `doca-setup/SKILL.md` first. If the user is
 asking *"should I even use the accelerator for this encryption?"*,
-the path-selection rule in
-## Capabilities and modes
+the path-selection rule in ## Capabilities and modes
 is the first stop. If the user is treating AES-GCM as a confidentiality-only
 primitive (raw AES-CTR / AES-CBC style), stop and read the AEAD note
 in ## Safety policy
@@ -81,10 +77,8 @@ the load-bearing piece — the worked example is a single instance.
   just do it on the CPU with OpenSSL?"** — worked example: *"I am
   encrypting 4 KiB TLS records at line rate; is doca-aes-gcm worth
   the setup vs OpenSSL `EVP_aes_256_gcm` on the CPU?"*. Answered by
-  the path-selection table in
-  ## Capabilities and modes
-  + the *"when NOT to use doca-aes-gcm"* bullets in
-  ## Safety policy.
+  the path-selection table in ## Capabilities and modes
+  + the *"when NOT to use doca-aes-gcm"* bullets in ## Safety policy.
 - **"Does my device support the AES-GCM key size I want?"** — worked
   example: *"is AES-256-GCM in the accelerator on this BlueField?
   And while we're here, is AES-192-GCM available?"* (Answer: the
@@ -95,40 +89,31 @@ the load-bearing piece — the worked example is a single instance.
   and the matching `_decrypt_is_key_type_supported`. AES-192 is
   not available — route to a CPU library.) Answered by the
   per-key-type capability queries and the per-task
-  `doca_aes_gcm_cap_task_*_is_supported` queries in
-  ## Capabilities and modes
-  + the discovery step in
-  ## configure.
+  `doca_aes_gcm_cap_task_*_is_supported` queries in ## Capabilities and modes
+  + the discovery step in ## configure.
 - **"How do I correctly decrypt an AES-GCM message and verify the
   auth tag?"** — worked example: *"my `doca_aes_gcm_task_decrypt`
   completion reports an error — is the plaintext output safe to
-  use?"*. Answered by the auth-tag verification rule in
-  ## Safety policy
+  use?"*. Answered by the auth-tag verification rule in ## Safety policy
   (*do not use the plaintext if the auth tag did not verify*) +
-  the decrypt completion-handling workflow in
-  ## test and
-  ## debug.
+  the decrypt completion-handling workflow in ## test and ## debug.
 - **"What permissions does the source / destination mmap need?"** —
   worked example: *"my `doca_aes_gcm_task_encrypt` returns
   `DOCA_ERROR_NOT_PERMITTED`"*. Answered by the permission matrix
   in ## Safety policy
-  + the mmap-set-permissions checklist in
-  ## test.
+  + the mmap-set-permissions checklist in ## test.
 - **"Is this DOCA AES-GCM API available on my installed DOCA
   version?"** — worked example: *"is AES-192-GCM in the DOCA I have
   installed, on this device?"*. Answered by the version-compatibility
-  overlay in
-  ## Version compatibility,
+  overlay in ## Version compatibility,
   which cross-links the canonical detection chain in
   `doca-version/SKILL.md` and adds the
   AES-GCM-specific *"discover key sizes via cap query"* bullets.
 - **"What does this `DOCA_ERROR_*` from an AES-GCM call mean and
   which layer caused it?"** — worked example: *"`DOCA_ERROR_NOT_PERMITTED`
   on my encrypt buffer"*. Answered by the AES-GCM overlay on the
-  cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 > **`IO_FAILED` on a decrypt completion is not a debugging
@@ -171,8 +156,7 @@ authoritative surface that any wrapper will eventually call.
 generate, store, rotate, or distribute AES-GCM keys. Key-management
 is the user's responsibility (a KMS, an HSM, a sealed file, an env
 var the user trusts). The skill's only key-handling rule is the
-operational one in
-## Safety policy:
+operational one in ## Safety policy:
 do not log keys, do not commit them to source, and treat any key
 buffer the program holds as sensitive memory.
 
@@ -203,7 +187,8 @@ in any language. Concretely:
   `_task_decrypt_is_supported`.
 - Sizing the per-submission plaintext against
   `doca_aes_gcm_cap_task_encrypt_get_max_buf_size(devinfo)`.
-- Validating an encrypt + decrypt round-trip against a published
+- Validating an encrypt + decrypt round-trip (or the single enabled
+  direction, for a one-direction context) against a published
   AES-GCM test vector (NIST GCMVS, or RFC 5288 examples) before
   pushing any user data through the accelerator.
 - Handling the auth-tag verification result on decrypt completions
@@ -272,8 +257,7 @@ contain — and pull requests should not add:
   minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the AES-GCM-specific overrides in
-  ## modify.
+  layered with the AES-GCM-specific overrides in ## modify.
 - **Pre-computed AES-GCM test vectors.** The skill tells the agent
   to use a *published* test vector (e.g. NIST GCMVS, RFC 5288
   AES-GCM examples) as the known-vector smoke; it does not ship a

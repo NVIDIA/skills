@@ -1,21 +1,15 @@
 # DOCA Telemetry per-domain hardware-counter-reader workflows
 
 This library is the **per-domain hardware-counter READER** half
-of DOCA telemetry. It exposes six independent per-domain reader
-sub-libraries — `doca_telemetry_pcc` / `_dpa` / `_diag` /
-`_adp_retx` / `_phy` / `_pci` — each with its own header, its own
-opaque context type, and its own `doca_telemetry_<domain>_*` C
-API. There is **no** NetFlow / IPFIX / local-socket collector
-surface, **no** schema-registration, and **no** socket / port /
-publisher to configure. Each domain is read directly off an
-already-open `doca_dev` via cap-query → `_create` → per-domain
-setters → `_start` → per-domain read → `_stop` → `_destroy`. The
-publishing / export side is the sibling
-`doca-telemetry-exporter/SKILL.md`
-library — a separate skill.
+of DOCA telemetry (the publisher is the sibling
+`doca-telemetry-exporter/SKILL.md`). The authoritative role split,
+the six per-domain sub-libraries, the per-domain lifecycle and the
+cap-query rule live in
+[`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes);
+the workflows below apply them.
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (cap-query
 sanity → single per-domain read smoke → multi-read cadence →
 under-load sample-window behavior → loop back if the device or
@@ -43,6 +37,9 @@ the next call.
 Goal: pick the right per-domain reader sub-library, confirm the
 device exposes it, and stand up the per-domain context on an
 already-open `doca_dev` — before any counter read.
+
+Steps 1–3 are checks done now; the runtime calls in steps 3–6 are
+the code shape the program runs after [`## build`](#build).
 
 Steps the agent should walk the user through:
 
@@ -76,7 +73,11 @@ Steps the agent should walk the user through:
    `doca-version TASKS.md ## configure` (`doca-version/TASKS.md#configure`).
    Quote the version observed (`pkg-config --modversion
    doca-telemetry`, then `doca_caps --version`); do not assume
-   "latest". Then call the matching per-domain capability query
+   "latest". Grep the per-domain header under
+   `$(pkg-config --variable=includedir doca-common)` for any newer
+   getter (PHY sample-info, PCC counter-group) before calling it; if
+   absent, the install pre-dates it (route to `doca-version`).
+   Then, in the program, call the matching per-domain capability query
    against the active `doca_devinfo`:
    `doca_telemetry_<domain>_cap_is_supported(devinfo)` for
    `pcc` / `dpa` / `diag` / `adp_retx` / `phy`. **For `phy`,
@@ -84,15 +85,14 @@ Steps the agent should walk the user through:
    `doca_telemetry_phy_cap_counter_and_ber_info_is_supported`)
    for the specific sub-area you intend to read. **For `pci`
    there is NO single domain-level cap** — query the per-feature
-   caps (`doca_telemetry_pci_cap_management_info_is_supported`,
-   `_cap_perf_counters_1_is_supported`,
-   `_cap_latency_histogram_is_supported`) for the PCI counter
-   family you intend to read. Per the capability-query rule in
-   [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
-   the queried value is the runtime authority, not the agent's
-   memory. A `DOCA_ERROR_NOT_SUPPORTED` here is the answer (the
-   device does not expose this domain), not a bug. Quote the
-   values back to the user.
+   cap for the PCI counter family you intend to read, then its
+   read call: `doca_telemetry_pci_cap_management_info_is_supported`
+   → `doca_telemetry_pci_read_management_info`,
+   `_cap_perf_counters_1_is_supported` → `_read_perf_counters_1`,
+   `_cap_latency_histogram_is_supported` → `_read_latency_histogram`.
+   The queried value is the runtime authority, not memory; a
+   `DOCA_ERROR_NOT_SUPPORTED` here is the answer (the device does
+   not expose this domain), not a bug. Quote the values back.
 4. **Create the per-domain context on the `doca_dev`.** Call
    `doca_telemetry_<domain>_create(dev, &ctx)` against the
    already-open `doca_dev` (for the PCC representor path, use
@@ -120,7 +120,12 @@ Steps the agent should walk the user through:
    - `pcc` / `phy` / `pci`: typically no pre-start setters — read
      directly after start.
    Before enabling `adp_retx` `_set_hist_clear_on_read` or
-   `diag` data-clear, explicitly confirm destructive-read intent:
+   `diag` data-clear — and before choosing a resetting getter such as
+   `doca_telemetry_pcc_get_and_clear_counters` /
+   `_get_and_clear_histo_bins` or a PHY sample-info getter with
+   `read_and_clear` set (full list in
+   [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)) —
+   explicitly confirm destructive-read intent:
    each read resets the underlying counters, so a second reader
    or later read sees only values accumulated after that reset.
    Leave destructive reads disabled unless the user explicitly
@@ -225,7 +230,8 @@ Steps the agent should walk the user through:
    `doca_telemetry_pci_read_perf_counters_1`,
    `doca_telemetry_dpa_read_cumul_info_list`). Confirm the read
    returns `DOCA_SUCCESS` and the output struct is populated
-   before any loop. If clear-on-read is configured, do not issue
+   before any loop. If clear-on-read is configured or a resetting
+   getter (`_get_and_clear_*`, `read_and_clear`) is used, do not issue
    the read until the user has explicitly confirmed the
    destructive reset described in [`## configure`](#configure)
    step 5; otherwise leave clear-on-read disabled.
@@ -274,8 +280,12 @@ never evidence of success.
 Iteration shape:
 
 1. **Lifecycle smoke.** Create the per-domain context on the
-   `doca_dev`, `_start`, and confirm both succeed before any
-   read. A `DOCA_ERROR_BAD_STATE` here means a lifecycle
+   `doca_dev`, apply the domain's pre-start configuration from
+   [`## configure`](#configure) step 5 (for `diag` this is
+   mandatory: sample mode / period / num samples, then
+   `doca_telemetry_diag_apply_config` and
+   `doca_telemetry_diag_apply_counters_list_by_id`), then `_start`,
+   and confirm each call succeeds before any read. A `DOCA_ERROR_BAD_STATE` here means a lifecycle
    ordering bug (read before start, or — for diag — start before
    `_apply_config`); a `DOCA_ERROR_NOT_PERMITTED` means a
    privilege gap. Validates the lifecycle BEFORE chasing counter
@@ -323,9 +333,11 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 
 Loop termination: stop iterating when two consecutive iterations
 have the same trigger row, capability result / error, and read
-result / error / populated outcome. Matching evidence across both
-iterations requires escalation, never success; it means the cause
-is below the reader (device / driver / firmware feature gating).
+result / error / populated outcome (counter values and timestamps
+excluded), or after five iterations. Rebuild after any source change
+before the next read. Matching evidence requires escalation, never
+success; it points to a cause below the reader (device / driver /
+firmware feature gating).
 Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured cap-query + per-read evidence and the device /

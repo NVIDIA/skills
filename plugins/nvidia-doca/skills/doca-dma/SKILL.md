@@ -22,10 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - dma
-    - memcpy
+  tags: "doca, dma, memcpy"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -50,7 +47,10 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 build / run. Open the capabilities companion for the memcpy task
-and path-selection vs RDMA. Do not open every companion file.
+and path-selection vs RDMA.
+Open only the companion the question needs; open both when the question
+spans capabilities and a workflow (for example "is X supported, and how
+do I build it").
 
 **Where to start:** This skill assumes DOCA is already installed
 and the user is doing **hands-on DMA work** on a BlueField /
@@ -62,8 +62,7 @@ installed DOCA yet, route to
 `doca-setup/SKILL.md` first. If the user is
 not sure DMA is even the right library — the data has to traverse
 the network, or the flow is small messages between two processes —
-read the path-selection rule in
-## Capabilities and modes
+read the path-selection rule in ## Capabilities and modes
 before configuring anything.
 
 ## Example questions this skill answers well
@@ -76,48 +75,37 @@ the load-bearing piece — the worked example is a single instance.
   between host and DPU?"** — worked example: *"copy a 64 KiB
   buffer from host memory to DPU memory in one task, starting from
   the shipped DMA Copy reference application"*. Answered by the
-  lifecycle + memcpy-task workflow in
-  ## configure +
-  ## Capabilities and modes
+  lifecycle + memcpy-task workflow in ## configure + ## Capabilities and modes
   task-type table.
 - **"How big a buffer can I memcpy in one task on this device?"** —
   worked example: *"can I copy 16 MiB in a single
   `doca_dma_task_memcpy`"*. Answered by the capability-query rule
   (`doca_dma_cap_task_memcpy_get_max_buf_size`, plus
-  `_get_max_buf_list_len` for scatter-gather) in
-  ## Capabilities and modes
-  + the discovery step in
-  ## configure.
+  `_get_max_buf_list_len` for scatter-gather) in ## Capabilities and modes
+  + the discovery step in ## configure.
 - **"What permissions do my source and destination mmaps need?"** —
   worked example: *"my memcpy task returns
   `DOCA_ERROR_NOT_PERMITTED` on the first submit"*. Answered by the
-  source / destination permission matrix in
-  ## Safety policy
-  + the permission checklist in
-  ## test.
+  source / destination permission matrix in ## Safety policy
+  + the permission checklist in ## test.
 - **"Should I use DOCA DMA or DOCA RDMA / Comch / a plain CPU
   memcpy for this copy?"** — worked example: *"I have a 1 MiB copy
   that has to go from a host process to a DPU process; do I want
   DMA or Comch fast-path"*. Answered by the *"when to use DMA"*
-  vs *"when not to"* path-selection bullet in
-  ## Capabilities and modes
+  vs *"when not to"* path-selection bullet in ## Capabilities and modes
   + the routing pointers in [`## Related skills`](#related-skills).
 - **"Is DOCA DMA on my installed version, and is the memcpy task
   supported on my device?"** — worked example: *"is
   `doca_dma_task_memcpy` available on DOCA 2.6 against this
-  ConnectX-6"*. Answered by the version-compatibility overlay in
-  ## Version compatibility,
+  ConnectX-6"*. Answered by the version-compatibility overlay in ## Version compatibility,
   which cross-links the canonical detection chain in
   `doca-version/SKILL.md`, plus the
-  capability-query rule in
-  ## Capabilities and modes.
+  capability-query rule in ## Capabilities and modes.
 - **"What does this `DOCA_ERROR_*` from a DMA call mean and which
   layer caused it?"** — worked example: *"`DOCA_ERROR_AGAIN` from
   `doca_task_submit` on a `doca_dma_task_memcpy`"*. Answered by
-  the DMA overlay on the cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  the DMA overlay on the cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -216,8 +204,7 @@ contain — and pull requests should not add:
   prescribe a minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the DMA-specific overrides in
-  ## modify.
+  layered with the DMA-specific overrides in ## modify.
 - **Standalone build manifests** (`meson.build`, `CMakeLists.txt`,
   `Cargo.toml`, …) parked inside the skill. The agent constructs
   the build manifest *in the user's project directory* against

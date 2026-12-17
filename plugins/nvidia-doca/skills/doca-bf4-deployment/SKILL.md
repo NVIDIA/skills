@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - bluefield-4
-    - deployment
+  tags: "doca, bluefield-4, deployment"
 compatibility: >
   No DOCA install is required to read this skill; it teaches the
   documented BlueField-4 BMC-driven bring-up flows (UEFI HTTP Boot,
@@ -37,6 +34,8 @@ compatibility: >
 
 # DOCA BlueField-4 (BF4) deployment
 
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
+
 ## Examples
 
 - **"I have a BlueField-4 and a BMC — how do I bring Grace up?"** —
@@ -46,8 +45,8 @@ compatibility: >
   treat it as a firmware-Task / activation failure, not a second
   burn by default.
 
-**BlueField-3 or any other generation is not this skill.** Name
-`doca-bf3-deployment` and stop; do not read further or run commands.
+**BlueField-3 or another generation:** name `doca-bf3-deployment`
+and stop; do not read further or run commands.
 
 ## Preparing a BlueField-4 host
 
@@ -55,11 +54,16 @@ compatibility: >
    out of band; compare
    the Redfish firmware inventory with the release notes' targets.
 2. **Version alignment:** run the `doca-version` four-source chain on the
-   host. Fixing any mismatch changes hardware state and follows
-   `doca-hardware-safety`.
-3. **Safest first smoke test:** read-only `doca_caps --list-devs`, then one
-   shipped sample per `doca-bare-metal-deployment`. No firmware, mode or
-   reset change before that is green.
+   host where a DOCA install exists. Fixing any mismatch changes
+   hardware state and follows `doca-hardware-safety`.
+3. **Safest first smoke test (when DOCA is already installed):**
+   read-only `doca_caps --list-devs`, then one shipped sample per
+   `doca-bare-metal-deployment`. No firmware, mode or reset change
+   before that is green. **Bare target** (no Grace OS or no DOCA install
+   yet — the normal day-1 case): steps 2–3 cannot run; record them as
+   *not applicable — bare target*, use the Redfish firmware inventory
+   from step 1 as the pre-change baseline, and run the DOCA device
+   listing and four-source chain after `### post-install`.
 4. **Say it in the answer:** every mutating step (PLDM firmware burn, ISO
    reflash, power cycle, BMC reset) is routed through
    `doca-hardware-safety`: pre-flight inventory, out-of-band access,
@@ -69,7 +73,8 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for BMC bring-up
 and recover. Open the capabilities companion for the three install
-methods and the BF4 safety overlay. Do not open every companion file.
+methods and the BF4 safety overlay. Open both when choosing a method and
+then running it; otherwise only the one the question needs.
 
 > ⚠️ **WARNING — irreversible hardware operations.** This skill guides
 > operators through potentially destructive, irreversible BlueField-4
@@ -106,7 +111,8 @@ start at the capabilities companion.
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+search the web for docs; open guide pages only through the entry points in
+`doca-public-knowledge-map`. Give
 environment checks as commands for the user's DOCA host. For out-of-scope
 requests, name the skill that owns them and stop.
 
@@ -235,6 +241,11 @@ application-deployment skills.
    `doca-hardware-safety/SKILL.md`
    ALONGSIDE** whenever the question reaches a mutating step (PLDM
    firmware burn, ISO reflash, power cycle, BMC factory reset).
+5. If the capabilities or tasks companion cannot be opened, fail
+   closed: name the missing file and stop. If only
+   `doca-hardware-safety` is not installed, still give the full
+   diagnosis and steps for the operator to run under that policy;
+   just do not run mutating steps yourself.
 
 ## Related skills
 

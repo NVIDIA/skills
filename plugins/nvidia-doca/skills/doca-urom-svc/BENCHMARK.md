@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-urom-svc`
 - Validation status: `passed`
-- Evaluation date: 2026-11-26
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
-- Dataset digest: `sha256:ea16cc085828d2133e3ded6b24d1d0cc8cb949802c1ddac4c03c2ddb9c1c05f9` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:24ddc60440f29f410f860f95c33f0d2ba8d92d91eb245df1f836f8314828c4c8` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261208_100937_6920_421e49312827`
+- Source digest: `sha256:51c7a0e1ee53a0e31385f06467323d455502dd5e503dfea660e676923cda0ac8` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-urom-svc | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-urom-svc | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-urom-svc | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-urom-svc | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-urom-svc | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-urom-svc | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-urom-svc | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-urom-svc | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-urom-svc | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-urom-svc | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-urom-svc`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 92.9% — baseline ran, but no comparable score was available; uplift unavailable | 92.8% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 60.0% → 100.0% (+40.0 points) | 95.0% → 95.0% (±0.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 75.0% (+25.0 points) | 81.3% → 100.0% (+18.7 points) |
-| Efficiency | 89.4% — baseline ran, but no comparable score was available; uplift unavailable | 73.8% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 91.9% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 95.0% → 100.0% (+5.0 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 71.9% → 96.9% (+25.0 points) |
+| Efficiency | 67.7% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.4% → 89.1% (-9.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 81.8% → 83.9% (+2.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 79.7% → 84.9% (+5.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,17 +81,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 806,924 | 252,806 | +554,118 | +219.19% | skill 4/4; base 4/4 |
-| claude-code | doca-urom-svc.explicit-positive.v1 | 188,612 | 36,464 | +152,148 | +417.26% | skill 1/1; base 1/1 |
-| claude-code | doca-urom-svc.implicit-positive.v1 | 285,781 | 72,891 | +212,890 | +292.07% | skill 1/1; base 1/1 |
-| claude-code | doca-urom-svc.implicit-positive.v2 | 296,227 | 71,804 | +224,423 | +312.55% | skill 1/1; base 1/1 |
-| claude-code | doca-urom-svc.negative.v1 | 36,304 | 71,647 | -35,343 | -49.33% | skill 1/1; base 1/1 |
-| codex | All cases | 401,089 | 234,953 | +166,136 | +70.71% | skill 4/4; base 4/4 |
-| codex | doca-urom-svc.explicit-positive.v1 | 133,339 | 60,840 | +72,499 | +119.16% | skill 1/1; base 1/1 |
-| codex | doca-urom-svc.implicit-positive.v1 | 109,270 | 47,557 | +61,713 | +129.77% | skill 1/1; base 1/1 |
-| codex | doca-urom-svc.implicit-positive.v2 | 127,952 | 104,682 | +23,270 | +22.23% | skill 1/1; base 1/1 |
-| codex | doca-urom-svc.negative.v1 | 30,528 | 21,874 | +8,654 | +39.56% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,208,013 | 487,759 | +720,254 | +147.67% | skill 8/8; base 8/8 |
+| codex | All cases | 286,643 | 259,532 | +27,111 | +10.45% | skill 4/4; base 4/4 |
+| codex | doca-urom-svc.explicit-positive.v1 | 117,839 | 79,113 | +38,726 | +48.95% | skill 1/1; base 1/1 |
+| codex | doca-urom-svc.implicit-positive.v1 | 60,504 | 48,130 | +12,374 | +25.71% | skill 1/1; base 1/1 |
+| codex | doca-urom-svc.implicit-positive.v2 | 59,231 | 54,023 | +5,208 | +9.64% | skill 1/1; base 1/1 |
+| codex | doca-urom-svc.negative.v1 | 49,069 | 78,266 | -29,197 | -37.30% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 286,643 | 259,532 | +27,111 | +10.45% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -98,9 +94,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 11 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 16 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
@@ -109,32 +105,12 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and TASKS.md:
   "## Error taxonomy" in CAPABILITIES.md (lines 259-266)
-  vs "## debug" in TASKS.md (lines 373-380) (`CAPABILITIES.md:259`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
-  "## Pattern overview" in CAPABILITIES.md (lines 23-30)
-  vs "## Pattern overview" in CAPABILITIES.md (lines 32-49)
-  vs "### Service shape" in CAPABILITIES.md (lines 57-98)
-  vs "### Publisher / executor paired-contract model" in CAPABILITIES.md (lines 99-122)
-  vs "## Deployment shape" in CAPABILITIES.md (lines 123-153)
-  vs "### Configuration axes" in CAPABILITIES.md (lines 162-167)
-  vs "### Pairing surface — host library plus RDMA substrate" in CAPABILITIES.md (lines 184-201)
-  vs "## Version compatibility" in CAPABILITIES.md (lines 202-257)
-  vs "## Safety policy" in CAPABILITIES.md (lines 351-451)
-  vs "# DOCA UROM Service" in SKILL.md (lines 1-10)
-  vs "## Instructions" in SKILL.md (lines 20-47)
-  vs "## Example questions this skill answers well" in SKILL.md (lines 52-113)
-  vs "## Audience" in SKILL.md (lines 117-157)
-  vs "## When to load this skill" in SKILL.md (lines 158-204)
-  vs "## What this skill provides" in SKILL.md (lines 205-238)
-  vs "## What this skill deliberately does not ship" in SKILL.md (lines 239-284)
-  vs "## Related skills" in SKILL.md (lines 302-363)
-  vs "## configure" in TASKS.md (lines 27-140)
-  vs "## run" in TASKS.md (lines 286-292)
-  vs "## Cross-cutting" in TASKS.md (lines 565-586) (`CAPABILITIES.md:23`)
+  vs "## debug" in TASKS.md (lines 431-438) (`CAPABILITIES.md:259`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/services/doca-urom-svc/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/services/doca-urom-svc`)
-- **LOW** QUALITY/quality_discoverability: Description very long (663 chars, recommend 50-150) (`skills/services/doca-urom-svc/SKILL.md`)
-- 8 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Mentions running host inspection commands and reaching BlueField via SSH/BMC, but lacks a clear privacy/safety warning about potential exposure of sensitive system details when collecting logs/config or using remote access. (SQP-2): Output Handling: Mentions running host inspection commands and reaching BlueField via SSH/BMC, but lacks a clear privacy/safety warning about potential exposure of sensitive system details when collecting logs/config or using remote access. (`SKILL.md:30`)
+- **MEDIUM** SECURITY/Vague/over-broad trigger guidance: "Trigger even without \"DOCA UROM\"" plus implicit forms could overlap with general MPI/UCX performance or RDMA troubleshooting and may cause unintended invocation. (SQP-1): Trigger Abuse: Vague/over-broad trigger guidance: "Trigger even without \"DOCA UROM\"" plus implicit forms could overlap with general MPI/UCX performance or RDMA troubleshooting and may cause unintended invocation. (`SKILLCARD.yaml:11`)
+- 12 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

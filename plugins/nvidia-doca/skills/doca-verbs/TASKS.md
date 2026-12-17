@@ -1,7 +1,7 @@
 # DOCA Verbs workflows
 
 **Where to start:** The verbs run `configure → build → modify → run
-→ test → debug`. EVERY workflow below begins by re-confirming the
+→ test → debug`. After `## modify` changes source, rerun `## build` before `## run`. EVERY workflow below begins by re-confirming the
 drop-down decision in [SKILL.md](SKILL.md) — if the matching
 higher-level DOCA library (`doca-rdma/SKILL.md` /
 `doca-eth/SKILL.md` /
@@ -63,6 +63,19 @@ Goal: bring up a `doca-verbs` context on a host or BlueField, with
 a QP / CQ / PD / MR / SRQ / AH set the user has explicitly chosen,
 *after* confirming the drop-down decision is correct.
 
+**Prerequisite — host access.** The host-inspecting commands in
+steps 2–5 (`pkg-config`, header grep, sample listing, device /
+cap queries) are run by the agent only after the user confirms the
+agent is on the relevant host. If the agent is not on that host,
+emit the exact commands for the user to run — for example
+`pkg-config --modversion doca-verbs`,
+`pkg-config --modversion doca-common`, `doca_caps --version`,
+`ls /opt/mellanox/doca/samples/`, and `doca_caps --list-devs` (confirm
+the flag with `doca_caps --help` on the install) — and pause until
+the results are pasted back. Do not continue past step 2 while
+these values are unknown; a value that stays unknown is a stop
+condition, not an assumption.
+
 Steps the agent should walk the user through:
 
 1. **Re-confirm drop-down.** Ask: *"have you confirmed the matching
@@ -87,7 +100,13 @@ Steps the agent should walk the user through:
    release: signatures and availability can change between releases.
 3. **Read the symbols from that same install.** Discover the headers
    with `pkg-config --variable=includedir doca-common`, and list
-   `/opt/mellanox/doca/samples/` for the shipped examples. The installed
+   `/opt/mellanox/doca/samples/` for the shipped examples. Listing the
+   header files only shows which headers exist, not which functions
+   they declare: grep the `doca_verbs*.h` files for every specific
+   `doca_verbs_*` symbol and constant the plan relies on (for example
+   `grep -n doca_verbs_qp_init_attr_set_rcx_type` on those headers)
+   and treat a symbol as available only when its declaration is
+   found. The installed
    headers and ABI declarations win over prose; never extrapolate an
    experimental symbol into another release. Version agreement is only
    a prerequisite: the device query in step 5 must still confirm the
@@ -133,6 +152,12 @@ Steps the agent should walk the user through:
    `doca_verbs_bridge_poll_cq` vs comp-channel event delivery —
    pick one explicitly per
    [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability))?
+   The choice is recorded **per CQ**: each CQ has exactly one path,
+   and no CQ is ever driven by two paths. Using the same path for
+   every CQ is the simplest default; a different path on a different
+   CQ (for example PE for the send CQ, comp channel for the receive
+   CQ) is acceptable only when the user names the reason, and each CQ
+   is then tested on its own path in [`## test`](#test) step 3.
    Which `doca_verbs_srq`(s)? Which `doca_verbs_ah_attr` for IB
    or RoCE routing? Which MR(s) covering which memory? If any of
    those are unclear, stop and ask — do not invent.
@@ -141,7 +166,9 @@ Steps the agent should walk the user through:
    stop → destroy`, per
    `doca-common CAPABILITIES.md ## ctx` (`doca-common/CAPABILITIES.md#ctx`));
    apply the verbs-specific setters in the order the headers
-   require. The high-level shape is:
+   require. The detailed, authoritative object-by-object order is
+   [references/use.md](references/use.md) steps 1–10; the line below
+   is only a summary of it. The high-level shape is:
    `doca_verbs_context_create(dev, &ctx)` → `doca_verbs_pd_create(ctx, &pd)`
    → if selected, `doca_verbs_comp_channel_create(ctx, &chan)` and
    `doca_verbs_cq_attr_set_comp_channel` on the CQ attributes →
@@ -186,7 +213,7 @@ This skill carries only the raw-verbs-specific overlay:
 | `pkg-config` module name | `doca-verbs` (NOT `doca-rdma`; NOT `libibverbs`; NOT `doca-eth` even when the workload is Ethernet-side) | The library's `.pc` file installed by the DOCA host packages. A typo to `doca-rdma` silently links the wrong library; a fallback to `libibverbs` puts the user on the wrong side of the boundary in [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy) |
 | Required runtime libs | `libdoca_common` plus the verbs runtime referenced by `pkg-config --libs doca-verbs` | The raw-verbs library depends on Core (`doca-common`); it does NOT auto-pull `doca-rdma` / `doca-eth` / `doca-rmax`, and adding any of them on the link line as a *"just in case"* hides the drop-down decision the agent and user already made |
 | Header check | The verbs headers resolvable under $(pkg-config --variable=includedir doca-common) (`doca_verbs.h` and the adjacent `doca_verbs_*.h` family) | If `pkg-config --cflags doca-verbs` resolves but the include is missing, the install is partial — route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) |
-| Minimum required DOCA version | Query with `pkg-config --modversion doca-verbs`; never hardcode in build files | Cross-version build/runtime mixing breaks per [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility), and verbs-only upgrades are a documented partial-install pattern. The doca-verbs ABI is on the experimental tier and may shift between releases |
+| Minimum required DOCA version | The *minimum* is set by the code, not by the install: it is the earliest release whose headers declare every `doca_verbs_*` symbol the program uses (for example 3.5+ for the RCX-type setter and ordering-semantic families, 3.6+ for the q_counter / LAG families, per [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility)). `pkg-config --modversion doca-verbs` reports the *installed* version, which must be ≥ that minimum; if the build file states a minimum, derive it from that symbol list (and re-check it in the installed headers) rather than copying the installed version | Cross-version build/runtime mixing breaks per [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility), and verbs-only upgrades are a documented partial-install pattern. The doca-verbs ABI is on the experimental tier and may shift between releases |
 | Coexistence with the higher-level library on the same link line | Allowed only if BOTH libraries are independently used in the same binary; never *just in case* | Adding `doca-rdma` (or `doca-eth` / `doca-rmax`) to a binary that only uses `doca-verbs` is a code-smell that suggests the drop-down was not actually needed |
 
 For non-C consumers (Rust, Go, Python), the link surface is the
@@ -207,6 +234,17 @@ The universal modify-a-shipped-sample workflow lives in
 Use it as-is for the *modify-a-sample* path. The verbs-specific
 overlays are the *modify-from-sample schema fill* AND the
 *libibverbs-porting block* below.
+
+**Path decision — pick exactly one before any edit.** If the user
+starts from no code, or from a shipped DOCA Verbs sample, take the
+*modify-from-sample* path (schema fill below). If the user arrives
+with existing `ibv_*` code that must be kept as the base, take the
+*libibverbs porting* path (porting block below) — and only after its
+step 1 confirms `doca-verbs` (not the higher-level library) is still
+the right target. If both apply (an `ibv_*` codebase plus a close
+shipped sample), prefer starting from the sample and porting only
+the user's application logic onto it; never run both paths on the
+same code in one pass.
 
 **Modify-from-sample schema fill — the five slots the agent must
 elicit from the user before recommending any code-level edit:**
@@ -288,7 +326,8 @@ The agent emits an *intent description + the five filled slots*
 source is produced by the user (this bundle has no diff renderer). The agent walks the
 user through the diff line-by-line against the sample source they
 read on disk, and has the user paste back the result for
-validation.
+validation. Then rerun [`## build`](#build) on the edited copy
+before [`## run`](#run).
 
 ## run
 
@@ -347,11 +386,17 @@ skill.
 Iteration shape — the smoke-before-scale principle is
 non-negotiable for raw verbs:
 
-1. **One QP, one WR, one completion.** The cheapest possible
-   smoke. Bring up exactly ONE `doca_verbs_qp`, post exactly ONE
-   WR (matched on the peer where two-sided), drain exactly ONE
-   completion through the chosen path
-   ([CAPABILITIES.md ## Observability](CAPABILITIES.md#observability)).
+1. **One queue, one WR, one completion.** The cheapest possible
+   smoke. For QP-class workloads, bring up exactly ONE
+   `doca_verbs_qp`, post exactly ONE WR (matched on the peer where
+   two-sided), and drain exactly ONE completion through the chosen
+   path ([CAPABILITIES.md ## Observability](CAPABILITIES.md#observability)).
+   For Ethernet-queue-class workloads there is no QP: bring up
+   exactly ONE `doca_verbs_eth_sq` (or ONE `doca_verbs_eth_rq` with
+   its traffic source from [`## run`](#run) step 1) on its CQ, post
+   exactly ONE WR, and drain exactly ONE completion the same way; the
+   QP state-machine checks below do not apply to that case — use
+   `doca_verbs_eth_sq_query` for queue state instead.
    If this fails, do not scale up — narrow.
 2. **Re-confirm the cap-query passed for THIS device.** Re-run
    `doca_verbs_query_device` + the matching
@@ -368,8 +413,10 @@ non-negotiable for raw verbs:
    runs and reads CQEs. If the agent picked the comp-channel
    path: confirm `doca_verbs_req_notify_cq` is called to arm the
    channel, the OS handle from `doca_verbs_comp_channel_get_handle`
-   is `epoll`'d, and `doca_verbs_get_cq_event` /
-   `doca_verbs_ack_cq_events` complete the cycle. The most common
+   is `epoll`'d, `doca_verbs_get_cq_event` /
+   `doca_verbs_ack_cq_events` handle the event, and the CQ is then
+   drained of its CQEs (the event does not consume them). If CQs use
+   different paths, check each CQ against its own recorded path. The most common
    failure mode here is *picked one path in `## configure` but
    the user wrote a different path in the main loop*.
 4. **Inspect the CQE on `DOCA_ERROR_IO_FAILED`.** Per the
@@ -405,11 +452,15 @@ capture taken before and after that change. The outcome is
 the re-run selects a different trigger row or materially changes
 that evidence, and **unchanged** when the prescribed change was
 applied but the re-run selects the same trigger row with the same
-outcome and materially unchanged evidence. The baseline occurrence
-and that post-change re-run are the two consecutive iterations; on
-`unchanged`, stop and escalate to
+outcome and materially unchanged evidence ("materially" = the same
+`DOCA_ERROR_*` code from the same call, the same cap-query answers,
+the same QP / queue state and the same CQE status; timestamps, PIDs,
+QP numbers and addresses that change per run are excluded). The
+baseline occurrence and that post-change re-run are the two
+consecutive iterations; on `unchanged`, stop and escalate to
 `doca-debug ## debug` (`doca-debug/TASKS.md#debug`) with the
-captured layer-1-through-5 evidence.
+captured layer-1-through-5 evidence — unchanged evidence points to,
+but does not prove, a cause below `doca-verbs`.
 
 ## debug
 

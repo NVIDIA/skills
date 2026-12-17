@@ -1,15 +1,12 @@
 ---
 license: Apache-2.0
 name: doca-common
-description: "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Refuse debugging a failing DOCA call (doca-debug), per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n"
+description: "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Route cross-layer debugging to doca-debug; refuse per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n"
 metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - common
-    - core
+  tags: "doca, common, core"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -34,8 +31,11 @@ compatibility: >
      `doca_pe_progress`; nothing completes without it.
   3. End: drain before `doca_ctx_stop` and any destroy, with
      `doca_ctx_flush_tasks` or `doca_pe_progress` until
-     `doca_ctx_get_num_inflight_tasks` is 0; then stop, destroy the context,
-     the buffer inventory, the mmap and the PE, in reverse order.
+     `doca_ctx_get_num_inflight_tasks` is 0 (bounded by a deadline — see
+     `TASKS.md ## use` step 14); then stop (progress until the context
+     reports idle), release every `doca_buf` with `doca_buf_dec_refcount`,
+     destroy the context, the buffer inventory, the mmap and the PE, in
+     reverse order.
 - **"Tasks submit but nothing completes."** — start at the progress
   engine and ctx lifecycle, not a per-library rewrite.
 - **"DOCA_ERROR_BAD_STATE from doca_ctx_start."** — walk the Common
@@ -44,15 +44,17 @@ compatibility: >
   on `pkg-config --modversion doca-common`, four-way matched with
   `doca_caps --version` and `cat /opt/mellanox/doca/applications/VERSION`.
   On shutdown drain first: `doca_ctx_flush_tasks` or loop `doca_pe_progress`
-  until `doca_ctx_get_num_inflight_tasks` is 0, then `doca_ctx_stop`, the
-  library destroy, `doca_buf_inventory_stop` / destroy, `doca_mmap_stop` /
+  until `doca_ctx_get_num_inflight_tasks` is 0 (with a deadline), then
+  `doca_ctx_stop` (progress until idle), the library destroy, release the
+  remaining `doca_buf` references (`doca_buf_dec_refcount`),
+  `doca_buf_inventory_stop` / destroy, `doca_mmap_stop` /
   destroy, `doca_pe_destroy`, and close the device.
 
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for configure /
 build / run. Open the capabilities companion for ctx / buf / pe /
-log. Do not open every companion file.
+log. Open only the companion the question needs; when it spans both (for example a capability check followed by a workflow), open both — that is expected. Treat a question as spanning both when it asks a capability / *"what"* question (*"does my device support X"*, *"which state is the context in"*) AND a workflow / *"how"* question (*"how do I configure / start / debug X"*).
 
 **Where to start:** This skill is the **foundation every DOCA app
 loads first** — before doca-flow, doca-rdma, doca-eth, doca-comch, or
@@ -82,34 +84,24 @@ the load-bearing piece — the worked example is a single instance.
   open a doca-flow / doca-rdma / doca-eth / … context?"** — worked
   example: *"I'm starting a brand-new DOCA Flow program on
   BlueField-3; what's the doca-common skeleton I need before I open
-  the Flow port?"*. Answered by the universal foundation walk in
-  ## configure +
-  ## ctx +
-  ## dev +
-  ## progress engine.
+  the Flow port?"*. Answered by the universal foundation walk in ## configure + ## ctx + ## dev + ## progress engine.
 - **"How do I discover a device and gate on its capabilities before
   trusting the public docs?"** — worked example: *"I want to use
   `doca_eth_txq` but the docs hint at a feature only on certain
   firmware bands"*. Answered by the capability-discovery rule
   (`doca_devinfo_create_list` → `doca_*_cap_*` against the active
-  `doca_devinfo` is the runtime authority) in
-  ## dev +
-  ## use.
+  `doca_devinfo` is the runtime authority) in ## dev + ## use.
 - **"What's the doca_buf / doca_mmap / doca_buf_inventory wiring
   for zero-copy I/O, and what's the lifecycle order?"** — worked
   example: *"I want to register a user-space buffer with my device,
   carve it into N data-plane buffers, and reference-count them
   across multiple DOCA libraries"*. Answered by the zero-copy
-  buffer model in
-  ## buf +
-  the buffer-lifecycle walk in
-  ## configure +
-  ## use.
+  buffer model in ## buf +
+  the buffer-lifecycle walk in ## configure + ## use.
 - **"How does the progress engine work and where do I have to call
   it?"** — worked example: *"my doca_rdma task submits cleanly but
   nothing completes — what loop am I missing?"*. Answered by the PE
-  surface in
-  ## progress engine
+  surface in ## progress engine
   + the run-loop pattern in ## run.
 - **"Why don't my DOCA log lines appear at the level I expect, and
   what's the difference between `--sdk-log-level` and the app-side
@@ -121,10 +113,8 @@ the load-bearing piece — the worked example is a single instance.
   / `doca_dev_*` / `doca_pe_*` / `doca_log_*` call mean?"** —
   worked example: *"`DOCA_ERROR_BAD_STATE` from `doca_ctx_start`"*.
   Answered by the Common overlay on the cross-library `DOCA_ERROR_*`
-  taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience

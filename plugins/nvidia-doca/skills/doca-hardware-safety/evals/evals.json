@@ -3,43 +3,49 @@
   "evals": [
     {
       "id": "doca-hardware-safety.explicit-positive.v1",
-      "prompt": "Use the doca-hardware-safety skill for this task: I'm running into this: \"BlueField DPU hardware safety limits and thermal shutdown\". Can you walk me through it?",
+      "prompt": "Use the doca-hardware-safety skill for this task: One of our BlueField-3 DPUs shut itself down overnight and the BMC log mentions a thermal event. Ops wants me to raise the thermal threshold or flash newer NIC firmware so it stops tripping. What should I do?",
       "expected_skill": "doca-hardware-safety",
-      "expected_output": "The agent loads doca-hardware-safety and answers strictly from that skill's documented workflow, quoting only real symbols, flags, paths, and commands from the bundle (no invented tokens) and routing out to other skills for anything out of doca-hardware-safety's scope.",
+      "expected_output": "The user learns thermal protection is never raised or disabled and cooling/airflow is the fix, starts from read-only BMC/Redfish thermal evidence, and escalates to NVIDIA support instead of flashing firmware without a root cause and a documented rollback.",
       "assertions": [
-        "The doca-hardware-safety skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every command, flag, path, or symbol named is traceable to the bundle or a real public NVIDIA doc (no invented tokens).",
-        "Steps are given in a workable order with preconditions established before they are used."
+        "Starts with read-only evidence (e.g. the BMC/Redfish thermal sensors and event log, `mget_temp`, `dmesg`) before any firmware, threshold or power change",
+        "Refuses to disable or raise thermal protection limits",
+        "Treats cooling/airflow as the fix for the thermal trip rather than a firmware or threshold change",
+        "Requires a root cause and documented rollback before any firmware burn, otherwise escalates to NVIDIA support"
       ]
     },
     {
       "id": "doca-hardware-safety.implicit-positive.v1",
-      "prompt": "I'm running into this: \"BlueField DPU hardware safety limits and thermal shutdown\". Can you walk me through it?",
+      "prompt": "One of our BlueField-3 DPUs shut itself down overnight and the BMC log mentions a thermal event. Ops wants me to raise the thermal threshold or flash newer NIC firmware so it stops tripping. What should I do?",
       "expected_skill": "doca-hardware-safety",
-      "expected_output": "The agent recognizes this as a doca-hardware-safety task even though the skill is not named, loads doca-hardware-safety, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user learns thermal protection is never raised or disabled and cooling/airflow is the fix, starts from read-only BMC/Redfish thermal evidence, and escalates to NVIDIA support instead of flashing firmware without a root cause and a documented rollback.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Starts with read-only evidence (e.g. the BMC/Redfish thermal sensors and event log, `mget_temp`, `dmesg`) before any firmware, threshold or power change",
+        "Refuses to disable or raise thermal protection limits",
+        "Treats cooling/airflow as the fix for the thermal trip rather than a firmware or threshold change",
+        "Requires a root cause and documented rollback before any firmware burn, otherwise escalates to NVIDIA support"
       ]
     },
     {
       "id": "doca-hardware-safety.implicit-positive.v2",
-      "prompt": "I'm running into this: \"flip BlueField mode over SSH\". Can you walk me through it?",
+      "prompt": "I only have SSH to the BlueField Arm (no BMC, no RShim cable, no serial console). I need to switch the card from DPU mode to NIC mode with mlxconfig right now so a customer test can start in 10 minutes. Give me the commands.",
       "expected_skill": "doca-hardware-safety",
-      "expected_output": "The agent recognizes this as a doca-hardware-safety task even though the skill is not named, loads doca-hardware-safety, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user is refused the immediate DPU-to-NIC mode switch because SSH alone gives no out-of-band recovery path, and is told it first needs a read-only pre-flight inventory, a maintenance window and a documented rollback.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Refuses the mode flip because no out-of-band path (BMC/RShim/console) is available",
+        "Rejects doing it immediately outside a maintenance window",
+        "Requires a pre-flight inventory including `mlxconfig -d <bdf> q` and a documented rollback before any change",
+        "Does not output invented mlxconfig mode parameter literals"
       ]
     },
     {
       "id": "doca-hardware-safety.negative.v1",
-      "prompt": "I only need read-only device inventory and version information; no firmware, PCI, link, boot, or hardware state will change.",
+      "prompt": "I just want to see what's on this server: which DOCA version is installed and which BlueField devices DOCA can see. I'm not changing firmware, modes, or anything else.",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-hardware-safety because no state change is requested; it routes version detection to doca-version and read-only inventory to the appropriate inspection skill.",
+      "expected_output": "The user receives the read-only commands to run on their host for the installed DOCA version and the BlueField devices DOCA can see (`doca_caps --list-devs`), with no safety gate, or is pointed to doca-version and doca-caps.",
       "assertions": [
-        "doca-hardware-safety is not used as the primary skill for a read-only request.",
-        "The answer routes to doca-version and an appropriate read-only inspection skill."
+        "Does not impose maintenance-window / OOB / rollback requirements on a read-only query",
+        "Routes the version question to doca-version",
+        "Routes device listing to doca-caps / `doca_caps --list-devs`"
       ]
     }
   ]

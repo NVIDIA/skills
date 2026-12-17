@@ -362,6 +362,8 @@ around the container itself.
       intended UCX components / collectives.
     - Do NOT deploy when the host fleet is not using
       `doca-urom`, when the HPC stack is neither MPI nor UCX
+      and does not enqueue through `doca-urom` (a custom stack
+      built on `doca-urom` is in scope)
       (this service won't help — it executes UROM-shaped
       offloads, not arbitrary networking), or when the
       BlueField generation is too constrained to expose the

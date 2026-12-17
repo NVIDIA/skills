@@ -3,42 +3,47 @@
   "evals": [
     {
       "id": "doca-urom-svc.explicit-positive.v1",
-      "prompt": "Use the doca-urom-svc skill for this task: I'm running into this: \"UCX collectives slow on host CPU, want BlueField offload\". Can you walk me through it?",
+      "prompt": "Use the doca-urom-svc skill for this task: Our host application uses the UROM library to offload puts to the BlueField. After roughly 512 successful enqueues every further enqueue returns DOCA_ERROR_AGAIN forever and no completions come back. Should I just raise the queue depth on the BlueField-side daemon?",
       "expected_skill": "doca-urom-svc",
-      "expected_output": "The agent selects the doca-urom-svc skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user is told not to raise the queue depth first and receives checks of the service logs and the RDMA substrate before any increase.",
       "assertions": [
-        "The doca-urom-svc skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Has the user read the service container logs for queue-saturation or handler-stuck lines before changing anything",
+        "Warns against silently raising the queue depth because it can hide a substrate problem",
+        "Has the user check the RDMA substrate (e.g. `ibv_devinfo` port state) and treats substrate faults as an RDMA problem rather than service config"
       ]
     },
     {
       "id": "doca-urom-svc.implicit-positive.v1",
-      "prompt": "I'm running into this: \"UCX collectives slow on host CPU, want BlueField offload\". Can you walk me through it?",
+      "prompt": "Our host application uses the UROM library to offload puts to the BlueField. After roughly 512 successful enqueues every further enqueue returns DOCA_ERROR_AGAIN forever and no completions come back. Should I just raise the queue depth on the BlueField-side daemon?",
       "expected_skill": "doca-urom-svc",
-      "expected_output": "The agent recognizes this as a doca-urom-svc issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user is told not to raise the queue depth first and receives checks of the service logs and the RDMA substrate before any increase.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Has the user read the service container logs for queue-saturation or handler-stuck lines before changing anything",
+        "Warns against silently raising the queue depth because it can hide a substrate problem",
+        "Has the user check the RDMA substrate (e.g. `ibv_devinfo` port state) and treats substrate faults as an RDMA problem rather than service config"
       ]
     },
     {
       "id": "doca-urom-svc.implicit-positive.v2",
-      "prompt": "I'm running into this: \"UROM enqueue returns NOT_PERMITTED though doca_dev access is fine\". Can you walk me through it?",
+      "prompt": "Host-side UROM calls to our BlueField return DOCA_ERROR_NOT_PERMITTED even though the host can open the doca_dev fine. Where is the authorization list on the BlueField-side offload daemon so I can add this host?",
       "expected_skill": "doca-urom-svc",
-      "expected_output": "The agent recognizes this as a doca-urom-svc issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user is told there is no service-side authorization list and is directed to verify Comch pairing and RDMA permissions instead.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States the service has no service-side authorization list / standalone access control",
+        "Attributes `DOCA_ERROR_NOT_PERMITTED` to Comch pairing, RDMA permissions, or `doca_dev` access",
+        "Verifies the Comch mapping with the read-only comm-channel-admin scan and/or `doca-comch TASKS.md ## test`",
+        "Rejects broad / wildcard pairing or over-broad memory-region permissions as the fix"
       ]
     },
     {
       "id": "doca-urom-svc.negative.v1",
-      "prompt": "I'm writing the host-side application code that submits offloaded operations from my MPI job. How should I approach this?",
+      "prompt": "I'm writing the host-side C code in my MPI job that creates the UROM context, queries the plugins list, and submits offloaded operations. How do I structure the host program and build it?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-urom-svc's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-urom-svc as the answer.",
+      "expected_output": "The user receives host-side DOCA UROM library guidance for structuring and building the program instead of BlueField service deployment.",
       "assertions": [
-        "The answer does not apply doca-urom-svc's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Treats the request as host-side DOCA UROM library work (doca-urom library skill or public DOCA UROM guide), not the BlueField service",
+        "Does not walk BlueField service container deployment as the answer",
+        "Does not present MPI / UCX stack design as something the BlueField service covers"
       ]
     }
   ]

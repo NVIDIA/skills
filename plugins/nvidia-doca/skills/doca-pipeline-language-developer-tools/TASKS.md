@@ -49,9 +49,11 @@ Steps the agent should walk the user through, in order:
    the DPL Runtime Service container is deployed and running on the
    DPU, the `dpl_rtd` process is active, and the DPU is configured
    to operate in DPU mode. If any of these is not true, the tools
-   cannot interact with `dpl_rtd` at all — route to
-   `doca-setup ## configure` (`doca-setup/TASKS.md#configure`)
-   before proceeding.
+   cannot interact with `dpl_rtd` at all — route a missing container
+   or inactive `dpl_rtd` to `doca-setup ## configure`
+   (`doca-setup/TASKS.md#configure`), and a DPU-mode change (a
+   firmware state change) to `doca-hardware-safety/SKILL.md`, before
+   proceeding.
 2. **Identify what to inspect.** DPL Nspect exposes runtime state —
    tables, keys, counters, and more. The exact invocation, flag
    names, and output column names live in the public DOCA Pipeline
@@ -123,9 +125,10 @@ Steps the agent should walk the user through, in order:
 6. **Iterative loop.** After any state-changing operation (for
    example, a DPL Admin modification or a reload of the compiled
    binary), re-run the read-only inspection and debug visualization
-   before concluding the issue is resolved. The debug verb is not a
-   one-shot pass; it is the loop that re-opens the smoke after every
-   change.
+   before concluding the issue is resolved. One change per iteration;
+   after 3 iterations, or two iterations with an unchanged picture,
+   stop changing state and escalate to `doca-debug/SKILL.md` with the
+   baseline and each post-change capture.
 
 ## modify
 
@@ -142,7 +145,8 @@ Steps the agent should walk the user through, in order:
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
    run the read-only inspection from [`## inspect`](#inspect) and
    record the current configuration items before any modification.
-   Do not skip this gate.
+   Do not skip this gate. If no documented tool can read the current
+   value of the item, there is no baseline: do not modify it.
 2. **Identify the configuration item to modify.** DPL Admin
    dynamically modifies configuration items in the running DPL
    Runtime Daemon. The exact item names and modification syntax live
@@ -153,7 +157,8 @@ Steps the agent should walk the user through, in order:
    running daemon's configuration without restarting it. The agent
    should recommend the user run the tool's help first to confirm
    the installed version's exact syntax, then apply the change.
-4. **Re-run DPL Nspect to confirm the change took effect.** Compare
+4. **Re-run DPL Nspect (or the read path chosen in step 1) to
+   confirm the change took effect.** Compare
    the post-modification state to the pre-modification baseline
    captured in step 1. If the change did not take effect or had an
    unexpected side effect, do not apply further changes blindly —
@@ -209,7 +214,10 @@ The DPL Developer Tools' *shell* is the P4 Runtime Shell workflow
 documented in
 [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) —
 an open-source control plane manager implementing the P4Runtime
-API. It is a read-only control-plane interaction with `dpl_rtd`.
+API. It can both read and write `dpl_rtd` state: P4Runtime reads
+are read-only, but P4Runtime writes (inserting, modifying or
+deleting table entries, or setting the forwarding pipeline) change
+the running program's state.
 
 Steps the agent should walk the user through, in order:
 
@@ -221,11 +229,11 @@ Steps the agent should walk the user through, in order:
    shell is an open-source control plane manager implementing the
    P4Runtime API. The exact commands and flags live in the public
    guide and installed tool help; the agent must not invent them.
-3. **Read-only control-plane interaction.** The shell itself is a
-   read-only control-plane interaction. However, loading a compiled
-   binary into `dpl_rtd` using the P4Runtime controller is a
-   state-changing operation and must be gated on a clean read-only
-   inspection per
+3. **Separate reads from writes.** Shell reads are read-only and
+   can be used freely for inspection. Any shell write (table-entry
+   insert / modify / delete) and loading a compiled binary into
+   `dpl_rtd` using the P4Runtime controller are state-changing
+   operations and must be gated on a clean read-only inspection per
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
 4. **If the shell cannot reach `dpl_rtd`**, map the symptom to
    [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
@@ -268,7 +276,9 @@ change between releases — see
 
 For each tool, the agent must:
 
-1. **Detect** the installed tool in the DPL Development Container.
+1. **Detect** the installed tool in the DPL Development Container
+   (route a missing or wrong container to `doca-setup/SKILL.md`; do
+   not substitute an invented command).
 2. **Prefer** the documented invocation from the public guide for
    the user's DOCA release.
 3. **Fall back** to the installed tool's help when the public guide
@@ -283,14 +293,14 @@ For each tool, the agent must:
 | DPL Debugger | Public guide + installed tool help | Read-only | Requires debug flag `-g` and P4Runtime load |
 | DPL Admin | Public guide + installed tool help | State-changing | Gate on clean inspection |
 | DPL Runtime Controller SDK | Public guide + installed SDK documentation | Build-time | Build custom P4Runtime apps / shared memory APIs |
-| P4 Runtime Shell | Public guide + installed tool help | Read-only control-plane | Open-source P4Runtime API manager |
+| P4 Runtime Shell | Public guide + installed tool help | Reads: read-only; writes: state-changing | Open-source P4Runtime API manager; gate writes like DPL Admin |
 | DPL Compiler | Public guide + installed tool help | Out of scope | Route to DOCA Pipeline Language Service Guide |
 
 ## Cross-cutting
 
 - **Version questions** route through `doca-version/SKILL.md`. The
-  public guide is versioned; this skill's facts are drawn from the
-  DOCA 3.5.0 archive.
+  public guide is versioned; see
+  [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility).
 - **Installs** route through `doca-setup/SKILL.md`. The DPL
   Development Container is publicly available on NGC; installation
   instructions refer to the DPL Installation Guide.

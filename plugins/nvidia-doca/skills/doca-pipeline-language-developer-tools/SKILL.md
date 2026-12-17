@@ -22,13 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - dpl
-    - developer-tools
-    - p4runtime
-    - debug
-    - nspect
+  tags: "doca, dpl, developer-tools, p4runtime, debug, nspect"
 compatibility: >
   Requires a BlueField DPU configured to operate in DPU mode with the
   DPL Runtime Service container deployed and running, the dpl_rtd
@@ -40,6 +34,8 @@ compatibility: >
 ---
 
 # DOCA Pipeline Language Developer Tools
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Scope boundaries
 

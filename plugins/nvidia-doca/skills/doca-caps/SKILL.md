@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - caps
-    - tools
+  tags: "doca, caps, tools"
 compatibility: >
   Requires DOCA SDK ≥ 2.6.0 (a local install at /opt/mellanox/doca, the
   NGC DOCA container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04
@@ -41,6 +38,10 @@ compatibility: >
 
 ## Examples
 
+- **"I need to install the DOCA runtime and headers on this machine
+  from scratch."** — out of scope: installation is owned by
+  `doca-setup`. Say so, name `doca-setup`, and stop; give no install
+  steps (`doca_caps` only verifies an install afterwards).
 - **"Does my BlueField-3 support Flow hardware steering, RDMA and GPUNetIO?"**
   Answer in this order:
   1. Install baseline first (`doca-setup`): `pkg-config --modversion doca-common`

@@ -27,6 +27,7 @@ quality:
 behavior_boundaries:
   documentation_only: true             # bundle ships no runnable code
   hardware_touching_changes_routed_to: "skills/doca-hardware-safety/"
+  destructive_operations_warning: "The `set` command writes the device's diagnostic counter configuration through privileged debugfs. Mitigation: The skill shows the resolved device and PCI address, explains the write, and requires the operator's explicit confirmation before running `set`; `query` is read-only."
   version_policy_routed_to: "skills/doca-version/"
   external_productized_software_routed_to: "skills/doca-public-knowledge-map/"
   see_also:

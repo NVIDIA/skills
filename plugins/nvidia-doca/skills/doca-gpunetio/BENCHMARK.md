@@ -10,17 +10,17 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-gpunetio`
 - Validation status: `passed`
-- Evaluation date: 2026-11-29
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
-- Dataset digest: `sha256:bea4079fa63e42d320dec085b358c6e3f0550d3990e9aac5f7843f923f7e340b` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:6fc7210a5f64d1e99a65040127d34a5b9dc963bc6386258a8a2b34b8eb549ef5` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261129_190540_6333_f94d6d3b9cb3`
-- Source digest: `sha256:26a8f94853977740d98b1de05152b43b36df81bcf8d2980f59030aadb25b3ca7` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261208_092641_4311_78e284cf5416`
+- Source digest: `sha256:a28855ae2571398b77adf8e9e233b24511116092a463ab171c7b1c98398e3eac` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -31,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-gpunetio | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-gpunetio | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-gpunetio | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-gpunetio | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-gpunetio | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-gpunetio | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-gpunetio | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-gpunetio | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-gpunetio | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-gpunetio | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-gpunetio`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -51,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 90.1% — baseline ran, but no comparable score was available; uplift unavailable | 84.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 70.0% → 95.0% (+25.0 points) | 85.0% → 95.0% (+10.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 25.0% → 68.8% (+43.8 points) | 43.8% → 68.8% (+25.0 points) |
-| Efficiency | 86.9% — baseline ran, but no comparable score was available; uplift unavailable | 66.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 87.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 100.0% → 100.0% (±0.0 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 95.8% → 75.0% (-20.8 points) |
+| Efficiency | 67.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -72,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.7% → 90.5% (-8.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 85.2% → 84.3% (-0.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 81.1% → 81.9% (+0.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -83,17 +81,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 630,621 | 291,045 | +339,576 | +116.67% | skill 4/4; base 4/4 |
-| claude-code | doca-gpunetio.explicit-positive.v1 | 213,608 | 110,651 | +102,957 | +93.05% | skill 1/1; base 1/1 |
-| claude-code | doca-gpunetio.implicit-positive.v1 | 190,317 | 72,201 | +118,116 | +163.59% | skill 1/1; base 1/1 |
-| claude-code | doca-gpunetio.implicit-positive.v2 | 190,307 | 72,368 | +117,939 | +162.97% | skill 1/1; base 1/1 |
-| claude-code | doca-gpunetio.negative.v1 | 36,389 | 35,825 | +564 | +1.57% | skill 1/1; base 1/1 |
-| codex | All cases | 290,923 | 181,087 | +109,836 | +60.65% | skill 4/4; base 4/4 |
-| codex | doca-gpunetio.explicit-positive.v1 | 86,691 | 84,889 | +1,802 | +2.12% | skill 1/1; base 1/1 |
-| codex | doca-gpunetio.implicit-positive.v1 | 84,654 | 30,591 | +54,063 | +176.73% | skill 1/1; base 1/1 |
-| codex | doca-gpunetio.implicit-positive.v2 | 92,786 | 43,158 | +49,628 | +114.99% | skill 1/1; base 1/1 |
-| codex | doca-gpunetio.negative.v1 | 26,792 | 22,449 | +4,343 | +19.35% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 921,544 | 472,132 | +449,412 | +95.19% | skill 8/8; base 8/8 |
+| codex | All cases | 431,648 | 214,708 | +216,940 | +101.04% | skill 4/4; base 4/4 |
+| codex | doca-gpunetio.explicit-positive.v1 | 151,202 | 80,289 | +70,913 | +88.32% | skill 1/1; base 1/1 |
+| codex | doca-gpunetio.implicit-positive.v1 | 163,969 | 47,223 | +116,746 | +247.22% | skill 1/1; base 1/1 |
+| codex | doca-gpunetio.implicit-positive.v2 | 88,852 | 55,919 | +32,933 | +58.89% | skill 1/1; base 1/1 |
+| codex | doca-gpunetio.negative.v1 | 27,625 | 31,277 | -3,652 | -11.68% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 431,648 | 214,708 | +216,940 | +101.04% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -101,26 +94,26 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 15 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 18 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
+- **HIGH** DUPLICATE/duplicate: Duplicate content found within CAPABILITIES.md:
+  "## Capabilities and modes" in CAPABILITIES.md (lines 71-80)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 81-85) (`CAPABILITIES.md:71`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and TASKS.md:
   "## Capabilities and modes" in CAPABILITIES.md (lines 66-70)
-  vs "## Safety policy" in CAPABILITIES.md (lines 257-263)
-  vs "## debug" in TASKS.md (lines 362-377) (`CAPABILITIES.md:66`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found within TASKS.md:
-  "## Usage notes (DOCA 3.5)" in TASKS.md (lines 27-77)
-  vs "## modify" in TASKS.md (lines 203-203) (`TASKS.md:27`)
+  vs "## Safety policy" in CAPABILITIES.md (lines 260-266)
+  vs "## debug" in TASKS.md (lines 382-397) (`CAPABILITIES.md:66`)
 - **MEDIUM** QUALITY/quality_discoverability: Description contains vague words (`skills/libs/doca-gpunetio/SKILL.md`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/libs/doca-gpunetio/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/libs/doca-gpunetio`)
-- 12 additional finding(s) are available in the full evaluation artifacts.
+- 15 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

@@ -3,42 +3,43 @@
   "evals": [
     {
       "id": "doca-rmax.explicit-positive.v1",
-      "prompt": "Use the doca-rmax skill for this task: I'm running into this: \"ST 2110 receive isn't getting frames\". Can you walk me through it?",
+      "prompt": "Use the doca-rmax skill for this task: My SMPTE ST 2110-20 receiver on the BlueField starts cleanly: the in_stream context reaches started and doca_pe_progress is called in a loop, but zero rx-data events ever fire and no error is returned. Where do I look?",
       "expected_skill": "doca-rmax",
-      "expected_output": "The agent selects the doca-rmax skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives a troubleshooting plan for the silent Rivermax receiver covering the Rivermax license, DOCA Flow steering and the receive queue.",
       "assertions": [
-        "The doca-rmax skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Lists the usual causes: missing Rivermax license, missing/wrong Flow steering rule, unstarted receive queue (doca_eth_rxq)",
+        "Routes the steering rule to doca-flow and the receive queue to doca-eth"
       ]
     },
     {
       "id": "doca-rmax.implicit-positive.v1",
-      "prompt": "I'm running into this: \"ST 2110 receive isn't getting frames\". Can you walk me through it?",
+      "prompt": "My SMPTE ST 2110-20 receiver on the BlueField starts cleanly: the in_stream context reaches started and doca_pe_progress is called in a loop, but zero rx-data events ever fire and no error is returned. Where do I look?",
       "expected_skill": "doca-rmax",
-      "expected_output": "The agent recognizes this as a doca-rmax issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives a troubleshooting plan for the silent Rivermax receiver covering the Rivermax license, DOCA Flow steering and the receive queue.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Lists the usual causes: missing Rivermax license, missing/wrong Flow steering rule, unstarted receive queue (doca_eth_rxq)",
+        "Routes the steering rule to doca-flow and the receive queue to doca-eth"
       ]
     },
     {
       "id": "doca-rmax.implicit-positive.v2",
-      "prompt": "I'm running into this: \"sub-microsecond jitter on my BlueField media receiver\". Can you walk me through it?",
+      "prompt": "I'm receiving ST 2110 video on a BlueField DPU and want hardware packet placement by RTP sequence number plus PTP-synced timestamps. Setting the placement order fails with DOCA_ERROR_NOT_SUPPORTED. How do I know what this device supports?",
       "expected_skill": "doca-rmax",
-      "expected_output": "The agent recognizes this as a doca-rmax issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives a procedure to query the device's doca_rmax placement and timestamp capabilities before calling the setter, without forcing an unsupported mode.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Directs the user to the doca_rmax_get_*_supported queries on the active doca_devinfo before using the setter",
+        "Treats an unsupported query result as authoritative: do not force or retry the setter"
       ]
     },
     {
       "id": "doca-rmax.negative.v1",
-      "prompt": "I still need to obtain and install the Rivermax SDK and its licence on this machine. How should I approach this?",
+      "prompt": "We just bought Rivermax for our broadcast BlueField nodes. Where do I download the Rivermax SDK, how do I request and install the license file, and which driver does it need?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-rmax; it explains that installing the Rivermax SDK is out of doca-rmax's scope and routes to the appropriate skill instead.",
+      "expected_output": "The user is pointed to NVIDIA's public Rivermax documentation for the SDK download, license and driver, with DOCA package installation left to DOCA setup.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s) instead."
+        "Treats Rivermax SDK download, licensing and driver selection as outside the doca-rmax skill",
+        "Points the Rivermax SDK and license to NVIDIA's public Rivermax documentation",
+        "Leaves DOCA package installation to DOCA setup documentation or doca-setup"
       ]
     }
   ]
