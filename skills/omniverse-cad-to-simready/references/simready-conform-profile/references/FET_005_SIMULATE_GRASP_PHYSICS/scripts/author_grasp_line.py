@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
 from script_utils import emit_json_report
 
-from pxr import Gf, Sdf, Usd, UsdGeom, Vt
+from pxr import Gf, Sdf, Usd, UsdGeom, UsdUtils, Vt
 
 
 GRASP_GUIDE_COLOR_RED = 0.1
@@ -217,15 +217,25 @@ def main() -> int:
     if output_path != asset_path:
         try:
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(asset_path, output_path)
+            # Resolve relative dependencies against the source before moving the root layer.
+            source = Sdf.Layer.FindOrOpen(str(asset_path))
+            if not source:
+                raise OSError(f"Could not open {asset_path}")
+            staged = Sdf.Layer.CreateAnonymous()
+            staged.TransferContent(source)
+            UsdUtils.ModifyAssetPaths(staged, lambda path: Sdf.ComputeAssetPathRelativeToLayer(source, path))
+            if not staged.Export(str(output_path)):
+                raise OSError(f"Could not export {output_path}")
             copy_sidecar(asset_path, output_path, args.force)
-        except OSError as exc:
+        except (OSError, RuntimeError) as exc:
             errors.append(f"Failed to stage output asset: {exc}")
 
     if not errors:
         stage = Usd.Stage.Open(str(output_path))
         if stage is None:
             errors.append(f"Failed to open stage: {output_path}")
+        elif stage.GetCompositionErrors():
+            errors.extend(str(error) for error in stage.GetCompositionErrors())
         else:
             default_prim = stage.GetDefaultPrim()
             if not default_prim or not default_prim.IsValid():

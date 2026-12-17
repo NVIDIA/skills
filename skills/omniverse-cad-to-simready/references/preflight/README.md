@@ -9,7 +9,16 @@ Preflight checks the selected converters, validators and Content Agents tooling
 and writes a readiness report. A missing dependency blocks the selected stage.
 Tell the operator what is missing and get approval before rerunning with
 `--install`. That flag allows preflight to clone or update checkouts, run
-`uv sync`, create validation environments and run upstream setup for the selected targets.
+`uv sync` and create validation environments. Content Agents setup is a separate
+operator step even with `--install`. If its entry points are missing, follow the
+[tooling instructions](../content-agents/agentic.md#checkout-and-tooling-readiness)
+and rerun preflight with `--check-only`.
+
+The default check makes no downloads. During `--install`, preflight announces
+Git clone and fetch steps on stderr. If Git reports no progress for about
+60 seconds, inspect the blocked step in the JSON report and check your proxy
+and connectivity before retrying. A missing optional guidance checkout can
+still use its pinned fallback. Keep credentials out of reports.
 
 ## Prerequisites and sources
 
@@ -101,7 +110,7 @@ Command output is redacted; keep secrets in the selected upstream environment.
 ## Pass/Fail Policy
 
 Tooling passes only when each selected dependency is ready or explicitly skipped.
-A missing pinned checkout, skill path, setup script or executable blocks the
+A missing pinned checkout, skill path or executable blocks the
 selected target. Exception: the `usd-convert-cad` and `usd-convert-asset`
 checkouts are optional format guidance (the wheels are the runtimes), so a
 missing one, including an offline or `--check-only` run, is `skipped` and the

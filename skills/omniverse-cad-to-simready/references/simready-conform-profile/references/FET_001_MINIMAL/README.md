@@ -18,6 +18,10 @@ Do not copy FET001 requirement summaries or repair policy into this repo.
 
 ## Local Helper
 
+Use a separate output by default. Only use `--in-place --force` after explicit
+approval to overwrite the original USD without a backup. Keep a separate copy
+before proceeding. Linked inputs require a separate output.
+
 This directory only keeps a legacy Omniverse CAD-to-SimReady helper script for deterministic
 unit normalization and JSON reports:
 

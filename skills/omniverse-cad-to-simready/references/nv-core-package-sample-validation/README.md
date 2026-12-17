@@ -42,7 +42,7 @@ The installed validator script checks:
 | Metadata files | `PKG.META.001` `.metadata/` files are JSON, named with reverse-domain style, and hash-matched when registered |
 | BOM | `PKG.BOM.001` BOM exists for `Package`, has unique forward-slash relative paths, matching sizes, matching hashes, and complete content inventory |
 | Root USDs | `PKG.CONF.002` root USD metadata exists when available, entries are unique relative paths, and roots open as USD stages |
-| Atomic asset paths | `AA.001` asset references are anchored and remain inside the package root |
+| Atomic asset paths | `AA.001` asset references use `./` or `../` and forward slashes, and stay inside the package root |
 | Supported referenced types | `AA.002` referenced assets use supported USD, image, or audio extensions |
 | Hashes | `PKG.HASH.001` content and package hashes match when present |
 
@@ -91,17 +91,20 @@ Fail when:
 
 - the package definition is missing, misnamed, malformed, or lacks required fields
 - required package metadata is missing for the selected profile
-- metadata entries point to missing files or hash mismatches
+- metadata entries point to missing files, invalid JSON, non-reverse-domain filenames, hash mismatches, or `.metadata/` contains unregistered or nested entries
 - the BOM is missing for `Package`, incomplete, duplicated, malformed, or hash-mismatched
-- root USD entries are malformed, missing, or cannot be opened
-- asset references in any USD layer of the package are non-anchored, escape the package root, use unsupported referenced file types, or point to missing files
+- root USD metadata (`.metadata/com.nvidia.simready.root_usds.json`) is missing, malformed, or lists root entries that are missing, reserved, or cannot be opened
+- asset references in any USD layer of the package are non-anchored, escape the package root, target reserved `.metadata/` or `com.nvidia.simready.packaging.json`, use unsupported referenced file types, or point to missing files
+- on-disk files exist outside declared root USDs, transitive allowed dependencies, the exact expected `.thumbs/256x256/<root_usd>.png` thumbnail, and recognized SimReady root provenance sidecars (satisfying the confirmed `SR.004` or `FET_000_CORE` producer contract without duplicate JSON keys), or a package directory cannot be enumerated (even if listed in a forged BOM)
+- `--report` or `--markdown-report` resolves inside the package directory (rejected before validation; failure is printed to stdout only)
 - `content_hash` or `package_hash` is present but mismatched
 
 Warn when:
 
-- `Package-NoBOM` is selected and `.metadata/` or BOM files are absent
-- root USD metadata is absent and the validator has to discover USD files
-- non-referenced package sidecar files are outside the current MVP supported type set
+- an unreferenced sidecar triggers AA.002. Remove unrelated files to clear the separate package inventory error.
+
+- `Package-NoBOM` is selected and BOM metadata is absent
+- a USD layer references an MDL, TIFF, TGA, or HDR file outside the portable AA.002 type set
 
 ## Next Steps
 

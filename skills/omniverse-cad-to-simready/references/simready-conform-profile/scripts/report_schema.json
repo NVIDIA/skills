@@ -2,6 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SimReady Conform Profile Report",
   "type": "object",
+  "properties": {
+    "failed_requirements": {
+      "description": "Failures from the input validation report, including requirements subsequently repaired."
+    },
+    "failed_requirements_scope": {
+      "const": "input_validation_report"
+    }
+  },
   "required": [
     "input_usd_path",
     "output_usd_path",

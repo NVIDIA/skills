@@ -42,7 +42,8 @@ Record `property_assignment_mode=agentic`. Keep source assets immutable.
    local post-assignment conformance. Domain-owned derivative authoring remains
    the selected upstream skill's responsibility.
 3. Run Material; require binding coverage and accepted visual-quality evidence.
-4. Pass the accepted Material USD to Physics; require accepted authored-output,
+4. Follow the [textured Material handoff](references/content-workflow-physics/README.md#textured-material-handoff)
+   before Physics. Require accepted authored-output,
    behavior and simulation evidence. Let the upstream skill own optimizer policy.
 5. For requested Texture, select focused upstream operations, review candidate
    evidence and require a publication receipt. Keep the published asset separate

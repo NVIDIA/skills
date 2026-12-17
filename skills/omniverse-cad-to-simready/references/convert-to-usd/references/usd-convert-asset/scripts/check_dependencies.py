@@ -12,7 +12,9 @@ import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from asset_runtime import check_asset_version
 from preflight_manifest import load_preflight_manifest, preflight_required, preflight_status_check, ready_executable_from_runtime
 from script_utils import find_cli
 from upstream_versions import git_upstreams, package_requirement
@@ -23,6 +25,8 @@ TOOL = "usd-convert-asset"
 UPSTREAM_REPO_URL = git_upstreams()["usd_convert_asset"]["url"]
 PIP_PACKAGE = package_requirement("usd-convert-asset")
 INSTALL_HINT = (
+    f"PowerShell: py -3.12 -m pip install '{PIP_PACKAGE}'. Set $env:USD_CONVERT_ASSET_PYTHON "
+    "to the full path of that Python executable." if os.name == "nt" else
     "Install the usd-convert-asset CLI with "
     f"`python3.12 -m pip install '{PIP_PACKAGE}'`, then make sure "
     "`usd-convert-asset` is on PATH. If the package is unavailable for the "
@@ -69,6 +73,9 @@ def check_dependencies() -> dict[str, Any]:
         _check("python_available", True, f"Python executable: {sys.executable}"),
         _check(f"{TOOL}_available", executable is not None, f"{TOOL} executable: {executable or 'not found'}"),
     ]
+    if executable:
+        version, issues = check_asset_version(executable)
+        checks.append(_check("converter_version", not issues, issues[0] if issues else f"{TOOL} {version}"))
     errors = [check["message"] for check in checks if not check["passed"]]
     payload = {
         "skill": SKILL,

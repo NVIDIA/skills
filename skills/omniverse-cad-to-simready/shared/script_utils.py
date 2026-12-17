@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -15,10 +16,23 @@ import sysconfig
 import tempfile
 from typing import Any
 
-from preflight_manifest import load_preflight_manifest, preflight_required, preflight_status_check, ready_executable_from_runtime
+from preflight_manifest import load_preflight_manifest, preflight_required, preflight_status_check, runtime_entry
 
 
 USD_LAYER_SUFFIXES = frozenset({".usd", ".usda", ".usdc", ".usdz"})
+
+
+def windows_arm64_cad_limitation() -> str | None:
+    """Return actionable guidance for a Windows host without a native CAD wheel."""
+    # Wheel compatibility follows the running interpreter, including x64
+    # Python under emulation on Windows Arm hardware.
+    if platform.system() == "Windows" and sysconfig.get_platform() == "win-arm64":
+        return (
+            "usd-convert-cad has no native Windows Arm64 wheel. "
+            "Run CAD conversion on a Windows x86-64 or Linux x86-64 host. "
+            "An x64 Python environment under emulation is separate from native Arm64 Python."
+        )
+    return None
 
 
 def venv_scripts_dir(venv_dir: Path) -> Path:
@@ -87,20 +101,28 @@ def tail_text(text: str, limit: int = 4000) -> str:
 
 def inspect_png(path: Path) -> dict[str, Any]:
     try:
-        from PIL import Image, ImageStat
+        from PIL import Image, ImageChops, ImageFilter, ImageStat
     except Exception as exc:
         return {"available": False, "warning": f"Pillow is unavailable: {exc}"}
 
     try:
-        image = Image.open(path).convert("RGB")
+        source = Image.open(path)
+        alpha = source.convert("RGBA").getchannel("A") if "A" in source.getbands() or "transparency" in source.info else None
+        image = source.convert("RGB")
     except Exception as exc:
         return {"available": False, "warning": f"Could not inspect PNG pixels: {exc}"}
     small = image.resize((min(64, image.width), min(64, image.height)))
     pixels = small.get_flattened_data() if hasattr(small, "get_flattened_data") else small.getdata()
     unique = len(set(pixels))
     extrema = image.getextrema()
-    uniform = unique <= 1 or all(low == high for low, high in extrema)
+    uniform = all(low == high for low, high in extrema)
     all_black = all(high == 0 for _, high in extrema)
+    # A studio backdrop can have many colors from lighting alone. At thumbnail
+    # scale, require local detail above rounding noise when the overall range
+    # is below 1/8 of an 8-bit channel. Keep sharp low-contrast subjects.
+    residual = ImageChops.difference(small, small.filter(ImageFilter.GaussianBlur(2)))
+    detail = max(high for _, high in residual.getextrema())
+    low_contrast = max(high - low for low, high in extrema) < 32
     return {
         "available": True,
         "size": [image.width, image.height],
@@ -108,6 +130,9 @@ def inspect_png(path: Path) -> dict[str, Any]:
         "unique_colors_after_resize": unique,
         "channel_mean": [float(v) for v in ImageStat.Stat(image).mean],
         "uniform": bool(uniform),
+        "empty_coverage": alpha is not None and alpha.getbbox() is None,
+        "max_local_detail": detail,
+        "possible_backdrop": low_contrast and detail <= 2,
         "all_black": bool(all_black),
     }
 
@@ -142,6 +167,28 @@ def check_result_with_code(
     return check_result(name, passed, message, severity, code, include_code=True)
 
 
+def thumbnail_pixel_check(thumbnail: Path, inspection: dict[str, Any]) -> dict[str, Any]:
+    """Apply the same required pixel check at assembly and package validation."""
+    if not inspection.get("available"):
+        message = inspection.get("warning", "Could not inspect thumbnail pixels")
+        return check_result_with_code("thumbnail_pixel_inspected", False, str(message), code="SR.002")
+    if inspection.get("empty_coverage"):
+        return check_result_with_code("thumbnail_coverage", False, "Thumbnail has no alpha coverage", code="SR.002")
+    if inspection["uniform"]:
+        return check_result_with_code(
+            "thumbnail_non_uniform", False, f"Thumbnail is blank/uniform by pixel inspection: {thumbnail}", code="SR.002"
+        )
+    if inspection["possible_backdrop"]:
+        return check_result_with_code(
+            "thumbnail_foreground", False,
+            f"Thumbnail may show only the backdrop. Reframe the asset and render a clearer thumbnail: {thumbnail}",
+            severity="warning", code="SR.002",
+        )
+    return check_result_with_code(
+        "thumbnail_non_uniform", True, f"Thumbnail has visible pixel variation: {thumbnail}", "info", code="SR.002"
+    )
+
+
 def emit_json_report(
     payload: dict[str, Any],
     report_path: Path | None = None,
@@ -150,13 +197,21 @@ def emit_json_report(
     *,
     print_output: bool = True,
 ) -> None:
+    for path, markdown in ((markdown_report_path, True), (report_path, False)):
+        if path is None:
+            continue
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if markdown:
+                path.write_text((markdown_text or "").rstrip() + "\n", encoding="utf-8")
+            else:
+                path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        except OSError as exc:
+            payload["passed"] = False
+            payload["status"] = "ERROR"
+            payload.setdefault("errors", []).append(f"Cannot write report {path}: {exc}")
+            payload["next_step"] = "Choose a writable report location and retry."
     text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    if report_path is not None:
-        report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(text, encoding="utf-8")
-    if markdown_report_path is not None:
-        markdown_report_path.parent.mkdir(parents=True, exist_ok=True)
-        markdown_report_path.write_text((markdown_text or "").rstrip() + "\n", encoding="utf-8")
     if print_output:
         print(text, end="")
 
@@ -267,11 +322,11 @@ def asset_validation_report(
 def flatten_asset_validation_issues(payload: dict[str, Any]) -> list[dict[str, Any]]:
     flattened: list[dict[str, Any]] = []
     for rule_result in payload.get("rules", []):
-        rule_name = rule_result.get("rule", {}).get("name", "unknown")
+        rule_name = (rule_result.get("rule") or {}).get("name") or "unknown"
         for issue in rule_result.get("issues", []):
             flattened.append(
                 {
-                    "rule": str(issue.get("rule", {}).get("name", rule_name)),
+                    "rule": str((issue.get("rule") or {}).get("name") or rule_name),
                     "severity": str(issue.get("severity", "UNKNOWN")).upper(),
                     "message": str(issue.get("message", "")),
                     "location": issue_location(issue),
@@ -290,22 +345,55 @@ ASSET_VALIDATOR_MODULE = "usd_validation_nvidia"
 ASSET_VALIDATOR_LEGACY_MODULE = "omni.asset_validator"
 ASSET_VALIDATOR_MISSING = (
     f"{ASSET_VALIDATOR_TOOL} CLI or {ASSET_VALIDATOR_MODULE} Python module from usd-validation-nvidia "
-    "is required but was not found"
+    "is required but was not found. Run preflight --targets validation --install, then --check-only."
 )
+
+
+def provisioned_validator(entry: dict[str, Any] | None, tools: set[str], *, require_venv: bool = True) -> str | None:
+    """Return only a ready absolute launcher recorded by trusted preflight."""
+    if not entry or entry.get("status") != "ready" or not isinstance(entry.get("executable"), str):
+        return None
+    executable = Path(entry["executable"])
+    if not executable.is_absolute() or executable.stem not in tools:
+        return None
+    if executable.suffix.lower() not in ({"", ".exe", ".cmd"} if os.name == "nt" else {""}):
+        return None
+    try:
+        if not executable.is_file() or executable.is_symlink() or not os.access(executable, os.X_OK):
+            return None
+        if require_venv or "venv" in entry:
+            if not isinstance(entry.get("venv"), str):
+                return None
+            venv = Path(entry["venv"])
+            scripts = "Scripts" if os.name == "nt" else "bin"
+            if not venv.is_absolute() or executable.parent != venv / scripts:
+                return None
+            if executable.resolve().parent != venv.resolve() / scripts:
+                return None
+        return str(executable)
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def provisioned_simready_validator() -> str | None:
+    manifest, _, _ = load_preflight_manifest()
+    return provisioned_validator(runtime_entry(manifest, "simready_validate"), {"simready-validate"})
 
 
 def resolve_asset_validator_command() -> tuple[list[str] | None, list[str], str]:
     """Return the Asset Validator command, fallback warnings, and the tool actually used.
 
-    Prefers the usd-validation-nvidia CLI, then the legacy omniverse-asset-validator CLI,
-    then either package's Python module with the current interpreter.
+    Prefer the isolated preflight validator even when preflight is optional.
+    A configured validator must never silently switch to the Foundation runtime.
     """
 
-    if preflight_required():
-        manifest, _, _ = load_preflight_manifest()
-        prepared = ready_executable_from_runtime(manifest, "asset_validator")
-        if prepared and Path(prepared).stem in {ASSET_VALIDATOR_TOOL, ASSET_VALIDATOR_LEGACY_TOOL}:
+    manifest, _, _ = load_preflight_manifest()
+    entry = runtime_entry(manifest, "asset_validator")
+    if preflight_required() or entry is not None:
+        prepared = provisioned_validator(entry, {ASSET_VALIDATOR_TOOL, ASSET_VALIDATOR_LEGACY_TOOL}, require_venv=False)
+        if prepared:
             return [prepared], [], Path(prepared).stem
+        return None, [], ASSET_VALIDATOR_TOOL
     executable = find_cli(ASSET_VALIDATOR_TOOL)
     if executable is not None:
         return [executable], [], ASSET_VALIDATOR_TOOL
@@ -319,7 +407,11 @@ def resolve_asset_validator_command() -> tuple[list[str] | None, list[str], str]
         (ASSET_VALIDATOR_MODULE, ASSET_VALIDATOR_TOOL),
         (ASSET_VALIDATOR_LEGACY_MODULE, ASSET_VALIDATOR_LEGACY_TOOL),
     ):
-        if importlib.util.find_spec(module_tool) is not None:
+        try:
+            available = importlib.util.find_spec(module_tool) is not None
+        except (ImportError, ValueError):
+            available = False
+        if available:
             return [sys.executable, "-m", module_tool], [
                 f"{ASSET_VALIDATOR_TOOL} CLI was not found on PATH or in the interpreter's scripts directory; using the {module_tool} Python module "
                 f"with {sys.executable}."
@@ -406,7 +498,11 @@ def run_asset_validator_category(
                 next_step=next_step,
                 severities=severities,
             )
-        if not output_path.exists():
+        try:
+            payload = json.loads(output_path.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("expected a JSON object")
+        except (OSError, ValueError, RecursionError) as exc:
             return asset_validation_report(
                 asset_path=asset_path,
                 validator_skill=validator_skill,
@@ -415,12 +511,11 @@ def run_asset_validator_category(
                 command=run_command,
                 issues=[],
                 warnings=fallback_warnings,
-                errors=[f"{validator_tool} did not produce JSON output", completed.stderr.strip()],
+                errors=[f"{validator_tool} did not produce JSON output or returned invalid JSON: {exc}", *completed.stderr.strip().splitlines()[-1:]],
                 status="ERROR",
                 next_step=next_step,
                 severities=severities,
             )
-        payload = json.loads(output_path.read_text(encoding="utf-8"))
     issues = flatten_asset_validation_issues(payload)
     errors = [f"{issue['rule']}: {issue['message']}" for issue in issues if issue["severity"] in {"ERROR", "FAILURE"}]
     warnings = list(fallback_warnings)

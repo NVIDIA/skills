@@ -1,9 +1,38 @@
 # CAD-to-SimReady Changelog
 
-## 0.3.0 (Unreleased)
+## 0.3.0
+
+See the [recovery guide](references/recovery-0.3.md) for unit checks, sign-in
+failures, red turntable renders, texture and scale review, and package
+inspection. The optional provider diagnostic is outside the supported
+workflow. Default ChatGPT sign-in can still fail.
 
 ### Changed
 
+- Content Agents setup is a manual step. If its entry points are missing,
+  preflight now stops even with `--install`. Have the operator complete the
+  pinned Quickstart on Linux or WSL2, then rerun preflight with `--check-only`.
+- For an explicitly approved custom-provider diagnostic, follow the
+  [isolated setup](references/recovery-0.3.md#1-prepare-isolated-access).
+  Skip standalone `content-workflow-cli auth status`. It can ignore the
+  selected provider while using an existing API-key login.
+- The Material handoff requests preservation, but existing bindings can change.
+  Check textures and surface finish on the reopened USD before Physics.
+- SimReady validation requires a trusted, ready preflight launcher. The
+  generic validator uses its separate environment even when preflight is
+  optional. Profile reports list the available released versions.
+- The minimal unit repair writes a separate copy by default. Only use
+  `--in-place --force` to confirm overwriting a source you have backed up.
+- Final layout repair credit requires rechecking the failed NP.005 rule on
+  the exported USD under the same profile.
+- Conversion distinguishes ordinary ZIP archives from USDZ packages, checks
+  the asset converter version and rejects empty mesh results before replacing
+  a prior USD. A failed conversion now points to recovery.
+- Assembly keeps identical layer files separate when their relative textures
+  differ. Package checks reject paths differing only by case. A failed first
+  assembly moves incomplete output out of the delivery folder for retry.
+- Preflight reports stalled Git transfers and identifies the affected runtime
+  when a recorded path disappears.
 - Preflight checks existing dependencies by default. Installation for the selected
   targets requires explicit operator approval and the `--install` flag.
 - Updated the CAD runtime baseline and upstream guidance to public
@@ -71,6 +100,34 @@
 
 ### Fixed
 
+- On native Windows, conversion-only requests stop after conversion. Use a
+  supported assignment host for further stages. For a Physics-only request
+  on an existing USD, start with the parent skill and keep that USD as input.
+- Required preflight now identifies the missing runtime or checkout when a
+  previously ready manifest is stale. Check readiness again before retrying.
+- Final flattening removes generated source-path documentation. Inspect other metadata separately. The local bill of
+  materials uses a relative root. Inspect user-authored metadata and paths
+  before sharing the package.
+- Package assembly keeps relative layer references, texture tiles and local
+  MDL imports and literal local texture resources together when the package moves. Texture filenames with brackets
+  and distinct non-ASCII asset names are preserved.
+- Assembly protects the last complete output during an interrupted overwrite.
+  After the previous process exits, retry with `--overwrite` or use a fresh output root.
+- Package creation rejects duplicate roots, absolute paths and unanchored
+  references. MDL, TIFF, TGA and HDR dependencies still produce portability
+  warnings. Other unsupported dependencies block packaging.
+  It checks package contents before writing metadata or calling WRAPP, even
+  when optional validation is skipped. Put reports outside the package.
+  If the package folder contains unrelated files, assemble again in a clean folder.
+- Invalid package identifiers and malformed digests produce actionable
+  failures. The local preflight receipt covers local checks only. Run the
+  native validator before claiming profile conformance.
+- Validation distinguishes missing inputs from unreadable USDs and records
+  skipped checks. For unitless inputs, conversion reports the output stage
+  unit and axis when available. Confirm the scale or pass `--source-units`.
+- CAD setup detects unsupported native Windows Arm64 hosts before suggesting
+  installation. Use Windows x86-64 or Linux x86-64 for CAD conversion. Windows
+  setup instructions use PowerShell. Installation still requires approval.
 - Prepared the locked validation environment before installed-skill import
   probes and put its executable directory first on `PATH`.
 - Detected MuJoCo sources by scanning the XML prolog and root name without an
@@ -100,10 +157,8 @@
   command as its next step.
 - The documented Content Agents Physics runtime check passes
   `--no-install-missing`; install the runtime only after the user approves.
-- The runner authentication probe checks the Codex executable and model the
-  launch will use. v0.6.2's `content-workflow-cli auth status` ignores
-  `CONTENT_WORKFLOW_CODEX_EXECUTABLE` and its default model can be rejected
-  under a ChatGPT login, so its failure alone no longer blocks a stage.
+- The runner probe checks the selected executable and model. A successful
+  probe alone cannot establish that Material or Physics can start.
 - A failed package creation or validation report no longer advises
   `publish-or-consume-package`; it names `fix-package-candidate`.
 - The Content Agents setup notes how Ubuntu 24.04's AppArmor restriction on
@@ -118,6 +173,62 @@
 
 ### Known Limitations
 
+- **7224022, 7258810**. Content Agents 0.6.2 can reject ChatGPT sign-in.
+  Codex 0.175.0 can fail on `network_proxy`. Bundled Codex 0.147.0 can contact
+  `chatgpt.com` and `ab.chatgpt.com` even with a custom provider. For an
+  approved diagnostic use an isolated environment with a fresh `CODEX_HOME`,
+  no saved login and outbound access restricted to the approved service.
+  Skip standalone `auth status`. Select an OpenAI-compatible provider via
+  `--codex-responses-url` and `--codex-api-key-env` following the recovery
+  guide. If isolation or readiness fails, keep only the conversion.
+- **7225023, 979555**. If check-only preflight blocks, match its reported pin
+  and rerun. On Ubuntu 24.04 ask the administrator for a sandbox-compatible
+  host or approved policy. Do not disable AppArmor or retry a denied launch.
+- **7231350, Windows long paths and `_tf`**. For OBJ use the Python 3.12
+  interpreter indicated by the PowerShell hint. Keep the workspace short
+  (for example `C:\cad`). If the OpenUSD DLL fails to load, use the pinned
+  environment in native Linux or WSL2. Windows supports conversion only.
+- **7258807, 7261011, READONLY-OUT**. Use a fresh writable directory for the
+  conversion and both reports. On a write error inspect stdout and rerun.
+  **7224027, 7261014**. Install the dedicated validation environment.
+  If Foundation rules truncate validator JSON, run the generic validator
+  separately and use `simready-validate` for Foundation. Do not accept a
+  partial report.
+- **UN.007, 7258809**. Check `metersPerUnit` and a known dimension after
+  glTF, GLB or STEP conversion. At 0.01, re-export in metres or follow
+  FET001 to rescale geometry before retrying Robotics-Prop. Changing only
+  the unit declaration changes physical size. A blocked run stops before
+  final fix-ups.
+- **KF-1, 7231474**. Material can overwrite protected converter bindings.
+  Preserve a separate copy. Compare each mesh and subset binding, texture
+  and finish against that copy before Physics. On any unapproved change,
+  discard the new output and resume from the original. If routing skips
+  Physics, request Physics explicitly on the accepted USD and check its report.
+- **7231912, 7261013**. Material may publish absolute texture paths.
+  Use the recovery guide's texture relocation procedure before Physics.
+  Keep the referenced files with the USD and reopen the copy after moving it.
+- **7232242**. Stock MaterialX can fail VM.PS.002 or a normal-map check.
+  Supply a validated UsdPreviewSurface fallback, verify normal maps and
+  rerun the profile. Stop if the surface cannot be validated.
+- **7231149, 7229702**. For a red or empty view, reopen the accepted USD in
+  a fresh OVRTX session. Frame the subject with a separate review camera.
+  Inspect every selected image and never save an orbit pose over Camera0.
+- **7258808, 7261010, 979402**. A visible low-contrast part can look like
+  a studio backdrop. `inspect_png` warns on suspected backdrops. Uniform
+  frames and zero alpha coverage block. Blank-image detection for supplied
+  thumbnails relies on visual confirmation. Inspect every thumbnail before
+  packaging. Record `--thumbnail-review visible` only if the subject is
+  present in every image. Use `empty` to record failure and rerender.
+- **7259335, 979354**. Keep literal local MDL `texture_2d` image files
+  beside their modules. Check the moved package with the MDL compiler.
+  Stop on C298 and restore missing resources. Remove unreferenced sidecars
+  from staging. AA.002 warns about them and the separate package inventory
+  check still blocks unrelated files.
+- **7206943, 7261012, 7227986**. Inspect USD documentation and user metadata
+  for source paths before sharing. Keep local reports private. After an
+  interrupted assembly, wait for the writer to exit, preserve the previous
+  deliverable and retry with `--overwrite` or a fresh output root.
+
 - Material, Physics, optional Texture and the final render run in the Content
   Agents v0.6.2 environment (`>=0.6.2,<0.7`). That environment pins OVRTX
   0.4.1 and OpenUSD Exchange SDK 2.x (OpenUSD 25.05). Local conversion,
@@ -126,10 +237,15 @@
 - OVRTX 0.6 is not qualified for this release, and USD Content Skills 0.7 is
   outside the accepted range. Support for both is planned for a follow-up
   release once USD Content Skills 0.7 is published.
-- With Content Agents v0.6.2 and a ChatGPT-login Codex, the bundled Codex is
-  rejected for current models, and `content-workflow-cli auth status` ignores
-  `CONTENT_WORKFLOW_CODEX_EXECUTABLE`. Set that variable to a current Codex and
-  use the documented runner authentication probe instead of `auth status`.
+- With Content Agents v0.6.2, the bundled Codex can reject current models
+  with ChatGPT login. A different executable can pass its own probe and
+  still fail at launch. Follow the [runner checks](references/content-agents/agentic.md)
+  and verify Material and Physics separately. If either launch fails, stop
+  assignment and retain the last accepted USD. For conversion alone, use
+  `--skip-content-agents` with no assignment, Texture or rendering requests.
+- Before combining assets, compare known dimensions with the converted USD,
+  including glTF and GLB inputs. If scale or orientation differs, correct
+  the source export and reconvert before assignment or simulation.
 - `GSP.001` grasp vectors come from the upstream FET 005 conformance skill,
   which makes a visual grasp decision and needs an agent model that can
   inspect images. Without one, report `GSP.001` as blocked or waived, not
@@ -137,13 +253,21 @@
 - Agentic Material, Physics, Texture and final rendering run on Linux or WSL2.
   On native Windows, use conversion only; enrichment, conformance and
   validation are supported on Linux or WSL2.
+- A GLB or glTF input can yield a centimetre-scale USD and stop Robotics-Prop
+  conformance. Re-export in metres if feasible. Do not override the units
+  of GLB or glTF with flags meant for unitless sources.
+- If the turntable is red or differs from verification views, inspect the
+  actual bindings and rerender the same USD from the same angle in a fresh
+  OVRTX session. Withhold the result if the discrepancy persists.
+- Texture `apply-provided` can fail when a material is instanceable. Stop
+  the optional step and retain the last accepted USD. There is no verified
+  repair for this case in 0.3.0.
 - On WSL2, Content Agents v0.6.2 can't render with a local OVRTX; it needs a
   reachable remote OVRTX backend on a Linux RTX host. If that backend is
   unreachable, still starting or overloaded (connection errors, read timeouts
   or HTTP 504 during turntable renders), Material, Physics, the final render
   and packaging stop at the renderer readiness check. Run
-  `usd-cli render-probe --require-engine ovrtx` before starting assignment;
-  with a healthy backend, Material and Physics complete on WSL2.
+  `usd-cli render-probe --require-engine ovrtx` before starting assignment.
 - Linux aarch64 is documented but not qualified for this release. On it,
   `usd-convert-cad` rejects `.dwg`, `.dxf`, `.rvt` and `.rfa`, and
   `usd-convert-asset` converts FBX through Assimp without NURBS curves.
@@ -178,19 +302,20 @@
   and drop its texture even when the request doesn't ask for a new material,
   and visual review doesn't always catch it. Check textured assets' Material
   output by eye.
-- With Content Agents v0.6.2, Material can swap a matte source finish for a
-  glossier library material. Visual review rejects the result, so the stage
-  stops without publishing a Material USD.
+- Material can change a matte finish to glossy even when visual review
+  passes. Compare the source and output under the same lighting before
+  accepting the result. Stop before Physics if the finish changed.
 - With Content Agents v0.6.2 and existing material bindings preserved, Material
   can pass visual review and then fail its own output check, which names the
-  assignments file but not the invalid fields. Re-run without preserving
-  bindings.
+  assignments file without identifying the invalid fields. Keep the input USD.
+  Follow the [Material decision instructions](references/content-agents/references/content-workflow-material/README.md#preserve-the-source-look)
+  and retry in a fresh directory. Stop if the native check still fails.
 - With Content Agents v0.6.2, an orbit review render can move a camera authored
   in the asset in the live render session. Don't save the session over the
   asset after review renders; keep the accepted Material USD.
-- On native Windows on Arm, conversion preflight gives wheel-install advice
-  instead of saying the platform is unsupported. Use the x64 Python under
-  emulation for conversion.
+- For URDF inputs, confirm that `urdf_usd_converter --help` starts in the
+  selected environment before conversion. If startup fails, keep the original
+  URDF and meshes together and report conversion as blocked.
 - `usd-validation-nvidia` can stop while writing its JSON report when a SimReady
   Foundation rule reports a finding. The default 0.3 validation route doesn't
   use that export.
@@ -200,7 +325,7 @@
 
 ### Migration Notes
 
-- Install and invoke `usd-convert-cad` 0.3.0 as a wheel and expose its isolated
+- Install and invoke `usd-convert-cad>=0.4.0,<0.5` as a wheel and expose its isolated
   Python 3.12 interpreter through `USD_CONVERT_CAD_PYTHON`.
 - Replace deployed Content Agents services and REST clients with the v0.6
   agentic tooling. Use `--skip-content-agents` only when no assignment, Texture,

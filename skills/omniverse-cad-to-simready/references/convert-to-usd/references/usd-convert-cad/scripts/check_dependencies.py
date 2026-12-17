@@ -12,7 +12,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
 
 from preflight_manifest import preflight_required, preflight_status_check
-from script_utils import check_result as _check, emit_json_report
+from script_utils import check_result as _check, emit_json_report, windows_arm64_cad_limitation
 
 from run import (
     CONVERTER_PYTHON_ENV,
@@ -34,6 +34,15 @@ def _write_report(payload: dict[str, Any], report_path: Path | None) -> None:
 def check_dependencies(
     converter_python: Path | None = None,
 ) -> dict[str, Any]:
+    limitation = windows_arm64_cad_limitation()
+    if limitation:
+        return {
+            "skill": SKILL,
+            "passed": False,
+            "checks": [_check("usd_convert_cad_host_supported", False, limitation)],
+            "errors": [limitation],
+            "install_hint": limitation,
+        }
     if preflight_required() and converter_python is None:
         preflight_check = preflight_status_check("usd-convert-cad", "usd_convert_cad")
         if not preflight_check["passed"]:

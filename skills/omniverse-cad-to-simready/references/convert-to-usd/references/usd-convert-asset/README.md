@@ -38,6 +38,9 @@ Do not use a local mesh conversion fallback when the upstream converter is unava
 
 Require the manifest-pinned `usd-convert-asset` CLI from a dedicated Python
 3.12 environment. Prefer `USD_CONVERT_ASSET_PYTHON`; `PATH` remains a fallback.
+The dependency check and conversion both inspect the selected CLI environment's
+wheel metadata. If the version is missing, ambiguous or outside the supported
+range, rerun preflight and select the provisioned interpreter before retrying.
 
 If the CLI is missing, stop with a blocked conversion report that points to the upstream repository and skill. Do not reimplement converter behavior locally, and do not make Visual Studio/MSVC availability the workflow blocker. Missing MSVC only means the optional local source-build path is unavailable.
 
@@ -84,9 +87,10 @@ for converter usage and material behavior.
 
 Like the CAD wrapper, this wrapper maps a source file and output directory to
 the upstream CLI's `-i <source> -o <output_dir>/<stem>.usd` arguments (or the
-extension selected by `--output-extension`). Additional options after those
-positional paths are forwarded unchanged to the upstream CLI, which validates
-them. Use the upstream skill or the installed converter's `--help` for option
+extension selected by `--output-extension`). The wrapper rejects additional
+input or output paths, including abbreviations of `--input` and `--output`.
+It forwards converter options to the upstream CLI for validation.
+Use the upstream skill or the installed converter's `--help` for option
 definitions.
 
 Prefer the installed reference-local script:

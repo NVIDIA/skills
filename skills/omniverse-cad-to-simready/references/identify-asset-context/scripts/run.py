@@ -169,40 +169,6 @@ def _local_identifiers(asset_path: Path, excerpt: str, metadata: dict[str, Any])
     return _dedupe(candidates)
 
 
-def _recommended_web_queries(asset_path: Path, identifiers: list[str], metadata: dict[str, Any]) -> list[str]:
-    queries = [f'"{asset_path.name}"', f'"{asset_path.stem}"']
-    for identifier in identifiers:
-        if identifier not in {asset_path.name, asset_path.stem}:
-            queries.append(f'"{identifier}"')
-    file_schema = metadata.get("file_schema")
-    query_identifiers = [
-        identifier
-        for identifier in identifiers
-        if identifier not in {asset_path.name, asset_path.stem} and "." not in identifier and " " not in identifier
-    ]
-    query_identifiers.extend(identifier for identifier in identifiers if identifier not in query_identifiers)
-    if isinstance(file_schema, str):
-        for identifier in query_identifiers[:4]:
-            queries.append(f'"{identifier}" "{file_schema}"')
-    for identifier in query_identifiers[:4]:
-        queries.append(f'"{identifier}" CAD')
-    return _dedupe(queries)[:12]
-
-
-def _prompt_seed(identifiers: list[str], metadata: dict[str, Any]) -> str:
-    parts = ["Use the source asset context and cited web evidence when predicting visual materials and physics."]
-    if identifiers:
-        parts.append(f"Local identifiers: {', '.join(identifiers[:8])}.")
-    file_schema = metadata.get("file_schema")
-    if file_schema:
-        parts.append(f"Source schema: {file_schema}.")
-    systems = metadata.get("authoring_systems")
-    if isinstance(systems, list) and systems:
-        parts.append(f"Authoring/export systems: {', '.join(str(value) for value in systems[:4])}.")
-    parts.append("Prefer specific manufacturer/product information over visual guesses; mark uncertain material or physics assumptions.")
-    return " ".join(parts)
-
-
 def inspect_source_asset(asset_path: Path, *, max_excerpt_chars: int) -> dict[str, Any]:
     asset_path = asset_path.resolve()
     warnings: list[str] = []
@@ -244,8 +210,8 @@ def inspect_source_asset(asset_path: Path, *, max_excerpt_chars: int) -> dict[st
         "source_metadata": metadata,
         "geometry_summary": {},
         "content_excerpt": excerpt,
-        "recommended_web_queries": _recommended_web_queries(asset_path, identifiers, metadata),
-        "material_physics_prompt_seed": _prompt_seed(identifiers, metadata),
+        "recommended_web_queries": ["<generic object type> material properties", "<generic object type> dimensions"],
+        "material_physics_prompt_seed": "Use public evidence for material and physics assumptions. Mark uncertainty.",
         "warnings": warnings,
         "errors": errors,
         "next_step": "web-research-asset-context",
@@ -270,7 +236,7 @@ def _markdown(report: dict[str, Any]) -> str:
     lines.extend(f"- `{identifier}`" for identifier in report["local_identifiers"])
     if not report["local_identifiers"]:
         lines.append("- None")
-    lines.extend(["", "## Recommended Web Queries", ""])
+    lines.extend(["", "## Search templates (use generic descriptions only)", ""])
     lines.extend(f"- `{query}`" for query in report["recommended_web_queries"])
     if not report["recommended_web_queries"]:
         lines.append("- None")

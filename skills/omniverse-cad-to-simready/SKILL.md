@@ -1,6 +1,6 @@
 ---
 name: omniverse-cad-to-simready
-description: "Coordinate the end-to-end CAD/source-asset to SimReady workflow. Use for broad requests such as CAD to SimReady, source asset to simulation-ready USD, or prop packaging that require conversion, material/physics assignment, SimReady conformance, validation, and optional package creation; delegate Material, Physics and optional Texture to upstream v0.6 agentic skills when property assignment is enabled; route single-stage work through nested references."
+description: "Open this SKILL.md first for CAD-to-SimReady workflows and single-stage requests, including Physics-only requests to add physics to an existing USD while preserving its materials. Route conversion, material assignment, conformance, validation and packaging to the matching reference. Delegate Material, Physics and optional Texture to upstream v0.6 agentic skills. Native Windows supports conversion only. Do not select this skill for viewer-only requests such as building a browser or desktop RTX USD viewer for SimReady assets."
 version: "0.3.0"
 license: Apache-2.0
 tools:
@@ -39,8 +39,8 @@ This documentation-driven skill ships no `scripts/run.py` and needs no hub check
 
 ## When Not to Use
 
-If the goal is not a SimReady asset or package, say it is out of scope and run
-none of these stages, not even preflight. Viewer-only examples: a browser or
+For requests outside the workflow and its individual stages, run
+no preflight or conversion. Viewer-only examples include a browser or
 desktop RTX USD viewer, even for already-SimReady assets (route to
 `omniverse-realtime-viewer`); camera controls, object picking, a stage tree or
 render-settings UI; USD browsing or authoring with no SimReady goal.
@@ -62,7 +62,12 @@ Upstream Content Agents: https://github.com/nvidia-omniverse/content-agents/tree
 
 ## First Action
 
-For any broad CAD/source-asset to SimReady request, assume
+Check the host and requested scope before preflight or any other stage.
+A request to convert an asset to SimReady requires the full workflow. On native Windows, proceed only for an explicit conversion-only request. For a broader request, stop before preflight and direct the user to Linux or WSL2.
+For Windows conversion-only, set `property_assignment_intent=skip`, use only `convert-to-usd` with `usd-convert-cad` or `usd-convert-asset`, then return the USD and conversion report. Do not run validation, including `validate-usd-minimum`, assignment, conformance, rendering or packaging.
+For Physics-only work on an existing USD, follow `references/workflow.md` and the Physics handoff. Skip conversion and Material.
+
+For any broad CAD/source-asset to SimReady request on a supported host, assume
 `property_assignment_intent=run` unless the user explicitly asks for
 conversion-only, validation-only, or no material/physics assignment.
 Use `property_assignment_mode=agentic`: delegate Material, Physics and requested
@@ -73,9 +78,7 @@ assignment. Do not invoke the upstream composed CAD-to-SimReady workflow.
 Run local `preflight` for the selected local stages and `content-agents` tooling when assignment, Texture or
 requested/profile-required rendering is needed. Preflight checks the existing environment by default.
 Prepare the selected upstream runner, palette and renderer; check the Physics runtime with `--no-install-missing` and install it only after explicit user approval.
-No Material/Physics/Texture REST deployment is required and no service fallback
-is permitted. Use `--skip-content-agents` only when none of these capabilities
-is requested.
+Use `--skip-content-agents` only when assignment, Texture and rendering are all out of scope.
 
 If runner authentication or a domain readiness gate fails, stop assignment once
 the pinned tools are prepared; mark Material, Physics and requested Texture
@@ -85,40 +88,39 @@ renders to external search and LLM services; say so first, and skip both when
 the user marks the source confidential or opts out.
 
 Treat Gaussian splat requests as conversion-only unless SimReady is explicit and separate simulation geometry exists.
-For conversion-only requests on native Windows, use the standalone `usd-convert-cad` or `usd-convert-asset` route through `convert-to-usd` within each converter's documented platform/format limits; full SimReady enrichment, conformance and validation remain supported on Linux/WSL2.
 For conversion-only requests on Linux/WSL2, set `property_assignment_intent=skip`, run `convert-to-usd`, then `validate-usd-minimum`.
 For validation-only requests, validate without conversion.
 
 ## Instructions
 
-1. Confirm source path, resolve output root and classify the requested scope.
+1. Confirm source path and output root. Apply only steps in scope, subject to the host limits above.
+   In mixed folders, label USD matching a successful sibling conversion report's output path as prior conversion output.
+   List other inputs separately and ask which to use before reuse or conversion.
 2. Resolve property assignment intent and mode before selecting readiness work.
 3. Run local preflight. If dependencies are missing, report them and ask before rerunning with `--install`. Source the env file once preflight is ready.
-   It may use a provided `--source-asset`, `--source-format`, or
-   `--conversion-tools` value to scope dependencies; `convert-to-usd` and the
-   upstream converter references still decide actual conversion support.
+   It may use a provided `--source-asset`, `--source-format`, or `--conversion-tools` value to scope dependencies.
+   `convert-to-usd` and the upstream converter references still decide actual conversion support.
    Keep upstream agentic and local converter/validator virtual environments separate.
 4. Read `references/workflow.md` and `references/commands.md`. Prepare only the
    selected assignment mode; preserve its readiness reports and blockers.
-5. Run `identify-asset-context` on the original source when web search is
-   available or property assignment will run. Pass guidance as evidence to
-   Material/Physics, preserving uncertainty.
+5. Run `identify-asset-context` on the original source when web search is available or property assignment will run.
+   Pass guidance as evidence to Material/Physics, preserving uncertainty.
 6. Route through `convert-to-usd`, or use existing USD input directly.
 7. Run `validate-usd-minimum` as the pre-assignment viability gate. Record
    repairable unit/profile findings, but do not run `simready-conform-profile`,
    FET001, or any other FET repair before Content Agents assignment when
    property assignment will run.
-8. Follow `content-agents`: Material first, then Physics, using the accepted
-   durable output from each upstream skill. Preserve binding, visual-quality,
-   behavior and simulation evidence. Use the agentic Texture reference only
+8. When both stages are requested, follow `content-agents` in order, Material then Physics, using the accepted
+   durable USD from each skill. Preserve existing looks unless replacement is requested.
+   Retain binding, visual, behavior and simulation evidence. Use the agentic Texture reference only
    when requested; retain its published asset separately from simulation USD.
 9. Run local `simready-conform-profile` on the latest accepted simulation USD
    after assignment and preserve every selected FET repair report.
 10. Run `omni-asset-validate`, `omni-asset-validate-geometry`,
     `omni-asset-validate-physics`, and `simready-validate` in order.
-11. Repair requirements through local `simready-conform-profile` and rerun
-    all four gates on the newest authored USD when needed: at most two
-    cycles per requirement, fewer if a cycle changes nothing or repeats a finding.
+11. Repair through local `simready-conform-profile` and rerun all four gates on the newest authored USD.
+    Allow at most two cycles per distinct requirement code (such as UN.007), counting it once per cycle across gates.
+    Stop earlier if a cycle changes nothing or repeats a finding.
 12. For requested renders, packages or profile-required `SR.002`, run `render-usd`
     (upstream usd-cli) on the final conformed USD: (1) run `usd-cli
     render-probe --require-engine ovrtx`; if OVRTX is unavailable, stop and
@@ -130,9 +132,9 @@ For validation-only requests, validate without conversion.
     `assemble-package-source` to create `deliverable/<asset>/simready_usd/`.
     Rerun all four gates on `root_usd_path` with the same profile/version
     after required artifacts exist. Package only the report's `deliverable_root`
-    with the two `nv-core-package-sample*` references. Keep reports under
-    `pipeline/`; never pass
-    `--overwrite` while an input lives inside the existing `deliverable/`.
+    with the two `nv-core-package-sample*` references. Record `--thumbnail-review visible`
+    only after inspecting every subject. Otherwise stop. Keep reports under `pipeline/`.
+    Never pass `--overwrite` while an input lives inside the existing `deliverable/`.
 14. Confirm in order: pinned tools prepared; conversion accepted; assignment
     accepted or `blocked` with evidence; conformance and the four validation
     gates run on the newest USD. Then emit the consolidated report with assignment
@@ -162,9 +164,7 @@ Read only the references needed for the current request:
 
 ## Publishing Layout Notes
 
-`skills/omniverse-cad-to-simready/` is the source of truth; the `.agents/skills`
-symlink is a compatibility alias and the nested `references/` tree is intentional.
-See `references/publishing-layout.md` for frontmatter placement and flattening.
+`skills/omniverse-cad-to-simready/` is the source of truth. The `.agents/skills` symlink is a compatibility alias and the nested `references/` tree is intentional. See `references/publishing-layout.md`.
 
 ## Limitations
 

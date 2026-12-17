@@ -10,7 +10,7 @@ Usage:
 
 Arguments:
     --check-only              Check local readiness (default).
-    --install                 Allow dependency setup for the selected targets.
+    --install                 Approve downloads and package changes. Provision Content Agents tooling separately.
     --skip-content-agents     Skip upstream agentic tooling when no Content Agents capability is needed.
     --report PATH             Write the preflight manifest JSON.
     --env-file PATH           Write shell exports for downstream references.
@@ -34,8 +34,11 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import signal
 import subprocess
 import sys
+import tempfile
+import time
 from typing import Any
 from urllib.parse import urlparse, urlunparse
 
@@ -47,7 +50,7 @@ from script_utils import (
     ASSET_VALIDATOR_LEGACY_TOOL,
     ASSET_VALIDATOR_MODULE,
     ASSET_VALIDATOR_LEGACY_MODULE,
-    find_cli, tail_text, venv_python, venv_scripts_dir,
+    find_cli, tail_text, venv_python, venv_scripts_dir, windows_arm64_cad_limitation,
 )
 from upstream_versions import (
     UPSTREAM_VERSION_MANIFEST_PATH,
@@ -67,6 +70,7 @@ from upstream_versions import (
 
 SKILL = "cad-to-simready-preflight"
 SCHEMA_VERSION = "1.0"
+GIT_IDLE_SECONDS = 60
 DEFAULT_TARGETS = ("conversion", "validation", "foundation-tools", "content-agents")
 SECRET_NAME_PARTS = ("KEY", "TOKEN", "SECRET", "PASSWORD")
 SIMREADY_RUNTIME_REQUIREMENTS = runtime_requirements("simready_validate")
@@ -111,6 +115,13 @@ USD_CONVERT_CAD_INSTALL_HINT = (
     f"'{USD_CONVERT_CAD_PIP_PACKAGE}' --extra-index-url https://pypi.nvidia.com "
     f'&& export {USD_CONVERT_CAD_PYTHON_ENV}="$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad/bin/python"'
 )
+if platform.system() == "Windows":
+    USD_CONVERT_CAD_INSTALL_HINT = (
+        "In PowerShell, create the isolated interpreter and install the supported wheel:\n"
+        'py -3.12 -m venv "$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad"\n'
+        '$env:USD_CONVERT_CAD_PYTHON = "$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad/Scripts/python.exe"\n'
+        f'& $env:USD_CONVERT_CAD_PYTHON -m pip install "{USD_CONVERT_CAD_PIP_PACKAGE}" --extra-index-url https://pypi.nvidia.com'
+    )
 ASSET_VALIDATOR_IMPORT_CHECK = f"import {ASSET_VALIDATOR_MODULE}"
 USD_SUFFIXES = {".usd", ".usda", ".usdc", ".usdz"}
 REPO_PYTHON_SOURCE_FORMATS = {"urdf", "mjcf", "mujoco"}
@@ -234,26 +245,68 @@ def _redact(text: str, secrets: list[str]) -> str:
     return redacted
 
 
+def _git_transfer(command: list[str], env: dict[str, str], timeout: int) -> subprocess.CompletedProcess[str]:
+    """Bound silent transfers, including a proxy that never answers CONNECT."""
+    # Git's HTTP helper inherits the pipes. Killing just the parent can leave
+    # communicate() blocked on Windows, with the helper still holding the clone.
+    with tempfile.TemporaryFile() as log, subprocess.Popen(
+        command, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=os.name == "posix",
+    ) as child:
+        deadline = time.monotonic() + timeout
+        last_progress = time.monotonic()
+        while child.poll() is None:
+            before = os.fstat(log.fileno()).st_size
+            try:
+                child.wait(timeout=min(2, GIT_IDLE_SECONDS, max(0, deadline - time.monotonic())))
+            except subprocess.TimeoutExpired:
+                now = time.monotonic()
+                if os.fstat(log.fileno()).st_size > before:
+                    last_progress = now
+                if now < deadline and now - last_progress < GIT_IDLE_SECONDS:
+                    continue
+                if child.poll() is None:
+                    try:
+                        if os.name == "nt":
+                            # Only the tree rooted at this newly launched Git process.
+                            taskkill = Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"
+                            subprocess.run([str(taskkill), "/PID", str(child.pid), "/T", "/F"],
+                                           capture_output=True, timeout=10, check=False)
+                        else:
+                            os.killpg(child.pid, signal.SIGKILL)
+                    finally:
+                        child.kill()
+                raise
+        log.seek(0)
+        return subprocess.CompletedProcess(command, child.returncode, "", log.read().decode(errors="replace"))
+
+
 def _run(
     command: list[str],
     *,
     cwd: Path | None = None,
     env: dict[str, str] | None = None,
     timeout: int = 900,
+    transfer: str | None = None,
 ) -> Step:
     command_env = env or os.environ.copy()
     secrets = _redaction_values(command_env)
     try:
-        completed = subprocess.run(
-            command,
-            cwd=str(cwd) if cwd else None,
-            env=command_env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            check=False,
-        )
+        if transfer:
+            print(f"Running {transfer} (idle limit {GIT_IDLE_SECONDS}s)", file=sys.stderr, flush=True)
+            completed = _git_transfer(command, command_env, timeout)
+        else:
+            completed = subprocess.run(
+                command,
+                cwd=str(cwd) if cwd else None,
+                env=command_env,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                check=False,
+            )
     except (OSError, subprocess.TimeoutExpired) as exc:
+        if transfer and isinstance(exc, subprocess.TimeoutExpired):
+            return Step(transfer, "blocked", f"{transfer} timed out. Check connectivity and proxy settings.", command)
         return Step(
             name=Path(command[0]).name,
             status="blocked",
@@ -264,7 +317,7 @@ def _run(
     return Step(
         name=Path(command[0]).name,
         status=status,
-        message="command completed" if completed.returncode == 0 else f"command failed with exit {completed.returncode}",
+        message="command completed" if completed.returncode == 0 else f"{transfer or 'command'} failed with exit {completed.returncode}",
         command=command,
         returncode=completed.returncode,
         stdout_tail=tail_text(_redact(completed.stdout or "", secrets)),
@@ -540,6 +593,7 @@ def _ensure_upstream(name: str, upstream_root: Path, *, check_only: bool, no_upd
         command = [
             "git",
             "clone",
+            "--progress",
             "--filter=blob:none",
             "--depth",
             "1",
@@ -547,9 +601,19 @@ def _ensure_upstream(name: str, upstream_root: Path, *, check_only: bool, no_upd
             "--branch",
             expected_ref,
             str(spec["url"]),
-            str(path),
         ]
-        steps.append(_run(command, env=clone_env, timeout=1800))
+        # A timed-out clone can leave a partial .git directory that blocks a
+        # clean retry and turns optional guidance into a broken checkout.
+        with tempfile.TemporaryDirectory(dir=path.parent, ignore_cleanup_errors=True) as temporary:
+            checkout = Path(temporary) / "checkout"
+            step = _run([*command, str(checkout)], env=clone_env, timeout=1800, transfer="git clone")
+            steps.append(step)
+            if step.status == "ready":
+                try:
+                    checkout.rename(path)
+                except OSError as exc:
+                    step.status = "blocked"
+                    step.message = f"git clone could not install checkout: {exc}"
     elif (path / ".git").exists() and not check_only and not no_update:
         if explicitly_overridden:
             steps.append(
@@ -564,7 +628,8 @@ def _ensure_upstream(name: str, upstream_root: Path, *, check_only: bool, no_upd
         elif _git_dirty(path):
             steps.append(Step(name=f"{name}_update", status="skipped", message="checkout has local changes; skipped automatic update"))
         else:
-            steps.append(_run(["git", "-C", str(path), "fetch", "--depth", "1", "origin", expected_ref], timeout=600))
+            steps.append(_run(["git", "-C", str(path), "fetch", "--progress", "--depth", "1", "origin", expected_ref],
+                              timeout=600, transfer="git fetch"))
             if steps[-1].status != "blocked":
                 steps.append(_run(["git", "-C", str(path), "checkout", "--detach", expected_commit], timeout=120))
 
@@ -575,7 +640,9 @@ def _ensure_upstream(name: str, upstream_root: Path, *, check_only: bool, no_upd
     status = "ready" if present and matches_pin else "blocked"
     if any(step.status == "blocked" for step in steps) or not (path / ".git").exists():
         status = "blocked"
-    if not present:
+    if steps and steps[-1].status == "blocked":
+        message = steps[-1].message
+    elif not present:
         message = f"checkout is missing: {path}; requires {expected_ref} ({expected_commit})"
     elif actual_commit is None:
         message = f"checkout at {path} is not a Git worktree; requires {expected_ref} ({expected_commit})"
@@ -619,7 +686,12 @@ def _manifest_blockers(
     ):
         for name, entry in sorted(entries.items()):
             if entry.get("status") == "blocked":
-                blockers.append(f"{category} {name}: {entry.get('message')}")
+                message = f"{category} {name}: {entry.get('message')}"
+                if category == "upstream" and name in UPSTREAMS:
+                    pin = UPSTREAMS[name]
+                    if pin["commit"] not in message:
+                        message += f" (requires {pin['ref']} at {pin['commit']})"
+                blockers.append(message)
     return blockers
 
 
@@ -841,6 +913,10 @@ def _check_usd_convert_cad(
     check_only: bool,
     skill_source: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], list[Step]]:
+    limitation = windows_arm64_cad_limitation()
+    if limitation:
+        return _runtime_entry("blocked", limitation), []
+
     steps: list[Step] = []
     python = _resolve_usd_convert_cad_python(project_root)
     skill_md = _usd_convert_cad_skill_md(skill_source)
@@ -1017,7 +1093,8 @@ def _check_simready(root: Path | None, venv_root: Path, *, project_root: Path | 
     if check_only:
         return _runtime_entry(
             "blocked",
-            f"the pinned {label} runtime was not installed in check-only mode",
+            f"the pinned {label} runtime was not installed in check-only mode. Required packages: "
+            + ", ".join((*runtime_requirements(runtime), *runtime_requirements(runtime, no_deps=True))),
             root=str(root) if root else None,
             required_versions=expected_versions(packages),
             version_manifest=str(UPSTREAM_VERSION_MANIFEST_PATH),
@@ -1047,8 +1124,11 @@ def _check_simready(root: Path | None, venv_root: Path, *, project_root: Path | 
     ), steps
 
 
+USERNS_SYSCTL = Path("/proc/sys/kernel")
+
+
 def _check_content_agents(root: Path, *, check_only: bool) -> tuple[dict[str, Any], list[Step]]:
-    """Bootstrap upstream agentic tooling; domain skills own execution readiness."""
+    """Check operator-provisioned agentic tooling; domain skills own execution readiness."""
     steps: list[Step] = []
     skill_names = ("content-workflow-material", "content-workflow-physics", "content-workflow-texture", "usd-cli")
     missing = [name for name in skill_names if not (root / ".agents" / "skills" / name / "SKILL.md").is_file()]
@@ -1056,18 +1136,31 @@ def _check_content_agents(root: Path, *, check_only: bool) -> tuple[dict[str, An
         return _runtime_entry("blocked", "Missing upstream skills: " + ", ".join(missing), root=str(root)), steps
     if platform.system() != "Linux":
         return _runtime_entry("blocked", "Content Agents v0.6 requires native Linux or WSL2", root=str(root)), steps
+    kernel = USERNS_SYSCTL
+    try:
+        restricted = kernel / "apparmor_restrict_unprivileged_userns"
+        clone = kernel / "unprivileged_userns_clone"
+        if ((restricted.is_file() and restricted.read_text().strip() == "1")
+                or (clone.is_file() and clone.read_text().strip() == "0")):
+            return _runtime_entry(
+                "blocked", "User namespaces restricted. Check kernel.apparmor_restrict_unprivileged_userns "
+                "and kernel.unprivileged_userns_clone. Ask the host administrator for an approved "
+                "sandbox profile or a provisioned host before launch. Do not retry or disable host policy.",
+                root=str(root),
+            ), steps
+    except OSError as exc:
+        return _runtime_entry("blocked", f"Cannot check user namespace policy: {exc}", root=str(root)), steps
     bin_dir = root / ".venv" / "bin"
     workflow_cli = bin_dir / "content-workflow-cli"
     usd_cli = bin_dir / "usd-cli"
     if not all(path.is_file() and os.access(path, os.X_OK) for path in (workflow_cli, usd_cli)):
-        setup = root / "scripts" / "setup_content_agent.sh"
-        if check_only or not setup.is_file():
-            return _runtime_entry("blocked", f"Content Agents entry points are missing in {root}. Operator approval is required before running upstream setup.", root=str(root)), steps
-        setup_step = _run(["bash", str(setup)], cwd=root, timeout=1800)
-        setup_step.name = "content_agents_agentic_setup"
-        steps.append(setup_step)
-        if setup_step.status != "ready":
-            return _runtime_entry("blocked", "Upstream agentic setup failed", root=str(root)), steps
+        return _runtime_entry(
+            "blocked",
+            f"Content Agents entry points are missing in {root}. "
+            "Have the operator complete the pinned Content Agents Quickstart on Linux or WSL2, "
+            "then rerun preflight --check-only.",
+            root=str(root),
+        ), steps
     for executable in (workflow_cli, usd_cli):
         probe = _run([str(executable), "--help"], cwd=root, timeout=120)
         probe.name = "agentic_" + executable.name
@@ -1199,9 +1292,10 @@ def build_manifest(args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, 
         # gate conversion. usd-convert-gsplat is a git-checkout runtime.
         upstreams_by_tool = {
             "usd-convert-asset": ("usd_convert_asset", _ensure_guidance_upstream),
-            "usd-convert-cad": ("usd_convert_cad", _ensure_guidance_upstream),
             "usd-convert-gsplat": ("usd_convert_gsplat", _ensure_upstream),
         }
+        if not windows_arm64_cad_limitation():
+            upstreams_by_tool["usd-convert-cad"] = ("usd_convert_cad", _ensure_guidance_upstream)
         for tool_name in sorted(conversion_tools & set(upstreams_by_tool)):
             upstream_name, ensure = upstreams_by_tool[tool_name]
             upstreams[upstream_name], upstream_steps = ensure(upstream_name, upstream_root, check_only=args.check_only, no_update=args.no_update)
@@ -1354,7 +1448,8 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--check-only", dest="check_only", action="store_true",
                       help="Check dependencies and write readiness reports (default).")
     mode.add_argument("--install", dest="check_only", action="store_false",
-                      help="Allow setup for the selected targets, including checkouts, package installs and upstream setup.")
+                      help="Confirm operator approval to download code over the network, update checkouts, "
+                           "install packages for selected targets. Content Agents setup requires the operator.")
     parser.set_defaults(check_only=True)
     parser.add_argument("--skip-uv-sync", action="store_true")
     parser.add_argument("--skip-content-agents", action="store_true")
@@ -1362,6 +1457,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-update", action="store_true", help="Do not update existing upstream checkouts.")
     args = parser.parse_args(argv)
 
+    if not args.check_only:
+        print(
+            "WARNING: --install confirms operator approval for network downloads, checkout updates, "
+            "package installation and upstream scripts that may modify the local environment.",
+            file=sys.stderr,
+            flush=True,
+        )
     manifest, env = build_manifest(args)
     manifest_path = Path(manifest["manifest_path"])
     manifest_path.parent.mkdir(parents=True, exist_ok=True)

@@ -17,8 +17,40 @@
     "requirement_counts",
     "issue_counts",
     "issues",
+    "skipped_checks",
     "warnings",
     "errors",
     "next_step"
-  ]
+  ],
+  "properties": {
+    "skipped_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "reason",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "runtime",
+              "wrapper"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
 }

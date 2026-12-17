@@ -302,6 +302,25 @@ def suggest_up_axis(usd_path: Path, *, flat: float = 0.95, slab: float = 0.02) -
     return report
 
 
+def inspect_stage(usd_path: Path) -> dict[str, Any]:
+    """Read the output stage units and geometry without editing layers."""
+    try:
+        from pxr import Usd, UsdGeom
+
+        stage = Usd.Stage.Open(str(usd_path), Usd.Stage.LoadAll)
+        return {
+            "has_geometry": any(
+                prim.IsA(UsdGeom.PointBased)
+                for prim in Usd.PrimRange(stage.GetPseudoRoot(), Usd.TraverseInstanceProxies())
+            ),
+            "meters_per_unit": UsdGeom.GetStageMetersPerUnit(stage),
+            "up_axis": str(UsdGeom.GetStageUpAxis(stage)),
+            "errors": [],
+        }
+    except Exception as exc:
+        return {"errors": [f"Could not inspect converted USD: {exc}"]}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("usd_path", type=Path)
@@ -320,11 +339,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Report the resting face and the up axis it implies; changes nothing.",
     )
+    mode.add_argument(
+        "--inspect-stage",
+        action="store_true",
+        help="Report metersPerUnit and upAxis without modifying the stage.",
+    )
     parser.add_argument("--report", type=Path, help="Write a JSON report to this path.")
     args = parser.parse_args(argv)
 
     usd_path = args.usd_path.resolve()
-    if args.suggest_for_size:
+    if args.inspect_stage:
+        report = inspect_stage(usd_path)
+    elif args.suggest_for_size:
         report = suggest_source_units(usd_path, *args.suggest_for_size)
     elif args.suggest_up_axis:
         report = suggest_up_axis(usd_path)

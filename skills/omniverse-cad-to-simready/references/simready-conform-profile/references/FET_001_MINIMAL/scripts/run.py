@@ -98,7 +98,7 @@ def _report(
         "checks": checks,
         "warnings": warnings,
         "errors": errors,
-        "next_step": "https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-conform-fet-001-standard/SKILL.md (lock-selected Unit Repair Policy)" if requirements_blocked else "validate-usd-minimum then simready-validate",
+        "next_step": "https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-conform-fet-001-standard/SKILL.md (lock-selected Unit Repair Policy)" if requirements_blocked else "correct-repair-inputs" if errors else "validate-usd-minimum then simready-validate",
     }
 
 
@@ -131,9 +131,13 @@ def repair_minimal(args: argparse.Namespace) -> dict[str, Any]:
     )
     if args.in_place and (args.output is not None or args.output_dir is not None):
         checks.append(_check("output_mode_valid", False, "Use either --in-place or an output path, not both"))
+    elif args.in_place and not args.force:
+        checks.append(_check("output_mode_valid", False, "--in-place overwrites the source USD. Use a copy or explicitly confirm with --force."))
+    elif args.in_place and (args.asset_path.is_symlink() or (exists and asset_path.stat().st_nlink > 1)):
+        checks.append(_check("output_mode_valid", False, "Refusing in-place edits of a linked asset. Use a separate output."))
     elif args.output is not None and args.output_dir is not None:
         checks.append(_check("output_mode_valid", False, "Use either --output or --output-dir, not both"))
-    elif not args.in_place and output_path == asset_path:
+    elif not args.in_place and (output_path == asset_path or (exists and output_path.exists() and output_path.samefile(asset_path))):
         checks.append(_check("output_mode_valid", False, "Output path matches input path; use --in-place to edit the source asset"))
     else:
         checks.append(_check("output_mode_valid", True, "Output mode is valid"))
@@ -182,6 +186,9 @@ def repair_minimal(args: argparse.Namespace) -> dict[str, Any]:
             warnings.append(f"Copied sidecar metadata from {sidecar_path}")
         checks.append(_check("output_prepared", True, f"Copied source asset to {output_path}", "info"))
     else:
+        warning = f"WARNING: --in-place --force allows overwriting the original USD without a backup: {asset_path}"
+        print(warning, file=sys.stderr)
+        warnings.append(warning)
         checks.append(_check("output_prepared", True, "Editing source asset in place", "info"))
 
     stage = Usd.Stage.Open(str(output_path))
@@ -356,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
     output_group = parser.add_mutually_exclusive_group()
     output_group.add_argument("--output", type=Path)
     output_group.add_argument("--output-dir", type=Path)
-    output_group.add_argument("--in-place", action="store_true")
+    output_group.add_argument("--in-place", action="store_true", help="Overwrite the source USD without a backup. Requires --force.")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--profile", default=DEFAULT_PROFILE)
     parser.add_argument("--profile-version", default=DEFAULT_PROFILE_VERSION)
@@ -377,6 +384,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", type=Path)
     parser.add_argument("--markdown-report", type=Path)
     args = parser.parse_args(argv)
+    for report in (args.report, args.markdown_report):
+        if report and args.asset_path.exists() and report.exists() and report.samefile(args.asset_path):
+            parser.error("Report destinations must differ from the source USD")
     payload = repair_minimal(args)
     emit(payload, args.report, args.markdown_report)
     return 0 if payload["passed"] else 1

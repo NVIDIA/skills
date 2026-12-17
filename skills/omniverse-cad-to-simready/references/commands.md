@@ -104,7 +104,9 @@ python3 /path/to/skills/omniverse-cad-to-simready/references/assemble-package-so
   --thumbnail /path/to/output_root/pipeline/06_render/thumbnail.png \
   --report /path/to/output_root/pipeline/assembly-report.json
 
+# Inspect all thumbnails first. Use visible only if each shows the intended subject.
 python3 /path/to/skills/omniverse-cad-to-simready/references/nv-core-package-sample/scripts/run.py \
+  --thumbnail-review visible \
   /path/to/output_root/deliverable/asset_name \
   --name asset_name \
   --version 1.0.0 \

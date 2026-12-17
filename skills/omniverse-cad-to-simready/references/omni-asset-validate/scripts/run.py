@@ -17,9 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
 from script_utils import (
     ASSET_VALIDATOR_MISSING,
-    issue_location,
-    issue_requirement,
-    issue_suggestion,
+    emit_json_report,
+    flatten_asset_validation_issues,
     resolve_asset_validator_command,
     subprocess_output,
     tail_text,
@@ -149,21 +148,7 @@ def dependency_blocked_report(
 
 
 def flatten_issues(payload: dict[str, Any]) -> list[AssetValidatorIssue]:
-    issues: list[AssetValidatorIssue] = []
-    for rule_result in payload.get("rules", []):
-        rule_name = rule_result.get("rule", {}).get("name", "unknown")
-        for issue in rule_result.get("issues", []):
-            issues.append(
-                AssetValidatorIssue(
-                    rule=str(issue.get("rule", {}).get("name", rule_name)),
-                    severity=str(issue.get("severity", "UNKNOWN")).upper(),
-                    message=str(issue.get("message", "")),
-                    location=issue_location(issue),
-                    requirement=issue_requirement(issue),
-                    suggestion=issue_suggestion(issue),
-                )
-            )
-    return issues
+    return [AssetValidatorIssue(**issue) for issue in flatten_asset_validation_issues(payload)]
 
 
 def validate_with_asset_validator(
@@ -232,7 +217,11 @@ def validate_with_asset_validator(
                 errors=[_timeout_error(validator_tool, timeout, exc)],
                 next_step=next_step,
             )
-        if not output_path.exists():
+        try:
+            payload = json.loads(output_path.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                raise ValueError("expected a JSON object")
+        except (OSError, ValueError, RecursionError) as exc:
             return AssetValidatorReport(
                 asset_path=str(asset_path),
                 validator_skill=SKILL,
@@ -245,10 +234,9 @@ def validate_with_asset_validator(
                 issue_counts={severity: 0 for severity in SEVERITIES},
                 issues=[],
                 warnings=fallback_warnings,
-                errors=[f"{validator_tool} did not produce JSON output", completed.stderr.strip()],
+                errors=[f"{validator_tool} did not produce JSON output or returned invalid JSON: {exc}", *completed.stderr.strip().splitlines()[-1:]],
                 next_step=next_step,
             )
-        payload = json.loads(output_path.read_text(encoding="utf-8"))
 
     issues = flatten_issues(payload)
     issue_counts = {severity: 0 for severity in SEVERITIES}
@@ -294,15 +282,10 @@ def emit_report(
     *,
     report_path: Path | None = None,
     markdown_report_path: Path | None = None,
-) -> None:
-    report_json = report.to_json()
-    if report_path is not None:
-        report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(report_json, encoding="utf-8")
-    if markdown_report_path is not None:
-        markdown_report_path.parent.mkdir(parents=True, exist_ok=True)
-        markdown_report_path.write_text(report.to_markdown(), encoding="utf-8")
-    print(report_json, end="")
+) -> bool:
+    payload = report.to_dict()
+    emit_json_report(payload, report_path, markdown_report_path, report.to_markdown())
+    return payload["passed"]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -327,8 +310,7 @@ def main(argv: list[str] | None = None) -> int:
         timeout=args.timeout,
         next_step=args.next_step,
     )
-    emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report)
-    return 0 if report.passed else 1
+    return 0 if emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report) else 1
 
 
 if __name__ == "__main__":

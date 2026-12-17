@@ -21,6 +21,28 @@ requests. Read upstream usd-cli setup/session instructions and complete
 runtime provisioning or explicitly configured remote OVRTX is managed upstream;
 there is no local Docker deployment or REST endpoint wrapper.
 
+### Local OVRTX on shared Linux workspaces
+
+If the probe reports `ovrtx runtime path crosses replaceable shared ancestor`,
+set `WU_OVRTX_VENV_DIR` **before** starting the output-root usd-cli session.
+Choose a private runtime location outside the shared directory. A mode-0700
+child under a group-writable parent is still replaceable. Check the entire
+parent chain, including your home directory. Ask the host owner for a private
+location if needed. Leave shared directory permissions unchanged.
+
+For example, set `PRIVATE_ROOT` to an absolute, owner-controlled directory
+with no replaceable shared ancestor. Use the environment from preflight:
+
+```bash
+export WU_OVRTX_VENV_DIR="${PRIVATE_ROOT:?set a private runtime root}/ovrtx_venv"
+cd "$OUT" && "$USD_CLI" --json render-probe --require-engine ovrtx
+```
+
+If the failed probe already started a daemon, follow the pinned usd-cli
+session instructions to restart your own session with the new environment.
+Keep the workflow output root unchanged. Require a successful probe with
+`ready: true` before rendering. Record a failed retry as blocked.
+
 ## Instructions
 
 Follow this checklist in order. Stop at the first step that fails and report
@@ -47,7 +69,10 @@ the render `blocked` with that step's evidence; never skip ahead.
    job is not success.
 6. **Non-empty PNG:** confirm the actual returned PNG path exists and is
    non-empty.
-7. **Inspect:** open the PNG and check the correct asset, usable framing and
+7. **Inspect:** check subject coverage from the same render when available.
+   Zero foreground coverage or fully transparent alpha blocks handoff. The
+   pinned renderer can return RGB without coverage. For RGB and supplied
+   thumbnails, low contrast alone is a warning. Always open the PNG and check the correct asset, usable framing and
    nonblank appearance. Missing, blank, wrong or unreviewed output fails.
 8. **Hand off:** write the stage report (input USD path/digest, native render
    response and readiness evidence paths, PNG path, inspection result, status,

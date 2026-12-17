@@ -28,7 +28,10 @@ For NVIDIA-backed conversion references, preserve the upstream tool names. The r
 - Per the [wheel README](https://github.com/NVIDIA-Omniverse/usd-convert-cad/blob/v0.4.0/README.md),
   package-index access is needed during installation only. Supported platforms
   are Windows x86_64, Linux x86_64 and Linux aarch64; proprietary CAD formats
-  can require CAD Converter licensing. On Linux aarch64, `.dwg`, `.dxf`,
+  can require CAD Converter licensing. On native Windows Arm64 (including N1X),
+  use a Windows x86-64 or Linux x86-64 host for CAD conversion. A separate
+  x64 Python environment under emulation uses the x64 wheel. Do not install
+  that wheel into a native Arm64 environment. On Linux aarch64, `.dwg`, `.dxf`,
   `.rvt` and `.rfa` are unsupported.
 
 ## Routing
@@ -73,6 +76,9 @@ the workflow validation wrapper.
 
 1. Locate the source asset and relevant sidecar files.
 2. Check whether the input is already OpenUSD.
+   Distinguish a prior conversion output identified by a matching successful
+   adjacent `conversion.json` from a new input. Select the USD file explicitly
+   before reusing that output.
 3. Identify required asset roots such as mesh folders, texture folders, ROS package roots, or MJCF asset directories.
 4. Run each converter reference probe and select the first supported reference in router priority order.
 5. Confirm the installed reference script and selected converter dependency are available before running conversion.
@@ -153,6 +159,8 @@ python3 scripts/run.py mug.stl output_dir --report conversion_report.json --sour
 `suggested_up_axis` is set only when the resting face is -Y or -Z. Another resting
 face needs a rotation, which this script does not author.
 
+Resolve relative conversion paths from the JSON report directory, or the launch directory without a JSON report. Keep diagnostic reports private.
+
 ## Output Format
 
 Every conversion path should produce or report:
@@ -168,7 +176,7 @@ Every conversion path should produce or report:
 | `sidecar_inputs` | Meshes, textures, package roots, or extra files needed to convert. |
 | `warnings` | Non-fatal issues, assumptions, and missing optional information. |
 | `errors` | Blocking failures or unsupported features. |
-| `source_units` | Present when `--source-units` was given: declared unit, `metersPerUnit` before/after, updated layers, and bounds in metres. |
+| `source_units` | Present when `--source-units` was given (declared unit, `metersPerUnit` before/after, updated layers, and bounds in metres) or with `declared: false` for unitless sources converted without `--source-units` (recording the converter's assumed `meters_per_unit` and `up_axis`). |
 | `source_up_axis` | Present when `--source-up-axis` was given: declared axis, `upAxis` before/after, and updated layers. |
 | `next_step` | Usually `validate-usd-minimum`. |
 
@@ -215,6 +223,13 @@ and its `install_hint` instead of attempting an unrequested local build or
 substituting another converter.
 
 ## Unsupported Cases
+
+For STL and OBJ the router checks the converted stage with OpenUSD. If it
+contains no geometry, verify that the bytes match the file extension and retry
+with the corrected source. Temporary output is discarded on failure. An
+existing root USD stays in place until a successful conversion replaces it.
+Use a fresh directory when sidecar names overlap. The recorded converter
+command names the temporary destination. Use `output_usd_path` for validation.
 
 Do not pretend a conversion succeeded if a converter is unavailable or cannot parse the source. Produce a clear blocked report that includes:
 
