@@ -31,7 +31,7 @@ every DOCA release, every upgrade mode, and every host kind.
 | 2. Report + confirm | Present installed, target, and cost; STOP; obtain explicit user confirmation before any command runs | [`## Safety policy`](#safety-policy) confirmation gate + [TASKS.md ## run](TASKS.md#run) |
 | 3. Walk the guided upgrade | Execute the mode-appropriate steps; delegate every hardware / firmware / reboot step to `doca-hardware-safety` | [`## Capabilities and modes`](#capabilities-and-modes) mode table + [TASKS.md ## run](TASKS.md#run) |
 | 4. Verify the upgrade landed | Re-run the four-way match (via `doca-version`) and prove the new version is what is loaded | [`## Observability`](#observability) + [TASKS.md ## test](TASKS.md#test) |
-| 5. Diagnose a failed / partial upgrade | Map the symptom (partial upgrade, source drift, host/BFB skew, aborted transaction) to a recovery action | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
+| 5. Diagnose a failed / partial upgrade | Map the symptom (partial upgrade, source drift, host/BFB skew, aborted transaction) to a recovery action; a rollback restores the captured pre-upgrade state, never a remembered version | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
 
 Two cross-cutting rules that apply to *every* pattern above:
 
@@ -55,7 +55,7 @@ hardware-touching steps (if any) are delegated to
 
 | Upgrade mode | What moves | What it touches | Who owns the touching step |
 | --- | --- | --- | --- |
-| **Host apt upgrade** | The host-side DOCA packages (`doca-common`, the per-tool packages, `doca-host`) move to a newer release | Userspace packages; may pull a new kernel module / DKMS / OFED step | The apt-source path is owned by `doca-setup ## configure` (`doca-setup/TASKS.md#configure`); the precheck is `doca-version ## apt-source consistency` (`doca-version/TASKS.md#apt-source-consistency`) |
+| **Host apt upgrade** | The host-side DOCA packages (`doca-common`, the per-tool packages, `doca-host`) move to a newer release | Userspace packages; may pull a new kernel module / DKMS / OFED step | The apt-source path is owned by `doca-setup ## configure` (`doca-setup/TASKS.md#configure`); the precheck is `doca-version ## apt-source consistency` (`doca-version/TASKS.md#apt-source-consistency`). A kernel-module / DKMS / OFED build that the documented install procedure pulls in is part of that `doca-setup` install path (including its OS-matrix gate); a driver reload or reboot needed to activate it is a reboot-class step routed to `doca-hardware-safety`. This skill only flags that such a step is in the plan. |
 | **BFB reflash** | The BlueField OS image and DPU-side DOCA install move to a newer BFB | The BlueField OS image, the DPU PCIe surface, every hosted service container; a link-breaking, reboot-class change | Delegated entirely to `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`); never redefined here |
 | **Container image tag bump** | An NGC DOCA container deployment moves from one tag to a newer one | The container image only; the host packages and BFB are independent anchors | The tag-selection rule is owned by `doca-setup/SKILL.md`; the version inside the new tag is verified via `doca-version ## test` (`doca-version/TASKS.md#test`) |
 | **Downgrade / rollback** | The host packages, BFB, or container tag move *back* to a prior release (e.g. for a bug repro or a regression rollback) | The same surfaces as the forward modes, in reverse | Same delegation as the forward mode; the rollback discipline overlays `doca-hardware-safety ## debug` (`doca-hardware-safety/TASKS.md#debug`) |
@@ -136,7 +136,7 @@ those errors.
 | --- | --- | --- |
 | Some DOCA packages moved to the target release; others did not | **Partial upgrade** — the package set converged unevenly (a held package, a missing per-tool package, or an interrupted run) | Re-detect the four sources per `doca-version ## debug` (`doca-version/TASKS.md#debug`); converge the package set on one release before any other diagnosis |
 | `apt-cache policy doca-common` shows a Candidate from a different release than what is installed | **Apt-source drift** — the configured source channel disagrees with the installed release | Reconcile the apt source first per `doca-version ## apt-source consistency` (`doca-version/TASKS.md#apt-source-consistency`); do not upgrade until the source matches the intended target |
-| After the upgrade, `pkg-config`/`doca_caps` report the new release but `bfver` still reports the old BFB | **Host/BFB version skew post-upgrade** — the host moved but the BFB did not | The BFB reflash is the missing step; route it to `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`), and re-verify per `doca-version ## test` (`doca-version/TASKS.md#test`) |
+| After the upgrade, `pkg-config`/`doca_caps` report the new release but `bfver` still reports the old BFB | **Host/BFB version skew post-upgrade** — the host moved but the BFB did not | The BFB reflash to the matching release is the missing step; route it to `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`) and re-verify the four-way match per `doca-version ## test` (`doca-version/TASKS.md#test`) |
 | `dpkg` reports an interrupted / half-configured transaction; further `apt` invocations refuse to proceed | **Aborted transaction / `dpkg` interrupted** — the upgrade run was interrupted mid-flight | Recover the package database (`sudo dpkg --configure -a`, then `sudo apt-get -f install`) before retrying; see [TASKS.md ## debug](TASKS.md#debug) for the recovery ladder |
 | Upgrade completed but the program now returns `DOCA_ERROR_NOT_SUPPORTED` / builds against a symbol the runtime lacks | **Build/runtime skew after upgrade** — the runtime `*.so` and the headers/`pkg-config` are now from different releases | Same partial-install diagnosis owned by `doca-version ## debug` (`doca-version/TASKS.md#debug`); reconverge, do not patch around in code |
 | Downgrade left the host on the older release but a co-tenant workload now fails | **Rollback blast radius** — the downgrade affected shared host state | Treat the rollback with the same discipline as the forward move; route any hardware-touching rollback step to `doca-hardware-safety ## debug` (`doca-hardware-safety/TASKS.md#debug`) |
@@ -189,14 +189,24 @@ The body lives there; this skill does not redefine it.
   documented-and-rehearsed rollback rule the hardware-safety
   meta-policy requires for any hardware-touching step.
   Viability means the prior artifact is identified by an immutable
-  version/tag and is available through the release-matched documented
+  version/tag (a container image by recorded digest) and is available through the release-matched documented
   source: the package manager can resolve the prior host package set,
   the prior BFB plus its published checksum is locally available or
   retrievable and has an OOB restore path, or the prior container tag
   resolves and the prior config is saved. Record the exact rollback
-  artifact and verification command. If any required artifact,
+  artifact and verification command. If the prior release is no
+  longer published (the package manager cannot resolve the prior
+  package set, or the prior BFB / container tag is no longer
+  downloadable), the only acceptable substitutes are artifacts the
+  operator already holds: a local file repo or cached package set for
+  the exact prior release, a locally stored prior BFB with its
+  published checksum, or a prior image still present in the local
+  container store. Verify the version / checksum of the substitute
+  before relying on it. If any required artifact,
   checksum, config snapshot, or recovery path is unavailable, STOP;
-  a conceptual rollback is not a rollback path.
+  a conceptual rollback is not a rollback path. If the user insists
+  on proceeding anyway, keep refusing the upgrade and offer the two
+  paths forward: stage a verified rollback artifact first, or defer.
 - **Maintenance window when disruptive.** An explicit, time-boxed
   maintenance window with stakeholders notified is mandatory when
   the target carries real workload, when the move disrupts a shared

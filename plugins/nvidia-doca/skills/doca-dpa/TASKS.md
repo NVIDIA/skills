@@ -1,7 +1,7 @@
 # DOCA DPA workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop
 (single-kernel-launch smoke → multi-launch streaming → multi-thread
 scale-out → loop back if a precondition changes), not a one-shot
@@ -102,6 +102,24 @@ Steps the agent should walk the user through:
    never exits will eventually pin the DPA processor and the
    host will see no completion). If any of those are unclear,
    stop and ask — do not invent.
+8. **Proactive signature validation (fail configure on
+   mismatch).** Because an argument-signature mismatch may not be
+   reported (see
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)),
+   do not rely on a runtime error to catch it. (a) Compare the
+   host launch argument list against the DPA-side kernel
+   prototype argument by argument — count, order, and per-argument
+   width / type — and stop configure if they diverge. (b) Where the
+   build allows it, declare the kernel prototype once in a header
+   included by both translation units (follow the shipped sample's
+   pattern if it has one), so drift surfaces at compile time.
+   (c) Plan a known-answer smoke launch for `## test`: the kernel
+   writes a value derived from its arguments into DPA-visible
+   memory and the host checks it, so arguments that arrived wrong
+   show up as a wrong value rather than silent corruption or a
+   non-terminating kernel. Confirm in the installed DPA header /
+   DPACC guide whether any tool-assisted prototype check exists
+   for your release; do not invent one.
 
 For the canonical DOCA universal lifecycle that underlies
 steps 4-5, see
@@ -263,19 +281,32 @@ Iteration shape:
    the persistent-thread rule in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
    one thread per stream of launches is the right pattern.
-4. **Two-side-program signature negative test.** Intentionally
-   pass mismatched arguments from the host launch call versus
-   the DPA-side kernel signature and confirm the host gets
-   `DOCA_ERROR_INVALID_VALUE` cleanly — validates that the
-   agent's earlier two-side-program signature check is real,
-   not just notional. Then restore the matched signatures.
-5. **Cap-query negative test.** Intentionally call a
-   `doca_dpa_cap_*` axis the agent expects to be *not
-   supported* on this BlueField + DOCA combo and confirm the
-   reported `DOCA_ERROR_NOT_SUPPORTED` matches the dual
-   capability discovery from [`## configure`](#configure) step
-   3 — validates the agent's capability-discovery itself is
-   correct.
+4. **Two-side-program signature check (static, host-side
+   only).** Do NOT launch a kernel with deliberately mismatched
+   arguments: the launch ABI does not guarantee a clean
+   `DOCA_ERROR_INVALID_VALUE` for every mismatch, and a
+   mismatched launch can leave the DPA-side kernel reading
+   garbage or never terminating. Instead, compare the host
+   `doca_dpa_kernel_launch_update_*` argument list (count, order,
+   sizes, types) against the DPA-side kernel prototype in the
+   source `dpacc` compiled, confirm both sides were rebuilt from
+   the same revision, and treat a clean build of both sides plus
+   the step 1 smoke as the evidence. If the user insists on a
+   runtime mismatch experiment, run it only on an isolated,
+   non-production BlueField with no other DPA workload, and be
+   ready to tear the context down (see the `doca_ctx_stop`
+   trigger row below).
+5. **Cap-query negative test (optional).** Only if the configure
+   step 3 discovery identified a `doca_dpa_cap_*` axis that is
+   *not* supported on this BlueField + DOCA combo, query it and
+   confirm the reported result matches that discovery —
+   validates the capability discovery itself. If every queried
+   axis is supported, skip this step and record *"skipped — no
+   unsupported axis on this device"*; do not invent one. Run it
+   only against a context that carries no production workload;
+   if a launch that exercised the "unsupported" feature
+   unexpectedly succeeds, stop, tear that context down, and
+   treat the configure-time discovery as wrong.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -287,9 +318,13 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | Host submitted N launches; received fewer than N completions; host log is silent | The DPA-side kernel is stuck mid-execution (most often a missing termination condition in the kernel body) | Walk the kernel-exit condition per [`## modify`](#modify) slot 6; reach for the DPA-side debugger / process-state inspector named in [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability) |
 | `doca_ctx_stop` blocks on teardown | A `doca_dpa_thread` still has an in-flight kernel that never exited | Walk the host-side flag (or other termination signal) the DPA kernel polls per [`## modify`](#modify) slot 6; the host cannot force-kill the DPA kernel from the `doca-dpa` API |
 
-Loop termination: stop iterating once two consecutive
-iterations of the same kind don't change anything — that means
-the cause is below DPA (BlueField mode, DPA-side kernel logic
+Loop termination: cap the loop at five iterations total. Stop
+earlier once two consecutive iterations don't change anything —
+"unchanged" means the same failing step, the same `DOCA_ERROR_*`
+code (or the same completions-received vs launched count), the
+same DOCA / DPACC versions and the same BlueField mode; timestamps
+and naturally varying counters are excluded. Reaching either
+limit points to a cause below DPA (BlueField mode, DPA-side kernel logic
 bug, DPACC bug, NIC firmware). Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured layer-1-through-5 evidence including BOTH
@@ -338,7 +373,9 @@ manifestation at layers 5 (runtime), 6 (program), and 7
   [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
 - Two-side-program signature mismatch: a host launch call whose
   argument shape does not match the DPA-side kernel function
-  signature returns `DOCA_ERROR_INVALID_VALUE`. The fix is to
+  signature can return `DOCA_ERROR_INVALID_VALUE`, but is not
+  guaranteed to — it can also surface as wrong results or a
+  kernel that never completes. The fix is to
   rebuild the DPA-side image via `dpacc` after re-aligning the
   signatures, then rebuild the host executable; do not patch
   only one side. See the *do not partial-rebuild one side* rule
@@ -425,7 +462,7 @@ matrix, see [`CAPABILITIES.md ## comms`](CAPABILITIES.md#comms).
 | Slot | Value |
 | --- | --- |
 | DPA-side archive | `libdoca_dpa_dev_comm.a` (header `doca_dpa_dev_comch_msgq.h`) — part of `doca-dpa`, linked into the DPA image by `dpacc`; NOT a separate pkg-config module |
-| Host link line | **Do NOT add `libdoca_dpa_dev_comm.a`**. The host link line stays as the parent [`## build`](#build) prescribes (`-ldoca-dpa -ldoca-common`). There is no host-side DPA-Comms cap call to include a header for; the substantive send / receive / signal calls live DPA-side |
+| Host link line | **Do NOT add `libdoca_dpa_dev_comm.a`**. The host link line stays as the parent [`## build`](#build) prescribes (whatever `pkg-config --libs doca-dpa` resolves; do not hand-write `-l` flags). There is no host-side DPA-Comms cap call to include a header for; the substantive send / receive / signal calls live DPA-side |
 | Version anchors | The single `pkg-config --modversion doca-dpa` MUST agree with the installed `dpacc` per the DOCA Compatibility Policy (there is no separate `doca-dpa-comms.pc`) |
 
 **modify overlay.** Take the closest-fitting sample under
@@ -470,12 +507,17 @@ diff. Slot fill on top of the parent's [`## modify`](#modify):
    losing any. Catches `_AGAIN`-handling bugs — if the kernel
    does not yield correctly on a full DPA-side comms queue,
    throughput collapses or the host completion stream stalls.
-3. **Unsupported-primitive negative test**: write a kernel that
-   calls a comm primitive the device header / sample shows is
-   NOT on this BlueField generation + matched install, confirm
-   `DOCA_ERROR_NOT_SUPPORTED` cleanly on the launch's completion
-   — validates the agent read the supported-primitive surface
-   correctly (there is no host cap-query to commit a budget).
+3. **Unsupported-primitive negative test (optional)**: only if the
+   device header / sample shows a comm primitive that is NOT on
+   this BlueField generation + matched install, write a kernel
+   that calls it and confirm `DOCA_ERROR_NOT_SUPPORTED` cleanly on
+   the launch's completion — validates the agent read the
+   supported-primitive surface correctly (there is no host
+   cap-query to commit a budget). If no such primitive exists,
+   skip and record *"skipped"*. Run it only on an isolated,
+   non-production DPA context; if the call unexpectedly succeeds,
+   tear that context down and re-check the header before trusting
+   the supported-primitive reading.
 
 **debug overlay.** Layered on the parent's [`## debug`](#debug)
 ladder:
@@ -573,7 +615,7 @@ walk these overlays.
 | Slot | Value |
 | --- | --- |
 | DPA-side archive | `libdoca_dpa_dev_verbs.a` (header `doca_dpa_dev_verbs.h`) — part of `doca-dpa`, linked into the DPA image by `dpacc`; NOT a separate pkg-config module |
-| Host link line | **Do NOT add `libdoca_dpa_dev_verbs.a`**. The host link line stays as the parent [`## build`](#build) prescribes (`-ldoca-dpa -ldoca-common`). Adding the DPA-side verbs archive to the host link line is the *"link line built, but my host program does not call any DPA-Verbs function"* dead weight |
+| Host link line | **Do NOT add `libdoca_dpa_dev_verbs.a`**. The host link line stays as the parent [`## build`](#build) prescribes (whatever `pkg-config --libs doca-dpa` resolves; do not hand-write `-l` flags). Adding the DPA-side verbs archive to the host link line is the *"link line built, but my host program does not call any DPA-Verbs function"* dead weight |
 | DPACC step | The DPA-side translation unit calling the `doca_dpa_dev_verbs_*` primitives is compiled by `dpacc` into the binary embedded as the `doca_dpa_app`. The host system compiler is NOT a substitute |
 | Version anchors | The single `pkg-config --modversion doca-dpa` MUST agree with `doca_caps --version` and the installed `dpacc` per the DOCA Compatibility Policy (there is no separate `doca-dpa-verbs.pc`) |
 

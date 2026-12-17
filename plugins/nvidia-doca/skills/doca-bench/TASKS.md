@@ -24,7 +24,7 @@ question really belongs.
 
 The bench's *configuration* is the invocation: there is no
 separate config file, no daemon, no env knob the public guide
-documents as required (DOCA-wide env vars like `DOCA_LOG_LEVEL`
+documents as required except `GDRCOPY_PATH_L` for GPUNetIO (step 3; DOCA-wide env vars like `DOCA_LOG_LEVEL`
 still apply, but they are owned by
 `doca-programming-guide CAPABILITIES.md ## Observability` (`doca-programming-guide/CAPABILITIES.md#observability`),
 not by bench). What the agent has to *configure* is the three-axis
@@ -45,11 +45,17 @@ Steps the agent should walk the user through, in order:
    bench's built-in query system (per
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability))
    to enumerate which DOCA libraries are *actually exposed* on
-   this install before committing to a target. An empty
-   enumeration for the user's target library means the
-   granular build did not include it — route to
-   `doca-setup ## install` (`doca-setup/TASKS.md#configure`)
-   for the install profile, not to a bench invocation.
+   this install before committing to a target. Route on the
+   shape of the result:
+    - Query succeeds and lists other libraries but **not** the
+      user's target: the granular build did not include it —
+      route to `doca-setup ## install` (`doca-setup/TASKS.md#configure`)
+      for the install profile, not to a bench invocation.
+    - Query errors, or succeeds with an **entirely empty** list:
+      this is not evidence about the target library; go to
+      [the debug section](#debug) layer 2 (device binding: device
+      visible, driver loaded, bench run with root privileges)
+      before concluding anything about the install.
 3. **Axis 1 — pick the target library.** Per the cross-library
    table in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
@@ -62,6 +68,20 @@ Steps the agent should walk the user through, in order:
    Extension package, GDRCopy with `GDRCOPY_PATH_L`, root,
    throughput only) per
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes).
+   For `GDRCOPY_PATH_L`, confirm it is set in the environment the
+   bench actually runs in (print it as the root user that will
+   launch the bench: sudo normally resets the environment, so a
+   value set in the invoking user's shell may not reach the root
+   process) and that the path it names exists. To propagate it,
+   pick the method that matches the operator's site policy: launch
+   from a root shell where it is exported, set it explicitly on the
+   launch line through env, preserve the caller's environment (if
+   the site's sudoers allows it), or a sudoers `env_keep` entry
+   for `GDRCOPY_PATH_L` owned by the site admin. Take
+   the expected value (which GDRCopy directory it must point to)
+   from the public guide's GPUNetIO prerequisites, not from memory;
+   if it is unset or the path is missing, stop and route the
+   GDRCopy install to `doca-setup/SKILL.md`.
 4. **Axis 2 — pick the workload shape.** Direction (e.g.
    send vs receive, encrypt vs decrypt, compress vs
    decompress), data provider (file / file-set / random-data
@@ -90,7 +110,26 @@ Steps the agent should walk the user through, in order:
    out-of-band channel between the two halves. Surface the
    public guide's *"not for production"* warning per
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)
-   and confirm a non-production segment is available.
+   and confirm a non-production segment is available. If the user
+   cannot confirm one, stop: do not start the companion app or any
+   remote run. A bare "yes, it's fine" is not confirmation: require
+   the user to describe the segment (VLAN ID or subnet, or the
+   physical lab link / host ↔ BlueField pair) and state that it
+   carries zero production traffic; if the description is vague or
+   cannot be given, stop. Then ask the user to run read-only checks on
+   the chosen port on both ends (`ip addr show <port>`, `ip -d link show
+   <port>`, `ip -s link show <port>` twice, a few seconds apart) and
+   confirm the addresses / VLAN match the described segment and the
+   RX/TX counters show no unexpected traffic; if they do not, or the
+   checks cannot be run, stop. "Non-production segment" means concretely: a lab
+   link or isolated VLAN / subnet that carries no production traffic
+   and is reachable only by the two bench hosts (or a host ↔ its own
+   BlueField pair over DOCA Comch). Apply the public guide's
+   secure-channel guidance for the out-of-band channel as written on
+   the guide page reached through `doca-public-knowledge-map`; if
+   that guidance cannot be found or cannot be applied on this site,
+   the isolated segment is the **only** acceptable transport — never
+   a shared or routed network.
 7. **Predeclare workload tolerance.** Before the first
    measurement, record the metric being judged and the
    acceptable run-to-run absolute or percentage delta for this
@@ -212,7 +251,11 @@ flow, not the verbatim command lines (per
    inventory.** Per [`## configure`](#configure) steps 1-2;
    without this the next four steps will burn the operator's
    time on a configuration that the install does not support.
-2. **Smoke run — trivial workload, short duration.** Pick the
+2. **Smoke run — trivial workload, short duration.** For
+   remote scenarios (RDMA, Eth, remote-memory), start and verify
+   the companion app on the far side per step 6 **before** this
+   smoke run — the smoke cannot bind the remote half otherwise.
+   Pick the
    smallest defensible workload for the chosen target library
    and mode (e.g. a tiny job count, a short time limit, the
    minimum data provider that the library will accept). The
@@ -220,19 +263,33 @@ flow, not the verbatim command lines (per
    and emit numbers"*, not a usable measurement. The public
    guide documents the duration / job-count limit families
    (`--run-limit-*` per the user's installed `--help`); use
-   the smallest defensible value of one of them.
+   the smallest defensible value of one of them. "Smallest
+   defensible" means: a limit of seconds (not minutes) or a small
+   job count that is still **larger than the warm-up job count**
+   shown in the invocation echo, so the summary reflects at least
+   some post-warm-up jobs; if the summary reports zero measured
+   jobs, the limit was too small — raise it once before treating
+   the smoke as failed.
 3. **Read the echoed invocation.** Per
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability)
    the bench prints the full set of configured values at the
    start; this is the user's chance to catch a defaulted
    value that does not match intent (e.g. wrong NUMA node,
    wrong data provider, warm-up turned off) before the run
-   completes.
+   completes. The warm-up value in this echo, together with the
+   default shown by `doca_bench --help` on the installed binary,
+   is the reference for "warm-up applied" — do not quote a
+   warm-up default from memory.
 4. **Inspect the summary and reject silently-bad runs.** Exit
-   0 + a number is not enough — verify the number is in a
-   defensible order of magnitude for the library / device,
-   verify warm-up actually happened, verify the mode in the
-   summary matches the requested mode. If anything looks off,
+   0 + a number is not enough. Decision rule: (a) the summary
+   reports a non-zero measured result after warm-up; (b) warm-up
+   actually happened (step 3 echo); (c) the mode in the summary
+   matches the requested mode; (d) the value does not exceed a hard
+   physical ceiling (for example the port's link rate for a
+   throughput number) and, when a recorded baseline exists for the
+   same device / library / mode / DOCA version, is within an order
+   of magnitude of it. With no baseline, record the result as an
+   unvalidated smoke rather than as a reference number. If anything looks off,
    loop back to [`## debug`](#debug) before sinking time
    into a longer run.
 5. **Plan the bulk / swept run** only after the smoke is
@@ -244,17 +301,34 @@ flow, not the verbatim command lines (per
    wall-clock cost* before committing.
 6. **For remote scenarios, start the companion app first.**
    The companion app must be listening before the bench host
-   tries to drive it; per
+   tries to drive it — this applies to the step 2 smoke as well
+   as to the bulk run; per
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
    the companion app is part of the install, not optional.
+   Only start it after the non-production-segment gate in
+   [`## configure`](#configure) step 6 is satisfied, and confirm
+   its version matches the bench host's before the first run: run
+   the same DOCA version detection on both hosts
+   (`pkg-config --modversion doca-common` or
+   `cat /opt/mellanox/doca/applications/VERSION` on the remote
+   host, compared with the bench host's), plus any version flag
+   the installed `doca_bench_companion --help` documents (confirm
+   it there; do not assume one exists).
 
 When recording the run for downstream consumers (the *baseline*
 pattern), write down: the DOCA version, the host platform (host
 vs BlueField Arm, OS, kernel, firmware), the exact command line
 used (the bench's own echo line covers this), the device target
-(PCIe address / IB name / interface name), and the full
-unredacted summary + CSV. The downstream `## test` and `## debug`
-workflows depend on those five fields.
+(PCIe address / IB name / interface name), and the full summary +
+CSV (do not trim, reorder, or paraphrase fields). **Redact before
+sharing**: remove passwords, tokens, keys, and credentials that
+appear in the command line, environment dump, or CSV environment
+section; replace hostnames / IP addresses with stable placeholders
+when the baseline leaves the operator's site. Keep device
+identifiers (PCIe address, IB name, interface) only where needed
+for the regression comparison, and share unredacted originals only
+over a private channel the operator controls. The downstream
+`## test` and `## debug` workflows depend on those five fields.
 
 ## test
 
@@ -280,7 +354,7 @@ one library × mode):
 | Same invocation produces different numbers on two hosts at the same DOCA version | NUMA / firmware / driver delta below DOCA | Walk axis 2 environment (cores / threads / NUMA) and the version layer per `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`) before blaming bench. |
 | Same invocation produces different numbers on the same host across DOCA versions | This *is* a regression signal — provided both four-tuples are captured | Cross-link the two baselines, name the changed fields, route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) for the version-delta diagnosis. |
 | `--sweep` of a parameter shows a discontinuity | Could be a real performance cliff (capacity / cache / queue depth) or a measurement artefact at the swept value | Re-run the boundary points without the sweep to confirm; if real, that is the answer the user came for. |
-| Bench reports zero / hung after extended wait | Device-binding or library-precondition layer; not a measurement-soundness issue | Stop iterating on the workload shape; jump to [`## debug`](#debug) layers 2-3. |
+| Bench reports zero / hung after extended wait (no progress for more than twice the configured run limit, or no real-time stats update for that long) | Device-binding or library-precondition layer; not a measurement-soundness issue | Stop iterating on the workload shape; jump to [`## debug`](#debug) layers 2-3. |
 
 The agent's rule: every change to the invocation re-opens the
 loop. Re-running with a tweaked flag and quoting the new
@@ -299,9 +373,21 @@ four-tuple is the cross-version regression-hunt failure mode.
 
 Loop termination requires **two consecutive runs within the
 predeclared workload tolerance** for the selected metric. Record
-both values and the tolerance. If two consecutive stable runs
-cannot be obtained after the bounded re-run above, do not report
-a stable benchmark; escalate the captured four-tuples and
+both values and the tolerance.
+
+**Loop bound.** The loop is capped at **5 measurement runs per
+invocation shape** (an invocation shape = target library +
+workload shape + mode + core / thread / NUMA layout + device; any
+change to one of these starts a new shape and a new count), and
+at **3 invocation shapes per session** before escalation. A run
+counts as *no progress* when the selected metric moved by less
+than the predeclared tolerance relative to the previous run and
+the echoed invocation is identical (ignoring timestamps and
+naturally varying run counters). Two consecutive no-progress runs
+are the stable result and end the loop; whether that result meets
+a performance goal is the owner's call, not another iteration. If two
+consecutive stable runs cannot be obtained within these bounds,
+do not report a stable benchmark; escalate the captured four-tuples and
 variance to `doca-debug ## debug` (`doca-debug/SKILL.md`)
 or the workload owner. Escalate cross-version or cross-host comparisons to
 `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`)
@@ -369,7 +455,7 @@ layers in order. The shape of the diagnosis:
    end-to-end; common bench-specific symptom is a
    companion-app version that does not match the bench host
    version.
-7. **Cross-cutting.** Cause is below DOCA. Hand off to
+7. **Cross-cutting.** Evidence points below DOCA (layers 1-6 clear; this points to, but does not prove, a lower-layer cause). Hand off to
    `doca-debug ## debug` (`doca-debug/SKILL.md`) for
    the cross-cutting debug ladder and
    `doca-setup ## debug` (`doca-setup/TASKS.md#debug`)
@@ -462,7 +548,8 @@ Three cross-cutting rules for this appendix:
   the public DOCA Bench guide are the joint contract;
   prose-derived flag strings are the most common hallucination
   failure for this skill.
-- **Smoke before bulk.** Every row above presumes the smoke
+- **Smoke before bulk.** Every measurement row above (not the help /
+  inventory rows the smoke is built from) presumes the smoke
   row succeeded first; running a sweep or a long single-library
   run without the smoke is the canonical operator-time-waste
   failure mode.

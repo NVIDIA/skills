@@ -3,42 +3,49 @@
   "evals": [
     {
       "id": "doca-telemetry.explicit-positive.v1",
-      "prompt": "Use the doca-telemetry skill for this task: I'm running into this: \"read PCC counters from my BlueField app\". Can you walk me through it?",
+      "prompt": "Use the doca-telemetry skill for this task: I want to periodically pull diagnostic counters off a ConnectX-7 doca_dev from my C program. Querying the diag counters sometimes returns DOCA_ERROR_AGAIN and right now I just loop on it as fast as possible. Is that OK, and what setup steps must happen before the first query?",
       "expected_skill": "doca-telemetry",
-      "expected_output": "The agent selects the doca-telemetry skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_AGAIN` means the sample is not ready, so a tight spin is wrong, and that the diag context must be capability-checked, created, configured with its counters and started before the first query.",
       "assertions": [
-        "The doca-telemetry skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Says DOCA_ERROR_AGAIN means the sample/snapshot is not ready and warns against a tight spin loop",
+        "Requires doca_telemetry_diag_apply_config and doca_telemetry_diag_apply_counters_list_by_id before start and query",
+        "States querying before apply_config/start returns DOCA_ERROR_BAD_STATE",
+        "Includes the doca_telemetry_diag_cap_is_supported check"
       ]
     },
     {
       "id": "doca-telemetry.implicit-positive.v1",
-      "prompt": "I'm running into this: \"read PCC counters from my BlueField app\". Can you walk me through it?",
+      "prompt": "I want to periodically pull diagnostic counters off a ConnectX-7 doca_dev from my C program. Querying the diag counters sometimes returns DOCA_ERROR_AGAIN and right now I just loop on it as fast as possible. Is that OK, and what setup steps must happen before the first query?",
       "expected_skill": "doca-telemetry",
-      "expected_output": "The agent recognizes this as a doca-telemetry issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_AGAIN` means the sample is not ready, so a tight spin is wrong, and that the diag context must be capability-checked, created, configured with its counters and started before the first query.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Says DOCA_ERROR_AGAIN means the sample/snapshot is not ready and warns against a tight spin loop",
+        "Requires doca_telemetry_diag_apply_config and doca_telemetry_diag_apply_counters_list_by_id before start and query",
+        "States querying before apply_config/start returns DOCA_ERROR_BAD_STATE",
+        "Includes the doca_telemetry_diag_cap_is_supported check"
       ]
     },
     {
       "id": "doca-telemetry.implicit-positive.v2",
-      "prompt": "I'm running into this: \"sample DPA counter exports\". Can you walk me through it?",
+      "prompt": "I'm trying to read PCIe management info and perf counters from my BlueField in code. I looked for doca_telemetry_pci_cap_is_supported to gate it like the PHY reader, but it doesn't exist. How am I supposed to check support?",
       "expected_skill": "doca-telemetry",
-      "expected_output": "The agent recognizes this as a doca-telemetry issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns the PCI reader has no single cap query and is gated per feature with `doca_telemetry_pci_cap_management_info_is_supported` and the perf_counters_1 cap before the matching read calls, with `DOCA_ERROR_NOT_SUPPORTED` treated as final.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States the PCI reader has no single _cap_is_supported and uses per-feature caps",
+        "Names doca_telemetry_pci_cap_management_info_is_supported and the perf_counters_1 cap",
+        "Names the matching read calls (doca_telemetry_pci_read_management_info / _read_perf_counters_1)",
+        "Treats DOCA_ERROR_NOT_SUPPORTED as a final capability answer, not something to retry"
       ]
     },
     {
       "id": "doca-telemetry.negative.v1",
-      "prompt": "I need to define my own event schema and publish my application's metrics out to a collector. How should I approach this?",
+      "prompt": "My DOCA application needs to define its own event schema with a few custom fields and publish those application metrics so DTS can pick them up. How do I set up the schema and push the events?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-telemetry's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-telemetry as the answer.",
+      "expected_output": "The user receives guidance on defining the custom event schema and publishing application metrics to DTS with DOCA Telemetry Exporter, or is pointed to the doca-telemetry-exporter skill for it.",
       "assertions": [
-        "The answer does not apply doca-telemetry's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Routes schema definition and event publishing to doca-telemetry-exporter",
+        "Does not walk the per-domain counter-reader lifecycle (doca_telemetry_<domain>_create/start/read) as the answer",
+        "Does not invent a consume/subscribe API"
       ]
     }
   ]

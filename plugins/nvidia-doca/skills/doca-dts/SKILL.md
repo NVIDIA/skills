@@ -46,6 +46,9 @@ not cover the library side: reading telemetry in your own program is
 `libs/doca-telemetry` (`doca-telemetry/SKILL.md`), publishing
 into DTS over IPC from your own program is
 `libs/doca-telemetry-exporter` (`doca-telemetry-exporter/SKILL.md`).
+Installing the DPF operator or provisioning DPUs is out of scope: route
+to the DPF docs (<https://docs.nvidia.com/networking/display/dpf/>,
+<https://github.com/NVIDIA/doca-platform>), not doca-setup.
 
 **Where to start:** decide the **deployment type** before anything
 else — it selects the manifest, the config-directory path, the restart
@@ -71,13 +74,16 @@ If DOCA / the BlueField OS is not installed yet, route to
 documented host shape and copy the exact invocations from the
 version-matched guide's "Host Deployment" section instead of inventing
 flags: (1) a `-host` image tag copied from the NGC `doca_telemetry` tag
-list, never guessed; (2) the one-shot init container
+list, never guessed (a tag without the `-host` suffix is the BlueField
+image and is wrong for shape B); (2) the one-shot init container
 (`DTS_CONFIG_DIR=host /usr/bin/telemetry-init.sh`) runs and exits 0
 before the long-running `telemetry-run.sh` container; (3) the guide's
 host-namespace flags and the `config`, `ipc_sockets`, `data` and `log`
 mounts under `/opt/mellanox/doca/services/telemetry/`; (4) the documented
 run uses `--rm`, so `docker logs` finds nothing: read the host-mounted
-`.../telemetry/log` directory or re-run once without `-d`.
+`.../telemetry/log` directory or re-run once without `-d`. Tell the user
+to copy the exact invocation from the guide's Host Deployment section;
+never write the `docker run` flags from memory.
 
 **BlueField built-in DTS (shape A) serves nothing on port 9100.** Inspect
 with `crictl pods`, `crictl ps -a` and `crictl logs <id>` (not docker);
@@ -86,11 +92,14 @@ check `prometheus=` and `enable-provider=` in
 it links to, then apply the shape's restart rule). Green signal: two
 `curl <bluefield-ip>:9100/metrics` scrapes at least two update intervals
 apart show a counter that advanced. Change one variable per iteration.
+End the answer with that check as the universal verification contract
+(preconditions, smoke, probe: the two `/metrics` scrapes, bulk, rollback).
 
 **DPF-managed DTS (shape C).** Change providers and keys in the
 `DPUService` helm values (`configMapData`), confirm the keys with
 `helm show values`, apply with `kubectl apply -f`, and check the service
-conditions with `dpfctl`. Never hand-edit the INI on a DPF-managed DPU.
+conditions with `dpfctl`. Never hand-edit the INI on a DPF-managed DPU:
+the chart regenerates it from `configMapData` and overwrites the edit.
 
 ## Examples
 

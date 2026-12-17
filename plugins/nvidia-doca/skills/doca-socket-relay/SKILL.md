@@ -4,7 +4,7 @@ name: doca-socket-relay
 description: >
   Use this skill when the operator is driving the DOCA Socket Relay to
   bridge a socket-oriented host application onto a BlueField DPU peer
-  without rewriting it — picking the deployment shape (in-process,
+  without rewriting it — picking the deployment shape (co-resident,
   sidecar, or BlueField service container), configuring the host-side
   socket and the DPU-side forwarding endpoint, walking the bind →
   connect → round-trip → admit-fleet smoke, or diagnosing a stuck/silent
@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - socket
-    - relay
+  tags: "doca, socket, relay"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -69,8 +66,11 @@ tool's `--help` before quoting any of them. As that guide describes it:
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for
-configure / run / debug. Open the capabilities companion for
-what the relay carries. Do not open every companion file.
+configure / run / test / debug. Open the capabilities companion for
+what the relay carries, its error taxonomy and safety posture. Open
+only the companion the question needs; when it spans both (for
+example a debug walk that needs the error taxonomy), opening both is
+expected.
 
 **Where to start:** This is a tool skill for invoking the DOCA Socket
 Relay — the host ↔ BlueField bridge that lets a socket-oriented host
@@ -92,7 +92,9 @@ data-plane counterpart to comch.
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+search or browse the web freely for docs; following the guide URLs listed
+as entry points in `doca-public-knowledge-map` is allowed and is how to
+read the live guide. Give
 environment checks as commands for the user's DOCA host. For out-of-scope
 requests, name the skill that owns them and stop.
 
@@ -122,7 +124,7 @@ the worked example is one instance.
 - **"My relay is up but the host application cannot connect."** —
   worked example: *"the relay process is running but the host app
   reports `ECONNREFUSED` / connect timeout when it tries the
-  socket / port the relay should be listening on"*. Answered by the
+  UDS socket path the relay should be listening on"*. Answered by the
   layered error taxonomy in
   the capabilities companion
   layers 1-3 + the bind / accept ladder in
@@ -163,7 +165,7 @@ device passthrough). Concretely:
 
 - Migrating a socket-based application off a same-host peer onto
   a BlueField-side terminator without rewriting the application.
-- Picking the relay's deployment shape (in-process beside the app,
+- Picking the relay's deployment shape (co-resident beside the app,
   sidecar process / container, or a service container on the
   BlueField) for a specific environment.
 - Configuring the host-side socket the relay binds and the DPU-side
@@ -232,7 +234,14 @@ pull requests should not add:
   installed `--help` on the user's version are the joint source
   of truth; copying them here pins the skill to one release and
   silently rots when the relay evolves. The skill routes the agent
-  at those sources instead.
+  at those sources instead. Boundary: the companions do name the
+  binary (`doca_socket_relay`) and the few flags the public guide
+  documents for the release this skill targets (for example
+  `-s/--socket`, `-n/--cc-name`, `-l/--log-level`) because the
+  workflows cannot be described without them; treat every such
+  name as release-specific and confirm it with `--help` on the
+  installed version before quoting it. No full flag inventory is
+  shipped.
 - **Pre-baked example output.** Output is install-, version-, and
   deployment-specific. A captured example will mislead an operator
   on a different platform / state.

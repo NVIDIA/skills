@@ -30,8 +30,10 @@ documented in
 `rules` — layered on top of the precondition that DOCA is installed and
 the application has been compiled. The application does not carry a
 separate daemon contract of its own beyond the JSON file passed via
-`-r`/`--rules`; if that flag is not provided, the application defaults
-to `rules.json` in the working directory.
+`-r`/`--rules`. If that flag is not provided the application falls back
+to a default rules file; confirm the default via
+`doca_telemetry_traceback --help` on the installed binary rather than
+assuming `rules.json`, and prefer passing `-r` explicitly.
 
 Steps the agent should walk the user through, in order:
 
@@ -54,7 +56,10 @@ Steps the agent should walk the user through, in order:
    unsupported IDs and requires the administrator to adjust inputs. The
    agent should not commit to a data ID without confirming the device
    supports it — if unknown, run once with the candidate IDs and adjust
-   based on the reported unsupported list.
+   based on the reported unsupported list. If every candidate data ID is
+   reported unsupported, the device does not support the requested
+   telemetry: tell the user and stop — do not proceed to build or run
+   with that configuration.
 3. **Choose the sample period and history depth.** `diag_sample_period_ns`
    is the sampling interval in nanoseconds and is passed directly to the
    diag instance. `sample_history_depth` is the number of historical
@@ -88,8 +93,10 @@ Steps the agent should walk the user through, in order:
      that only increment, such as total bytes transferred.
 6. **Plan the event log output.** The application writes event data to a
    log file. If `--event-log` is not provided, the application creates
-   or truncates `events.log` in the working directory (the default named
-   in the code flow). The agent should record the intended log path so
+   or truncates a default log file; confirm the default via
+   `doca_telemetry_traceback --help` on the installed binary rather than
+   assuming `events.log`, and prefer passing `--event-log` explicitly
+   (the default may truncate an earlier log). The agent should record the intended log path so
    the `## test` and `## debug` loops can inspect it.
 7. **Validate the configuration before hardware allocation.** The
    application performs `validate_configuration()` to catch expected
@@ -141,11 +148,10 @@ Applications page. For install-related questions, route to
 **Compiling all applications.** By default, the DOCA Meson project is
 configured to build every reference application simultaneously:
 
-```bash
-cd /opt/mellanox/doca/applications/
-meson /tmp/build
-ninja -C /tmp/build
-```
+- Build the DOCA reference applications, which include Telemetry Traceback.
+- `cd /opt/mellanox/doca/applications/`
+- `meson /tmp/build`
+- `ninja -C /tmp/build`
 
 The compiled binaries are generated in `/tmp/build/telemetry/`.
 
@@ -154,28 +160,27 @@ build times, isolate the Telemetry Traceback application.
 
 Option 1 — command line configuration:
 
-```bash
-cd /opt/mellanox/doca/applications/
-meson /tmp/build -Denable_all_applications=false -Denable_telemetry=true -Denable_telemetry_traceback=true
-ninja -C /tmp/build
-```
+- Build only the Telemetry Traceback application.
+- `cd /opt/mellanox/doca/applications/`
+- `meson /tmp/build -Denable_all_applications=false -Denable_telemetry=true -Denable_telemetry_traceback=true`
+- `ninja -C /tmp/build`
 
-Option 2 — configuration file. Edit
-`/opt/mellanox/doca/applications/meson_options.txt` and set:
+Option 2 — configuration file. This edits a file inside the installed
+DOCA applications tree, so prefer Option 1 (it changes nothing under
+`/opt/mellanox/doca`). If you use Option 2, keep a copy of the original
+file so it can be restored, or work in a writable copy of the applications
+tree. Edit `/opt/mellanox/doca/applications/meson_options.txt` and set:
 
-```
-enable_all_applications = false
-enable_telemetry = true
-enable_telemetry_traceback = true
-```
+- `enable_all_applications = false`
+- `enable_telemetry = true`
+- `enable_telemetry_traceback = true`
 
 Then run the standard compilation commands:
 
-```bash
-cd /opt/mellanox/doca/applications/
-meson /tmp/build
-ninja -C /tmp/build
-```
+- Build only the Telemetry Traceback application.
+- `cd /opt/mellanox/doca/applications/`
+- `meson /tmp/build`
+- `ninja -C /tmp/build`
 
 **Configuration rule.** If `enable_all_applications` is set to `false`,
 the main `enable_telemetry` flag must be set to `true` for any
@@ -192,22 +197,25 @@ the user wants to modify the application source code itself, that is out
 of scope for this skill; the source is available at
 `/opt/mellanox/doca/applications/telemetry/traceback/` and the user can
 modify it as-is, but development and compilation tips live on the DOCA
-Reference Applications page, not in this skill.
+Reference Applications page, not in this skill. A JSON-only change needs no
+rebuild (the file is read at start, so restart the application); any source
+change needs a rebuild per [`## build`](#build) before the next
+[`## run`](#run).
 
 ## run
 
 The application is distributed as source code and must be compiled prior
 to execution. The execution syntax is:
 
-```bash
-sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json
-```
+- Run Telemetry Traceback on the device with the user's trigger rules.
+- `sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json`
 
 Steps the agent should walk the user through, in order:
 
 1. **Confirm the build completed.** The compiled binary is generated in
    `/tmp/build/telemetry/` when built with Meson. If the binary is not
-   present, return to [`## build`](#build).
+   present, return to [`## build`](#build). Invoke it by its full path
+   under `/tmp/build/telemetry/` unless that directory is on `PATH`.
 2. **Confirm root privileges.** The application strictly requires sudo
    (root privileges) to access hardware-level telemetry data on the
    device. The agent must state this requirement before any run command.
@@ -216,16 +224,15 @@ Steps the agent should walk the user through, in order:
    device (for example, `03:00.0`). A wrong address produces a device
    open failure.
 4. **Prepare the rules JSON file.** The `-r`/`--rules` flag takes the
-   path to the JSON configuration file. If not overridden via CLI, the
-   application defaults to `rules.json` in the working directory.
+   path to the JSON configuration file. Pass it explicitly (confirm
+   any default via `--help`).
 5. **Optionally specify the event log path.** Use `--event-log` to set
    the output log file. If omitted, the application creates or truncates
-   `events.log` in the working directory.
+   a default log file (confirm it via `--help`).
 6. **Execute the application.** Example with an explicit event log:
 
-   ```bash
-   sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json --event-log /tmp/traceback_events.log
-   ```
+   - Run Telemetry Traceback and write pre-event and active-event samples to this log.
+   - `sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json --event-log /tmp/traceback_events.log`
 
 7. **Monitor the run.** The application logs its configuration header
    immediately, then enters a continuous polling loop. It installs a
@@ -248,10 +255,8 @@ Steps the agent should walk the user through, in order:
     single domain mode. Route any use of it through
     `doca-hardware-safety/SKILL.md` before execution.
 
-General DOCA flags (`-h`, `-v`, `-l`, `--sdk-log-level`,
-`--log-filter`, `-j`) and program flags (`-d`, `-r`, `--event-log`,
-`--force-ownership`) are listed in the
-[`Command appendix`](#command-appendix).
+For the full flag list, run `doca_telemetry_traceback --help` on the
+installed binary; see the [`Command appendix`](#command-appendix).
 
 ## test
 
@@ -282,8 +287,12 @@ The loop is:
 5. **If the log is empty or missing markers**, do not proceed to bulk
    use. Route to [`## debug`](#debug) and adjust the configuration.
 6. **Terminate with SIGINT (CTRL+C)**, inspect the log, adjust the JSON
-   configuration, and repeat until the event log matches the expected
-   lifecycle.
+   configuration (one change per iteration), and repeat until the event
+   log matches the expected lifecycle — at most 3 iterations. If two
+   iterations in a row produce the same event markers (ignoring
+   timestamps and sample values), stop changing the configuration and
+   walk [`## debug`](#debug) with the rules JSON, the exact command
+   line, and each iteration's event log.
 
 Every state-changing operation in this loop (editing the JSON file,
 changing the event log path, re-running with a different PCIe address)
@@ -341,79 +350,60 @@ helper tools are not available; prefer the structured tools per
 
 **Build all applications:**
 
-```bash
-cd /opt/mellanox/doca/applications/
-meson /tmp/build
-ninja -C /tmp/build
-```
+- Build the DOCA reference applications, which include Telemetry Traceback.
+- `cd /opt/mellanox/doca/applications/`
+- `meson /tmp/build`
+- `ninja -C /tmp/build`
 
 **Build only the Telemetry Traceback application (CLI flags):**
 
-```bash
-cd /opt/mellanox/doca/applications/
-meson /tmp/build -Denable_all_applications=false -Denable_telemetry=true -Denable_telemetry_traceback=true
-ninja -C /tmp/build
-```
+- Build only the Telemetry Traceback application.
+- `cd /opt/mellanox/doca/applications/`
+- `meson /tmp/build -Denable_all_applications=false -Denable_telemetry=true -Denable_telemetry_traceback=true`
+- `ninja -C /tmp/build`
 
 **Build only the Telemetry Traceback application (configuration file):**
 Edit `/opt/mellanox/doca/applications/meson_options.txt` to set
 `enable_all_applications = false`, `enable_telemetry = true`,
 `enable_telemetry_traceback = true`, then:
 
-```bash
-cd /opt/mellanox/doca/applications/
-meson /tmp/build
-ninja -C /tmp/build
-```
+- Build only the Telemetry Traceback application.
+- `cd /opt/mellanox/doca/applications/`
+- `meson /tmp/build`
+- `ninja -C /tmp/build`
 
 **Run the application:**
 
-```bash
-sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json
-```
+- Run Telemetry Traceback on the device with the user's trigger rules.
+- `sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json`
 
 **Run with an explicit event log:**
 
-```bash
-sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json --event-log /tmp/traceback_events.log
-```
+- Run Telemetry Traceback and write pre-event and active-event samples to this log.
+- `sudo doca_telemetry_traceback -d 03:00.0 --rules my_rules_file.json --event-log /tmp/traceback_events.log`
 
 **Print help:**
 
-```bash
-doca_telemetry_traceback --help
-```
+- Detect the installed Telemetry Traceback binary and its supported flags.
+- `doca_telemetry_traceback --help`
 
 **Print version:**
 
-```bash
-doca_telemetry_traceback --version
-```
+- Confirm the installed Telemetry Traceback binary before running it.
+- `doca_telemetry_traceback --version`
 
-**General flags:**
+**Flags:**
 
-- `-h`, `--help` — print help synopsis and exit.
-- `-v`, `--version` — print program version information and exit.
-- `-l`, `--log-level` — set numeric log level (10 DISABLE, 20 CRITICAL,
-  30 ERROR, 40 WARNING, 50 INFO, 60 DEBUG, 70 TRACE; TRACE requires
-  compilation with TRACE support).
-- `--sdk-log-level` — set SDK numeric log level using the same 10–70
-  scale.
-- `--log-filter` — filter logs from specific modules (comma-separated
-  list).
-- `-j`, `--json` — parse command-line flags from a specified input JSON
-  file.
-
-**Program flags:**
-
-- `-d`, `--device` — mandatory; exact PCIe address of the device to read
-  telemetry information from.
-- `-r`, `--rules` — path to a JSON file containing the application
-  configuration.
-- `--event-log` — path to output log file for events information.
-- `--force-ownership` — force ownership of the diag domain; only applies
-  when the device firmware is in single domain mode. Route through
-  `doca-hardware-safety/SKILL.md` before use.
+This skill does not ship a flag inventory (see
+[`SKILL.md ## What this skill deliberately does not ship`](SKILL.md#what-this-skill-deliberately-does-not-ship)).
+Run `doca_telemetry_traceback --help` on the installed binary for the
+authoritative list of general DOCA flags and program flags, and read the
+public DOCA Telemetry Traceback guide via
+`doca-public-knowledge-map/SKILL.md` for their descriptions. The workflows
+above use only the program flags the guide documents for this release
+(`-d`, `-r`/`--rules`, `--event-log`, `--force-ownership`); confirm each in
+`--help` before quoting it, and route any use of `--force-ownership`
+through `doca-hardware-safety/SKILL.md`.
 
 ## Cross-cutting
 

@@ -20,10 +20,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - dpa
-    - accelerator
+  tags: "doca, dpa, accelerator"
 compatibility: >
   Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
   host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
@@ -52,7 +49,10 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 launch / debug. Open the capabilities companion for threads vs
-kernels and the DPA cap query. Do not open every companion file.
+kernels and the DPA cap query.
+Open only the companion the question needs; open both when the question
+spans capabilities and a workflow (for example "is X supported, and how
+do I build it").
 
 **Where to start:** This skill assumes DOCA is already installed,
 the user's BlueField has a DPA processor and the host can see it
@@ -66,11 +66,18 @@ can the host-side DPA API express* on this version + this
 BlueField generation. If the user has not installed DOCA yet,
 route to `doca-setup/SKILL.md` first; if the
 user is asking how to *write* the DPA-side kernel itself (the
-code that runs on the DPA processor, compiled by `dpacc`), that
-is a different scope — route via
+code that runs on the DPA processor, compiled by `dpacc` — its
+language, DPACC options, and per-primitive DPA-side API detail),
+that is a different scope — route via
 `doca-public-knowledge-map/SKILL.md`
 to the public DOCA DPA / DPACC / DPA-Comms / DPA-Verbs guides
-(this skill does not redefine those DPA-side surfaces).
+(this skill does not redefine those DPA-side surfaces). The one
+DPA-side area this skill does cover is the *integration* of the
+device-side comms and verbs archives with the host program:
+which archive to use, keeping it off the host link line, version
+pairing, the host-observed error overlay, and the run / test /
+debug overlays in the companions' `## comms` and `## verbs` sections. Per-primitive
+semantics still come from the public guides.
 
 ## Audience
 
@@ -147,9 +154,11 @@ translation unit built by `dpacc`. Concretely:
 > the kernel may have finished already. Only once that is excluded
 > is a non-terminating kernel body the suspect. Both steps and the
 > ordering are in ## run steps 2-3.
-- Writing DPA-side kernel code that calls the DPA device-side
-  comm component **`libdoca_dpa_dev_comm.a`** (header
-  `doca_dpa_dev_comch_msgq.h`) — for inter-DPA-thread
+- Integrating the DPA device-side comm component
+  **`libdoca_dpa_dev_comm.a`** (header
+  `doca_dpa_dev_comch_msgq.h`) with the host program — which
+  archive to link, version pairing, and the host-observed error
+  overlay — when the kernel uses it for inter-DPA-thread
   messaging or coordination signals between DPA threads on the
   same `doca_dpa_app`. The DPA-Comms routing rule, primitive
   families, capability rule (there is no per-primitive host
@@ -159,11 +168,13 @@ translation unit built by `dpacc`. Concretely:
   overlay (`_AGAIN` → kernel must yield; `_BAD_STATE`
   disambiguation from the parent's host-side `_BAD_STATE`), and
   the configure / build / modify / run / test / debug overlay
-  live in ## comms and
-  ## comms under this same skill.
-- Writing DPA-side kernel code that calls the DPA device-side
-  verbs component **`libdoca_dpa_dev_verbs.a`** (header
-  `doca_dpa_dev_verbs.h`) — for RDMA from inside
+  live in CAPABILITIES.md ## comms and TASKS.md ## comms under
+  this same skill (integration scope only, per *Where to start*).
+- Integrating the DPA device-side verbs component
+  **`libdoca_dpa_dev_verbs.a`** (header
+  `doca_dpa_dev_verbs.h`) with the host program — host-configures-QP
+  / DPA-uses-QP coupling and the host-observed error overlay — when
+  the kernel uses it for RDMA from inside
   the DPA kernel to a remote peer when the host round-trip is
   the measured latency bottleneck. The 4-way RDMA matrix, the
   host-configures-QP / DPA-uses-QP coupling rule, the
@@ -171,19 +182,19 @@ translation unit built by `dpacc`. Concretely:
   verb availability follows the BlueField generation + matched
   DOCA/DPACC install, read from `doca_dpa_dev_verbs.h` and the
   shipped sample), the IO_FAILED → CQE-inspection
-  overlay, and the climb-back rule live in
-  ## verbs and
-  ## verbs under this same skill.
+  overlay, and the climb-back rule live in CAPABILITIES.md ## verbs and TASKS.md ## verbs under this same skill (integration scope only).
 
 Do **not** load this skill for general DOCA orientation,
 install of DOCA or the DPACC compiler, the DPA-side
-  programming model itself (how to write a DPA kernel; the
-  DPA device-side comm and verbs components
-  (`libdoca_dpa_dev_comm.a` / `libdoca_dpa_dev_verbs.a`) that
-  run *inside* the DPA kernel), or non-DPA library questions.
-For those, route through
-`doca-public-knowledge-map/SKILL.md`
-to the matching upstream guide.
+  programming model itself (how to write a DPA kernel body; the
+  per-primitive API of the DPA device-side comm and verbs
+  components that run *inside* the DPA kernel), or non-DPA
+  library questions. If DOCA or DPACC is not installed, route to
+`doca-setup/SKILL.md` exclusively — the public knowledge map is
+for documentation lookup after setup, not an alternative install
+path. For the DPA-side programming model and non-DPA questions,
+route through `doca-public-knowledge-map/SKILL.md` to the
+matching upstream guide.
 
 ## What this skill provides
 
@@ -234,8 +245,7 @@ contain — and pull requests should not add:
   modification on them via the universal modify-a-sample
   workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the DPA-specific overrides in
-  ## modify.
+  layered with the DPA-specific overrides in ## modify.
 - **Standalone build manifests** (`meson.build`,
   `CMakeLists.txt`, …) parked inside the skill. The agent
   constructs the build manifest *in the user's project

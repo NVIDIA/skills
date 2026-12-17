@@ -177,7 +177,7 @@ walk for any new DMA setup:
 | Region | Required permission flag | Cross-peer rule | Verifies via |
 | --- | --- | --- | --- |
 | Source `doca_mmap` (local memcpy) | `DOCA_ACCESS_FLAG_LOCAL_READ_ONLY` (at minimum) | n/a | Set via `doca_mmap_set_permissions` before `doca_mmap_start` |
-| Source `doca_mmap` (cross-peer copy) | Same as above on the local side; additionally the source must be exported via `doca_mmap_export_*` so the DMA engine on the other peer can read it | The peer side imports the export and uses it as the source `doca_buf` for the memcpy task | Confirmed end-to-end by a successful first memcpy on a small buffer |
+| Source `doca_mmap` (cross-peer copy) | Same as above on the local side; additionally the source must be exported via `doca_mmap_export_*` so the DMA engine on the other peer can read it | The peer side imports the export and uses it as the source `doca_buf` for the memcpy task | Confirmed end-to-end by a successful first memcpy on a small buffer whose destination bytes match the source (see TASKS.md `## test` step 3) |
 | Destination `doca_mmap` | `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE` (at minimum) | The destination is always local to the side submitting the task; no export required | Set via `doca_mmap_set_permissions` before `doca_mmap_start` |
 
 - **The mmap must stay valid until the DMA context is destroyed.**

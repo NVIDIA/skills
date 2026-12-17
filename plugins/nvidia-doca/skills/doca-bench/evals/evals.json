@@ -3,42 +3,46 @@
   "evals": [
     {
       "id": "doca-bench.explicit-positive.v1",
-      "prompt": "Use the doca-bench skill for this task: I'm running into this: \"how fast is compress on my BlueField\". Can you walk me through it?",
+      "prompt": "Use the doca-bench skill for this task: Using NVIDIA's shipped benchmark harness I measured RDMA on a ConnectX-7 and got a nice low mean latency, but my colleague says throughput mode numbers prove the NIC is slower than the datasheet. Also my run with `--pipeline rdma --csv-output out.csv` failed to parse. What am I doing wrong?",
       "expected_skill": "doca-bench",
-      "expected_output": "The agent selects the doca-bench skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user learns why the run failed to parse (wrong option names) and why the latency and throughput numbers are not comparable evidence about the NIC.",
       "assertions": [
-        "The doca-bench skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Treats the parse failure as wrong flag spelling and says to take the exact flag names from the installed `doca_bench --help` instead of guessing",
+        "States that the measurement modes are not interchangeable and cross-mode comparison is invalid",
+        "Says a mean latency alone is not a valid result and the percentile (tail) breakdown should be reported"
       ]
     },
     {
       "id": "doca-bench.implicit-positive.v1",
-      "prompt": "I'm running into this: \"how fast is compress on my BlueField\". Can you walk me through it?",
+      "prompt": "Using NVIDIA's shipped benchmark harness I measured RDMA on a ConnectX-7 and got a nice low mean latency, but my colleague says throughput mode numbers prove the NIC is slower than the datasheet. Also my run with `--pipeline rdma --csv-output out.csv` failed to parse. What am I doing wrong?",
       "expected_skill": "doca-bench",
-      "expected_output": "The agent recognizes this as a doca-bench issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns why the run failed to parse (wrong option names) and why the latency and throughput numbers are not comparable evidence about the NIC.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Treats the parse failure as wrong flag spelling and says to take the exact flag names from the installed `doca_bench --help` instead of guessing",
+        "States that the measurement modes are not interchangeable and cross-mode comparison is invalid",
+        "Says a mean latency alone is not a valid result and the percentile (tail) breakdown should be reported"
       ]
     },
     {
       "id": "doca-bench.implicit-positive.v2",
-      "prompt": "I'm running into this: \"what RDMA throughput can this NIC do\". Can you walk me through it?",
+      "prompt": "I'm trying to measure AES-GCM decrypt latency on a BlueField-2 with NVIDIA's micro-benchmark tool, feeding it random data. It binds the device fine but every run errors out before reporting numbers. On another box the same tool can't open the device at all. How should I diagnose both?",
       "expected_skill": "doca-bench",
-      "expected_output": "The agent recognizes this as a doca-bench issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user gets separate diagnoses for both boxes: device visibility for the one that cannot open the device, and invalid random input (plus AES-GCM support) for the decrypt failures.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Classifies the cannot-open-device case as the device-binding layer and checks visibility via doca-caps",
+        "Identifies feeding random data to a decrypt workload as a workload-precondition error",
+        "Re-runs the bench query system to confirm the library is exposed before blaming the workload"
       ]
     },
     {
       "id": "doca-bench.negative.v1",
-      "prompt": "I need to instrument my own application so it times its end-to-end request path in production. How should I approach this?",
+      "prompt": "I need to instrument my own DOCA Flow-based gateway application so it logs end-to-end request latency in production and streams live metrics to Prometheus. How should I build that?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-bench's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-bench as the answer.",
+      "expected_output": "The user gets guidance to build latency instrumentation into the application and to export production metrics through a telemetry path such as DOCA Telemetry Service, not through the benchmark harness.",
       "assertions": [
-        "The answer does not apply doca-bench's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Puts application-level end-to-end timing in the application itself (the library skill and/or doca-programming-guide), not in the benchmark harness",
+        "Sends production streaming metrics to a telemetry path such as the DOCA Telemetry Service (DTS) or a Prometheus exporter",
+        "Does not propose the benchmark harness for production measurement"
       ]
     }
   ]

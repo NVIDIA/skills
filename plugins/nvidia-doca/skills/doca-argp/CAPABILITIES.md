@@ -26,7 +26,7 @@ examples shown.
 | 1. Reuse, do not rewrite | The user is modifying a shipped DOCA sample's CLI (adding / removing / renaming a flag) and is tempted to swap the Arg Parser for `getopt` / `argparse` / hand-rolled parsing | [`## Capabilities and modes`](#capabilities-and-modes) reuse rule + [TASKS.md ## modify](TASKS.md#modify) |
 | 2. Register before start | New params are registered against the Arg Parser instance BEFORE `doca_argp_start` parses argv; registering after parse is the most common first-app failure | [`## Capabilities and modes`](#capabilities-and-modes) lifecycle table + [TASKS.md ## configure](TASKS.md#configure) |
 | 3. Pick the parameter type | Choose from the six-value public enum (string, int, boolean, device, device representor, double); JSON config is a separate input surface, not a type | [`## Capabilities and modes`](#capabilities-and-modes) parameter-type table + [TASKS.md ## modify](TASKS.md#modify) |
-| 4. Inherit the standard CLI surface | Keep `--device`, `--representor`, `--rep-list`, `--json` (`-j`), `--sdk-log-level` working the same way they do in the sibling samples; users learn one CLI for all of DOCA | [`## Capabilities and modes`](#capabilities-and-modes) standard-surface table + [TASKS.md ## modify](TASKS.md#modify) |
+| 4. Inherit the standard CLI surface | Keep the built-in DOCA flags (`--json` (`-j`), `--sdk-log-level`, `--log-level`, `--help`, …) and the sample's own program-registered device flags (`--device`, `--representor` / `--rep-list`, where the sample registers them) working the same way they do in the sibling samples; users learn one CLI for all of DOCA | [`## Capabilities and modes`](#capabilities-and-modes) standard-surface table + [TASKS.md ## modify](TASKS.md#modify) |
 | 5. Diagnose an Arg Parser error | Map symptom (`BAD_STATE`, `INVALID_VALUE`, `NOT_SUPPORTED`, `IO_FAILED`) to root cause without leaving the Arg Parser layer prematurely | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
 
 Two cross-cutting rules that apply to *every* pattern above:
@@ -39,8 +39,9 @@ Two cross-cutting rules that apply to *every* pattern above:
   installed file, not a remembered API shape.
 - **The standard CLI surface is the user's mental model,
   not a stylistic preference.** When a user invokes any DOCA
-  sample, they expect `--device`, `--representor` (or
-  `--rep-list`), `--json` (`-j`), and `--sdk-log-level` to
+  sample, they expect `--json` (`-j`) and `--sdk-log-level`
+  (built in by `doca_argp_init`) and — where the sample registers
+  them — `--device`, `--representor` (or `--rep-list`) to
   behave the same way as in the sibling samples. Adding a flag
   on top of that surface is fine; replacing the surface breaks
   the cross-sample mental model and is a regression.
@@ -120,6 +121,13 @@ before recommending the Arg Parser path.
 | Building a new DOCA-using app that wants operators to learn the standard `--device` / `--representor` / `--json` (`-j`) / `--sdk-log-level` CLI conventions instead of inventing a fresh one | The user genuinely needs a POSIX getopt feature the Arg Parser does not cover (e.g. optional-argument optional-value forms) — and is willing to accept the cost of breaking sample-CLI consistency for that specific need; even then, prefer layering doca-argp + the extra parser, not replacing it |
 | Driving a complex configuration from a JSON file (`--json <path>` / `-j <path>`) — the file format and key validation come for free | The CLI surface is interactive (REPL, prompt loop) — that is not what an arg parser is for; reach for a TUI / REPL library instead |
 
+**Tiebreaker.** The getopt exception in the second row never
+overrides the [`## Safety policy`](#safety-policy) reuse rule: if the
+program calls any `doca_*` symbol (every shipped sample does), keep
+the Arg Parser and at most *layer* an extra parser for the uncovered
+feature. A language-native parser *replacing* doca-argp is only right
+when the program has zero DOCA interaction (first row).
+
 ## Version compatibility
 
 For the canonical DOCA version-detection chain, the four-way
@@ -173,6 +181,12 @@ cross-library response.
 | `DOCA_ERROR_IO_FAILED` | `doca_argp_start` when `--json <path>` (or `-j <path>`) points at a file the process cannot open or read | File-system failure (missing path, wrong permission, JSON syntax error). Resolve at the OS layer (`ls -l <path>`; `jq . <path>`) before any code change. |
 | `DOCA_ERROR_NOT_SUPPORTED` (operator-side) | `doca_argp_start` against argv containing an unknown long / short name (an unsupported program flag, per the `doca_argp_start` doc in `doca_argp.h`) | The operator passed a flag the program never registered. The fix is on the operator side; the program may surface its own `--help` listing all registered params via the per-param descriptions. |
 
+`DOCA_ERROR_NOT_FOUND` has no Arg-Parser-specific row: this skill
+does not document it as a `doca_argp_*` return. If it is observed
+from a `doca_argp_*` call, confirm the documented returns in the
+installed `doca_argp.h` and otherwise fall back to the cross-library
+taxonomy linked above — do not invent an Arg Parser meaning for it.
+
 The agent's rule: **never recommend a retry loop on a
 `doca_argp_*` `DOCA_ERROR_*`**. Every row above is an
 authoring or operator mistake, not a transient state — the fix
@@ -200,9 +214,14 @@ Three primary signals the agent should reach for:
    `doca_argp_param`'s value-callback runs once per matched
    flag (argv or JSON-config). A param that registers cleanly
    but whose callback never fires means the operator never
-   passed the flag — *not* that the library dropped it. Add a
-   one-line log inside the callback before assuming a parser
-   bug.
+   passed the flag — *not* that the library dropped it. That is
+   the most likely cause, not a proof: also rule out a long/short
+   name mismatch between registration and invocation, a
+   registration that ran after `doca_argp_start` (returns
+   `BAD_STATE`), a JSON key that does not match the long name, and
+   a parse that failed on an earlier param before reaching this
+   one. Add a one-line log inside the callback before assuming a
+   parser bug.
 3. **DOCA Log lines from the Arg Parser layer.** Per the
    cross-cutting observability primitives
    (`DOCA_LOG_LEVEL=trace`, `--sdk-log-level`, the trace build

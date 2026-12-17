@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - rdma
-    - roce
+  tags: "doca, rdma, roce"
 compatibility: >
   Requires DOCA SDK on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a
   BlueField DPU or ConnectX NIC. Resolves the local install and module via
@@ -47,18 +44,28 @@ compatibility: >
   RDMA permissions and `doca_rdma_cap_*` before changing the task
   type.
 - **"Set up an RDMA context for one-sided Read / Write."** Lifecycle in
-  order: create → configure (`doca_rdma_task_*_set_conf`, the mmap
-  permissions, optional setters) → `doca_ctx_start` → connect → use → stop
-  → `doca_rdma_destroy`; task configuration and permissions MUST precede
-  `doca_ctx_start`. First functional test: a two-sided Send + Receive pair,
-  which proves the connection and two-sided permissions before adding the
-  one-sided Read / Write permissions.
+  order: create → configure (`doca_rdma_task_*_set_conf`, permissions,
+  optional setters) → `doca_ctx_start` → connect (RDMA CM, bridge / OOB,
+  or gRPC / OOB; bridge if the app has its own control channel) → use →
+  stop → `doca_rdma_destroy`; task configuration and permissions MUST
+  precede `doca_ctx_start`.
+  Permissions are two layers: the peer's mmap
+  (`doca_mmap_set_permissions`) needs local-read + RDMA-read for Read and
+  local-write + RDMA-write for Write, exported with
+  `doca_mmap_export_rdma()`; the RDMA instance gets the matching
+  `doca_rdma_set_permissions`. First test: a two-sided Send + Receive
+  pair, before adding one-sided Read / Write.
 
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for configure /
-build / run. Open the capabilities companion for the task taxonomy
-and safety policy. Do not open every companion file.
+build / modify / run / test / debug. Open the capabilities companion for the task taxonomy
+and safety policy. Open only the companion the question needs; open
+both when the question requires a configure / build / modify / run /
+test / debug action AND the answer depends on a capability query
+(`doca_rdma_cap_*`), a permission-matrix decision, a transport-type
+support check, or a safety-policy gate — that is expected, not a
+violation.
 
 ## Non-negotiable: the deliverable uses DOCA RDMA, not raw verbs
 
@@ -80,8 +87,7 @@ the whole API — it is to start from a **shipped DOCA RDMA sample** under
 module resolved on the target) and wrap its entry functions in
 a **thin** cgo/FFI shim built with `#cgo pkg-config: doca` (Go) or the
 equivalent. That shim is a single small file, not "a large custom
-binding layer". See ## build Step 0 and
-## modify.
+binding layer". See ## build Step 0 and ## modify.
 
 If `pkg-config doca` or the DOCA build fails, **fix the build** (module
 name, `PKG_CONFIG_PATH`, sample path) — do not silently fall back to
@@ -91,12 +97,17 @@ DOCA-RDMA task, regardless of whether bytes moved.
 Concrete path (DOCA 3.3+):
 
 0. **Record the installed version first:** run
-   `pkg-config --modversion doca-rdma` and show the result.
+   `pkg-config --modversion doca` (the umbrella module, present on
+   normal installs) and show the result; use
+   `pkg-config --modversion doca-rdma` only when
+   `pkg-config --exists doca-rdma` succeeds on a split install.
 1. **Build the shipped pair in place, output outside.** The samples'
    `meson.build` reads `../../../VERSION`, so a copied samples tree does
    not configure. Build from the installed directory into your own build
    dir, which writes nothing under `/opt`:
-   `cd /opt/mellanox/doca/samples/doca_rdma/rdma_receive && meson setup <work>/rr && ninja -C <work>/rr`
+   `cd "$(pkg-config --variable=prefix doca)/samples/doca_rdma/rdma_receive" && meson setup <work>/rr && ninja -C <work>/rr`
+   (substitute the module resolved in `## build` Step 0; verify the
+   prefix with `pkg-config --variable=prefix doca` before using it)
    (same for `rdma_send` into `<work>/rs`); binaries `doca_rdma_receive`,
    `doca_rdma_send`. Confirm flags with `--help`.
 2. **Run both in one command.** Each side writes its connection
@@ -117,10 +128,15 @@ Concrete path (DOCA 3.3+):
    never edit the installed samples, and never fall back to raw verbs,
    `rdma_cm` code, `ib_write_bw`, `rping` or a loopback.
 
-**Device and GID.** Use the active port's device and a populated RoCE v2
-GID (`/sys/class/infiniband/<dev>/ports/<port>/gids/<i>` with
-`gid_attrs/types/<i>`). If the stock pair fails with the right ordering,
-stop and report the device, GID table and error.
+**Device and GID.** Use the active port's device and check its link
+layer first (`cat /sys/class/infiniband/<dev>/ports/<port>/link_layer`).
+On **Ethernet (RoCE)** pick a populated RoCE v2 GID
+(`/sys/class/infiniband/<dev>/ports/<port>/gids/<i>` with
+`gid_attrs/types/<i>` reading `RoCE v2`). On **InfiniBand** there is
+no RoCE v2 entry — `gid_attrs/types/<i>` reads `IB/RoCE v1`; use a
+populated (non-zero) GID from the same table, typically index 0. If
+the stock pair fails with the right ordering, stop and report the
+device, link layer, GID table and error.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on RDMA work** on a BlueField / ConnectX /
@@ -139,41 +155,31 @@ load-bearing piece — the worked example is a single instance.
 - **"How do I bring up an RDMA context and connect two sides?"** —
   worked example: *"set up sender + receiver with RDMA CM on a single
   host for first-run testing"*. Answered by the lifecycle + connection
-  workflow in ## configure +
-  ## Capabilities and modes
+  workflow in ## configure + ## Capabilities and modes
   connection-method selection.
 - **"Which RDMA task type fits this data-movement pattern?"** —
   worked example: *"one-sided write + completion via Send-with-Immediate
-  for a small control message"*. Answered by the task taxonomy in
-  ## Capabilities and modes
-  + the task-config workflow in
-  ## modify.
+  for a small control message"*. Answered by the task taxonomy in ## Capabilities and modes
+  + the task-config workflow in ## modify.
 - **"What mmap permissions does this task need? Do I have to export
   the mmap?"** — worked example: *"my Read task fails with insufficient
-  permissions"*. Answered by the permission matrix in
-  ## Safety policy
-  + the mmap-export checklist in
-  ## test.
+  permissions"*. Answered by the permission matrix in ## Safety policy
+  + the mmap-export checklist in ## test.
 - **"Is this RDMA capability supported on my device + transport?"** —
   worked example: *"does this device support Atomic Compare-and-Swap
   over RoCE"*. Answered by the capability-query rule
-  (`doca_rdma_cap_task_*_is_supported` against a `doca_devinfo`) in
-  ## Capabilities and modes
-  + the discovery step in
-  ## configure.
+  (`doca_rdma_cap_task_*_is_supported` against a `doca_devinfo`) in ## Capabilities and modes
+  + the discovery step in ## configure.
 - **"Is this RDMA API available on my installed DOCA version?"** —
   worked example: *"is RDMA CM in DOCA 2.6.0"*. Answered by the
-  version-compatibility section in
-  ## Version compatibility
+  version-compatibility section in ## Version compatibility
   + the version-discovery rule (`pkg-config --modversion doca`)
   pinned in ## configure.
 - **"What does this `DOCA_ERROR_*` from an RDMA call mean and which
   layer caused it?"** — worked example: *"`DOCA_ERROR_BAD_STATE` from
   `doca_rdma_connection_disconnect`"*. Answered by the RDMA overlay
-  on the cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  on the cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -236,7 +242,10 @@ any language. Concretely:
 
 Do **not** load this skill for general DOCA orientation, install of
 DOCA itself, or non-RDMA library questions. For those, use
-`doca-public-knowledge-map/SKILL.md`.
+`doca-public-knowledge-map/SKILL.md`. General RDMA / ibverbs theory
+(what a QP or MR is, RoCE vs InfiniBand) is not doca-verbs either:
+name it as general RDMA theory and point to the upstream RDMA /
+InfiniBand documentation.
 
 ## What this skill provides
 
@@ -282,8 +291,7 @@ pull requests should not add:
   minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the RDMA-specific overrides in
-  ## modify.
+  layered with the RDMA-specific overrides in ## modify.
 - **Standalone build manifests** (`meson.build`, `CMakeLists.txt`,
   `Cargo.toml`, …) parked inside the skill. The agent constructs
   the build manifest *in the user's project directory* against the

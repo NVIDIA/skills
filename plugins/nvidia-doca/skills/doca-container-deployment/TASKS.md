@@ -1,7 +1,7 @@
 # DOCA container deployment — Tasks
 
 **Where to start:** The order is `configure → build → modify → run →
-test → debug`. The `## test` verb is an iterative loop, not a
+test → debug`. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is an iterative loop, not a
 one-shot pass — see the eval-loop overlay in `## test` below. For
 container deployment, `build` and `modify` are about *deployment
 configuration* (per-service image selection, pod-spec YAML, mount
@@ -306,10 +306,17 @@ the smoke sweep. Skipping the re-run after a mutation is the
 failure mode this loop replaces.
 
 **Iteration identity:** compare the tuple of mutation class, staged
-manifest identity, kubelet pod state, container exit signature,
-ENTRYPOINT result, and per-service liveness result. Two consecutive
+manifest identity (content checksum, e.g. `sha256sum` of the staged
+YAML), per-service config content (checksum of the config file the
+pod mounts), image reference, kubelet pod state, container exit
+signature (exit code + first error line), ENTRYPOINT result,
+per-service liveness result, and paired-peer state (up / down /
+not applicable). Timestamps, restart counters, container IDs and
+log line counts naturally vary and are excluded. Two consecutive
 iterations with the same complete tuple are unchanged and trigger
-escalation; unchanged is never success.
+escalation; unchanged is never success. **Iteration cap:** at most
+**5** test iterations per session even if the tuple keeps changing;
+on the cap, escalate exactly as for an unchanged tuple.
 
 The eval-loop overlay (rows apply to every DOCA service
 deployment, not just one service):
@@ -319,7 +326,7 @@ deployment, not just one service):
 | 1 → 4 → 1 | Step 1.3/1.4 (per-service liveness signal and probe) often reveals an as-deployed gap in the per-service config that masquerades as a pod problem; loop back to step 1 | [`## test`](#test) steps 1.3 + 1.4 |
 | 2 → ## debug | When the pod does NOT reach `Running`, the deployment is non-functional — escalate to [`## debug`](#debug) immediately, do not run later steps | [`## debug`](#debug) |
 | 3 → ## configure → 3 | When the ENTRYPOINT log shows a precondition was not closed (firmware slot, BFB version, image-pull, mount path), loop back to [`## configure`](#configure) step 3 and re-walk the preconditions | [`## configure`](#configure) |
-| 1..5 → ## run | Each loop iteration ends with a documented smoke; if all five pass, hand off to live `## run` traffic | [`## run`](#run) |
+| 1..5 → ## run | Each loop iteration ends with a documented smoke; if steps 1, 3 and 4 pass AND each conditional step (2, 5) either passes or was legitimately skipped per its own gate, hand off to live `## run` traffic (a skipped conditional step counts as passed for handoff only) | [`## run`](#run) |
 
 The agent's rule: every mutation re-opens the sweep. A pod-spec
 edit followed by *"it probably still works"* is exactly the
@@ -347,7 +354,8 @@ disruption, not just *"weird traffic"*.
        operation for UROM service). Only after all four pieces
        pass is the deployment ready for bulk per-service workload.
 2. **CONDITIONAL DESTRUCTIVE SMOKE (non-routine) — pod-spec smoke.**
-   Confirm the negative case: temporarily
+   This is a *reconcile* check, not a negative (rejection) test: no
+   invalid value is applied and no rejection is expected. Temporarily
    edit a non-critical pod-spec field that the public Container
    Deployment Guide flags as kubelet-validated (e.g. the
    resource request, the documented label set, the documented
@@ -356,7 +364,11 @@ disruption, not just *"weird traffic"*.
    allowed only on a target with no active paired workloads and a
    confirmed maintenance window. Before the mutation, all three
    gates are mandatory:
-    - [ ] Explicit operator approval is recorded.
+    - [ ] Explicit operator approval is recorded — in the session's
+      change record / deployment notes with operator identity,
+      timestamp, the exact mutation and the decision; in CI/CD, as a
+      reference to the pipeline's own approval artifact for that run.
+      Absent a record, treat the gate as unchecked.
     - [ ] A pre-mutation manifest snapshot is saved.
     - [ ] Rollback is tested and verified.
 
@@ -373,9 +385,12 @@ disruption, not just *"weird traffic"*.
    the per-service config file is still in place. A divergence
    between *"precondition healthy independently"* and *"pod is
    not healthy"* is a layer-4 / layer-5 / layer-6 symptom in
-   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy);
-   convergence is a per-service-config symptom routed to the
-   per-service skill.
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
+   — route to [`## debug`](#debug) starting at layer 4. Convergence
+   (preconditions healthy AND pod `Running`, but the step 1.3 / 1.4
+   liveness still fails) is a per-service-config symptom: route to
+   the matching per-service skill's `## debug` with the step 4
+   snapshot as evidence.
 4. **Capability + deploy snapshot.** Save the *as-deployed*
    answer to: which per-service container tag is running, which
    BFB and host DOCA versions it pairs with, which pod-spec
@@ -384,7 +399,10 @@ disruption, not just *"weird traffic"*.
    ENTRYPOINT log's bring-up looks like, what the per-service
    liveness signal reads. This snapshot is the artifact that
    lets future debug sessions skip rediscovery — and on a
-   HIGH-STAKES service it is the rollback baseline.
+   HIGH-STAKES service it is the rollback baseline. Redact
+   secrets before saving or sharing it (gNMI / TLS credentials,
+   tokens, keys or passwords inside pod-spec env or the per-service
+   config file); record where they live, not their values.
 5. **Multi-pod smoke (only when the service has paired peers).**
    For supported services with paired pods or paired host-side
    workloads (host-side time follower for Firefly, gNMI client
@@ -398,11 +416,13 @@ disruption, not just *"weird traffic"*.
    makes ingest-failure attribution much harder.
 
 Loop termination: stop iterating once two consecutive iterations
-have the same mutation class, staged manifest identity, pod state,
-exit signature, ENTRYPOINT result, and liveness result. This
+have the same complete **iteration identity** tuple defined at the
+top of this section — mutation class, staged manifest identity,
+per-service config content checksum, image reference, kubelet pod
+state, container exit signature, ENTRYPOINT result, per-service
+liveness result, AND paired-peer state. This
 matching evidence across both iterations requires escalation, never
-success; the cause
-is below the deployment runtime (per-service config, paired peer,
+success; the cause most likely sits below the deployment runtime (per-service config, paired peer,
 BlueField OS, host). Escalate to the per-service skill's debug
 ladder plus
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
@@ -463,7 +483,14 @@ down without clearing the layer above. The eight layers match
    is HIGH-STAKES per
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)
    — STOP the retry loop, clear the root cause, only then
-   re-enable scheduling.
+   re-enable scheduling. Concrete stop mechanism (static pods have no
+   controller to scale down): per
+   [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)
+   *How to stop the loop* — with operator confirmation, move the pod's
+   manifest out of the watched static-pod manifests directory into
+   the staging location; kubelet then tears the pod down. Confirm with
+   `crictl pods` / `crictl ps -a` that the pod and its containers are
+   gone.
 5. **Volume-mount layer (layer 5).** Pod runs but the container
    cannot read / write a path the pod-spec names. Symptoms:
    ENTRYPOINT log shows permission / not-found errors on a
@@ -528,8 +555,11 @@ the agent should:
    authoritative answer and the agent SHOULD NOT also run the
    manual command in the row below. Report *"using structured
    `<tool>`"*.
-3. If the probe fails, fall back to the manual command in the
-   row. Report *"falling back to manual chain"*.
+3. If the probe fails, the helper exits non-zero, or its output is
+   malformed (not parseable, fails the schema, or lacks a field the
+   row needs), fall back to the manual command in the row for the
+   missing or untrusted fields. Report *"falling back to manual
+   chain"* and say which condition triggered it.
 4. The schemas the structured tools emit are defined in
    `doca-structured-tools-contract ## Schemas` (`doca-structured-tools-contract/SKILL.md#schemas`);
    the version-handling semantics (four-way match, NGC,
@@ -538,7 +568,7 @@ the agent should:
 
 | Purpose | Command (class shape) | Owning step | Reads as healthy when … |
 | --- | --- | --- | --- |
-| Pod lifecycle status | The BlueField container manager's documented pod-status command (per the public DOCA Container Deployment Guide for the BFB on the BlueField) | [`## run`](#run) step 3; [`## debug`](#debug) layers 1 + 2 + 4 | The pod is in `Running` with no recent restart loop; kubelet reports no schedule / image-pull failures. |
+| Pod lifecycle status | `crictl pods` / `crictl ps -a` at the CRI level, or the BlueField container manager's equivalent documented pod-status command — the exact tooling can vary by BFB, so quote it from the public DOCA Container Deployment Guide for the operator's BFB version | [`## run`](#run) step 3; [`## debug`](#debug) layers 1 + 2 + 4 | The pod is in `Running` with no recent restart loop; kubelet reports no schedule / image-pull failures. |
 | Container ENTRYPOINT log stream | The BlueField container manager's documented log-stream command for the running container | [`## run`](#run) step 4; [`## debug`](#debug) layers 4 + 5 + 6 | The per-service guide's documented bring-up lines appear; no documented error / warning lines repeat. |
 | Image-pull verification | The BlueField container runtime's documented image-list / image-pull command after pulling the per-service image string from the public per-service guide | [`## configure`](#configure) step 4; [`## run`](#run) step 1 | The pulled image tag matches what was quoted from the per-service public guide; the image is present locally and the digest is stable. |
 | Pod-spec mount inspection | The BlueField container manager's documented inspect command showing the mount list for the running pod | [`## run`](#run) step 2; [`## debug`](#debug) layer 5 | The per-service config file is mounted at the path the per-service guide names; any per-service host paths the pod-spec names are mounted in with the expected permissions. |

@@ -20,10 +20,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - compress
-    - deflate
+  tags: "doca, compress, deflate"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -55,7 +52,7 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 test / debug. Open the capabilities companion for codec support
-and buffer-size policy. Do not open every companion file.
+and buffer-size policy. Open only the companion the question needs; when it spans both (for example a capability check followed by a workflow), open both — that is expected.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on Compress work** (bulk DEFLATE
@@ -67,8 +64,7 @@ DOCA Compress express* on this version. If the user has not
 installed DOCA yet, route to
 `doca-setup/SKILL.md` first. If the user is
 asking *"should I even offload this compression to the
-accelerator?"*, the size-threshold path-selection rule in
-## Capabilities and modes
+accelerator?"*, the size-threshold path-selection rule in ## Capabilities and modes
 is the first stop — bulk compress is the canonical fit, tiny
 one-shot is not.
 
@@ -83,10 +79,8 @@ instance.
   zlib/zstd on the CPU?"** — worked example: *"I am compressing a
   4 MiB log buffer before writing it to storage; is doca-compress
   worth the setup vs zlib on the CPU?"*. Answered by the
-  size-threshold path-selection rule in
-  ## Capabilities and modes
-  + the *"when NOT to use doca-compress"* bullets in
-  ## Safety policy.
+  size-threshold path-selection rule in ## Capabilities and modes
+  + the *"when NOT to use doca-compress"* bullets in ## Safety policy.
 - **"Does my device support the compress (or decompress) task I
   want, and how big a buffer can it move per submission?"** —
   worked example: *"is `doca_compress_task_compress_deflate` on
@@ -94,30 +88,23 @@ instance.
   Answered by the per-task capability-query rule
   (`doca_compress_cap_task_compress_deflate_is_supported`,
   `_decompress_deflate_is_supported`, the matching
-  `_get_max_buf_size` queries) in
-  ## Capabilities and modes
-  + the discovery step in
-  ## configure.
+  `_get_max_buf_size` queries) in ## Capabilities and modes
+  + the discovery step in ## configure.
 - **"I just need to decompress incoming network data — is that a
   valid standalone use of doca-compress?"** — worked example:
   *"my client receives DEFLATE-compressed payloads and never
   produces any compressed output of its own"*. Answered by the
-  *"decompression-only"* note in
-  ## Capabilities and modes
-  task-type table + the per-task configuration matrix in
-  ## configure step 5.
+  *"decompression-only"* note in ## Capabilities and modes
+  task-type table + the per-task configuration matrix in ## configure step 5.
 - **"What permissions does the source / destination mmap need?"** —
   worked example: *"my `doca_compress_task_compress_deflate`
   returns `DOCA_ERROR_NOT_PERMITTED`"*. Answered by the permission
-  matrix in
-  ## Safety policy
-  + the mmap-set-permissions checklist in
-  ## test.
+  matrix in ## Safety policy
+  + the mmap-set-permissions checklist in ## test.
 - **"Is this DOCA Compress API available on my installed DOCA
   version?"** — worked example: *"is
   `doca_compress_task_decompress_deflate` in the DOCA I have
-  installed?"*. Answered by the version-compatibility overlay in
-  ## Version compatibility,
+  installed?"*. Answered by the version-compatibility overlay in ## Version compatibility,
   which cross-links the canonical detection chain in
   `doca-version/SKILL.md` and adds the
   Compress-specific *"discover per-task support, do not assume"*
@@ -125,10 +112,8 @@ instance.
 - **"What does this `DOCA_ERROR_*` from a Compress call mean and
   which layer caused it?"** — worked example: *"`DOCA_ERROR_INVALID_VALUE`
   on `doca_compress_task_compress_deflate_alloc_init`"*. Answered
-  by the Compress overlay on the cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  by the Compress overlay on the cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -247,8 +232,7 @@ contain — and pull requests should not add:
   user to those files and prescribe a minimum-diff modification
   on them via the universal modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the Compress-specific overrides in
-  ## modify.
+  layered with the Compress-specific overrides in ## modify.
 - **Pre-encoded DEFLATE fixtures for arbitrary inputs.** The
   skill tells the agent to use a *round-trip* validation
   (compress → decompress and compare to the original, or

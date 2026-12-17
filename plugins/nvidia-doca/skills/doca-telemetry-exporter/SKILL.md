@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - telemetry
-    - exporter
+  tags: "doca, telemetry, exporter"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -48,9 +45,19 @@ compatibility: >
 
 ## Instructions
 
-Follow Loading order below. Open the tasks companion for configure /
-publish / debug. Open the capabilities companion for publish
-surfaces. Do not open every companion file.
+Follow Loading order below. Decide which companion to open with this
+checklist:
+
+- The user wants to *do* something (configure / build / modify /
+  run / test / debug a publisher) → open the tasks companion.
+- The user asks *what* the exporter can express (schemas and types,
+  publish surfaces such as IPC / file / OTLP / metrics / NetFlow,
+  error meanings, version support, safety limits) → open the
+  capabilities companion.
+- The action in the first bullet depends on an answer from the
+  second (for example choosing a publish surface, checking a
+  version-gated API, or interpreting a `DOCA_ERROR_*`) → open both;
+  that is expected, not a violation.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on telemetry-exporter work** — emitting
@@ -85,55 +92,44 @@ instance.
   service?"** — worked example: *"I want my DOCA Flow program to
   publish a per-second packets-processed counter to a downstream
   collector — which DOCA artifact do I link?"*. Answered by the
-  exporter-vs-service rule in
-  ## Capabilities and modes
+  exporter-vs-service rule in ## Capabilities and modes
   role-split table + the path-selection bullet, both of which name
   `doca-telemetry-exporter` as the publisher the application links
   and route the receiving / consuming side away from this skill.
 - **"How do I emit my first structured event from a DOCA program?"** —
   worked example: *"emit a `packets_processed` event record from my
   DOCA Flow application"*. Answered by the schema → source
-  lifecycle in
-  ## Capabilities and modes
-  object table + the workflow in
-  ## configure +
-  ## run step 3 (file-write smoke before
+  lifecycle in ## Capabilities and modes
+  object table + the workflow in ## configure + ## run step 3 (file-write smoke before
   bulk), starting from the `telemetry_export/` sample.
 - **"Which publish surface do I want — typed events, metrics, OTLP
   logs, or NetFlow?"** — worked example: *"I want labeled
   per-interface packet counters and a bandwidth gauge"*. Answered
-  by the publish-surface table in
-  ## Capabilities and modes
+  by the publish-surface table in ## Capabilities and modes
   (that intent maps to the Metrics API — `_metrics_add_counter` /
   `_add_gauge` — and the `telemetry_export_metrics/` sample), plus
   the sample map in ## modify.
 - **"My report call returns `DOCA_ERROR_BAD_STATE` — what did I
   get wrong?"** — worked example:
   *"`doca_telemetry_exporter_source_report` returns `BAD_STATE` on
-  the first call"*. Answered by the `BAD_STATE` row in
-  ## Error taxonomy
+  the first call"*. Answered by the `BAD_STATE` row in ## Error taxonomy
   (the source was never started, or an OTLP context is missing on
-  write/flush) + the lifecycle order in
-  ## configure. Note there is NO
+  write/flush) + the lifecycle order in ## configure. Note there is NO
   `DOCA_ERROR_AGAIN` and NO `DOCA_ERROR_NOT_FOUND` on this API.
 - **"My program reports, but the DTS / collector sees nothing —
   where do I start?"** — worked example: *"my report returns
   success, but the DTS log is empty"*. Answered by the
-  receiver-up-first staging in
-  ## Safety policy
-  + the file-write smoke and `check_ipc_status` steps in
-  ## test (prove the publish half with
+  receiver-up-first staging in ## Safety policy
+  + the file-write smoke and `check_ipc_status` steps in ## test (prove the publish half with
   file write, then confirm IPC is `CONNECTED` and the receiver
   is up).
 - **"How do I confirm the exporter is installed and my transport
   is live?"** — worked example: *"is the exporter on my DOCA 3.x
   install, and is IPC to DTS actually connected?"*. Answered by
-  the version-compatibility overlay in
-  ## Version compatibility
+  the version-compatibility overlay in ## Version compatibility
   (cross-linking the detection chain in
   `doca-version/SKILL.md`) plus the honest
-  introspection rule in
-  ## Capabilities and modes
+  introspection rule in ## Capabilities and modes
   (`doca_telemetry_exporter_check_ipc_status`, not a device
   cap-query).
 
@@ -260,8 +256,7 @@ contain — and pull requests should not add:
   minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the exporter-specific overrides in
-  ## modify.
+  layered with the exporter-specific overrides in ## modify.
 - **A telemetry consumer / collector / receiving service.** The
   DOCA Telemetry Service is a separate DOCA service with its own
   public guide; routing to it goes through

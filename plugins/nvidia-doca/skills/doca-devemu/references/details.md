@@ -18,7 +18,7 @@ example is a single instance.
   + the bring-up steps in
   [`TASKS.md ## configure`](../TASKS.md#configure).
 - **“Which sub-library do I need — PCI Generic, virtio-net,
-  or virtio-fs?”** — worked example: *“the host needs to see
+  virtio-fs, virtio-blk, or NVMe?”** — worked example: *“the host needs to see
   a custom block-like device that does not match any standard
   virtio class”*. Answered by the sub-library selection table
   in

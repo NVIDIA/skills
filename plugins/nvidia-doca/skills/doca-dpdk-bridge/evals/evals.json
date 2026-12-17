@@ -3,43 +3,48 @@
   "evals": [
     {
       "id": "doca-dpdk-bridge.explicit-positive.v1",
-      "prompt": "Use the doca-dpdk-bridge skill for this task: I'm running into this: \"how do I add DOCA Flow to my existing DPDK app without rewriting the data plane?\". Can you walk me through it?",
+      "prompt": "Use the doca-dpdk-bridge skill for this task: In my DPDK app I call doca_dpdk_port_as_dev() with the port id I got from rte_eth_dev_get_port_by_name, and it returns DOCA_ERROR_NOT_FOUND. Other times when I bind early, the first DOCA Flow call fails with DOCA_ERROR_BAD_STATE. The ConnectX-7 port works fine in testpmd. What's going on?",
       "expected_skill": "doca-dpdk-bridge",
-      "expected_output": "The agent loads doca-dpdk-bridge and answers from the documented workflow — doca_dpdk_port_probe / doca_dpdk_port_as_dev to bind a DPDK port to a doca_dev, rte_mbuf <-> doca_buf conversion, and doca_dpdk_cap_is_rep_port_supported — quoting only real symbols (no invented tokens).",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_NOT_FOUND` means the port id is wrong or not usable by DOCA and `DOCA_ERROR_BAD_STATE` means DOCA was bound before the DPDK port was started, so DPDK must come up before DOCA.",
       "assertions": [
-        "The doca-dpdk-bridge skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "The bind path uses doca_dpdk_port_probe / doca_dpdk_port_as_dev and mbuf<->doca_buf conversion correctly.",
-        "Every symbol named is traceable to the bundle (no invented tokens)."
+        "Explains `DOCA_ERROR_NOT_FOUND` as a wrong/unbound/foreign-EAL DPDK port id rather than a bridge defect.",
+        "Attributes `DOCA_ERROR_BAD_STATE` to binding or starting DOCA before `rte_eth_dev_start` succeeded.",
+        "Gives the startup order DPDK up → `doca_dev` opened/bound → `doca_ctx_start()`."
       ]
     },
     {
       "id": "doca-dpdk-bridge.implicit-positive.v1",
-      "prompt": "I'm running into this: \"how do I add DOCA Flow to my existing DPDK app without rewriting the data plane?\". Can you walk me through it?",
+      "prompt": "In my DPDK app I call doca_dpdk_port_as_dev() with the port id I got from rte_eth_dev_get_port_by_name, and it returns DOCA_ERROR_NOT_FOUND. Other times when I bind early, the first DOCA Flow call fails with DOCA_ERROR_BAD_STATE. The ConnectX-7 port works fine in testpmd. What's going on?",
       "expected_skill": "doca-dpdk-bridge",
-      "expected_output": "The agent recognizes this as a doca-dpdk-bridge task even though the skill is not named, loads it, and walks the in-place bind-and-convert path (making the DPDK port visible to DOCA) grounded in the bundle.",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_NOT_FOUND` means the port id is wrong or not usable by DOCA and `DOCA_ERROR_BAD_STATE` means DOCA was bound before the DPDK port was started, so DPDK must come up before DOCA.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the bridge to add DOCA in-place rather than recommending a DOCA-native rewrite."
+        "Explains `DOCA_ERROR_NOT_FOUND` as a wrong/unbound/foreign-EAL DPDK port id rather than a bridge defect.",
+        "Attributes `DOCA_ERROR_BAD_STATE` to binding or starting DOCA before `rte_eth_dev_start` succeeded.",
+        "Gives the startup order DPDK up → `doca_dev` opened/bound → `doca_ctx_start()`."
       ]
     },
     {
       "id": "doca-dpdk-bridge.implicit-positive.v2",
-      "prompt": "I'm running into this: \"the bridge loads but every operation returns errors, and I get DOCA_ERROR_NOT_FOUND on port registration\". Can you walk me through it?",
+      "prompt": "After upgrading DOCA on one host, my DPDK application that hands its ports to DOCA Flow still builds and links, but every flow call now returns DOCA_ERROR_NOT_SUPPORTED. The same binary works on our other host. Where do I start?",
       "expected_skill": "doca-dpdk-bridge",
-      "expected_output": "The agent loads doca-dpdk-bridge and diagnoses the NOT_FOUND-on-port-registration / bridge-error path from the bundle (port probe order, matched-pair DPDK version), grounded in real symbols.",
+      "expected_output": "The user receives instructions to suspect DPDK/DOCA version drift after the upgrade and compare the DOCA and DPDK versions on the working and failing hosts before changing code.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties the errors to bridge setup (probe order / DPDK version pairing) rather than generic advice."
+        "Identifies DPDK↔DOCA matched-pair version drift as the prime suspect.",
+        "Requests `pkg-config --modversion libdpdk` in addition to `pkg-config --modversion doca-dpdk-bridge` and `doca_caps --version`.",
+        "Asks for versions from both the working and the failing host.",
+        "Routes the install fix to doca-version rather than proposing a code workaround."
       ]
     },
     {
       "id": "doca-dpdk-bridge.negative.v1",
-      "prompt": "I want to build fresh DOCA-native packet I/O and program flow rules, and I still need to install DOCA and DPDK. How should I approach this?",
+      "prompt": "I'm starting a brand-new packet-processing app on a BlueField-3 with no existing DPDK code. I want native DOCA send/receive queues for packet I/O and I need to write the match/action steering pipeline. DOCA isn't installed on the box yet. Where do I begin?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-dpdk-bridge's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-dpdk-bridge as the answer.",
+      "expected_output": "The user receives guidance that installing DOCA, native packet send/receive and match/action steering are covered by DOCA setup, DOCA Ethernet and DOCA Flow rather than the DPDK bridge, or is pointed to those skills.",
       "assertions": [
-        "The answer does not apply doca-dpdk-bridge's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not recommend `doca_dpdk_port_probe` or `doca_dpdk_port_as_dev` for a greenfield app with no DPDK code.",
+        "Routes DOCA installation to doca-setup.",
+        "Routes native packet send/receive to doca-eth.",
+        "Routes flow-rule / steering pipeline programming to doca-flow."
       ]
     }
   ]

@@ -3,42 +3,47 @@
   "evals": [
     {
       "id": "doca-telemetry-exporter.explicit-positive.v1",
-      "prompt": "Use the doca-telemetry-exporter skill for this task: I'm running into this: \"publishing counters from my DOCA app\". Can you walk me through it?",
+      "prompt": "Use the doca-telemetry-exporter skill for this task: doca_telemetry_exporter_source_report returns DOCA_ERROR_BAD_STATE on the very first event I report from my BlueField app. I'm thinking of wrapping it in a retry loop until it succeeds. What's actually wrong?",
       "expected_skill": "doca-telemetry-exporter",
-      "expected_output": "The agent selects the doca-telemetry-exporter skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_BAD_STATE` means the event was reported before the source was started, so the fix is the right start order (schema start, source create, source start, then report) rather than a retry loop.",
       "assertions": [
-        "The doca-telemetry-exporter skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Attributes BAD_STATE to reporting before source_start (lifecycle order)",
+        "Gives the required order schema_start then source_create then source_start before report",
+        "States the exporter API has no DOCA_ERROR_AGAIN and rejects the retry loop"
       ]
     },
     {
       "id": "doca-telemetry-exporter.implicit-positive.v1",
-      "prompt": "I'm running into this: \"publishing counters from my DOCA app\". Can you walk me through it?",
+      "prompt": "doca_telemetry_exporter_source_report returns DOCA_ERROR_BAD_STATE on the very first event I report from my BlueField app. I'm thinking of wrapping it in a retry loop until it succeeds. What's actually wrong?",
       "expected_skill": "doca-telemetry-exporter",
-      "expected_output": "The agent recognizes this as a doca-telemetry-exporter issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_BAD_STATE` means the event was reported before the source was started, so the fix is the right start order (schema start, source create, source start, then report) rather than a retry loop.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Attributes BAD_STATE to reporting before source_start (lifecycle order)",
+        "Gives the required order schema_start then source_create then source_start before report",
+        "States the exporter API has no DOCA_ERROR_AGAIN and rejects the retry loop"
       ]
     },
     {
       "id": "doca-telemetry-exporter.implicit-positive.v2",
-      "prompt": "I'm running into this: \"BAD_STATE when I report an event\". Can you walk me through it?",
+      "prompt": "My app's telemetry reports all return success, but the DOCA Telemetry Service log shows nothing arriving, and the last few events before shutdown seem to vanish even when file output is on. What should I check?",
       "expected_skill": "doca-telemetry-exporter",
-      "expected_output": "The agent recognizes this as a doca-telemetry-exporter issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives instructions to confirm the exporter's IPC status is `CONNECTED` with DTS started before the app, and to flush the source before teardown because delivery is buffered.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Checks doca_telemetry_exporter_check_ipc_status for CONNECTED and that DTS is started before the app",
+        "Explains buffered delivery and requires _source_flush before teardown to avoid losing trailing events",
+        "Recommends a file-write or single-event smoke to isolate the publish side from the receiver",
+        "Does not recommend adding sudo as the fix"
       ]
     },
     {
       "id": "doca-telemetry-exporter.negative.v1",
-      "prompt": "I need to deploy and configure the collector service that receives the data, not the code that emits it. How should I approach this?",
+      "prompt": "I need to stand up and configure the DOCA Telemetry Service container on the BlueField that receives and forwards counters to Prometheus. Not the application code — the receiving service itself. How do I deploy it?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-telemetry-exporter's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-telemetry-exporter as the answer.",
+      "expected_output": "The user receives guidance on deploying and configuring the DOCA Telemetry Service container on the BlueField with Prometheus forwarding, or is pointed to the doca-dts skill and DTS guide for it.",
       "assertions": [
-        "The answer does not apply doca-telemetry-exporter's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Identifies the request as DTS (receiver/collector) deployment, not exporter programming",
+        "Routes the work to doca-dts",
+        "Does not present the doca_telemetry_exporter schema/source call sequence as the deployment answer"
       ]
     }
   ]

@@ -159,7 +159,12 @@ escalating to programming-guide:
 | Kernel modules loaded | [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy) | `lsmod \| grep mlx5` shows `mlx5_core`, `mlx5_ib`. |
 | Mode set (host / DPU / switch) | [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes) | `mlxconfig -d <pcie> q INTERNAL_CPU_MODEL` matches the mode the program expects. |
 
-All five must be green before the program's own startup can be
+The rows that apply depend on the workload: hugepages for DPDK / Flow
+/ data-path programs, representors only for Flow / switching
+workloads, and the mode row only when the program expects a specific
+host / DPU / switch mode. Mark the rows the workload does not need as
+*not applicable* (and say why) rather than forcing them green. Every
+**applicable** row must be green before the program's own startup can be
 debugged. A failure in any row is env-class; route to [`## debug`](#debug).
 A clean checklist with a still-failing program is programming-class;
 route to `doca-programming-guide ## run` (`doca-programming-guide/TASKS.md#run`).
@@ -211,31 +216,37 @@ durability claims.
 
 The loop:
 
-```
-   .--> 1. Install layer probes
-   |       (pkg-config / ls /opt/mellanox/doca / version)
-   |
-   |    2. Capability layer probes
-   |       (doca_caps / library-specific cap APIs)
-   |
-   |    3. End-to-end smoke probe
-   |       (build + run one known-good sample)
-   |
-   |    4. Read symptoms; classify:
-   '----- env regression?   -> back to layer that broke; re-run that layer's probe
-          program-class?    -> route to doca-programming-guide ## test
-          clean across all? -> declare env healthy; record observed versions
-```
+- `.--> 1. Install layer probes`
+- `|       (pkg-config / ls /opt/mellanox/doca / version)`
+- `|`
+- `|    2. Capability layer probes`
+- `|       (doca_caps / library-specific cap APIs)`
+- `|`
+- `|    3. End-to-end smoke probe`
+- `|       (build + run one known-good sample)`
+- `|`
+- `|    4. Read symptoms; classify:`
+- `'----- env regression?   -> back to layer that broke; re-run that layer's probe`
+- `program-class?    -> route to doca-programming-guide ## test`
+- `clean across all? -> declare env healthy; record observed versions`
 
 The four-step variant of the loop, in detail:
 
-1. **Install health check.** Run the [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability) install-layer commands. Empty output where output is expected = install is wrong; do not proceed. If no install is reachable at all, this is a [`## no-install`](#no-install) situation. **Loop:** if any probe is unexpectedly empty, re-run after fixing (PKG_CONFIG_PATH set, profile reinstalled, etc.); do not skip ahead with one layer broken.
+1. **Install health check.** Run the [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability) install-layer commands. Empty output where output is expected = install is wrong; do not proceed. If no install is reachable at all, this is a [`## no-install`](#no-install) situation. **Loop:** if any probe is unexpectedly empty, apply the prerequisite repair that makes the probe meaningful *inside the loop* (for example set `PKG_CONFIG_PATH`; route profile reinstalls through [`## configure`](#configure) with user confirmation) and re-run the same probe; do not skip ahead with one layer broken.
 
 2. **Capability snapshot.** `doca_caps` and (for Flow) the Flow capability-query API. Save the output. Library-internal capability cross-checks live in the library skill — for Flow, `doca-flow CAPABILITIES.md ## Capabilities and modes` (`doca-flow/CAPABILITIES.md#capabilities-and-modes`). **Loop:** if a capability the user's program will need is missing, do *not* recommend code changes — back up to layer 1 and check that the version / firmware actually exposes it; the env may need adjusting first.
 
 3. **Smoke-test by building and running one shipped sample.** A *known-good* sample built and run cleanly is the cheapest possible end-to-end install validation. Use the canonical build pattern in `doca-programming-guide ## build` (`doca-programming-guide/TASKS.md#build`) (Track 1 for C/C++) and the run pattern in `doca-programming-guide ## run` (`doca-programming-guide/TASKS.md#run`). Inside an NGC container, the build half is the meaningful smoke test; the run half against real traffic requires a hardware path. **Loop:** if the build fails, the layer-1 / layer-2 probes either missed something or the env has drifted between probes — re-run them in this session, do not assume yesterday's output.
 
-4. **Loopback / no-traffic run first, then introduce traffic.** Run the sample once with no real traffic offered to it. Successful start, clean shutdown, and zero counter increments is the expected baseline. **Loop:** if the no-traffic run is clean but the with-traffic run is not, the failure is almost certainly *program-class* now (the env passed every probe) — route to `doca-programming-guide ## test` (`doca-programming-guide/TASKS.md#test`) and stop drilling at the env layer.
+4. **Loopback / no-traffic run first, then introduce traffic.** Run the sample once with no real traffic offered to it. Successful start, clean shutdown, and zero counter increments is the expected baseline. **Loop:** if the no-traffic run is clean but the with-traffic run is not, the failure *points to* the program class or to a traffic-path env item the earlier probes do not cover (link state, representor / port wiring, steering mode, traffic actually reaching the port). Check those traffic-path items once with read-only probes (`ip link show`, `/sys/class/net/*/phys_port_name`, the [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy) runtime row); if they are clean, route to `doca-programming-guide ## test` (`doca-programming-guide/TASKS.md#test`) and stop drilling at the env layer.
+
+**Retry bound.** Each layer gets at most **3** probe → repair → re-probe
+iterations per session. If a layer is still failing after the third
+iteration, or the same repair produced the same probe output twice,
+stop the loop and escalate: hand the captured probe outputs (commands
+and verbatim output, with secrets / tokens redacted) to
+[`## debug`](#debug), or to `doca-debug ## debug`
+(`doca-debug/TASKS.md#debug`) when the env-class ladder is exhausted.
 
 The loop terminates when one of:
 

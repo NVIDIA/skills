@@ -2,7 +2,7 @@
 
 **Where to start:** The verbs run `configure → build → modify → run
 → test → debug`. Skip ahead only when the user is already past a
-verb. The `## test` verb is an iterative loop (cap check →
+verb. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is an iterative loop (cap check →
 known-vector smoke → small-bulk → full-bulk → loop back if the
 algorithm or buffer sizing changed), not a one-shot pass — see the
 eval-loop overlay in `## test` below.
@@ -38,12 +38,17 @@ Steps the agent should walk the user through:
    `doca_caps --list-devs` to see which devices have SHA capability,
    then run the per-`doca_devinfo` `doca_sha_cap_*` queries against
    the candidate device. Record at minimum:
-   `doca_sha_cap_task_hash_get_supported(devinfo, algorithm)` and
+   `doca_sha_cap_task_hash_get_supported(devinfo, algorithm)` and —
+   only after confirming the installed `doca_sha.h` declares it (see
+   the partial-hash bullet in
+   [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility)) —
    `doca_sha_cap_task_partial_hash_get_supported(devinfo, algorithm)`
    for each algorithm the user is considering — these two folded
    calls cover both task-support and algorithm-support; there is
    no separate `_is_supported` or `doca_sha_cap_is_algorithm_supported`
-   cap query in the public header.
+   cap query in the public header. Only the task type(s) the
+   workload will use gate the decision; an unsupported task type the
+   user does not need is recorded, not treated as a blocker.
    Also record `doca_sha_cap_get_min_dst_buf_size(devinfo, algorithm)`
    and `doca_sha_cap_get_max_src_buf_size(devinfo)`. The capability
    surface to compare against lives in
@@ -132,15 +137,25 @@ before recommending any code-level edit:
 | 5. Streaming model change | Adding chunk-by-chunk streaming on top of an existing one-shot sample? | This is a re-architecture, not a tweak. If yes, recommend the user start from the partial-hash sample instead of patching a one-shot sample over |
 
 The agent emits an *intent description + the five filled slots*;
-the *actual* unified diff against the sample source is produced by
-the user (this bundle has no diff renderer). The agent must walk the user through the diff
-line-by-line against the sample source they read on disk, and have
-the user paste back the result for validation.
+the *actual* edit is made by the user on a copy of the sample (this
+bundle has no diff renderer). Have the user paste back
+`diff -u <original-sample-dir> <edited-copy-dir>` and review only the
+hunks that touch the five slots — `doca_sha_task_*_set_conf` calls,
+the `DOCA_SHA_ALGORITHM_*` enum, source / destination buffer sizes,
+mmap permissions, and the submit / finalize sequence — rather than
+walking every line. Then rerun [`## build`](#build) on the edited
+copy before [`## run`](#run); a binary built before the edit does not
+reflect the modification.
 
 ## run
 
 Goal: actually execute the built binary against the user's
 installed DOCA on a host or BlueField, with a real input.
+
+Precondition: if [`## modify`](#modify) changed any source, the
+binary to run is the one produced by a successful
+[`## build`](#build) of the edited copy *after* that change — never
+go from modify straight to run.
 
 Steps the agent should walk the user through:
 
@@ -193,10 +208,12 @@ Iteration shape:
    (and `_task_partial_hash_get_supported(devinfo, algorithm)`),
    `doca_sha_cap_get_min_dst_buf_size`, and
    `doca_sha_cap_get_max_src_buf_size` against
-   the active `doca_devinfo`. If either task-support query returns
-   anything other than `DOCA_SUCCESS`, that's the answer: the
-   user's device or DOCA version does not support the requested
-   config. If either buffer-size query fails, route its
+   the active `doca_devinfo`. If the task-support query for a task
+   type the workload **requires** returns anything other than
+   `DOCA_SUCCESS`, that's the answer: the user's device or DOCA
+   version does not support the requested config. A non-success
+   answer for a task type the workload does not use is recorded,
+   not a failure. If either buffer-size query fails, route its
    `doca_error_t` through the error taxonomy before changing the
    intent or install.
 2. **Permission cross-check.** Compare the configured source +
@@ -222,16 +239,21 @@ Iteration shape:
    / incremental hashing, submit a sequence of intermediate
    chunks followed by the finalize call; verify the final digest
    against the equivalent one-shot digest (or against a CPU
-   reference). Order matters here: marking the task final on the
-   first buffer (before any intermediate submit) is **undefined
-   behavior**, not a defined error — if a single buffer is all you
-   have, use a non-partial `doca_sha_task_hash` instead. That is
-   the most common partial-hash bug.
-7. **Negative test.** Once the positive path works, intentionally
-   request an algorithm the device should NOT support (per step 1)
-   and confirm the failure is the expected
+   reference). Order matters here: finalizing on the first buffer
+   is undefined behavior — per the partial-hash row in [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes); that is the most
+   common partial-hash bug.
+7. **Negative test (conditional).** Once the positive path works,
+   if step 1 found an algorithm (from the public enum) whose cap
+   query returns something other than `DOCA_SUCCESS`, intentionally
+   request it and confirm the failure is the expected
    `DOCA_ERROR_NOT_SUPPORTED`. This validates the agent's
-   capability-discovery is itself correct.
+   capability-discovery is itself correct. **Skip path:** if every
+   enum algorithm is supported on this device, record *"negative
+   test skipped: no unsupported algorithm"* — do not invent a
+   non-enum algorithm value. Use a separate, non-production test
+   context with synthetic input; if the request unexpectedly
+   succeeds, discard its digest, stop and destroy that context, and
+   report the capability-discovery mismatch.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -253,7 +275,13 @@ when the named smoke turns green, **shape-changed** when the re-run
 selects a different trigger row or materially changes that evidence,
 and **unchanged** when the prescribed change was applied but the
 re-run selects the same trigger row with the same outcome and
-materially unchanged evidence. The baseline occurrence and that
+materially unchanged evidence. "Materially unchanged" means the same
+`DOCA_ERROR_*` code from the same call, the same cap-query answers,
+the same submitted-vs-completed task count, and the same digest
+bytes (or the same mismatch); timestamps, PIDs, buffer addresses and
+throughput jitter are excluded. Unchanged evidence *points to* a
+layer outside DOCA SHA; it does not prove it. At most two
+`shape-changed` re-runs are followed before escalating anyway. The baseline occurrence and that
 post-change re-run are the two consecutive iterations; on
 `unchanged`, stop and escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
@@ -301,11 +329,9 @@ layers 5 (runtime) and 6 (program):
   something other than `DOCA_SUCCESS` returns
   `DOCA_ERROR_NOT_SUPPORTED`. Re-run the cap query against
   the active `doca_devinfo`; do not assume from prior installs.
-- Partial-hash ordering: marking a `doca_sha_task_partial_hash`
-  task final on the first buffer (before any intermediate submit)
-  is **undefined behavior**, not a defined error — use a
-  non-partial `doca_sha_task_hash` instead when a single buffer is
-  all you have. Walk the user's submit sequence chunk-by-chunk;
+- Partial-hash ordering: finalizing a `doca_sha_task_partial_hash`
+  on the first buffer is undefined behavior — per the partial-hash row in [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes).
+  Walk the user's submit sequence chunk-by-chunk;
   at least one intermediate chunk must be submitted before the
   task is marked final.
 - Known-vector mismatch: if the digest is the wrong length, the

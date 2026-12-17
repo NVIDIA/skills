@@ -44,12 +44,12 @@ Steps the agent should walk the user through, in order:
 1. **Axis 1 — pick the deployment shape.** Commit explicitly to one of
    the three shapes named in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes):
-   *in-process* beside the host application, *sidecar* process /
+   *co-resident* beside the host application, *sidecar* process /
    container next to the application on the same host, or *container*
    service container on the BlueField via the kubelet-standalone runtime.
    An answer that picks one shape without naming the alternatives has
    silently narrowed the relay to a single deployment story; surface
-   the trade-offs (host-OS permission surface for in-process; lifecycle
+   the trade-offs (host-OS permission surface for co-resident; lifecycle
    coupling for sidecar; the static-pod / image-pull / per-service
    config-file mount surface from
    `doca-container-deployment ## configure` (`doca-container-deployment/TASKS.md#configure`)
@@ -94,12 +94,13 @@ Steps the agent should walk the user through, in order:
    regression check is grounded. If the application has no pre-relay
    baseline (e.g. the DPU-side peer never existed without the relay),
    surface that — the regression check degrades into a one-sided
-   liveness check and the agent should say so.
+   liveness check and the agent should say so; that alone never
+   admits a production fleet (see the [`## test`](#test) baseline gate).
 6. **Plan the rollback path.** Because every state-changing relay
    operation sits in the data path per
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
    the agent records: the pre-relay configuration the application used
-   (which socket / port / path), the previous-known-good relay
+   (which UDS socket path), the previous-known-good relay
    invocation (or a no-relay baseline) ready to re-apply, and a way to
    reach the operator if the deploy disrupts the host application. For
    the container-shape deployment, the rollback path layered on top is
@@ -190,12 +191,12 @@ that the agent must gate on a fresh
 [`## test`](#test) smoke:
 
 1. **Change the deployment shape without changing the forwarding
-   contract.** Move the relay from in-process to sidecar, from sidecar
+   contract.** Move the relay from co-resident to sidecar, from sidecar
    to a BlueField service container, or back, while keeping the
    forwarding endpoint and socket type / protocol the same from the
    host application's point of view. The application's view of *what it
    is talking to* is unchanged, but the precondition surface flips
-   (host-OS permissions for in-process; lifecycle coupling for sidecar;
+   (host-OS permissions for co-resident; lifecycle coupling for sidecar;
    the full static-pod / image-pull / per-service config-file mount
    contract from
    `doca-container-deployment ## modify` (`doca-container-deployment/TASKS.md#modify`)
@@ -254,17 +255,18 @@ port numbers"*).
    that the install does not actually support. For the container-shape
    deployment, add the
    `doca-container-deployment ## run` (`doca-container-deployment/TASKS.md#run`)
-   steps 1-3 (image pulled, pod-spec dropped, kubelet shows `Running`)
-   as preconditions to step 2 below.
+   step 1 (image pulled) as the precondition; dropping the pod-spec
+   (kubelet shows `Running`) IS the step-2 bind, so disclose the risk
+   and plan the rollback before it.
 2. **Bind the relay on its configured endpoint.** Start the relay on
-   the side the chosen deployment shape names (in-process or sidecar
+   the side the chosen deployment shape names (co-resident or sidecar
    on the host; service container on the BlueField); read the relay's
    own *bound / listening* signal from its `--help`-documented
    inspection surface or the container ENTRYPOINT log per
    `doca-container-deployment CAPABILITIES.md ## Observability` (`doca-container-deployment/CAPABILITIES.md#observability`).
    A bind failure here is layer 2 in
    [`## debug`](#debug); do not move on until the relay reports bound
-   against the configured socket / port / path.
+   against the configured UDS path.
 3. **Confirm one host application client can connect.** Bring up *one*
    host application client (not the fleet) and verify, from the
    application side and the relay side, that the connect succeeded:
@@ -304,7 +306,15 @@ port numbers"*).
    regression oracle or explicitly accept the residual risk.
 6. **Stop in reverse order.** Drain or stop the host application
    clients first; only then tear down the relay; only then tear down
-   the DPU-side terminator. Tearing the relay or terminator down while
+   the DPU-side terminator. Drain is complete when no host client
+   still holds a connection to the relay socket — `ss -xp | grep
+   <socket-path>` shows only the relay's listener, and the relay log
+   (at `-l 50` or higher) shows a disconnect for every client it
+   accepted. Give clients a bounded window the operator chooses (for
+   example their normal shutdown timeout); if connections remain after
+   it, stop and ask the operator whether to stop those clients or
+   accept the disconnects, rather than tearing the relay down under
+   them. Tearing the relay or terminator down while
    the host application is connected produces socket disconnects /
    `ECONNRESET` / partial-byte cross-version corruption that masks
    unrelated bugs in subsequent runs.
@@ -314,8 +324,11 @@ pattern), write down: the DOCA version (per
 `doca-version TASKS.md ## configure` (`doca-version/TASKS.md#configure`)),
 the deployment shape, the side(s) the relay runs on, the socket type /
 protocol the relay binds, the forwarding endpoint the relay points at,
-and the full unredacted relay-side / host-side / DPU-side captures from
-step 4. The downstream `## test` and `## debug` workflows depend on
+and the relay-side / host-side / DPU-side captures from step 4, complete
+except for redaction: remove or mask secrets, tokens, credentials and any
+sensitive application payload bytes before saving or sharing them (keep
+socket paths, Comch names, PCI addresses and log timestamps, which the
+diagnosis needs, and share the bundle only through a private channel). The downstream `## test` and `## debug` workflows depend on
 those six fields.
 
 ## test
@@ -369,6 +382,23 @@ load-bearing):
    production fleet-admission pass: require an owner-approved substitute
    regression oracle or explicit residual-risk acceptance rather than
    silently quoting the round-trip as proof of regression-freedom.
+   If the operator provides neither, the terminal state is **not
+   admitted**: do not admit the fleet; escalate to the platform owner
+   with the evidence gap documented (the one-sided liveness capture,
+   why the no-relay baseline was infeasible, and that no substitute
+   oracle or risk acceptance was given).
+
+   A **substitute regression oracle** is any independent reference for
+   the correct response to the same trivial request, other than the
+   with-relay run itself. Acceptable examples: a request/response pair
+   captured from the application before the relay was introduced
+   (same request bytes, recorded response shape and error behavior);
+   the DPU-side peer's own log or test harness showing it processed
+   the request and produced the expected reply; or the application's
+   own integration test run against the relay with its known expected
+   outputs. The owner names which oracle is used, and the agent
+   records the comparison result (match / mismatch per field) next to
+   the round-trip capture.
 
 Eval-loop overlay (rows apply to every relay deployment, not just
 one):
@@ -381,6 +411,17 @@ one):
 | Round-trip succeeds on host A, fails on host B at the same DOCA version | Deployment-shape precondition or host-OS permission delta | Re-walk [`## configure`](#configure) step 1 + the precondition surface; route the permission piece to [`## debug`](#debug) layer 5. |
 | Same invocation works on DOCA version X, breaks on Y | Version layer; *is* a regression signal — provided the deployment-shape and forwarding-endpoint configs are captured on both sides | Cross-link the two baselines, route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) layer 2 and `doca-container-deployment ## debug` (`doca-container-deployment/TASKS.md#debug`) layer 7 for the container shape. |
 | Relay reports zero / hung after a quiet period | Could be the relay (state machine), the DPU-side terminator (peer gone), or below (driver, BlueField mode) | Stop iterating on the wrapping-app side; jump to [`## debug`](#debug) layers 4 + 7. |
+
+**Loop bound.** One state-changing action per iteration, and at most 3
+iterations of the smoke for one symptom. Two iterations are *unchanged*
+when the same arrow of the topology check is dark and the relay, host and
+peer report the same error text or state transition (timestamps,
+connection IDs and byte counts that vary run to run are ignored). On the
+first unchanged pair, or after 3 iterations, stop changing state: return
+to the previous-known-good invocation recorded in
+[`## configure`](#configure) step 6 if the application is impacted, and
+escalate via [`## debug`](#debug) layer 7 with the redacted three-view
+captures from each iteration and the exact change made in each.
 
 The agent's rule: every state-changing action on the relay re-opens the
 smoke. Re-running a tweaked configuration and quoting *"the round-trip
@@ -417,8 +458,11 @@ layers in order. The shape of the diagnosis:
    Route to `doca-setup ## install` (`doca-setup/TASKS.md#configure`)
    if absent.
 2. **Relay-not-bound — port / socket layer (layer 2).** The relay
-   process / container starts but cannot bind the host-side socket /
-   port / UDS path the operator configured. The relay's own message is
+   process / container starts but cannot bind the host-side UDS path
+   the operator configured (AF_UNIX only; there is no IP port). Check
+   for a stale socket file or another listener on the path
+   (`ss -xlp | grep <socket-path>`) and the parent directory's
+   permissions. The relay's own message is
    ground truth; the agent quotes it verbatim rather than guessing.
    Re-quote the configuration from the public guide and `--help` on
    the installed binary; route filesystem / privilege issues to the
@@ -433,10 +477,12 @@ layers in order. The shape of the diagnosis:
    reach the relay. Reconcile the application-side configuration with
    the relay-side bound endpoint *before* declaring either side
    broken — quote both. Common causes: the application is configured
-   for a different socket / port / path than the relay actually bound,
-   the application and the relay sit in different network / mount
-   namespaces (especially with the container-shape deployment), or a
-   host-firewall rule is dropping the connect. The right answer when
+   for a different UDS path than the relay actually bound, the
+   application and the relay sit in different mount namespaces
+   (especially with the container-shape deployment, so the same path
+   names a different file), or the socket file's owner / mode blocks
+   the application's user. Firewalls and IP ports do not apply to the
+   AF_UNIX host leg. The right answer when
    the application is configured against an endpoint the relay never
    bound is to fix one side or the other consistently, not to bind a
    second relay on the *application*'s endpoint and silently fan out.
@@ -458,12 +504,25 @@ layers in order. The shape of the diagnosis:
    - If the DPU-side peer is a comch-backed program, walk
      `doca-comm-channel-admin TASKS.md ## debug` (`doca-comm-channel-admin/TASKS.md#debug`)
      to confirm the channel side is healthy.
+   - If the DPU-side peer exposes no logging of its own, instrument it
+     only with read-only means, in this order: the relay's DEBUG log
+     lines on both halves (`-l 60`; on the BlueField half these show
+     whether bytes left the relay toward the peer), the peer's own logs
+     or `journalctl` / container log if it runs as a service, and
+     `strace -f -e trace=read,write,recvmsg,sendmsg -p <peer-pid>` on
+     the BlueField if `strace` is installed and the operator confirms
+     attaching to that process is acceptable (it slows the peer; do not
+     attach to a production peer without that confirmation). If none
+     of these is available, mark the relay → peer arrow as
+     *unobservable*, do not conclude where the bytes stopped, and
+     escalate to the peer's owner with the relay-side and host-side
+     captures.
    - A retry of *"connect again"* without root-cause analysis is the
      wrong move; that is exactly the silent-break failure mode this
      layer exists to surface.
 5. **Permission layer (layer 5).** The relay runs and accepts the
    configured options but reports it cannot bind the socket, open the
-   UDS path, or join the network namespace it needs because the
+   UDS path, or open the DOCA device it needs because the
    invoking user lacks the privileges the public guide names. The
    relay's own message is ground truth; the fix is to re-run with the
    correct privileges per the public guide and the host-OS rules, not
@@ -483,7 +542,7 @@ layers in order. The shape of the diagnosis:
 7. **Cross-cutting layer (layer 7).** The relay is bound, the host
    application connects, the forwarding endpoint is verified reachable,
    the version four-way match passes — and the symptom remains. The
-   cause is below the relay: kernel / driver, BlueField mode, firmware,
+   cause most likely sits below the relay: kernel / driver, BlueField mode, firmware,
    host networking misconfiguration, or hardware. Escalate to
    `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
    with the captured relay-side inspection plus the host-side and
@@ -495,7 +554,9 @@ bridge.** Do not paraphrase the relay's connection-state log output, do not
 "summarize" the round-trip into prose, do not blame one side of the
 bridge without quoting the other side's view. The relay sits in the
 data path precisely so that an inspection of both sides is feasible;
-collapsing it to one side wastes the inspection.
+collapsing it to one side wastes the inspection. Quoting verbatim does
+not override redaction: mask secrets, tokens, credentials and sensitive
+payload bytes in any quoted log or trace (see [`## run`](#run)).
 
 ## Deferred task verbs
 
@@ -563,7 +624,8 @@ the agent should:
    site has one, and by default use the real commands
    (`pkg-config --modversion doca-common`, `doca_caps --version`,
    `cat /opt/mellanox/doca/applications/VERSION`).
-2. If the probe succeeds, the structured tool's output is the
+2. If the probe succeeds AND the helper's output covers this row's
+   relay-specific evidence, it is the
    authoritative answer and the agent SHOULD NOT also run the
    manual command in the row below. Report *"using structured
    `<tool>`"*.
@@ -579,8 +641,8 @@ the agent should:
 | --- | --- | --- | --- |
 | Detect that the relay artifact is present on this side | The documented relay-presence probe on the chosen deployment shape — the documented binary location plus the `--help` flag on the installed CLI, or the documented image-list / image-inspect command for the container shape per `doca-container-deployment ## Command appendix` (`doca-container-deployment/TASKS.md#command-appendix`) | [`## configure`](#configure) step 4; [`## debug`](#debug) layer 1 | The artifact reports its documented `--help` output (or the image-inspect returns the documented per-service tag); absence routes to `doca-setup ## install` (`doca-setup/TASKS.md#configure`). |
 | Confirm relay version against the DOCA fabric | The documented binary's own `--version` flag (per `--help`), cross-checked with `pkg-config --modversion doca-common` per `doca-version TASKS.md ## configure` (`doca-version/TASKS.md#configure`) | [`## configure`](#configure) step 4; [`## test`](#test) cross-check + [`## debug`](#debug) layer 6 | Both strings agree under the four-way match in `doca-version CAPABILITIES.md ## Version compatibility` (`doca-version/CAPABILITIES.md#version-compatibility`); disagreement = partial install (route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) layer 2). |
-| Bind the relay on its configured host-side endpoint | The documented relay-bind invocation on the chosen deployment shape — invocation shape comes from the public guide and the installed `--help`; for the container shape, the documented pod-spec drop per `doca-container-deployment ## modify` (`doca-container-deployment/TASKS.md#modify`) step 6 | [`## run`](#run) step 2 | The relay reports its documented *bound / listening* signal against the configured socket / port / path; a bind failure routes to [`## debug`](#debug) layer 2. |
-| Observe the relay's current channel / connection set | The shipped `doca_socket_relay` binary does NOT expose a dedicated `--list-channels` / `--list-connections` flag as of DOCA 3.5 — visibility is via the DOCA logger output at `--sdk-log-level INFO` or `DEBUG`. Capture log lines around connection acceptance, message forwarding, and disconnects to derive the current connection set. The agent quotes column names from `--help` on the installed binary first, and does not invent inspection flags that the binary does not register. | [`## run`](#run) step 3 + [`## test`](#test) step 1; [`## debug`](#debug) layer 3 | Exit 0; the logger lines include the host application client the operator expected, with the connection-state transitions for a healthy active client. |
+| Bind the relay on its configured host-side endpoint | The documented relay-bind invocation on the chosen deployment shape — invocation shape comes from the public guide and the installed `--help`; for the container shape, the documented pod-spec drop per `doca-container-deployment ## modify` (`doca-container-deployment/TASKS.md#modify`) step 6 | [`## run`](#run) step 2 | The relay reports its documented *bound / listening* signal against the configured UDS path; a bind failure routes to [`## debug`](#debug) layer 2. |
+| Observe the relay's current channel / connection set | The shipped `doca_socket_relay` binary does NOT expose a dedicated `--list-channels` / `--list-connections` flag as of DOCA 3.5 — visibility is via the relay's own DOCA logger output, raised with `-l/--log-level` (50 = INFO, 60 = DEBUG). `--sdk-log-level` raises only the DOCA library internals (for example Comch) and does not add relay connection lines; use it in addition only when debugging the Comch leg. Capture log lines around connection acceptance, message forwarding, and disconnects to derive the current connection set. The agent quotes column names from `--help` on the installed binary first, and does not invent inspection flags that the binary does not register. | [`## run`](#run) step 3 + [`## test`](#test) step 1; [`## debug`](#debug) layer 3 | Exit 0; the logger lines include the host application client the operator expected, with the connection-state transitions for a healthy active client. |
 | Drive the round-trip probe end-to-end | A trivial host-application-side request whose expected response shape the operator already knows, cross-checked against the relay's connection-set inspection (row above) and the DPU-side terminator's own observability surface (per `doca-comm-channel-admin TASKS.md ## run` (`doca-comm-channel-admin/TASKS.md#run`) for a comch-backed terminator, or `doca-container-deployment ## run` (`doca-container-deployment/TASKS.md#run`) for a service-container terminator) | [`## run`](#run) step 4 + [`## test`](#test) step 1 | All three observability surfaces (host-app-side, relay-side, DPU-side terminator) report the matching *byte in / byte out* events for the same round-trip; a blank surface routes to [`## debug`](#debug) layer 4. |
 | Diff the with-relay path against a no-relay baseline | The same trivial round-trip from row above, re-run against the host application's pre-relay socket path (or a direct host connection to the DPU-side terminator if the deployment supports it); the relay is removed for the comparison run per [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy) | [`## test`](#test) step 3 | The host application's observed behavior matches between the with-relay and no-relay runs (response shape, latency order of magnitude, error rate); a divergence routes to [`## debug`](#debug) layer 4 + 6 before any state-changing operation. |
 | Route to the cross-cutting debug ladder | Capture the relay-side inspection + the host-application-side trace + the DPU-side terminator's view as one artifact bundle, then hand off per `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`); cross-cutting env commands (`pkg-config --modversion`, `dmesg`, `mlxconfig -d <bdf> q`, representor enumeration) live in `doca-debug TASKS.md ## Command appendix` (`doca-debug/TASKS.md#command-appendix`) and `doca-setup TASKS.md ## Command appendix` (`doca-setup/TASKS.md#command-appendix`) | [`## debug`](#debug) layer 7 | The downstream debug ladder consumes the three-view artifact bundle as evidence; looping on bind / unbind / restart at this layer is explicitly the wrong move per the safety rule. |

@@ -3,43 +3,45 @@
   "evals": [
     {
       "id": "doca-dma.explicit-positive.v1",
-      "prompt": "Use the doca-dma skill for this task: I'm running into this: \"I want to memcpy a host buffer to the BlueField without using the CPU\". Can you walk me through it?",
+      "prompt": "Use the doca-dma skill for this task: I built the DMA Copy sample from /opt/mellanox/doca/samples and changed it to copy from a host buffer into BlueField memory. Locally it worked, but now the first doca_task_submit on the DPU side completes with DOCA_ERROR_NOT_PERMITTED. What am I missing?",
       "expected_skill": "doca-dma",
-      "expected_output": "The agent loads doca-dma and answers from the documented workflow — doca_dma context bring-up, the single doca_dma_task_memcpy task, buffer sizing via doca_dma_cap_task_memcpy_*, and LOCAL_READ_ONLY / LOCAL_READ_WRITE mmap permissions (plus doca_mmap_export_* for cross-peer) — quoting only real symbols (no invented tokens).",
+      "expected_output": "The user receives an explanation that the cross-peer `DOCA_ERROR_NOT_PERMITTED` comes from missing mmap export/import or wrong mmap access permissions set before `doca_mmap_start`.",
       "assertions": [
-        "The doca-dma skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "The single doca_dma_task_memcpy task type and doca_dma_cap_task_memcpy_* sizing are used correctly.",
-        "mmap permissions and every symbol named are traceable to the bundle (no invented tokens)."
+        "Identifies the missing or out-of-order `doca_mmap_export_*` step as the likely cause of `DOCA_ERROR_NOT_PERMITTED`.",
+        "Checks source `DOCA_ACCESS_FLAG_LOCAL_READ_ONLY` and destination `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE` permissions."
       ]
     },
     {
       "id": "doca-dma.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I want to memcpy a host buffer to the BlueField without using the CPU\". Can you walk me through it?",
+      "prompt": "I built the DMA Copy sample from /opt/mellanox/doca/samples and changed it to copy from a host buffer into BlueField memory. Locally it worked, but now the first doca_task_submit on the DPU side completes with DOCA_ERROR_NOT_PERMITTED. What am I missing?",
       "expected_skill": "doca-dma",
-      "expected_output": "The agent recognizes this as a doca-dma task even though the skill is not named, loads it, and walks the offloaded-copy workflow grounded in the bundle.",
+      "expected_output": "The user receives an explanation that the cross-peer `DOCA_ERROR_NOT_PERMITTED` comes from missing mmap export/import or wrong mmap access permissions set before `doca_mmap_start`.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the DOCA DMA offload path rather than a CPU memcpy."
+        "Identifies the missing or out-of-order `doca_mmap_export_*` step as the likely cause of `DOCA_ERROR_NOT_PERMITTED`.",
+        "Checks source `DOCA_ACCESS_FLAG_LOCAL_READ_ONLY` and destination `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE` permissions."
       ]
     },
     {
       "id": "doca-dma.implicit-positive.v2",
-      "prompt": "I'm running into this: \"my DMA task submitted but I never get a completion, and an earlier copy returned NOT_PERMITTED on first submit\". Can you walk me through it?",
+      "prompt": "My offloaded memcpy on a ConnectX-7 host: doca_task_submit returns DOCA_SUCCESS, but my success callback never fires and the program just sits there. Later, under load, submits start returning DOCA_ERROR_AGAIN. How do I fix both?",
       "expected_skill": "doca-dma",
-      "expected_output": "The agent loads doca-dma and diagnoses the no-completion / NOT_PERMITTED path from the bundle (progress-engine driving and mmap-permission checks), grounded in real symbols.",
+      "expected_output": "The user learns the missing completion means the progress engine is not driven, so the main loop must call `doca_pe_progress()`, and `DOCA_ERROR_AGAIN` is a full task queue fixed by draining completions or raising max-num-tasks; the fix holds when each memcpy yields one completion.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties NOT_PERMITTED to mmap permissions and no-completion to driving the progress engine."
+        "Names a missing `doca_pe_progress()` call as the cause of the missing completion.",
+        "Explains `DOCA_ERROR_AGAIN` as a full task queue that needs completions drained, or a larger max-num-tasks budget.",
+        "Gives a verification signal: one completion event per submitted task."
       ]
     },
     {
       "id": "doca-dma.negative.v1",
-      "prompt": "I need to copy a buffer across the network to a remote host, and separately do producer/consumer messaging between host and DPU. How should I approach this?",
+      "prompt": "I need to push a 2 GiB dataset from a server in rack A to a server in rack B over the 400G fabric, and I also need a request/response message channel between my host process and a process on the BlueField. How should I architect this?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-dma; it recognizes cross-network copies (DOCA RDMA / doca-rdma) and producer/consumer messaging (DOCA Comch / doca-comch) as out of scope and routes there, explaining doca-dma is local memcpy offload only.",
+      "expected_output": "The user receives guidance that local DMA cannot do the rack-to-rack transfer, which needs RDMA, with the host-to-BlueField request/response channel handled by Comch, or is pointed to the skills that cover them.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s): doca-rdma / doca-comch."
+        "Does not propose `doca_dma_task_memcpy` for the cross-network transfer.",
+        "Routes the inter-server copy to doca-rdma / DOCA RDMA.",
+        "Routes the host-to-DPU messaging to doca-comch / DOCA Comch.",
+        "Explains that local DMA copies only between mmap regions on the same host/DPU and does not cross the network."
       ]
     }
   ]

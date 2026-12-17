@@ -18,17 +18,11 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - ngauge
-    - counters
-    - hdf5
-    - performance
-    - telemetry
+  tags: "doca, ngauge, counters, hdf5, performance, telemetry"
 compatibility: >
-  Requires a host with ngauge installed (sudo apt-get install ngauge or
-  sudo dnf install ngauge on x86 or Arm 64 hosts; pre-installed on the
-  DPU) and a BlueField-3 or ConnectX-7 or above device with firmware
+  Requires a host with the ngauge package installed (x86 or Arm 64
+  hosts; pre-installed on the DPU; installation is owned by doca-setup)
+  and a BlueField-3 or ConnectX-7 or above device with firmware
   version xx.43.1000 or higher. The fwctl driver must be installed on the
   host; on Linux kernel 6.15 and above it is available by default unless
   explicitly disabled during kernel configuration. ngauge cannot run
@@ -36,6 +30,8 @@ compatibility: >
 ---
 
 # DOCA ngauge
+
+> **Host checks.** Commands here that inspect the user's DOCA host (listing or reading `/opt/mellanox/doca`, release files such as `/etc/mlnx-release` or `/etc/nvidia/bf-release`, `/dev/mst`) or reach the BlueField (RShim, SSH, BMC) are for that host. Run them yourself only if the user confirms you are on it; otherwise answer from this skill, give the commands for the user to run, and treat values you can't see as unknown.
 
 ## Scope boundaries
 
@@ -88,7 +84,7 @@ configuration files before quoting them.
   `true` (default `false`).
 - Runtime parameters include `mode` (`repetitive` or `single`) and
   `period_us` (sampling period in microseconds; decimal or scientific
-  notation accepted, e.g. `1e2` = 100 μs).
+  notation accepted, e.g. `1e2` = 100 microseconds).
 - Counter definitions require `id` (data ID); optional fields are
   `desc`, `unit`, `accumulating`, `normalizer` (`time`, a non-zero
   number, or a configured data ID with an `id/` prefix), `cutoff_min`,
@@ -97,9 +93,8 @@ configuration files before quoting them.
   "Supported Data IDs" section.
 - Run ngauge with:
 
-  ```bash
-  ngauge <configuration YAML file>
-  ```
+  - Run DOCA ngauge: sample the NIC hardware counters listed in the YAML config into an HDF5 file.
+  - `ngauge <configuration YAML file>`
 
 - To end a run early, use Ctrl+C (SIGINT). This is a normal and
   supported way to stop; all results collected up to that point are
@@ -107,20 +102,27 @@ configuration files before quoting them.
 - During a run, progress bars for each counter are displayed. Color
   coding: blue for low values, red for high values, gradient for
   intermediate values, solid gray for no changes. Data is updated once
-  per second, showing mean, standard deviation (σ), minimum, and
+  per second, showing mean, standard deviation (sigma), minimum, and
   maximum observed during the last second.
 - To reference the most recent results when the output directory is
-  `/tmp` (the default), use:
+  `/tmp` (the default) and the prefix is `ngauge_data` (substitute the
+  configured directory and prefix otherwise), use the snippet below. It
+  picks the newest file by modification time (`ls -t`), not by lexical
+  order, and reports explicitly when no result exists:
 
-  ```bash
-  $(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
-  ```
+  - Newest ngauge HDF5 result in /tmp by modification time (not lexical order); substitute your output dir and prefix.
+  - `latest=$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)`
+  - `if [ -z "$latest" ]; then echo "no ngauge .h5 result found in /tmp" >&2; else echo "$latest"; fi`
 
 ## Instructions
 
-Follow Loading order below. Open the tasks companion for
-configure / run / parse / debug. Open the capabilities companion for
-what ngauge measures and reports. Do not open every companion file.
+Follow Loading order below. Open the tasks companion (`TASKS.md`)
+when the question is a configure / run / parse / test / debug
+procedure. Open the capabilities companion (`CAPABILITIES.md`) when the
+question is what ngauge measures, reports, requires, or refuses. Open
+only the companion the question needs; when a question spans both
+(for example *"why did my run fail and what does this counter mean"*),
+opening both is expected and fine.
 
 **Where to start:** This is a tool skill for invoking DOCA ngauge —
 the single-node network performance analysis, visualization, and
@@ -138,7 +140,7 @@ compatibility, route to `doca-version/SKILL.md`.
 **How to use this skill.** Read this file, then search the companion
 file for the `## <name>` heading the question needs and read that whole
 section. Answer completely from it, quoting only its symbols and
-commands. Do not browse docs; use the entry points in
+commands. Do not search the web for docs; open guide pages only through the entry points in
 `doca-public-knowledge-map`. Give environment checks as commands for
 the user's DOCA host. For out-of-scope requests, name the skill that
 owns them and stop.
@@ -151,7 +153,7 @@ worked example is one instance.
 
 - **"How do I configure ngauge to sample specific NIC hardware
   counters?"** — worked example: *"I need to measure RX bytes port 0
-  and TX bytes port 0 on a BlueField-3 at a 100 μs period, save to
+  and TX bytes port 0 on a BlueField-3 at a 100-microsecond period, save to
   /tmp with prefix ngauge_data_."* Answered by the YAML configuration
   model in the capabilities companion + the tasks companion step 2.
 - **"How do I run ngauge and stop it early without losing data?"** —

@@ -73,12 +73,20 @@ Steps the agent walks the user through, in order:
    `../../libs/doca-sha/SKILL.md` (`doca-sha/SKILL.md`);
    if the user needs SHA-224 or another non-covered
    algorithm, the engine is the wrong answer.
-2. **Identify the DOCA SHA PCIe address.** Run
-   `doca_caps --list-devs` and pick the device the
-   workload should bind. If the host's DOCA SHA device
-   is at `03:00.0`, the engine's default works without
-   override; otherwise the operator passes the PCIe
-   address at load time via the `set_pci_addr` ctrl-cmd.
+2. **Identify the DOCA SHA PCIe address (mandatory).**
+   Run `doca_caps --list-devs` and confirm the target
+   device's PCIe address matches the device the workload
+   is intended to bind before proceeding; on a multi-device
+   or multi-tenant host, do not rely on the default. The
+   `03:00.0` default is a hint only: use it without
+   override only when the confirmed address is `03:00.0`;
+   otherwise the operator passes the PCIe address at load
+   time via the `set_pci_addr` ctrl-cmd.
+   The ctrl-cmd applies only to the process that loads the
+   engine: for CLI use, either pass it on every `openssl`
+   command or set it once in an `openssl.cnf` engine section
+   (see [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
+   *PCIe-address configuration*).
 3. **Decide CLI vs programmatic load.** For an `openssl
    dgst` / `openssl speed` driven pipeline, CLI is the
    right answer (no application change). For an
@@ -206,27 +214,27 @@ the flow, not the verbatim recipe.
 3. **Run the SHA-224 negative test first.** Run
    `openssl dgst -sha224 -engine <path> -engine_impl`
    on a known input. The expected output is an error
-   (SHA-224 is not in the engine's set); the error PROVES OpenSSL
-   actually consulted the engine. If the call succeeds
-   anyway, the engine is NOT being consulted — route to
-   [`## debug`](#debug) layer 4.
+   (SHA-224 is not in the engine's set), and it proves OpenSSL
+   consulted the engine only if step 2's load probe succeeded
+   AND the error is the engine's digest rejection
+   (`Error setting digest` per the shipped readme, or the
+   equivalent digest-rejection / "not supported" wording of
+   the installed OpenSSL build) with no engine-load error
+   before it. Any other error
+   (path not found, `LOAD` failed, missing dependency) means
+   the engine never loaded — route to [`## debug`](#debug)
+   layer 1 or 2. If the call succeeds anyway, the engine is
+   NOT being consulted — route to [`## debug`](#debug) layer 4.
 4. **Run a positive test.** Run `openssl dgst -sha256
    -engine <path> -engine_impl` on a known input.
    Expected: a correct SHA-256 hash and a stderr line
    matching `engine "doca_sha_offload_engine" set.` per
    the shipped `engine_readme.md` examples.
 5. **For programmatic deployment, drop the verified
-   load block into the application** per the shipped
-   `engine_readme.md`:
-   ```
-   ENGINE *e;
-   const char *doca_engine_path = "${DOCA_DIR}/tools/doca_sha_offload_engine/libdoca_sha_offload_engine.so";
-   ENGINE_load_dynamic();
-   e = ENGINE_by_id(doca_engine_path);
-   ENGINE_ctrl_cmd_string(e, "set_pci_addr", doca_engine_pci_addr, 0);
-   ENGINE_init(e);
-   ENGINE_set_default_digests(e);
-   ```
+   load block into the application** — the single checked copy
+   is in [`CAPABILITIES.md`](CAPABILITIES.md) *Engine-load pattern*
+   (use the absolute path the `ls` check printed). Check every
+   return value as shown there.
    Pair it with the verified unload sequence
    (`ENGINE_unregister_digests` →
    `ENGINE_finish` → `ENGINE_free`). Quote these
@@ -260,9 +268,18 @@ whether OpenSSL silently used its software path. Per
 [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability)
 prove-offload pattern:
 
-1. Run `openssl dgst -sha224 -engine <path>
-   -engine_impl <some-input>`. Expected: error
-   (`Error setting digest` per the shipped readme). If
+1. Confirm the engine load probe from [`## run`](#run)
+   step 2 succeeded in this session (engine name,
+   `[SHA1, SHA256, SHA512]`, `set_pci_addr` printed), then run
+   `openssl dgst -sha224 -engine <path>
+   -engine_impl <some-input>`. Expected: an engine
+   digest-rejection error (`Error setting digest` per the
+   shipped readme; other OpenSSL builds may word it
+   differently, e.g. "not supported"). Pass only if the load
+   probe succeeded AND the failure is that digest rejection;
+   do not decide on the string alone; an engine-load error or
+   any other failure is a load / register problem — route to
+   [`## debug`](#debug) layer 1 or 2. If
    the call succeeds with a hash, OpenSSL is silently
    using software SHA — the engine is not being
    consulted. Route to [`## debug`](#debug) layer 4.
@@ -295,6 +312,24 @@ The agent's rule: every change to the OpenSSL invocation
 re-opens the loop. Re-running with `-multi 8` without
 re-walking the `-async_jobs` knob first is exactly the
 failure mode this loop replaces.
+
+**Loop bound.** Change one knob per iteration (message size,
+`-async_jobs`, or `-multi`) and run at most 6 iterations per
+session. Stop early when two consecutive iterations change the
+engine-vs-CPU ranking for none of the message sizes measured
+(an *unchanged picture*: same winner per size; throughput
+differences within the run-to-run spread do not count as a
+change). To establish that spread, run each command
+configuration at least 3 times (5 recommended) and record the
+min / max / median; the spread is max − min. Two consecutive
+iterations are unchanged when neither the per-size winner nor
+the spread changes. Exit with the table of
+command lines and results captured so far, per the
+baseline-capture rule below. If the engine never wins at any
+size measured, report that as the result and walk
+[`## use`](#use) step 3; if numbers are unstable between repeats
+of the same command, stop and route to `doca-debug/SKILL.md`
+with the captured runs.
 
 **Baseline-capture rule.** When the goal is a baseline,
 the captured artifact must include `pkg-config
@@ -345,10 +380,20 @@ layers in order:
    `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
    end-to-end; confirm OpenSSL and the engine were
    built against compatible toolchains.
-6. **Cross-cutting.** Cause is below DOCA. Hand off to
+6. **Cross-cutting.** Layers 1–5 are clean but the
+   failure persists, which points to a cause below DOCA
+   (driver, firmware, NUMA) without proving it. Hand off to
    `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
    and
    `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`).
+
+Walk each layer once (a fix attempt = one change at that layer,
+then re-running that layer's verification probe); after one fix attempt per layer, if the
+symptom is unchanged (same OpenSSL error text and same load
+output), move on rather than retrying. If all layers are walked
+and the failure persists, stop and escalate with the evidence
+listed under [`## run`](#run) (versions, device address, load
+output, both digest test results).
 
 In every case: **quote what OpenSSL and the engine
 reported.** Do not paraphrase the load output; do not

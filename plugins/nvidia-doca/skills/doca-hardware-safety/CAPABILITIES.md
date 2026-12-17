@@ -27,7 +27,7 @@ change the per-artifact skills recommend.
 | 2. Take the pre-flight inventory | Capture the as-deployed PCIe topology, link state, firmware level, BFB level, and config snapshot BEFORE any change, so rollback is even possible | [`## Capabilities and modes`](#capabilities-and-modes) inventory taxonomy + [TASKS.md ## configure](TASKS.md#configure) |
 | 3. Establish out-of-band access | When the change can break the link the operator is managing the BlueField over, require an out-of-band path BEFORE the change is issued; refuse otherwise | [`## Safety policy`](#safety-policy) out-of-band rule + [TASKS.md ## configure](TASKS.md#configure) |
 | 4. Frame the maintenance window | Every hardware-touching change runs inside an explicit, time-boxed maintenance window with ops notified; the agent does not silently apply during business hours | [`## Safety policy`](#safety-policy) maintenance-window rule |
-| 5. Apply, verify, observe | Apply the change with the right post-change action (cold power cycle for `mlxconfig`-class, host reboot for kernel boot parameters, BlueField cold reboot for BFB reflash), then verify against the captured baseline before any workload moves back | [`## Observability`](#observability) post-change gate + [TASKS.md ## modify](TASKS.md#modify) + [TASKS.md ## run](TASKS.md#run) |
+| 5. Rehearse, apply, verify, observe | REQUIRED, never skipped as "small" (an untested rollback is not a small change): production stays blocked until the change AND its written rollback both pass on a non-prod replica of production's hardware class. Then apply the change with the right post-change action (cold power cycle for `mlxconfig`-class, host reboot for kernel boot parameters, BlueField cold reboot for BFB reflash), then verify against the captured baseline before any workload moves back | [`## Observability`](#observability) post-change gate + [TASKS.md ## modify](TASKS.md#modify) + [TASKS.md ## run](TASKS.md#run) |
 | 6. Roll back or escalate | Every change has a documented, rehearsed rollback path; changes without a documented rollback are refused and escalated rather than guessed | [`## Safety policy`](#safety-policy) rollback rule + [TASKS.md ## debug](TASKS.md#debug) |
 
 Two cross-cutting rules that apply to *every* pattern above:
@@ -118,7 +118,7 @@ Each change class has a documented *commit* action. The class shapes:
 
 | Change class | Commit action | What "applied" means |
 | --- | --- | --- |
-| `mlxconfig`-class parameter write | Cold power cycle of the NIC / DPU (full A/C power removal) | A warm reboot does NOT commit firmware-stored configuration. The agent does not declare the change applied after a warm reboot. |
+| `mlxconfig`-class parameter write | Cold power cycle of the NIC / DPU via the documented cold-activation method (full A/C power removal only when the documentation requires it — see [### Host-side cold power cycle](#host-side-cold-power-cycle--when-it-is-indicated)) | A warm reboot does NOT commit firmware-stored configuration. The agent does not declare the change applied after a warm reboot. |
 | NIC firmware burn | The burn tool's documented completion handshake plus a power cycle if the tool requires it | The agent quotes the tool's own documented completion criterion; never invents a "looks done" judgment from log noise. |
 | BFB reflash | The BFB's documented post-flash boot + BlueField cold reboot | The BlueField comes up on the new BFB; every hosted service container has to be re-deployed per `doca-container-deployment ## run` (`doca-container-deployment/TASKS.md#run`). |
 | BlueField mode flip | Cold power cycle + post-reboot verification of the new personality (per the matching per-artifact skill) | Confirm the host-visible representor topology matches the post-flip plan before any workload moves. |
@@ -171,6 +171,13 @@ this skill does not duplicate it.
   level and the BFB level, so the rollback path can quote them.
 - **The version anchor is jointly bound by host package, BFB,
   firmware, and (when applicable) the per-artifact container tag.**
+  The *four-way* anchor is exactly the four `doca-version` sources
+  recorded in [`TASKS.md ## configure`](TASKS.md#configure) step 3
+  (`pkg-config --modversion doca-common`, the applications `VERSION`
+  file, `doca_caps --version`, and the BFB version on BlueField
+  hosts); the running firmware level and any container tag are
+  recorded alongside it as separate inventory fields, not as extra
+  legs of the four-way match.
   After the change, the agent re-runs the four-way match per
   `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`); a
   change that leaves the four-way match in a partial state is a
@@ -320,9 +327,13 @@ the meta-policy.
 
 ### Host-side cold power cycle — when it is indicated
 
-A **host** cold power cycle (full AC removal, not a warm `reboot`)
-is the right next action when any of these signals appear AFTER a
-hardware-safety-class change on the host:
+A **host** cold power cycle (not a warm `reboot`) is the right next
+action when any of these signals appear AFTER a hardware-safety-class
+change on the host. Use the activation method the device / parameter
+documentation names (for example a firmware reset or power-cycle
+through the BMC where the release guide documents it); full AC
+removal is the fallback only when the documentation calls for it or
+no lighter documented activation exists:
 
 - An `mlxconfig` write succeeded but `mlxconfig -d <bdf> q` continues
   to show the prior value after a warm reboot — firmware-stored
@@ -356,17 +367,23 @@ operational failure mode:
 - **Hand log ownership back to the invoking user.** Scripts that
   capture under `sudo` write logs as root; later non-sudo inspection
   by the same operator then fails with `Permission denied`. Every
-  root-running script must end with `chown -R "${SUDO_USER:-$USER}":
-  "${SUDO_USER:-$USER}" <log-dir>` (or the equivalent on the OS in
-  scope) so the operator can read their own captures without a second
-  sudo round-trip.
+  root-running script must end with
+  `chown -R "${SUDO_USER:-$USER}:$(id -gn "${SUDO_USER:-$USER}")" <log-dir>`
+  (one line; it uses the invoking user's primary group rather than
+  assuming a same-name group; or the equivalent on the OS in scope)
+  so the operator can read their own captures without a second sudo
+  round-trip.
 - **Probe shared-fd device readers BEFORE opening them.** Single-
   reader character devices (the canonical case is
   `/dev/rshim0/console` on a host with RShim, but the rule
   generalises to any device that supports only one open reader)
   silently fail to capture when another process already holds them.
   The agent's script must run `sudo fuser -v <device>` and surface
-  the holder before opening the device for read, and SHOULD warn
+  the holder before opening the device for read; reading
+  `/dev/rshimN/console` is permitted only after that holder check
+  shows no other reader (this is the console-read exception to the
+  SKILL.md "only `misc`" rule, which targets nodes such as `boot`
+  whose open has side effects). It SHOULD warn
   that opening the device under `cat` will starve other readers
   while the script runs.
 - **Exit-zero is never the success signal alone.** An installer or

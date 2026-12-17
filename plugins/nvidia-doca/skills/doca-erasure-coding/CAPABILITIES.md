@@ -21,9 +21,9 @@ accelerator runs on.
 
 | Pattern | When it applies (class shape) | Where the substance lives |
 | --- | --- | --- |
-| 1. Decide whether to offload (and whether EC is even the right primitive) | Compare doca-erasure-coding against a CPU Reed-Solomon library on the same workload; before that, confirm EC (N data + K redundancy block layout, tolerates K simultaneous losses) is the right primitive at all versus pure replication (M copies, much simpler) or RAID-6 on disk (one specific instance of EC) | [`## Capabilities and modes`](#capabilities-and-modes) path-selection table + [`## Safety policy`](#safety-policy) *"when NOT to use doca-erasure-coding"* bullets |
+| 1. Decide whether to offload (and whether EC is even the right primitive) | Compare doca-erasure-coding against a CPU Reed-Solomon library on the same workload; before that, confirm EC (N data + K redundancy block layout, tolerates K simultaneous losses) is the right primitive at all versus pure replication (M copies, much simpler) or RAID-6 on disk (one specific instance of EC) | [`## Capabilities and modes`](#capabilities-and-modes) path-selection table and *"Do NOT use"* bullets |
 | 2. Pick the task type(s) to enable | Create (`doca_ec_task_create`) for encoding N data → K redundancy blocks; recover (`doca_ec_task_recover`) for reconstructing up to K missing blocks from the surviving subset; update (`doca_ec_task_update`) for incrementally updating K redundancy blocks when ONE source block changes — far cheaper than re-encoding from scratch; galois_mul (`doca_ec_task_galois_mul`) for the matrix-builder fast path on the EC accelerator | [`## Capabilities and modes`](#capabilities-and-modes) task-type table + [TASKS.md ## modify](TASKS.md#modify) |
-| 3. Discover capabilities | Query `doca_ec_cap_task_*_is_supported` (create / recover / update / galois_mul — note `galois_mul` is a real 4th task, not just an internal helper), `_get_max_block_size`, and `_get_max_buf_list_len` against the active `doca_devinfo` BEFORE choosing N + K, sizing blocks, or picking a matrix variant. Matrix-variant discovery is done by attempting `doca_ec_matrix_create()` / `doca_ec_matrix_create_from_raw()` against the active device for each variant the user wants to use — there is no `doca_ec_cap_get_matrix_*` family in the public header. | [`## Capabilities and modes`](#capabilities-and-modes) capability-query rule + [TASKS.md ## configure](TASKS.md#configure) step 2 |
+| 3. Discover capabilities | Query `doca_ec_cap_task_*_is_supported` (create / recover / update / galois_mul — note `galois_mul` is a real 4th task, not just an internal helper), `_get_max_block_size`, and `_get_max_buf_list_len` against the active `doca_devinfo` BEFORE choosing N + K, sizing blocks, or picking a matrix variant. For matrix variants, see the *Matrix variant discovery* rule (the *Supported matrix variants* row of the capability-discovery table in [`## Capabilities and modes`](#capabilities-and-modes)). | [`## Capabilities and modes`](#capabilities-and-modes) capability-query rule + [TASKS.md ## configure](TASKS.md#configure) step 2 |
 | 4. Honor source / destination permissions | Source mmaps (data blocks for create; data + parity blocks for recover) = `DOCA_ACCESS_FLAG_LOCAL_READ_ONLY` at minimum; destination mmaps (redundancy blocks for create; recovered blocks for recover; updated parity for update) = `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE`; both must be set BEFORE the first task submission | [`## Safety policy`](#safety-policy) permission matrix + [TASKS.md ## test](TASKS.md#test) |
 | 5. Diagnose an EC error | Map symptom (`DOCA_ERROR_BAD_STATE`, `_INVALID_VALUE`, `_NOT_SUPPORTED`, `_NOT_PERMITTED`, `_AGAIN`, `_DRIVER`) to root cause — lifecycle, block-size, N+K, matrix-type, permission, queue pressure, or driver layer — without leaving the EC layer prematurely | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
 
@@ -54,14 +54,14 @@ instance follows the universal `cfg-create → cfg-set-* → init →
 start → use → stop → destroy` lifecycle (see
 `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`)).
 On top of that lifecycle, DOCA Erasure Coding layers its own task
-model with three independent task types and a matrix-type +
+model with four independent task types and a matrix-type +
 N + K + block-size configuration surface.
 
 **Domain reminder — EC is a STORAGE primitive.** Erasure coding
 encodes N original data blocks into K redundancy (parity) blocks,
 producing N + K total blocks; the layout tolerates ANY K
 simultaneous block losses without data loss. Canonical homes:
-RAID-6 (which is one specific N + K = 2 instance), distributed
+RAID-6 (which is one specific instance: N data blocks + K = 2 parity blocks), distributed
 file system parity (Ceph, Lustre's PFL with parity, HDFS EC),
 object-storage erasure-coded buckets, and any data-durability
 workload where storing M whole copies (pure replication) is
@@ -70,8 +70,8 @@ recommend doca-erasure-coding for network workloads, control
 plane, or any non-storage problem — those have their own DOCA
 libraries.
 
-**The three task types.** DOCA Erasure Coding exposes three task
-types, each of which is independently enabled and independently
+**The four task types.** DOCA Erasure Coding exposes four task
+types (create / recover / update / galois_mul), each of which is independently enabled and independently
 capability-gated. The agent must call the matching capability
 query before assuming any task type is available on the user's
 device.
@@ -81,8 +81,9 @@ device.
 | `doca_ec_task_create` (encode) | Take N source `doca_buf` data blocks → produce K destination `doca_buf` redundancy blocks, under the configured matrix type, N, K, and block size | Asynchronous; completion arrives via `doca_pe_progress`. All N + K blocks must share the configured block size; mismatched block sizes within a single task return `DOCA_ERROR_INVALID_VALUE` at submit. Source N + K must satisfy `N + K ≤ doca_ec_cap_get_max_buf_list_len(devinfo, &max)`; block size must satisfy `block_size ≤ doca_ec_cap_get_max_block_size(devinfo)`. |
 | `doca_ec_task_recover` (reconstruct) | Take the surviving subset of an existing N + K layout (any (N + K − K′) blocks where K′ ≤ K are missing) plus the recovery descriptor → reconstruct the missing blocks in destination `doca_buf`s | Same matrix-type + N + K + block-size constraints as create. The recover descriptor identifies which blocks are missing. If more than K blocks are missing, the layout is unrecoverable and the agent must NOT invent a recovery; the right answer is to restore from another replica or accept data loss. |
 | `doca_ec_task_update` (incremental parity update) | When ONE source data block changes in an existing N + K layout, update the K redundancy blocks without recomputing them from scratch from all N data blocks | Far cheaper than re-encoding via `doca_ec_task_create` whenever a single source block was edited. The agent must teach this as the first-class path for single-block edits and route any "I changed one block, how do I refresh parity?" question here, not back to create. |
+| `doca_ec_task_galois_mul` (Galois-field multiply) | Galois-field multiply over `doca_buf` blocks on the EC accelerator — the matrix-builder fast path | A first-class public task: enabled with its own `_set_conf` before `doca_ctx_start()`, gated by `doca_ec_cap_task_galois_mul_is_supported(devinfo)`, and tested like the other three. Confirm the exact argument shape in the installed `doca_erasure_coding.h`; it is not a substitute for create / recover / update when the user's intent is encode, rebuild, or parity refresh. |
 
-**Path selection — create vs recover vs update.** All three task
+**Path selection — create vs recover vs update.** All four task
 types can coexist on the same context; enable at least one
 before `doca_ctx_start()`. The right shape depends on the user's
 intended *operation*, not on convenience:
@@ -92,7 +93,7 @@ intended *operation*, not on convenience:
 | Create-only | Enable `doca_ec_task_create`; leave recover / update disabled | A one-shot or write-only producer: encode N data → K parity, write all N + K to storage, done. Bulk encoding of large datasets is the canonical fit | A consumer that ever needs to reconstruct missing blocks (must enable recover) or update parity in place (must enable update) |
 | Recover-only | Enable `doca_ec_task_recover`; leave create / update disabled | A reconstruction worker: given the surviving subset of an existing N + K layout, rebuild the missing blocks. Disk-failure / node-failure rebuild workers fit here | A producer that emits parity (must enable create); an in-place parity updater (must enable update) |
 | Update-only | Enable `doca_ec_task_update`; leave create / recover disabled | An in-place storage writer that already has a valid N + K layout on disk and edits one data block at a time — update K parity blocks per edit. This is **the right answer for single-block changes; recomputing all parity via create is wasteful** | A first-time encoder (must enable create); a reconstruction worker (must enable recover) |
-| Combined | Enable two or three of the tasks on the same context | A full storage stack that encodes, updates in place, and rebuilds on failure — all on one EC context, one device | Single-purpose pipelines — keep the unused tasks disabled to keep the configuration surface small |
+| Combined | Enable two or more of the tasks on the same context | A full storage stack that encodes, updates in place, and rebuilds on failure — all on one EC context, one device | Single-purpose pipelines — keep the unused tasks disabled to keep the configuration surface small |
 
 **Update vs full re-encode — the agent rule.** The most common
 mistake the agent should catch: a user describes *"I have an
@@ -144,7 +145,7 @@ task on the context:
 
 | Parameter | What it is | Constraint | How the agent verifies |
 | --- | --- | --- | --- |
-| Matrix type / coding scheme | The Reed-Solomon variant the device uses to derive parity. `enum doca_ec_matrix_type` defines exactly two: `DOCA_EC_MATRIX_TYPE_CAUCHY` and `DOCA_EC_MATRIX_TYPE_VANDERMONDE`. (`doca_ec_matrix_create_from_raw()` is an *alternative constructor* that builds a matrix from a caller-supplied raw buffer — it is NOT a third matrix type.) Different matrix types trade off encode vs recover cost and have different numerical properties under specific N + K choices | Must be one the device's accelerator advertises | Attempt `doca_ec_matrix_create()` (or `_from_raw()`) against the active `doca_dev` for the variant the user wants; constructor failure = "not supported on this device." The public header does NOT ship a `doca_ec_cap_get_matrix_*` family. |
+| Matrix type / coding scheme | The Reed-Solomon variant the device uses to derive parity. `enum doca_ec_matrix_type` defines exactly two: `DOCA_EC_MATRIX_TYPE_CAUCHY` and `DOCA_EC_MATRIX_TYPE_VANDERMONDE`. (`doca_ec_matrix_create_from_raw()` is an *alternative constructor* that builds a matrix from a caller-supplied raw buffer — it is NOT a third matrix type.) Different matrix types trade off encode vs recover cost and have different numerical properties under specific N + K choices | Must be one the device's accelerator advertises | Attempt `doca_ec_matrix_create()` (or `_from_raw()`) against the active `doca_dev` for the variant the user wants; how to read the constructor result: the *Matrix variant discovery* rule (the *Supported matrix variants* row of the capability-discovery table in [`## Capabilities and modes`](#capabilities-and-modes)) |
 | N (data blocks) | The number of original data blocks fed into create / referenced by recover and update | `N + K ≤ doca_ec_cap_get_max_buf_list_len(devinfo, &max)`; N ≥ 1 | Compute against `doca_ec_cap_get_max_buf_list_len(devinfo, &max)` |
 | K (redundancy blocks) | The number of parity blocks produced by create / required surviving for recover / refreshed by update. The layout tolerates any K simultaneous block losses | `N + K ≤ doca_ec_cap_get_max_buf_list_len(devinfo, &max)`; K ≥ 1 | Same query as N |
 | Block size | The size of every block (data and redundancy). ALL blocks in a single task — source and destination — must share this size | `block_size ≤ doca_ec_cap_get_max_block_size(devinfo)`; mismatched block sizes inside one task fail with `DOCA_ERROR_INVALID_VALUE` at submit | Run `doca_ec_cap_get_max_block_size(devinfo)` and confirm every source / destination `doca_buf` length equals the configured block size |
@@ -161,7 +162,7 @@ matching `doca_ec_cap_*` query against the active `doca_devinfo`:
 | Galois-multiply task supported | `doca_ec_cap_task_galois_mul_is_supported(devinfo)` | The 4th public task on the EC accelerator — used by the matrix-builder fast path. Independently capability-gated. |
 | Maximum block size | `doca_ec_cap_get_max_block_size(devinfo)` | Hardware-bound ceiling on per-block size; block sizes larger than this return `DOCA_ERROR_INVALID_VALUE` at submit |
 | Maximum total blocks in one task (`N + K`) | `doca_ec_cap_get_max_buf_list_len(devinfo, &max_buf_list_len)` | Hardware-bound ceiling on the per-task buf-list length, which is the real upper bound on the total `N + K` block count in a single task; layouts with `N + K > max_buf_list_len` return `DOCA_ERROR_INVALID_VALUE` at configure / submit. **There is no `doca_ec_cap_get_max_num_blocks` symbol in the public header — do not invent one.** |
-| Supported matrix variants | *(no public cap query)* | The public header does NOT ship a `doca_ec_cap_get_matrix_*` family. Matrix-variant discovery is done by attempting `doca_ec_matrix_create()` / `doca_ec_matrix_create_from_raw()` against the active device for each variant the user wants to use; treat constructor failure as "variant not supported on this device." |
+| Supported matrix variants (**Matrix variant discovery** — authoritative rule; other sections point here) | *(no public cap query)* | The public header does NOT ship a `doca_ec_cap_get_matrix_*` family. Matrix-variant discovery is done by attempting `doca_ec_matrix_create()` / `doca_ec_matrix_create_from_raw()` against the active device for each variant the user wants to use; treat a `DOCA_ERROR_NOT_SUPPORTED` from the constructor as "variant not supported on this device"; any other constructor error (for example `DOCA_ERROR_INVALID_VALUE` for bad parameters, or a resource error) is not a capability answer — fix the inputs and retry before concluding. |
 
 **Configuration shape.** *Mandatory* configurations before
 `doca_ctx_start()`: at least one task type enabled (each with its
@@ -194,14 +195,13 @@ there; this skill does not duplicate it.
   Per the cross-cutting cap-query rule in
   `doca-version CAPABILITIES.md ## Observability` (`doca-version/CAPABILITIES.md#observability`),
   the cap query is the runtime authority — never quote any of
-  the three task types as available from agent memory.
+  the four task types as available from agent memory.
 - **Matrix-type support is device-bound, not version-bound.** The
   device advertises which Reed-Solomon matrix variants its
   accelerator implements (Cauchy or Vandermonde — the two values
   of `enum doca_ec_matrix_type`) via the
   `doca_ec_matrix_create()` constructor success per variant
-  (the public header does NOT ship a `doca_ec_cap_get_matrix_*`
-  family). Asserting a matrix type from
+  (see the *Matrix variant discovery* rule (the *Supported matrix variants* row of the capability-discovery table in [`## Capabilities and modes`](#capabilities-and-modes))). Asserting a matrix type from
   release notes alone is the second-most-common hallucination
   failure mode; the runtime query is the authority.
 - **`doca-erasure-coding.pc` plus `doca-common.pc` must both
@@ -213,8 +213,8 @@ there; this skill does not duplicate it.
   `doca-common.pc` reports release *Y*; route to
   `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
   layer 2 before any EC-layer diagnosis.
-- **`doca_ec_task_update` is the youngest of the three task
-  types.** When the user reports *"the update API I'm reading
+- **`doca_ec_task_update` is the youngest of the create /
+  recover / update task types.** When the user reports *"the update API I'm reading
   about isn't on my install"*, the first hypothesis is that the
   install pre-dates update support. Confirm via
   `doca_ec_cap_task_update_is_supported(devinfo)`; if false,
@@ -235,7 +235,7 @@ disambiguate before falling back to the cross-library response.
 
 | Error | EC context where it shows up | EC-specific cause |
 | --- | --- | --- |
-| `DOCA_ERROR_BAD_STATE` | Any call after `doca_ctx_stop()` or before `doca_ctx_start()`; destroying the source or destination `doca_mmap` before `doca_ec_destroy()`; submitting any task before the matching `set_conf` ran | Lifecycle violation. Walk the call sequence against the lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); the most common case is releasing a source / destination mmap underneath a still-running context. |
+| `DOCA_ERROR_BAD_STATE` | A lifecycle-restricted call (task allocate / submit) before `doca_ctx_start()` or after `doca_ctx_stop()` — the `_set_conf` and other config setters are *required* before start, not invalid; a config setter called after start (check the installed header for which setters are start-restricted); destroying the source or destination `doca_mmap` before `doca_ec_destroy()`; submitting any task before the matching `set_conf` ran | Lifecycle violation. Walk the call sequence against the lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); the most common case is releasing a source / destination mmap underneath a still-running context. |
 | `DOCA_ERROR_INVALID_VALUE` | `doca_ec_task_create_allocate_init`, `_recover_allocate_init`, `_update_allocate_init`, `_galois_mul_allocate_init`; submit time | One of: block size > `doca_ec_cap_get_max_block_size(devinfo)`; total block count > `doca_ec_cap_get_max_buf_list_len(devinfo, &max)`; mismatched block sizes between source / destination buffers within a single task; recover with more than K missing blocks; matrix type configured does not match the matrix type associated with the buffers being recovered. Re-run the matching cap query and re-check that EVERY block in the task is the same size. |
 | `DOCA_ERROR_NOT_SUPPORTED` | `doca_ec_task_*_set_conf`; matrix-type selection; first submit | The requested task type is not in this device's accelerator (any of create / recover / update / galois_mul can be independently unsupported), OR the matrix variant the user is trying to construct via `doca_ec_matrix_create()` is not supported on this device, OR the user is asking for a coding scheme outside the public Reed-Solomon surface. Re-run the matching `doca_ec_cap_task_*_is_supported` and re-attempt `doca_ec_matrix_create()` for the variant; if either fails, that is the answer — fall back to CPU EC, change matrix variant, or change N + K. |
 | `DOCA_ERROR_NOT_PERMITTED` | First task submission | One or more source mmaps do not have `DOCA_ACCESS_FLAG_LOCAL_READ_ONLY` (or a stronger flag that supersedes it), OR one or more destination mmaps are missing `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE`. Re-check the matrix in [`## Safety policy`](#safety-policy) against EVERY source and destination buffer (EC tasks have multiple buffers on both sides; a missing permission on one block of a 12-block layout is enough to trip this). |
@@ -319,36 +319,9 @@ so the matrix applies per buffer:
 | Destination recovered blocks (recover) | `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE` | The accelerator writes the reconstructed missing blocks; the application reads them back to repair the layout | Same as above; the destination mmap must be read-write |
 | Destination updated parity blocks (update) | `DOCA_ACCESS_FLAG_LOCAL_READ_WRITE` | The accelerator writes the refreshed parity blocks; the application reads them back to overwrite the stale parity | Pointing the destination at the same mmap as the source data block — works only if the mmap is read-write; usually a wiring bug |
 
-**Path-selection — when NOT to use doca-erasure-coding.** Equally
-important:
-
-- **Pure replication is enough.** If the durability target is met
-  by storing M whole copies of the data (e.g. a small cluster
-  where one extra copy is the right answer), erasure coding is
-  the wrong primitive. EC trades CPU / accelerator cycles
-  (encoding, reconstruction, updates) for storage efficiency;
-  on systems where the storage savings don't justify the
-  reconstruction cost, replication wins.
-- **One-shot tiny inputs.** Encoding a single small dataset that
-  fits comfortably in CPU EC is faster on the CPU than the
-  DMA-to-accelerator round-trip. Recommend doca-erasure-coding
-  when the workload is bulk (many encodes, or large datasets)
-  *or* when the data is already pinned in `doca_mmap` memory
-  because another DOCA library produced it.
-- **Non-Reed-Solomon coding scheme.** doca-erasure-coding is
-  Reed-Solomon. If the user needs fountain codes, LDPC, raptor
-  codes, or any other family, the answer is a CPU library
-  implementing that family — not a DOCA workaround.
-- **Network durability (FEC on the wire).** Forward error
-  correction on a network channel is a different problem with
-  different libraries; do not route network FEC questions
-  through doca-erasure-coding.
-- **Single-block change → re-encode is wasteful.** If the user
-  is editing one source block in an existing layout and asks
-  about refreshing parity, the right answer is
-  `doca_ec_task_update`, not `doca_ec_task_create`. Re-running
-  create on all N data blocks just to refresh K parity blocks
-  is linear-in-N work the update task is designed to avoid.
+**Path selection (when NOT to use EC; update vs re-encode)** is
+defined once in [`## Capabilities and modes`](#capabilities-and-modes);
+it is not repeated here.
 
 **The mmaps must stay valid until the EC context is destroyed.**
 Destroying any source or destination mmap before

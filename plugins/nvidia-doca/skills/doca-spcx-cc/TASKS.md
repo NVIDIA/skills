@@ -8,18 +8,13 @@ packet format), `## run` (the prepare → smoke →
 contention-positive evaluation flow), `## test`
 (iterative loop on the replica), `## debug` (layered
 diagnosis), and `## use` (the *"safe to roll forward"*
-decision with evidence + rollback + escalation). The two
-routing-stub verbs (`build`, `modify`) are kept because
-the agent's task-verb contract is uniform across the
-bundle and each carries a meaningful pointer to where the
-user's question actually belongs.
+decision with evidence + rollback + escalation). The
+routing stubs (`build`, `modify`) point to the owning skill.
 
-This file is loaded by [`SKILL.md`](SKILL.md) after
-[`CAPABILITIES.md`](CAPABILITIES.md). It walks the agent
-through the documented invocations of `doca_spcx_cc`, the
-replica-first evaluation discipline, and the hand-off to
-the production roll-forward gate that the bundle-wide
-hardware-safety meta-policy gates.
+Open the [`CAPABILITIES.md`](CAPABILITIES.md) sections a step
+links to when you reach it. This file walks the
+documented `doca_spcx_cc` invocations, replica-first
+evaluation, and the hardware-safety roll-forward hand-off.
 
 ## install
 
@@ -54,8 +49,13 @@ install path:
    Per
    `doca-pcc CAPABILITIES.md ## Capabilities and modes` (`doca-pcc/CAPABILITIES.md#capabilities-and-modes`)
    triple-axis precondition: custom-PCC requires a
-   firmware-level slot to be enabled via the
-   `mlxconfig`-class knob the DOCA PCC guide names. If
+   firmware-level slot to be enabled via the firmware
+   configuration knob named in the DOCA PCC programming
+   guide for the installed release (read the current
+   value from `mlxconfig -d <bdf> q` output; do not guess
+   the knob name). Before any flip, confirm the operator
+   has authority for a cold-power-cycle firmware change
+   per `doca-hardware-safety/SKILL.md`. If
    the slot is disabled, the SPCX session will fail
    with the firmware-precondition error layer. The
    slot flip is a hardware-touching change per the
@@ -94,12 +94,22 @@ through, in order:
    tree in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes).
    If the user wants a documented default algorithm,
-   route to firmware configuration; if the user wants
-   the established PCC surface, route to
-   `doca-pcc/SKILL.md`; only
+   that is factory PCC firmware configuration: out of
+   scope here — name it, route the guide lookup through
+   `doca-public-knowledge-map/SKILL.md` and any
+   `mlxconfig` change through
+   `doca-hardware-safety/SKILL.md`, and stop. If the
+   user wants the established PCC surface, route to
+   `doca-pcc/SKILL.md` and stop; the rest of this file
+   (SPCX session steps) does not apply. Only
    commit to SPCX when the install + algorithm +
-   BlueField combination supports it AND the user
-   accepts the newer-surface tradeoff.
+   BlueField combination supports it, the user can name
+   the concrete capability their algorithm needs that
+   SPCX provides and `doca-pcc` does not on this install
+   (cited from the public SPCX / DOCA PCC documentation
+   for their release), AND the user accepts the
+   newer-surface tradeoff. If no such capability can be
+   named, default to `doca-pcc`.
 2. **Confirm the live-link / contention precondition.**
    The fabric the tool will exercise must be live,
    carry RDMA / RoCE traffic, and have contention that
@@ -132,13 +142,16 @@ through, in order:
    ends of the deployment must agree on the format.
 6. **Stage the parameters.** Each algorithm exposes a
    parameter set; the parameters live in the algorithm
-   documentation, not in this skill. For a user-authored algorithm, resolve
-   the applicable the public DOCA PCC programming guide through
-   `doca-public-knowledge-map/SKILL.md` and
-   validate every name/range there. For the shipped zero-touch RTT reference,
-   use
-   the ZTR-RTT CC documentation via `doca-public-knowledge-map`.
-   If no authoritative range is available, stop rather than invent one. Pin the parameter
+   documentation, not in this skill. Validate every parameter name and
+   range against **the specification of the algorithm being loaded**, not
+   against the generic PCC guide: the generic DOCA PCC programming guide
+   describes the framework, not one algorithm's parameters. For a
+   user-authored algorithm, the source is the algorithm's own
+   specification / source (owned by its author, who must supply it); for
+   the shipped zero-touch RTT reference, use the ZTR-RTT CC documentation
+   via `doca-public-knowledge-map`. Use the generic PCC guide only for
+   framework-level limits it explicitly states.
+   If no algorithm-specific range is available, stop rather than invent one. Pin the parameter
    set in writing; the parameter set is part of the
    evaluation evidence tuple per
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability).
@@ -153,6 +166,13 @@ through, in order:
    it with a planned read of
    `doca-pcc-counters/SKILL.md`
    snapshots before / during / after the evaluation.
+9. **Write down the acceptance criteria before the
+   first run.** For example: no oscillation, no rate
+   collapse, and utilisation / latency targets met
+   under the planned contention. The [`## test`](#test)
+   loop cannot pass without criteria written before the
+   first run; if they are missing, stop here and write
+   them.
 
 For the canonical DOCA universal lifecycle on the
 host-side PCC library this tool drives, see
@@ -284,8 +304,12 @@ of the flow, not verbatim command lines (per
    (`doca-hardware-safety CAPABILITIES.md ## Capabilities and modes` (`doca-hardware-safety/CAPABILITIES.md#capabilities-and-modes`)):
    PCIe topology, link state, firmware level, BFB
    level, current CC algorithm in effect (factory or
-   prior programmable), host-side env snapshot. This
-   is the baseline the rollback compares against.
+   prior programmable), host-side env snapshot — the
+   rollback baseline. Also run the current factory / prior
+   CC under the same workload and planned contention and
+   record its `doca-rdma` throughput / latency and
+   `doca-pcc-counters` snapshot: the matched comparison
+   baseline for [`## use`](#use).
 3. **Confirm OOB management path is reachable.** Per
    the meta-policy
    `doca-hardware-safety CAPABILITIES.md ## Safety policy` (`doca-hardware-safety/CAPABILITIES.md#safety-policy`)
@@ -294,11 +318,17 @@ of the flow, not verbatim command lines (per
    algorithm controls.
 4. **Smoke run — load the algorithm, briefly observe
    the host-side status.** Run `doca_spcx_cc` with
-   the chosen role + probe-packet format + algorithm
-   image + thread / core layout for a short window.
+   the probe-packet format + algorithm image + thread /
+   core layout for a short window (the binary runs as
+   RP only and has no role flag — confirm with
+   `--help`; the per-endpoint role assignment from
+   [`## configure`](#configure) step 4 is a deployment
+   choice, not an argument).
    Confirm the host-side status reaches `Active` per
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability)
    and the tool emits the documented start banner.
+   `Active` proves only that it loaded — never evaluation
+   evidence before step 5 confirms contention.
    If the session does not reach `Active`, stop and
    walk [`## debug`](#debug) layer by layer.
 5. **Inject the planned contention pattern.** The
@@ -308,7 +338,12 @@ of the flow, not verbatim command lines (per
    `doca-pcc-counters/SKILL.md`
    snapshots and
    `doca-rdma/SKILL.md` flow
-   observation that the contention is real.
+   observation that the contention is real. If
+   contention cannot be generated on the available
+   fabric, stop the session per step 7 and escalate to
+   the operator: the evaluation is inconclusive without
+   contention, and no conclusion about the algorithm may
+   be drawn from it.
 6. **Capture per-port / per-flow runtime output.**
    The tool's tracer-style output is the primary
    evidence surface; pair it with `doca-pcc-counters`
@@ -319,7 +354,24 @@ of the flow, not verbatim command lines (per
    SIGTERM per the shipped sample's signal handling
    (the agent re-confirms against `--help`); confirm
    the host-side status transitions to `Deactivated`
-   cleanly; capture the final tracer output.
+   cleanly; capture the final tracer output. Bound the
+   wait: if the process has not exited and reported
+   `Deactivated` within a timeout the operator sets
+   before the run (for example 30 s), send SIGTERM once
+   if SIGINT was used, wait the same timeout again, and
+   if it is still running (or exited without reporting
+   `Deactivated`) do NOT escalate to SIGKILL on
+   your own — a killed session may leave the DPA-side
+   algorithm in place. Stop, keep the session's output,
+   and escalate to the operator with: (a) the stuck
+   session PID, (b) the BlueField device identifier,
+   (c) the rollback path (revert to the factory / prior
+   CC per [`## use`](#use) step 3), and (d) a request
+   that the operator decide on a manual SIGKILL and on
+   disabling the custom-PCC slot under
+   `doca-hardware-safety/SKILL.md` if the fabric is at
+   risk. Also route the stuck session to
+   `doca-pcc TASKS.md ## debug` (`doca-pcc/TASKS.md#debug`).
 8. **Confirm post-stop state on the link.** The
    fabric should return to the algorithm-in-effect-
    before state (the captured pre-flight baseline).
@@ -362,7 +414,7 @@ session):
 | Iteration trigger | What it looks like | What changes next iteration |
 | --- | --- | --- |
 | Host-side status never reaches `Active` | Install / device-binding / firmware-slot / DPA-image / algorithm-precondition layer of the error taxonomy | Walk [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy) layers 1–5 in order; do not jump ahead. |
-| Status reaches `Active` but tracer / counters show no effect on the link | Live-link / contention layer — the link is idle, the contention is below the algorithm's signal floor, or the contention pattern is wrong | Inject the planned contention; confirm via `doca-pcc-counters` that the link is in fact congested; re-run. Do NOT conclude the algorithm is broken from an idle-link run. |
+| Status reaches `Active` but tracer / counters show no effect on the link | Live-link / contention layer — the link is idle, the contention is below the algorithm's signal floor, or the contention pattern is wrong | Stop the current session per [`## run`](#run) step 7 (confirm `Deactivated`), start a fresh session through the [`## run`](#run) step 4 smoke, then inject the planned contention and confirm via `doca-pcc-counters` that the link is congested before re-capturing; do not reuse the earlier session's captures. Do NOT conclude the algorithm is broken from an idle-link run. |
 | Algorithm running on a congested link but the captured behaviour is wrong (oscillation, rate collapse, persistent under-utilisation) | Runtime layer of the error taxonomy | Do NOT roll forward; stop the algorithm, capture the runtime evidence, walk `doca-pcc TASKS.md ## debug` (`doca-pcc/TASKS.md#debug`); fix in the algorithm source, rebuild via DPACC, re-evaluate. |
 | Behaviour looks right on this replica but the replica does not match production | Per the bundle-wide hardware-safety replica-first rule | Re-run on a replica that matches production on BlueField generation, firmware level, host kernel, fabric topology class, contention pattern, and representative workload class; do NOT roll forward against a non-matching replica. |
 | Two consecutive runs on the same setup produce different captured behaviour | Non-determinism in the contention generator, the algorithm itself, or the observability surface | Pin the contention generator; pin the parameter set; pin the algorithm SHA; re-run; if still divergent, the algorithm's non-determinism is the answer the user came for. |
@@ -375,12 +427,41 @@ captured behaviour without re-checking under the new
 parameter set is exactly the failure mode this loop
 replaces.
 
-Loop termination: stop iterating once the captured
-behaviour is consistent across two consecutive runs on
-a production-matching replica — including hardware/firmware/kernel/topology,
-contention pattern, and representative workload class — AND the rollback path
+Loop termination — success: stop iterating once the
+captured behaviour is **acceptable** (meets the
+acceptance criteria written in
+[`## configure`](#configure) step 9 before the first
+run, e.g. no oscillation, no rate collapse, and
+utilisation / latency targets met under the planned
+contention) AND consistent across two consecutive runs
+on a production-matching replica — including
+hardware/firmware/kernel/topology, contention pattern,
+and representative workload class — AND the rollback path
 has been rehearsed end-to-end on the replica AND the
 bounded-blast-radius rollout plan is in writing.
+Consistently *wrong* behaviour is not a pass; it is the
+runtime row above. *Consistent* means the same verdict
+against each acceptance criterion; tracer values that
+vary within the run-to-run spread do not count as a
+difference.
+
+Loop termination — stop without a pass: after 5
+iterations without reaching the success condition, or
+two consecutive iterations whose changed axis produced
+no change against any acceptance criterion, or when the
+evaluation time budget the operator set before the
+first run (maintenance window or replica booking) is
+exhausted, stop iterating. Record the algorithm as
+*not ready*, keep the factory / prior CC in effect, and
+hand the evaluation evidence (per [`## run`](#run)) to
+the algorithm owner via `doca-pcc TASKS.md ## debug`
+(`doca-pcc/TASKS.md#debug`). If the algorithm is
+user-authored and has no separate owner, escalate to
+the user instead with the full evidence tuple and a
+recommendation to redesign or abandon the algorithm; do
+not hand off to a non-existent owner. If no acceptance
+criteria were written down, the loop cannot pass; go
+back to [`## configure`](#configure) step 9.
 
 This skill does NOT ship a "test fixture" or pre-
 recorded expected output. CC behaviour is fabric-,
@@ -393,54 +474,24 @@ When `doca_spcx_cc` fails to load, fails to reach
 `Active`, or behaves wrongly on a congested link, walk
 the layered error taxonomy in
 [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
-in order. The shape of the diagnosis:
+in order. That section is the single authoritative copy
+of the nine layers (install → device-binding → firmware
+custom-PCC slot → DPA-image → algorithm-precondition →
+live-link / contention → runtime → version →
+cross-cutting), their causes and their routing; it is
+not repeated here. Exception: a mixed-version observation at any
+layer jumps to layer 8 first. Task-side notes while walking it:
 
-1. **Install.** Confirm the binary exists, the SPCX
-   optional component is installed, and the host-side
-   `doca-pcc/SKILL.md` library
-   is present. Route to
-   `doca-setup ## install` (`doca-setup/TASKS.md#configure`)
-   if not.
-2. **Device-binding.** Confirm the BlueField is
-   visible to DOCA per
-   `doca-pcc TASKS.md ## configure` (`doca-pcc/TASKS.md#configure`)
-   step 1.
-3. **Firmware custom-PCC slot.** Confirm the slot is
-   enabled via the `mlxconfig`-class knob the public
-   guide names. The slot flip is a hardware-touching
-   change per
-   `doca-hardware-safety CAPABILITIES.md ## Safety policy` (`doca-hardware-safety/CAPABILITIES.md#safety-policy`).
-4. **DPA-image.** Confirm the DPA-side algorithm
-   image was built by a DPACC version matched to the
-   host-side DOCA per
-   [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility);
-   re-build if not.
-5. **Algorithm-precondition.** Confirm the parameter
-   set is within the algorithm's documented ranges;
-   confirm the algorithm's required probe-packet
-   format is exposed on this install; confirm the
-   far-side endpoint exists and has the matching
-   role assignment.
-6. **Live-link / contention.** Confirm contention
-   actually exists on the fabric and that its shape
-   matches the algorithm's design. This is the most
-   common *"my algorithm did nothing"* root cause.
-7. **Runtime.** If the algorithm is running on a
-   congested link but the captured behaviour is
-   wrong, capture the evidence and walk
-   `doca-pcc TASKS.md ## debug` (`doca-pcc/TASKS.md#debug`);
-   the rollback path is the immediate operational
-   response — do NOT keep iterating on a production-
-   exposed deployment.
-8. **Version.** Walk
-   `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
-   end-to-end; the tool ↔ library ↔ DPACC ↔ firmware
-   quadruple is the common version mismatch failure.
-9. **Cross-cutting.** Cause is below DOCA — driver,
-   firmware, BlueField mode, host kernel. Hand off
-   to `doca-debug ## debug` (`doca-debug/SKILL.md`)
-   and
-   `doca-setup ## debug` (`doca-setup/TASKS.md#debug`).
+- Layer 5 (algorithm-precondition): check the parameter
+  set against the algorithm-specific ranges pinned in
+  [`## configure`](#configure) step 6.
+- Layer 6 (live-link / contention) is the most common
+  *"my algorithm did nothing"* root cause; re-run per
+  [`## run`](#run) step 5, including its escalation when
+  contention cannot be generated.
+- Layer 7 (runtime) on a production-exposed deployment:
+  the rollback in [`## use`](#use) step 3 is the
+  immediate response — do NOT keep iterating.
 
 In every case: **quote what the tool reported.** Do
 not paraphrase the tracer output, do not summarize the
@@ -549,10 +600,15 @@ the agent should:
    site has one, and by default use the real commands
    (`pkg-config --modversion doca-common`, `doca_caps --version`,
    `cat /opt/mellanox/doca/applications/VERSION`).
-2. If the probe succeeds, the structured tool's
-   output is the authoritative answer.
-3. If the probe fails, fall back to the manual
-   command in the row.
+2. If the probe succeeds, run the helper. Its output is
+   the authoritative answer only when the helper exits 0
+   AND its output validates against the schema in
+   `doca-structured-tools-contract ## Schemas`. Finding the
+   helper on `PATH` is not enough.
+3. If the probe fails, the helper exits non-zero, or its
+   output is malformed / fails schema validation, fall
+   back to the manual command in the row and report which
+   of those three happened.
 4. The schemas the structured tools emit are defined
    in
    `doca-structured-tools-contract ## Schemas` (`doca-structured-tools-contract/SKILL.md#schemas`).

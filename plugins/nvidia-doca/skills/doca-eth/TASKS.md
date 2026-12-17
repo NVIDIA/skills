@@ -1,7 +1,7 @@
 # DOCA Ethernet workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (capability
 check → precondition check → single-packet smoke → completion
 drain → loop back if the RX type, size, or steering plan
@@ -35,18 +35,26 @@ any packet flow is meaningful.
 Steps the agent should walk the user through:
 
 1. **Confirm the env preconditions BEFORE writing any code.**
-   Per the precondition matrix in
+   First, run the four-way version match: `pkg-config --modversion
+   doca-eth` must agree with `doca_caps --version` and the other
+   sources per `doca-version/SKILL.md`; quote both values.
+   Disagreement = partial install — route to
+   `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
+   layer 2 before any Ethernet-layer work. Then, per the
+   precondition matrix in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
    verify three things: the user can open a `doca_dev` on the
    target port (sudo or `mlnx`-group membership; `id` to
    check); the port is up at the driver layer
-   (`devlink dev show` reports `state: PORT_ACTIVE`;
-   `ip link` shows the device `UP,LOWER_UP`); and the user has
+   (`ip link show <dev>` shows the device `UP,LOWER_UP`, or
+   `ethtool <dev>` reports `Link detected: yes`; use
+   `devlink port show` only to map the port / representor to its
+   netdev — `devlink dev show` does not report link state); and the user has
    a steering plan for inbound traffic — either a DOCA Flow
    rule that will steer matching packets to this queue (route
-   to `doca-flow/SKILL.md`), or kernel-side
-   promiscuous mode on the underlying interface (expedient
-   first-run only). If any of the three is missing, fix it
+   to `doca-flow/SKILL.md`). Kernel-side promiscuous mode on the
+   underlying interface only widens what the port accepts; it does
+   not steer packets to a DOCA RX queue. If any of the three is missing, fix it
    FIRST; an empty RX queue without these is silent, not a
    `DOCA_ERROR_*`.
 2. **Pick the queue side(s).** RX, TX, or both. Per the RX / TX
@@ -65,7 +73,9 @@ Steps the agent should walk the user through:
    The CQE format values are the `DOCA_ETH_RXQ_CQE_FORMAT_*`
    family in the DOCA Ethernet public header. For TX:
    `doca_eth_txq_cap_get_max_send_buf_list_len`,
-   `doca_eth_txq_cap_get_max_inline_data_size`, and, if the
+   `doca_eth_txq_cap_get_max_inline_data_size`,
+   `doca_eth_txq_cap_get_max_inflight_packets` (with the planned
+   SG depth and LSO header size), and, if the
    user wants offload,
    `doca_eth_txq_cap_is_l3_checksum_offload_supported` /
    `_l4_checksum_offload_supported`. Quote the
@@ -75,16 +85,21 @@ Steps the agent should walk the user through:
    taxonomy in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
    regular = per-packet user tasks (debug-friendly first-run);
-   cyclic = pre-allocated buffer ring (line-rate, fixed MTU);
-   managed-recv = library-owned buffers (hands-off first app);
+   cyclic = GPU datapath only (GPUNetIO ring, may overwrite);
+   managed-mempool (`DOCA_ETH_RXQ_TYPE_MANAGED_MEMPOOL`) =
+   library-allocated and reclaimed buffers from an internal
+   mempool (CPU line rate);
    shared-mempool = shared buffer pool attached to the RXQ. Do
    not pick *for* the user when the data-shape intent is
    ambiguous — ask.
 5. **Configure the queue(s).** Mandatory before
    `doca_ctx_start()`: for RX,
    `doca_eth_rxq_set_type(<chosen>)`, a burst size at or below
-   the cap, and `doca_eth_rxq_set_cqe_format(<format>)` using a
-   format the capability query approved. If the chosen RX type
+   the cap. Optional (DOCA 3.5+): `doca_eth_rxq_set_cqe_format(<format>)`
+   with a format the capability query approved; when it is not
+   called the library's default CQE format applies (check the
+   installed header for any RX type that requires an explicit
+   format). If the chosen RX type
    is shared-mempool, also create the shared mempool with
    `doca_eth_rxq_shared_mempool_create`, configure its
    properties with the `doca_eth_rxq_shared_mempool_set_*`
@@ -98,8 +113,8 @@ Steps the agent should walk the user through:
    checksum offload (only when the cap query said yes).
 6. **Start the context(s)** via `doca_ctx_start()` per queue
    and progress the PE (`doca_pe_progress`). For RX, *no
-   packets arriving* at this point is the steering-side
-   precondition gap, not a code bug; revisit step 1. For TX,
+   packets arriving* at this point is most often the steering
+   precondition gap (revisit step 1), else a PE not progressed. For TX,
    the queue is ready when start returns `DOCA_SUCCESS`.
 
 For the canonical DOCA universal lifecycle that underlies steps
@@ -146,8 +161,8 @@ recommending any code-level edit:
 
 | Slot | What the agent asks the user | Ethernet-specific consideration |
 | --- | --- | --- |
-| 1. Starting sample | Which sample under `/opt/mellanox/doca/samples/doca_eth/`? | Pick the closest in *queue side* (RX vs TX vs both) and *RX type* (regular vs cyclic vs managed-recv) to the user's intent. Do NOT bridge across both axes — a smaller diff is always safer than a re-architecture |
-| 2. RX type change | Switching regular → cyclic or → managed-recv? | Re-run `doca_eth_rxq_cap_is_type_supported(devinfo, type)` for the new type; types are device-conditional |
+| 1. Starting sample | Which sample under `/opt/mellanox/doca/samples/doca_eth/`? | Pick the closest in *queue side* (RX vs TX vs both) and *RX type* (regular vs cyclic vs managed-mempool vs shared-mempool) to the user's intent. Do NOT bridge across both axes — a smaller diff is always safer than a re-architecture |
+| 2. RX type change | Switching regular → cyclic, → managed-mempool, or → shared-mempool? | Re-run `doca_eth_rxq_cap_is_type_supported(devinfo, type)` for the new type; types are device-conditional |
 | 3. Queue sizing | Changing burst size, scatter-gather depth, ring length? | Scatter-gather depth and ring length re-run the matching capability query; the device cap is the only authority. Queue depth is `doca_eth_rxq_set_max_inflight_packets` / `doca_eth_txq_set_max_inflight_packets`, bounded by the matching `_cap_get_max_inflight_packets` (DOCA 3.6 names for the 3.5 max-burst-size calls). Quote the queried value, not a value the user remembered from another host |
 | 4. Steering / promisc | Adding a flow rule, or moving from promiscuous mode to a real Flow rule? | This is a steering change, not an Ethernet change. Route to `doca-flow/SKILL.md` for the rule body and back here only after the rule programs cleanly |
 | 5. Offload flags | Enabling L3/L4 checksum offload or other TX features? | L3/L4 checksum offload: query `doca_eth_txq_cap_is_l3_checksum_offload_supported` / `_l4_checksum_offload_supported` and enable it with `doca_eth_txq_set_l3_checksum_offload` / `_l4_checksum_offload` (DOCA 3.6 names; 3.5 used `_chksum_`). Other TX features gate on the matching capability query; the cap is the answer if it says false |
@@ -157,7 +172,9 @@ DOCA 3.6 renamed `doca_eth_rxq_set_pkt_buf` to `doca_eth_rxq_set_packet_buf`; th
 Keep the build manifest unchanged: the sample's existing
 `meson.build` already wires `pkg-config doca-eth`; do not switch
 to a hand-rolled Makefile for *“simplicity”* — it removes the
-version-check rail per [`## build`](#build).
+version-check rail per [`## build`](#build). After any source
+edit, rebuild per [`## build`](#build) before [`## run`](#run) —
+running the previously built binary tests the old code.
 
 The agent's anti-pattern alert: a *“clean rewrite”* from scratch
 is almost always slower to first green than a minimum-diff
@@ -174,9 +191,9 @@ Steps the agent should walk the user through:
 1. **Confirm the steering plan is live.** Before starting the
    binary, confirm either the DOCA Flow rule that steers
    traffic to the RX queue is programmed (and the
-   `doca_flow_pipe_*` calls returned `DOCA_SUCCESS`), or
-   promiscuous mode is on at the kernel layer (`ip link show
-   <dev>` reports `PROMISC`). Without one of these, the RX
+   `doca_flow_pipe_*` calls returned `DOCA_SUCCESS`); kernel
+   promiscuous mode (`ip link show <dev>` reporting `PROMISC`) does
+   not replace that rule. Without it, the RX
    queue is silent regardless of how cleanly DOCA Ethernet
    came up.
 2. **Capture the structured log.** Set
@@ -190,7 +207,9 @@ Steps the agent should walk the user through:
    RX queue. Confirm one RX completion fires (or, in
    shared-mempool mode, the registered event batch
    shared-mempool receive handler fires). The smoke isolates
-   the queue path before traffic shape is added.
+   the queue path before traffic shape is added. RX-only: one
+   packet from an external sender completes on RX. TX-only: the
+   send-task completes and the peer or port counter sees it.
 4. **Confirm the shared-mempool receive path (if used).** If
    the RX queue is in shared-mempool mode, the application must
    have registered an event batch shared-mempool receive
@@ -204,13 +223,14 @@ Steps the agent should walk the user through:
    `doca_eth_rxq_shared_mempool_*` family
    (`..._alloc_non_library_buf`, `..._free_buf`, and
    `..._free_buf_bulk`). The RX queue must also have been
-   configured with `doca_eth_rxq_set_shared_mempool` and a CQE
-   format from the `DOCA_ETH_RXQ_CQE_FORMAT_*` family. See the
+   configured with `doca_eth_rxq_set_shared_mempool` (and, if one
+   was set, a cap-approved CQE format from the
+   `DOCA_ETH_RXQ_CQE_FORMAT_*` family). See the
    DOCA Ethernet header for the exact signatures and constants.
 5. **Drive line-rate traffic only after the smoke passes.**
    Once the single-packet path is green, raise burst size and
-   submit rate. A failure at this point is a sizing / drain
-   problem, not a lifecycle problem.
+   submit rate. A failure at this point is most often a sizing /
+   drain problem; re-check lifecycle and packet shape before driver.
 
 For the runtime version + `LD_LIBRARY_PATH` cross-checks that
 underlie *“the program built but does nothing”*, see
@@ -258,26 +278,36 @@ Iteration shape:
    send-task has a matching completion and every expected RX
    slot has a recv event. Catches missing-progress bugs and
    queue-sizing mismatches.
-5. **Negative test.** Once the positive path works,
-   intentionally request something the device should NOT
-   support (per step 1 the cap query returns false) and confirm
-   the failure is the expected `DOCA_ERROR_NOT_SUPPORTED`.
+5. **Negative test (optional).** Once the positive path works,
+   and only if step 1 found a capability the device does NOT
+   support (a cap query that returned false), request it and
+   confirm the failure is the expected `DOCA_ERROR_NOT_SUPPORTED`.
    This validates the agent’s capability-discovery is itself
-   correct.
+   correct. If every queried capability is supported, skip this
+   step and record *"skipped — nothing unsupported to probe"*. Run
+   it on a scratch queue on a port with no production traffic; if
+   the request unexpectedly succeeds, stop and destroy that queue
+   and re-check the step 1 query against the active
+   `doca_devinfo`.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
 | Iteration trigger | What it looks like | What changes next iteration |
 | --- | --- | --- |
-| Single-packet RX never fires | Queue started cleanly, no `DOCA_ERROR_*`, no completion event | Almost always a steering / promiscuous-mode gap. Verify a DOCA Flow rule is programmed for this queue, or `PROMISC` is on the underlying interface; if both are claimed-but-true, capture `dmesg` and route to driver layer |
+| Single-packet RX never fires | Queue started cleanly, no `DOCA_ERROR_*`, no completion event | Almost always a steering gap. Verify a DOCA Flow rule is programmed for this queue (`PROMISC` on the interface is not a substitute); if the rule is claimed-but-present, capture `dmesg` and route to driver layer |
 | TX send-task returns `DOCA_ERROR_AGAIN` after N submits | First N submissions succeed; then `AGAIN` | The queue is full; the PE is not being progressed at the rate the user is submitting. Drain completions via `doca_pe_progress()` before re-submitting, or raise queue sizing within the cap |
 | RX type set returns `DOCA_ERROR_NOT_SUPPORTED` at start | A `doca_eth_rxq_cap_is_type_supported` returned `true` for the type, but `doca_ctx_start()` rejects it | The cap query was run against the wrong `doca_devinfo`, or another setter on the queue is incompatible with the chosen type. Re-narrow to the per-`devinfo` query and the full setter sequence |
 | L3 checksum offload silently does not apply | Packets go out but the checksum is wrong | The user requested the offload without first calling `doca_eth_txq_cap_is_l3_checksum_offload_supported`. The fix is to cap-query first and refuse to enable the flag when false |
 | Same code works on host A, fails on host B | One host advertises an RX type or offload the other does not | Re-run [`## configure`](#configure) step 3 (capability discovery) + `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`) four-way match on host B; the cap surface is per-device, not per-bundle |
 
-Loop termination: stop iterating once two consecutive iterations
-do not change the picture — the cause is below DOCA Ethernet
-(driver / firmware / network steering / env). Escalate to
+Loop termination: cap the loop at five iterations. Stop earlier
+once two consecutive iterations do not change the picture —
+"unchanged" means the same failing step, the same `DOCA_ERROR_*`
+on the same call, the same cap-query values, the same port link
+state, and the same sent-vs-received completion shortfall;
+timestamps and absolute counter values are excluded. Reaching
+either limit points to a cause below DOCA Ethernet (driver /
+firmware / network steering / env); it does not prove it. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured trace + capability snapshot as evidence.
 
@@ -408,7 +438,7 @@ the agent should:
 | `pkg-config --modversion doca-eth` | `## configure` step 1; `## build` slot 1 | What is the build-time DOCA Ethernet version? | A semver string matching `doca_caps --version`. Disagreement = partial install (route to `doca-version ## debug` (`doca-version/TASKS.md#debug`) layer 2) |
 | `pkg-config --cflags --libs doca-eth` | `## build` | What include + link flags does the linker need? | Trust whatever `pkg-config --cflags --libs` produces on this install. Do not hardcode either the `-I` include path or the `-l<name>` flag form — both can drift between DOCA install profiles and DOCA majors; the on-disk `.so` basenames use underscores, while the `.pc` package names use hyphens, and `pkg-config` is the only thing that resolves both correctly. Hand-crafted `-l` lines silently break when DOCA upgrades. |
 | `ls /opt/mellanox/doca/samples/doca_eth/` | `## modify` slot 1 | Which DOCA Ethernet samples ship in this install, and which is the closest starting point? | A list of sample directories named after the queue + RX-type pattern they demonstrate |
-| `devlink dev show` (requires sudo) | `## configure` step 1; `## debug` layer 7 | Is the underlying port up at the driver layer? | One row per port with `state: PORT_ACTIVE`; anything else means the port is down and the queue will be silent |
+| `ip link show <dev>` (or `ethtool <dev>`) | `## configure` step 1; `## debug` layer 7 | Is the underlying port up at the driver layer? | `UP,LOWER_UP` in the flags (`ethtool`: `Link detected: yes`); anything else means the link is down and the queue will be silent. `devlink port show` maps a port / representor to its netdev but is not a link-state check |
 | `ip -j link show <dev>` | `## configure` step 1; `## debug` layer 7 | Does the kernel report this device as UP, and is `PROMISC` set? | `flags` contains `UP,LOWER_UP`; `promiscuity` field reflects whether promiscuous mode is on |
 | `ethtool <dev>` | `## configure` step 1; `## debug` layer 7 | Does the driver report link / speed / duplex? | A non-zero speed and `Link detected: yes` |
 | `doca_caps --list-devs` | `## configure` step 3 | Which devices on this host can be used as a `doca_dev` for Ethernet I/O? | One row per visible device with PCIe address and capability flags |

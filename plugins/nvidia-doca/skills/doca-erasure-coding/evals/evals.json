@@ -3,43 +3,50 @@
   "evals": [
     {
       "id": "doca-erasure-coding.explicit-positive.v1",
-      "prompt": "Use the doca-erasure-coding skill for this task: I need to encode data with recoverable parity on supported hardware and prove that a missing fragment can be reconstructed.",
+      "prompt": "Use the doca-erasure-coding skill for this task: Our storage service keeps 8 data + 3 parity blocks per stripe, offloaded to the BlueField. When a client rewrites a single 4 KiB data block, we currently re-run the full encode of all 8 blocks to regenerate parity. Is there a cheaper way with the hardware accelerator, and how do I make sure the result is correct?",
       "expected_skill": "doca-erasure-coding",
-      "expected_output": "The agent loads doca-erasure-coding and answers from the documented workflow — doca_ec context bring-up, create/recover/update task selection, matrix type / N / K / block-size choices, doca_ec_cap_* queries before sizing, and doca_mmap src/dst permissions — quoting only real symbols (no invented tokens).",
+      "expected_output": "The user receives instructions to update parity for the single changed block with the erasure-coding update task instead of re-encoding all 8 blocks, and to check the result against a fresh full encode.",
       "assertions": [
-        "The doca-erasure-coding skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "The create/recover/update task family and doca_ec_cap_* queries are used correctly.",
-        "Every symbol and parameter named is traceable to the bundle (no invented tokens)."
+        "Recommends `doca_ec_task_update` instead of re-running `doca_ec_task_create` for a single-block change.",
+        "Checks `doca_ec_cap_task_update_is_supported(devinfo)` before enabling the update task.",
+        "Validates with an update-vs-fresh-create parity byte-for-byte comparison.",
+        "Lists wrong matrix type / wrong changed-block index / stale source wiring as causes of a parity mismatch."
       ]
     },
     {
       "id": "doca-erasure-coding.implicit-positive.v1",
-      "prompt": "I need to encode data with recoverable parity on supported hardware and prove that a missing fragment can be reconstructed.",
+      "prompt": "Our storage service keeps 8 data + 3 parity blocks per stripe, offloaded to the BlueField. When a client rewrites a single 4 KiB data block, we currently re-run the full encode of all 8 blocks to regenerate parity. Is there a cheaper way with the hardware accelerator, and how do I make sure the result is correct?",
       "expected_skill": "doca-erasure-coding",
-      "expected_output": "The agent recognizes this as a doca-erasure-coding task even though the skill is not named, loads it, and walks the recover-task workflow (recoverability given N/K) grounded in the bundle.",
+      "expected_output": "The user receives instructions to update parity for the single changed block with the erasure-coding update task instead of re-encoding all 8 blocks, and to check the result against a fresh full encode.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the recover task and reasons about N+K recoverability rather than generic RAID advice."
+        "Recommends `doca_ec_task_update` instead of re-running `doca_ec_task_create` for a single-block change.",
+        "Checks `doca_ec_cap_task_update_is_supported(devinfo)` before enabling the update task.",
+        "Validates with an update-vs-fresh-create parity byte-for-byte comparison.",
+        "Lists wrong matrix type / wrong changed-block index / stale source wiring as causes of a parity mismatch."
       ]
     },
     {
       "id": "doca-erasure-coding.implicit-positive.v2",
-      "prompt": "A storage pipeline needs hardware-assisted parity generation. Help me check capability support and select a shipped sample before coding.",
+      "prompt": "My Reed-Solomon offload on a ConnectX-7 host fails on the first submit: the create task returns DOCA_ERROR_INVALID_VALUE for some stripes, and a recover where three blocks went missing on a 6+2 layout also returns DOCA_ERROR_INVALID_VALUE. What's wrong with each?",
       "expected_skill": "doca-erasure-coding",
-      "expected_output": "The agent recognizes this as a doca-erasure-coding request even though the skill is not named, checks capability support with the doca_ec_cap_* queries for the task it needs (create, update or recover; maximum block size and buffer-list length) before coding, and picks the matching shipped erasure-coding sample as the starting point.",
+      "expected_output": "The user learns the create `DOCA_ERROR_INVALID_VALUE` is a buffer-length, block-size or N+K versus cap mismatch, and that losing three blocks on a 6+2 layout exceeds the K = 2 budget, so the stripe is unrecoverable and must be restored from a replica or protected with more redundancy.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer checks capability support with the doca_ec_cap_* queries before coding and starts from a shipped erasure-coding sample."
+        "Explains the create-task `DOCA_ERROR_INVALID_VALUE` as a buffer-length / block-size / N+K vs cap mismatch.",
+        "Requires every source and destination buffer to equal the configured block size.",
+        "States that losing 3 blocks with K = 2 is unrecoverable and must not be worked around in the EC call.",
+        "Points to more redundancy at encode time or replication/restore as the upstream fix."
       ]
     },
     {
       "id": "doca-erasure-coding.negative.v1",
-      "prompt": "I want to use LDPC/fountain codes and network FEC, or maybe just replicate the data. How should I approach this?",
+      "prompt": "I'm designing a streaming video uplink and want to add LDPC or raptor forward error correction on the wire so lost UDP packets can be repaired at the receiver. Can I offload that to the BlueField's parity accelerator?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-erasure-coding's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-erasure-coding as the answer.",
+      "expected_output": "The user learns the BlueField erasure-coding accelerator is Reed-Solomon only for storage resilience, so LDPC/raptor and on-the-wire FEC belong in a CPU library for that code family.",
       "assertions": [
-        "The answer does not apply doca-erasure-coding's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "States the DOCA EC accelerator is Reed-Solomon only and does not implement LDPC / raptor / fountain codes.",
+        "Routes non-Reed-Solomon coding to a CPU library implementing that code family.",
+        "Treats network FEC as a different problem outside the storage erasure-coding library.",
+        "Does not propose `doca_ec` tasks or a `doca_ec` context to implement LDPC / raptor / network FEC."
       ]
     }
   ]

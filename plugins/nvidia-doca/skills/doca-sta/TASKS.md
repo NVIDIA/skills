@@ -1,7 +1,12 @@
 # DOCA STA workflows
 
-**Where to start:** The verbs run `configure → modify → build →
-run → test → debug`. Skip ahead only when the user is already
+**Where to start:** For a first application the verbs run
+`modify → build → configure → run → test → debug` (STA ships no
+public samples, so start from the public headers and STA guide,
+build, then bring up the runtime target configuration). For existing code the verbs run
+`configure → run → test → debug`, entering `## modify` and
+`## build` only as needed; after `## modify` changes source, rerun
+`## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (cap-query
 re-check → substrate / steering precondition re-check →
 single-IO admin-then-read smoke → multi-queue smoke → loop back
@@ -17,7 +22,7 @@ the error taxonomy, the observability surface, and the safety
 policy, see [CAPABILITIES.md](CAPABILITIES.md). For the
 cross-library DOCA patterns layered under everything below (the
 universal Core lifecycle, the cross-library `DOCA_ERROR_*`
-taxonomy, the modify-a-shipped-sample workflow), see
+taxonomy; its modify-a-shipped-sample workflow does not apply), see
 `doca-programming-guide/SKILL.md`.
 For the RDMA substrate that NVMe-over-RDMA transport lands on,
 see `doca-rdma/SKILL.md`. For the steering
@@ -210,11 +215,28 @@ Steps the agent should walk the user through:
    DOCA Flow rule (or the env-side equivalent) steers it
    there. The most common symptom of a missing Flow rule is
    that the Connect handshake never completes and the program
-   blocks indefinitely — do NOT recommend retrying the
+   blocks indefinitely. Do not leave the program blocked: give the
+   handshake a bounded wait (for example 30 seconds, or the
+   connect timeout the installed release documents — confirm it in
+   the DOCA STA guide), then interrupt the program (Ctrl-C) and make
+   sure the target context is stopped and destroyed before
+   re-launch. Do NOT recommend retrying the
    `doca_ctx_start()` until the Flow rule is confirmed per
    `doca-flow TASKS.md ## run` (`doca-flow/TASKS.md#run`).
-3. **Start the target before the initiator connects.** Bring
-   the STA target up (subsystems / namespaces / backends defined,
+   "Confirmed" means evidence, not intent: the program's
+   `doca_flow_pipe_*` / entry-add calls for the NVMe-oF 5-tuple
+   returned `DOCA_SUCCESS` (captured in the trace log), and — when
+   the rule was created with a counter — its hit count rises once the
+   initiator sends traffic, verified with the method in
+   `doca-flow TASKS.md ## test` (`doca-flow/TASKS.md#test`). If the
+   steering is owned by an env-side equivalent rather than the
+   program, ask its owner for the equivalent evidence; if none is
+   available, record the steering state as unverified.
+3. **Start the target before the initiator connects.** Launch
+   the target with the step-5 trace setting (`DOCA_LOG_LEVEL=trace`)
+   already in its environment — the log level is read at launch, so
+   setting it afterwards misses the lifecycle and handshake lines.
+   Bring the STA target up (subsystems / namespaces / backends defined,
    `doca_ctx_start()` returned success) before the remote
    initiator attempts to connect. An initiator that connects
    before the target is listening produces a symptom identical to
@@ -227,7 +249,7 @@ Steps the agent should walk the user through:
    `nvme` host, …), which is out of scope for this skill. Confirm
    the initiator is pointed at the target's NQN.
 5. **Capture the structured log on the first run.** Set
-   `DOCA_LOG_LEVEL=trace` for the first run (see
+   `DOCA_LOG_LEVEL=trace` at launch in step 3 for the first run (see
    `doca-debug CAPABILITIES.md ## Observability` (`doca-debug/CAPABILITIES.md#observability`)).
    This is the cheapest way to make the per-queue lifecycle
    transitions, the Connect handshake outcome, and the
@@ -251,13 +273,20 @@ This is **a loop, not a one-shot pass.** Each iteration
 narrows either the capability set, the substrate / steering
 preconditions, the queue-pair sizing, or the target object
 model. The loop
-terminates when either (a) a single admin command (e.g.
-Identify Controller) on the admin queue plus a single Read I/O
-on one I/O queue both complete successfully, or
+terminates when either (a) the full completion definition below
+is met — capability and precondition re-checks green, a single
+admin command (e.g. Identify Controller) on the admin queue plus a
+single Read I/O on one I/O queue both complete successfully, AND
+the multi-queue smoke and negative test are each green or
+explicitly recorded as skipped (an admin/read smoke alone is not
+success), or
 (b) the agent has narrowed the failure cause to a layer
 outside STA itself (substrate library, steering, fabric, remote
 initiator, driver / firmware) and escalated to the matching
-skill.
+skill. **Completion definition:** the test is complete when steps
+1–3 are green, step 4 is green *or* recorded as skipped per its
+gate, and step 5 is green *or* recorded as skipped per its skip
+path; step 6 is optional and does not block completion.
 
 Iteration shape:
 
@@ -296,7 +325,11 @@ Iteration shape:
    I/O-queue sizing / mmap / SPDK or kernel-nvme glue. Both
    together give a much cleaner bisection than starting at
    production scale.
-4. **Multi-queue smoke.** Once the single-IO smoke is green,
+4. **Multi-queue smoke (gated on the cap).** Run this only when
+   the queue-count `doca_sta_get_max_*` value from step 1 allows at
+   least two I/O queues *and* the user's workload uses more than
+   one; otherwise record *"multi-queue smoke skipped: cap or intent
+   is single-queue"*. Once the single-IO smoke is green,
    add a second I/O queue on the same connection, repeat one
    Read on each, and confirm both completions
    arrive. Catches per-queue bugs that a single-queue smoke
@@ -316,7 +349,20 @@ Iteration shape:
    invalid-configuration test only on an isolated,
    non-production target context with a disposable test
    namespace; never run it against an active workload or
-   production namespace.
+   production namespace. To build that context: a dedicated test
+   subsystem (its own NQN) whose namespace is backed by a spare
+   disk that holds no production data, on a target where you have
+   confirmed (from the initiator-side configuration and the
+   target's own logs) that no production initiator connects to
+   that NQN. If no spare backend or no such confirmation is
+   available, treat the isolated context as unavailable and take
+   the skip path below. **Skip path:** if no queried bound or
+   logical block size gives a value the checks reject (or the
+   isolated context is unavailable), record *"negative test
+   skipped"* with the reason rather than inventing a value. If the
+   over-cap request is unexpectedly accepted, stop and destroy that
+   test context without driving I/O through it, and report the
+   capability-discovery mismatch.
 6. **Sustained-run loop (optional, only after the smoke is
    green).** Drive a small steady-state workload through the
    established connection for minutes — not seconds — and
@@ -337,9 +383,14 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | Same code passes on host A, fails on host B | Different DOCA version, different substrate version, or different device cap surface | Re-run the version chain per `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`) four-way match on host B; re-run the STA cap queries on host B against the active `doca_devinfo`; re-walk the substrate-library version-match rule in [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility) |
 
 Loop termination: stop iterating once two consecutive
-iterations of the same kind do not change the picture — that
-means the cause is below STA (substrate, steering, fabric,
-NVMe stack on top, driver / firmware). Escalate to
+iterations of the same kind do not change the picture, or after
+five iterations in total, whichever comes first. "Do not change
+the picture" means the same trigger row, the same failing call and
+`DOCA_ERROR_*` code (or the same stuck queue-pair state), and the
+same cap-query and precondition answers; timestamps, PIDs and
+naturally varying counters are excluded. That outcome *points to* a
+cause below STA (substrate, steering, fabric, NVMe stack on top,
+driver / firmware) but does not prove it. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured STA-layer trace, the cap-query baseline,
 and the substrate-side trace as evidence.
@@ -536,8 +587,8 @@ the agent should:
 | `pkg-config --cflags --libs doca-sta doca-rdma` | [`## build`](#build) | What include + link flags does the linker need for the STA surface plus the RDMA substrate? | Trust whatever `pkg-config --cflags --libs` produces on this install. Do not hardcode either the `-I` include path or the `-l<name>` flag form — both can drift between DOCA install profiles and DOCA majors; the on-disk `.so` basenames use underscores, while the `.pc` package names use hyphens, and `pkg-config` is the only thing that resolves both correctly. Hand-crafted `-l` lines silently break when DOCA upgrades. |
 | `ls /opt/mellanox/doca/samples/doca_sta/ 2>/dev/null` | [`## modify`](#modify) slot 1 | Does this install ship STA samples? | Expect **no such directory** — DOCA STA ships no public samples. Build from the public headers (next row) instead; do NOT fabricate a sample path |
 | `doca_caps --list-devs` | [`## configure`](#configure) step 2 | Which devices on this host can be used as a `doca_dev` for STA, and what do they advertise? | One row per visible device with PCIe address and capability flags; cross-check against `doca_sta_cap_is_supported` for the per-device STA support |
-| `ls "$(pkg-config --variable=includedir doca-common)/doca_sta*.h"` | [`## configure`](#configure) step 2; [`## modify`](#modify) slot 1 | Which `doca_sta_*` cap-check, sizing, and setter symbols does this install actually expose? | One or more header files; grep inside for the `doca_sta_cap_is_supported`, `doca_sta_get_max_*`, and `doca_sta_set_*` declarations rather than quoting symbols from memory per [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) |
-| `DOCA_LOG_LEVEL=trace ./<binary>` | [`## run`](#run) step 5 | What did the structured DOCA logger emit for the first failing STA call? | Trace-level lines on every STA-layer lifecycle transition, the Connect handshake outcome, every per-IO completion. Silence after `doca_ctx_start()` on the `doca_sta` = either PE not progressed OR the steering rule is missing — reach for the substrate / steering trace next |
+| `ls "$(pkg-config --variable=includedir doca-common)"/doca_sta*.h` (keep the `*` outside the quotes so the shell expands it) | [`## configure`](#configure) step 2; [`## modify`](#modify) slot 1 | Which `doca_sta_*` cap-check, sizing, and setter symbols does this install actually expose? | One or more header files; grep inside for the `doca_sta_cap_is_supported`, `doca_sta_get_max_*`, and `doca_sta_set_*` declarations rather than quoting symbols from memory per [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) |
+| `DOCA_LOG_LEVEL=trace ./<binary>` | [`## run`](#run) step 5 | What did the structured DOCA logger emit for the first failing STA call? | Trace-level lines on every STA-layer lifecycle transition, the Connect handshake outcome, every per-IO completion. Silence after `doca_ctx_start()` on the `doca_sta` = PE not progressed, OR steering rule missing, OR fabric / peer / link down, OR device access denied, OR driver / firmware fault — reach for the substrate / steering trace next and escalate per [`## debug`](#debug) layer 7 |
 | `dmesg \| tail -n 40` (sudo) | [`## debug`](#debug) layer 7 | What did the kernel / driver log around the last STA / substrate call? | Empty or recent benign messages. Repeated mlx5 / IB errors → driver-layer bug; route to `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`). Repeated NVMe-oF reset / disconnect lines → peer-side fault, NOT a doca-sta bug |
 | `ibv_devinfo` (sudo, NVMe-over-RDMA path only) | [`## configure`](#configure) step 1; [`## debug`](#debug) layer 7 | What does the underlying `libibverbs` see for this device on the RDMA substrate side? | One device row with `state: PORT_ACTIVE` and a sane MTU; absence indicates the RDMA substrate is not actually up regardless of what doca-sta reports |
 

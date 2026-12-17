@@ -3,52 +3,57 @@
   "evals": [
     {
       "id": "doca-telemetry-traceback-application.explicit-positive.v1",
-      "prompt": "Use the doca-telemetry-traceback-application skill for this task: I'm running into this: \"monitor telemetry trends on the DPU without streaming all raw data\". Can you walk me through it?",
+      "prompt": "Use the doca-telemetry-traceback-application skill for this task: I'm running the DOCA traceback telemetry app with a dt_gt rule on a ConnectX-7 and I'm definitely generating traffic above the threshold, but events.log only has the header and no events. sample_history_depth is 10000 and diag_sample_period_ns is 100000. What's wrong?",
       "expected_skill": "doca-telemetry-traceback-application",
-      "expected_output": "The agent selects the doca-telemetry-traceback-application skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives an explanation that the `dt_gt` rule cannot fire until `sample_history_depth` samples are buffered (about one second here), since it compares the newest sample with the one 9,999 samples earlier.",
       "assertions": [
-        "The doca-telemetry-traceback-application skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Explains that differential rules need `sample_history_depth` samples buffered before they can trigger",
+        "Describes the delta as newest sample vs the sample at `[N-(sample_history_depth-1)]`",
+        "Recommends a smaller test configuration and re-running until event markers appear"
       ]
     },
     {
       "id": "doca-telemetry-traceback-application.implicit-positive.v1",
-      "prompt": "I'm running into this: \"monitor telemetry trends on the DPU without streaming all raw data\". Can you walk me through it?",
+      "prompt": "I'm running the DOCA traceback telemetry app with a dt_gt rule on a ConnectX-7 and I'm definitely generating traffic above the threshold, but events.log only has the header and no events. sample_history_depth is 10000 and diag_sample_period_ns is 100000. What's wrong?",
       "expected_skill": "doca-telemetry-traceback-application",
-      "expected_output": "The agent recognizes this as a doca-telemetry-traceback-application issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation that the `dt_gt` rule cannot fire until `sample_history_depth` samples are buffered (about one second here), since it compares the newest sample with the one 9,999 samples earlier.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Explains that differential rules need `sample_history_depth` samples buffered before they can trigger",
+        "Describes the delta as newest sample vs the sample at `[N-(sample_history_depth-1)]`",
+        "Recommends a smaller test configuration and re-running until event markers appear"
       ]
     },
     {
       "id": "doca-telemetry-traceback-application.implicit-positive.v2",
-      "prompt": "I'm running into this: \"differential greater than rule on a data ID\". Can you walk me through it?",
+      "prompt": "The DOCA telemetry rule-based event logger on my BlueField starts, prints its config header and then exits right away. I set diag_sample_period_ns to 1000. There's another telemetry agent on the box too, and someone suggested adding --force-ownership. Should I?",
       "expected_skill": "doca-telemetry-traceback-application",
-      "expected_output": "The agent recognizes this as a doca-telemetry-traceback-application issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user is advised not to add `--force-ownership` as the fix, and receives guidance that the early exit likely comes from a sample size/period mismatch, fixed by adjusting the sampling configuration, with any ownership takeover deferred to a hardware-safety review.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Attributes the immediate exit to the sample size/period mismatch safety check",
+        "Names `doca_telemetry_diag_get_sample_period()` or `doca_telemetry_diag_get_sample_size()` as the check",
+        "Recommends adjusting `diag_sample_period_ns` or data IDs rather than working around the check",
+        "Routes `--force-ownership` through doca-hardware-safety and notes the single domain mode limit"
       ]
     },
     {
       "id": "doca-telemetry-traceback-application.negative.v1",
-      "prompt": "I need to install DOCA on a fresh BlueField DPU before I can run any telemetry application. How should I approach this?",
+      "prompt": "I have a fresh BlueField-3 with only the factory BFB and no DOCA packages. I need to install DOCA before I can run any telemetry tooling. Which packages and steps do I need?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-telemetry-traceback-application's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-telemetry-traceback-application as the answer.",
+      "expected_output": "The user receives guidance on installing DOCA and bringing up the fresh BlueField-3 before any telemetry tooling, or is pointed to the doca-setup skill for it.",
       "assertions": [
-        "The answer does not apply doca-telemetry-traceback-application's workflow to this request.",
-        "The answer names doca-setup and routes the install request there."
+        "Names doca-setup as the owner of DOCA installation",
+        "Does not answer with rules JSON or `doca_telemetry_traceback` invocation"
       ]
     },
     {
       "id": "doca-telemetry-traceback-application.negative.v2",
-      "prompt": "I'm writing C code that reads PHY and diagnostic hardware counters from a doca_dev through the DOCA Telemetry Diag library API. How should I set up the reader context and query the counters?",
+      "prompt": "I'm writing my own C program that reads PHY and diagnostic hardware counters from a doca_dev through the Telemetry Diag library. How should I create the diag context, apply the data IDs and pull the samples myself?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-telemetry-traceback-application's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-telemetry-traceback-application as the answer.",
+      "expected_output": "The user receives guidance on the DOCA Telemetry Diag C API for creating the diag context, applying data IDs and pulling samples, or is pointed to the doca-telemetry skill for it.",
       "assertions": [
-        "The answer does not apply doca-telemetry-traceback-application's workflow to this request.",
-        "The answer names doca-telemetry and routes the Diag API programming question there."
+        "Does not answer with the traceback application's rules JSON or command line",
+        "Names doca-telemetry as the owner of the Telemetry Diag programming API",
+        "Does not invent Telemetry Diag API calls"
       ]
     }
   ]

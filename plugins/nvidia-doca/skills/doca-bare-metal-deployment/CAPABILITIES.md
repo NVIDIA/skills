@@ -370,12 +370,8 @@ BlueField (so `bfb-install --rshim /dev/rshim<N>` targets the
 right DPU, and `cat /dev/rshim<N>/misc` reads the right
 console), read the `DEV_NAME` field of each `misc` file:
 
-```bash
-for r in /dev/rshim*/misc; do
-  echo "== $r =="
-  grep -E '^DEV_NAME' "$r"
-done
-```
+- Read-only: map each RShim instance to its BlueField PCIe BDF before any per-DPU step.
+- `for r in /dev/rshim*/misc; do echo "== $r =="; grep -E '^DEV_NAME' "$r"; done`
 
 `DEV_NAME` returns the PCIe BDF that RShim instance is attached
 to (e.g. `DEV_NAME pcie-0000:03:00.2`); cross-match against
@@ -479,7 +475,8 @@ them wastes debug time and blames the wrong layer.
    the HIGH-STAKES rule in [`## Safety policy`](#safety-policy));
    read the binary's LAST full log; walk the taxonomy from
    layer 1 against the captured evidence; only re-enable the
-   supervisor once the root cause is identified. Owner: this
+   supervisor once the root cause is identified AND cleared
+   (verified fixed per the relevant layer's resolution). Owner: this
    skill (the cross-cutting rule) + whichever layer the root
    cause turns out to live in.
 7. **Co-tenant noise — another bare-metal process on the same
