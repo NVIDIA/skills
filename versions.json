@@ -2777,7 +2777,7 @@
       "name": "omniverse-cad-to-simready",
       "path": "skills/omniverse-cad-to-simready",
       "content_digest": "sha256:a432380e2eb259a687c545549bf63b587cdc2a5bf7d60d8755c8b1dd7af1f14f",
-      "last_commit": "c60a5f0fe6d3021391ace5f18b2bc411473ded3d",
+      "last_commit": "d50117e107c7b33a549bf2a4eb7928a56413f0a9",
       "last_modified": "2026-12-17"
     },
     {
