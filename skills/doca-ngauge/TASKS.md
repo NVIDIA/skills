@@ -41,12 +41,17 @@ Steps the agent should walk the user through, in order:
 
 1. **Confirm the prerequisites.** The target device must be a
    BlueField-3 or ConnectX-7 or above with firmware version
-   xx.43.1000 or higher. The fwctl driver must be installed on the
+   xx.43.1000 or higher (`xx` is the device-family prefix as the public guide writes it;
+   resolve the exact threshold for the user's device via
+   `doca-version/SKILL.md` or the installed documentation before
+   claiming compatibility). The fwctl driver must be installed on the
    host; on Linux kernel 6.15 and above it is available by default
    unless explicitly disabled during kernel configuration. If fwctl is
    missing or ngauge is not installed, route to
    `doca-setup ## install` (`doca-setup/TASKS.md#configure`) before
-   continuing.
+   continuing. Then check for a **fwctl conflict** (the hard gate in
+   [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy))
+   with the read-only check in [`## debug`](#debug) step 1.
 2. **Copy a sample configuration file.** Sample files are under
    `/usr/share/doc/ngauge/examples/settings`. Use the one that best
    fits the scenario (single/dual port, etc.). The agent should not
@@ -62,7 +67,7 @@ Steps the agent should walk the user through, in order:
 5. **Configure runtime parameters.** Set `mode` to `repetitive` or
    `single`, and set `period_us` to the sampling period in
    microseconds. Decimal or scientific notation is accepted; for
-   example, `1e2` means 100 μs.
+   example, `1e2` means 100 microseconds.
 6. **Define the counters to measure.** Each counter entry requires an
    `id` (data ID). Optional fields are `desc`, `unit`, `accumulating`,
    `normalizer`, `cutoff_min`, and `cutoff_max`. The `normalizer`, if
@@ -78,9 +83,9 @@ Steps the agent should walk the user through, in order:
 
 ## build
 
-No build workflow. ngauge is installed as a package
-(`sudo apt-get install ngauge` or `sudo dnf install ngauge` on x86 or
-Arm 64 hosts; pre-installed on the DPU). The public guide does not
+No build workflow. ngauge ships as a package for x86 and Arm 64 hosts
+and is pre-installed on the DPU; installing it is owned by
+`doca-setup/SKILL.md`. The public guide does not
 document building ngauge from source. If the user asks to build ngauge
 from source, route to `doca-setup/SKILL.md` for install verification
 and to the public guide for any source-build instructions that may
@@ -102,9 +107,8 @@ then parse or plot the resulting HDF5 output.
 
 1. **Run ngauge.** Execute:
 
-   ```bash
-   ngauge <configuration YAML file>
-   ```
+   - Run DOCA ngauge: sample the NIC hardware counters listed in the YAML config into an HDF5 file.
+   - `ngauge <configuration YAML file>`
 
    The output is saved as an HDF5 file (`.h5`) in the path specified
    in the configuration YAML. The exact file name is printed after
@@ -116,21 +120,26 @@ then parse or plot the resulting HDF5 output.
    red for high values, intermediate gradient colors for values
    between low and high, and solid gray bars for counters whose values
    did not change during the run. Data is updated once per second,
-   showing the mean, standard deviation (σ), minimum, and maximum
+   showing the mean, standard deviation (sigma), minimum, and maximum
    values observed during the last second.
 
 3. **End the run.** To end a run before the full dataset is collected,
    use Ctrl+C (SIGINT). This is a normal and supported way to end the
    run, and all results collected up to that point are saved as usual.
-   The agent must not treat an early stop as a failure.
+   The agent must not treat an early stop as a failure. This guarantee
+   covers SIGINT only: a run ended by SIGKILL (`kill -9`), the kernel
+   OOM killer, a crash, or a lost terminal session is **not** a
+   supported stop and may leave no `.h5` file or an incomplete one.
+   Treat that case as a failure — check `dmesg` / the system journal
+   for an OOM-kill record, confirm the printed output file exists and
+   opens with a sample plugin, and route to [`## debug`](#debug).
 
 4. **Parse or plot the output.** A sample plugin named `simple-plot` is
    installed under `/usr/share/doc/ngauge/examples/plugins`. To plot
    the data from an ngauge output file, use:
 
-   ```bash
-   /usr/share/doc/ngauge/examples/plugins/simple_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]
-   ```
+   - Plot counters from an ngauge HDF5 result (graphical plugin shipped with ngauge).
+   - `/usr/share/doc/ngauge/examples/plugins/simple_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]`
 
    Use the `-h` flag to view additional options, including plotting on
    a logarithmic scale and in the frequency domain. An alternative
@@ -140,25 +149,33 @@ then parse or plot the resulting HDF5 output.
    output is unavailable or network connectivity to the server is
    limited. The usage syntax is similar:
 
-   ```bash
-   /usr/share/doc/ngauge/examples/plugins/simple_text_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]
-   ```
+   - Plot counters from an ngauge HDF5 result (text plugin shipped with ngauge).
+   - `/usr/share/doc/ngauge/examples/plugins/simple_text_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]`
 
    Use the `-h` flag to view additional options, such as plotting in
    the frequency domain, specifying the start, end, or duration of the
    plotted interval, and more. The sample plugins are provided as
    examples and are not integral parts of the ngauge tool. Dependencies
    such as NumPy, H5py, Matplotlib, plotext, and others may need to be
-   installed separately to run these plugins.
+   installed separately to run these plugins. Check before invoking a
+   plugin: `python3 -c "import h5py, numpy, matplotlib, plotext"`
+   exits 0 when the common ones are importable (`simple_text_plot.py`
+   may not need Matplotlib; read the plugin's imports). If an import
+   fails, route the dependency install to the user's Python
+   environment owner / `doca-setup/SKILL.md`; do not guess
+   package-manager commands here.
 
 5. **Reference the most recent results.** If the output directory is
    `/tmp` (the default), the most recent results can be referenced
-   without manually copying the file name by using the expression shown
-   below:
+   without manually copying the file name by using the snippet below.
+   It assumes the prefix `ngauge_data` — substitute the configured
+   output directory and prefix — selects by modification time
+   (`ls -t`) rather than lexical order, and prints an explicit message
+   instead of an empty path when no result exists:
 
-   ```bash
-   $(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
-   ```
+   - Newest ngauge HDF5 result in /tmp by modification time (not lexical order); substitute your output dir and prefix.
+   - `latest=$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)`
+   - `if [ -z "$latest" ]; then echo "no ngauge .h5 result found in /tmp" >&2; else echo "$latest"; fi`
 
 ## test
 
@@ -180,6 +197,17 @@ full measurement run:
 4. **Admit the full run.** Only after the smoke test passes should the
    agent admit the full measurement configuration. If any step fails,
    route to [`## debug`](#debug) before retrying.
+5. **Retry bound and exit.** Run at most **3** smoke attempts, each
+   after one `## debug` correction. Two attempts count as *the same
+   failure* when the failing step number matches and the ngauge /
+   plugin error message matches after normalizing dynamic elements
+   (strip PIDs, memory addresses, timestamps, and output file names,
+   which naturally differ). Stop early if the same failure repeats after a
+   correction. On stop, escalate to `doca-debug/SKILL.md` (or to
+   `doca-setup/SKILL.md` for a prerequisite gap) with: the YAML used,
+   the exact command, the full error output, `uname -r`, the device
+   PCIe address, the firmware version, and the fwctl conflict check
+   result.
 
 Because ngauge is read-only probing, the test loop does not change
 hardware or firmware state. Any step that would change hardware or
@@ -195,15 +223,26 @@ is the starting point.
 
 1. **fwctl conflict.** If ngauge cannot start because fwctl is in use,
    check for other tools or services that also use fwctl. ngauge cannot
-   run simultaneously with other fwctl users. Route driver conflict
+   run simultaneously with other fwctl users. A read-only way to find
+   the current holders is to list processes that have the fwctl
+   character devices open (run as root to see every user), for example `lsof /dev/fwctl/*` or
+   `fuser -v /dev/fwctl/*` (if `/dev/fwctl/` does not exist on
+   this kernel, treat it as the missing-driver case in step 2). Do not
+   kill the holder from this skill; ask the operator whether that
+   tool or service may be stopped, and route driver conflict
    resolution to `doca-setup/SKILL.md`.
-2. **Missing fwctl driver.** If fwctl is missing, install it via the
-   OS package manager. On hosts running Linux kernel 6.15 and above,
-   fwctl is available by default unless explicitly disabled during
-   kernel configuration. Route install steps to `doca-setup/SKILL.md`.
+2. **Missing fwctl driver.** If fwctl is missing, the fix is a driver
+   install, which this skill does not perform. On hosts running Linux
+   kernel 6.15 and above, fwctl is available by default unless
+   explicitly disabled during kernel configuration. Route the install
+   to `doca-setup/SKILL.md`; do not quote package-manager commands
+   here.
 3. **Unsupported hardware or firmware.** Confirm the device is a
    BlueField-3 or ConnectX-7 or above and the firmware version is
-   xx.43.1000 or higher. If not, route version and hardware questions
+   xx.43.1000 or higher (`xx` is the device-family prefix as the public guide writes it;
+   resolve the exact threshold for the user's device via
+   `doca-version/SKILL.md` or the installed documentation before
+   claiming compatibility). If not, route version and hardware questions
    to `doca-version/SKILL.md`.
 4. **Configuration errors.** Both output path and file prefix are
    mandatory. Counter `id` is mandatory. The `normalizer`, if present,
@@ -216,7 +255,14 @@ is the starting point.
    integral parts of ngauge.
 6. **Early stop.** Ending a run with Ctrl+C (SIGINT) is normal and
    supported; all results collected up to that point are saved as
-   usual. Do not treat an early stop as a failure.
+   usual. Do not treat an early stop as a failure. A run killed by
+   SIGKILL, the OOM killer, or a crash is a different case — see
+   [`## run`](#run) step 3. Recovery: if the `.h5` file is missing or
+   fails to open with a sample plugin after abnormal termination,
+   treat that run's data as unrecoverable — do not try to repair the
+   file. Fix the cause (for an OOM kill, reduce the counter set or the
+   run length), then reconfigure and re-run, and record the failure
+   (signal / OOM record, YAML, command) in the escalation bundle.
 
 ## Deferred task verbs
 
@@ -250,59 +296,32 @@ the public guide, and report any discrepancy.
 
 **Detect the installed tool**
 
-```bash
-ngauge --help
-```
+- Detect the installed ngauge and its supported flags before quoting any.
+- `ngauge --help`
 
-**Install fwctl (Deb-based)**
-
-```bash
-apt-cache search fwctl
-sudo apt install <package-name>
-```
-
-**Install fwctl (RPM-based)**
-
-```bash
-dnf search fwctl
-sudo dnf install <package-name>
-```
-
-**Install ngauge**
-
-```bash
-sudo apt-get install ngauge
-```
-
-or
-
-```bash
-sudo dnf install ngauge
-```
+**Install ngauge or fwctl:** not covered here. If `ngauge --help`
+fails or the fwctl driver is missing, route to `doca-setup/SKILL.md`.
 
 **Run ngauge**
 
-```bash
-ngauge <configuration YAML file>
-```
+- Run DOCA ngauge: sample the NIC hardware counters listed in the YAML config into an HDF5 file.
+- `ngauge <configuration YAML file>`
 
 **Plot output (graphical)**
 
-```bash
-/usr/share/doc/ngauge/examples/plugins/simple_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]
-```
+- Plot counters from an ngauge HDF5 result (graphical plugin shipped with ngauge).
+- `/usr/share/doc/ngauge/examples/plugins/simple_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]`
 
 **Plot output (text)**
 
-```bash
-/usr/share/doc/ngauge/examples/plugins/simple_text_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]
-```
+- Plot counters from an ngauge HDF5 result (text plugin shipped with ngauge).
+- `/usr/share/doc/ngauge/examples/plugins/simple_text_plot.py <ngauge output .h5 file> <counter ID> [<counter ID> ...]`
 
 **Reference the most recent results in `/tmp`**
 
-```bash
-$(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
-```
+- Newest ngauge HDF5 result in /tmp by modification time (not lexical order); substitute your output dir and prefix.
+- `latest=$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)`
+- `if [ -z "$latest" ]; then echo "no ngauge .h5 result found in /tmp" >&2; else echo "$latest"; fi`
 
 ## Cross-cutting
 
@@ -321,7 +340,9 @@ $(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
 - **Debug ladder.** ngauge slots in at the *runtime* layer as a
   single-node telemetry tool. When the cause is below DOCA or spans
   multiple components, escalate to `doca-debug/SKILL.md`.
-- **Public-source pointer.** The authoritative source for binary names,
+- **Public-source pointer.** Following this URL (the
+  `doca-public-knowledge-map` entry point) is allowed; free web
+  browsing for other ngauge pages is not. The authoritative source for binary names,
   flags, paths, and the configuration schema is the public DOCA ngauge
   guide at
   https://docs.nvidia.com/doca/archive/3-5-0/doca-ngauge/index.html.

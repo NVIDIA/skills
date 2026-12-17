@@ -21,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - argp
-    - cli
+  tags: "doca, argp, cli"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -50,7 +47,7 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 register / debug. Open the capabilities companion for the public
-param types. Do not open every companion file.
+param types. Open only the companion the question needs; when it spans both (for example a capability check followed by a workflow), open both — that is expected. Treat a question as spanning both when it contains a capability-check phrase (*"what type"*, *"which flag"*, *"is X supported"*) AND a workflow phrase (*"add"*, *"wire"*, *"configure"*, *"debug"*).
 
 **Where to start:** This skill assumes DOCA is already installed
 and the user is doing **hands-on CLI work** on a DOCA sample or
@@ -147,9 +144,10 @@ work, in any language. Concretely:
 
 - Adding, removing, or renaming a CLI flag on a shipped DOCA
   sample or on a new app that wants to share the standard DOCA
-  CLI surface (`--device <PCI>`, `--representor <name>`,
-  `--rep-list`, `--json <path>`, `--sdk-log-level
-  <level>`).
+  CLI surface (built-in `--json <path>` and `--sdk-log-level
+  <level>`, plus the program-registered `--device <PCI>`,
+  `--representor <name>`, `--rep-list` where the program uses a
+  device).
 - Wiring `doca_argp_init` / `doca_argp_start` /
   `doca_argp_destroy` into a `main()`, including the
   register-before-start lifecycle and the cleanup-on-exit

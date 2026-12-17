@@ -1,7 +1,7 @@
 ---
 name: nv-generate-mr-brain-finetune
-description: Used for finetuning NV-Generate-CTMR MR-Brain v1 for T1, T2, FLAIR, SWI, or MRA data from a NIfTI datalist. Not for clinical or production data approval.
-license: Apache-2.0
+description: Checks brain MRI datalists or finetunes the NV-Generate-CTMR MR-Brain v1 diffusion UNet. Stages configs, creates embeddings and trains on local NIfTI volumes. Can fetch pinned checkpoints and run inference when requested. Engineering verification only.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash, Read, Write, WebFetch, Env
 permissions: [env, file_read, file_write, network, shell]
 metadata:
@@ -28,41 +28,29 @@ metadata:
 - Run `scripts/run_mr_brain_finetune.py` from the Medical AI Skills repo root.
 - If a host agent exposes `run_script`, use `run_script("scripts/run_mr_brain_finetune.py", args=[...])`; otherwise run the Bash/Python command below.
 - For a command-shape review, do not install packages, clone repositories,
-  download weights, or start GPU training. Emit only the wrapper command with
+  download weights, or start GPU training. Give the wrapper command with
   the supplied datalist, an explicit `--data-base-dir`, an explicit
-  `--output-dir`, and the requested modality.
+  `--output-dir`, and the requested modality. Answer any questions about prerequisites or outputs alongside the command.
 - When the user explicitly asks for a training-launch command, do not silently
   replace it with `--preflight`; include `--preflight` only for a preflight
   request.
 - Use `--preflight` first when checking a new datalist; remove `--preflight` only when the user explicitly wants to launch GPU finetuning.
+- For an offline datalist check, point `--data-base-dir` at the root of the listed images. Preflight checks file existence and reports case counts and modalities in `input`. It can do this without an upstream checkout. A filename placeholder suffices for that check. Real training requires readable NIfTI volumes and model weights. Preflight produces no checkpoint.
 - For a staged preflight input bundle directory, use `BUNDLE/preflight_datalist.json` as the datalist and `BUNDLE/preflight_dataset` as `--data-base-dir` when those files are present.
 
 ## Examples
 
-Validate and stage a preflight finetune check from an input bundle (the recommended first step — no GPU, no training). This is the single canonical command; replace `INPUT_BUNDLE` and `OUT_DIR` with your paths:
+Check a datalist from a staged input bundle before allocating a GPU. Run from
+the Medical AI Skills repository root and use the caller's paths.
 
 ```bash
-export NV_GENERATE_ROOT="${NV_GENERATE_ROOT:-$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-da438fe}" && \
 python skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py \
   INPUT_BUNDLE/preflight_datalist.json \
-  --data-base-dir INPUT_BUNDLE/preflight_dataset \
-  --output-dir OUT_DIR \
-  --modality mri_t1 \
-  --preflight
+  --data-base-dir INPUT_BUNDLE/preflight_dataset --output-dir OUT_DIR --preflight
 ```
 
-For real GPU finetuning and other variations, see [Usage](#2-usage-one-line-training) below.
-
-Command-shape review for a requested training launch (no setup or execution):
-
-```bash
-python skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py \
-  PATH_TO_DATALIST.json \
-  --data-base-dir PATH_TO_DATA_ROOT \
-  --output-dir runs/nv_generate_mr_brain_finetune \
-  --epochs 2 \
-  --modality mri_t1
-```
+For a prepared GPU host, the [training example](#2-usage-one-line-training)
+shows the launch command.
 
 ## Available Scripts
 | Script | Purpose | Arguments |
@@ -80,42 +68,18 @@ python skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py \
 - Side effects: writes staged configs, embeddings, checkpoints, optional inference images, and logs under the caller-provided `--output-dir`; may write model caches under the upstream checkout and `~/.cache/huggingface/`; may contact `https://huggingface.co` for model assets and `https://github.com` for the upstream checkout.
 - The datalist is a MONAI-style JSON object with `training[].image` paths relative to `--data-base-dir`. `training[].modality` is optional and defaults to `mri_t1`.
 
-When no local checkout is supplied, create the recommended pinned default
-checkout once:
+For GPU training, set `NV_GENERATE_ROOT` to the exact, clean upstream revision
+listed under `upstream_refs` in [skill_manifest.yaml](skill_manifest.yaml).
+The manifest's `runtime.external_assets` entries give the checkout and install
+commands for a fresh Python environment, the Hugging Face repository revisions,
+and the local checkpoint filenames. These setup steps use GitHub, the package
+index, and Hugging Face. Keep custom config files outside the pinned checkout.
 
-```bash
-if [ -z "${NV_GENERATE_ROOT:-}" ]; then
-  export NV_GENERATE_COMMIT=da438fec6484cdb6f421f8c7051d954ebefff730
-  export NV_GENERATE_ROOT="$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-da438fe"
-  if [ ! -d "$NV_GENERATE_ROOT/.git" ]; then
-    git clone https://github.com/NVIDIA-Medtech/NV-Generate-CTMR.git "$NV_GENERATE_ROOT"
-    git -C "$NV_GENERATE_ROOT" checkout --detach "$NV_GENERATE_COMMIT"
-  fi
-fi
-```
-
-The wrapper executes upstream code only when `NV_GENERATE_ROOT` is at the exact
-manifest commit and its tracked files are clean. Supply custom training and
-inference settings through the documented config flags rather than editing the
-checkout. Child processes receive only an allowlist of runtime, CUDA, locale,
-and certificate variables; API keys, tokens, passwords, and unrelated parent
-environment values are not forwarded. The public v1 assets do not require a
-credential; pre-download them if your network setup requires separate tooling.
-
-Before a GPU run, download the exact autoencoder and MR-Brain v1 checkpoint
-revisions declared by the manifest. Passing `--download-model-data` performs
-these same two pinned downloads:
-
-```bash
-python -m huggingface_hub.commands.huggingface_cli download \
-  nvidia/NV-Generate-CT models/autoencoder_v1.pt \
-  --revision 75ac080fb1083c403793563477724c038e7d430c \
-  --local-dir "$NV_GENERATE_ROOT"
-python -m huggingface_hub.commands.huggingface_cli download \
-  nvidia/NV-Generate-MR-Brain models/diff_unet_3d_rflow-mr-brain_v1.pt \
-  --revision ef9759bf221265b2704569cdeeac20bbf03b62ee \
-  --local-dir "$NV_GENERATE_ROOT"
-```
+On a prepared host, the wrapper reads the existing autoencoder and diffusion
+checkpoints. To fetch the two pinned checkpoints during a training launch,
+pass `--download-model-data`. Preflight checks the datalist without downloading
+weights. Child processes receive only the allowed runtime, CUDA, locale, and
+certificate environment variables.
 
 ## 1. Config and environment JSON (adapt to your data)
 
@@ -126,7 +90,7 @@ This is a thin wrapper around the upstream `train_diff_unet_tutorial.ipynb` flow
 3. **Write embedding sidecars** — a `<emb>.nii.gz.json` per embedding with `spacing`/`modality` (and body-region indices when the model uses them). This is the one piece of glue that lives in the notebook (cell 19), not in upstream `scripts/`, and `diff_model_train` requires it; the skill owns it.
 4. `python -m scripts.diff_model_train` (cell 21), optionally `python -m scripts.diff_model_infer`.
 
-**Tune by editing the config JSON, not by adding flags.** All training/inference hyperparameters (`lr`, `batch_size`, `cache_rate`, inference `dim`/`spacing`/`num_inference_steps`/`cfg_guidance_scale`, …) live in `config_maisi_diff_model_rflow-mr-brain.json`. Edit the upstream copy, or pass your own with `--model-config FILE` (and `--env-config` / `--model-def` for the other two). The wrapper only ever rewrites the fields below.
+**Tune by editing the config JSON, not by adding flags.** All training/inference hyperparameters (`lr`, `batch_size`, `cache_rate`, inference `dim`/`spacing`/`num_inference_steps`/`cfg_guidance_scale`, …) live in `config_maisi_diff_model_rflow-mr-brain.json`. Copy the pinned model config outside the checkout, edit the copy, and pass it with `--model-config FILE` (and `--env-config` / `--model-def` for the other two). The wrapper only ever rewrites the fields below.
 
 Environment JSON (`environment_maisi_diff_model_rflow-mr-brain.json`) — fields the wrapper rewrites per run:
 
@@ -170,52 +134,24 @@ For an end-to-end reference including example data download and checkpoint loadi
 
 ## 2. Usage (one-line training)
 
-Preflight only:
+On a prepared host, run the training wrapper with the caller's datalist, data
+root, output directory and modality. For a launch-command review, return the
+command for inspection. Add `--run-inference` when a post-training sample is
+requested.
 
 ```bash
-export NV_GENERATE_ROOT="${NV_GENERATE_ROOT:-$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-da438fe}" && \
 python skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py \
-  PATH_TO_DATALIST.json \
-  --data-base-dir PATH_TO_DATA_ROOT \
-  --output-dir runs/nv_generate_mr_brain_finetune_preflight \
-  --preflight
-```
-
-Preflight bundle input:
-
-```bash
-export NV_GENERATE_ROOT="${NV_GENERATE_ROOT:-$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-da438fe}" && \
-python skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py \
-  PATH_TO_INPUT_BUNDLE/preflight_datalist.json \
-  --data-base-dir PATH_TO_INPUT_BUNDLE/preflight_dataset \
-  --output-dir runs/nv_generate_mr_brain_finetune_preflight \
-  --preflight
-```
-
-GPU finetuning:
-
-```bash
-export NV_GENERATE_ROOT="${NV_GENERATE_ROOT:-$HOME/.cache/nvidia-skills/upstreams/NV-Generate-CTMR-da438fe}" && \
-python -m pip install -r "$NV_GENERATE_ROOT/requirements.txt" && \
-python skills/nv-generate-mr-brain-finetune/scripts/run_mr_brain_finetune.py \
-  PATH_TO_DATALIST.json \
-  --data-base-dir PATH_TO_DATA_ROOT \
-  --output-dir runs/nv_generate_mr_brain_finetune \
-  --epochs 2 \
-  --modality mri_t1 \
-  --run-inference
+  PATH_TO_DATALIST.json --data-base-dir PATH_TO_DATA_ROOT \
+  --output-dir runs/nv_generate_mr_brain_finetune --epochs 2 --modality mri_t1
 ```
 
 Replace `PATH_TO_DATALIST.json` and `PATH_TO_DATA_ROOT` with the user's actual paths. Do not use the fixture datalist for real training; it is a preflight-only placeholder.
 
 ## 3. Monitor training (TensorBoard)
 
-`scripts.diff_model_train` writes TensorBoard event files under the staged `model_dir` (`OUT_DIR/artifacts/models`). Launch TensorBoard against the output directory and watch the loss curve:
-
-```bash
-python -m pip install tensorboard && \
-tensorboard --logdir runs/nv_generate_mr_brain_finetune/artifacts
-```
+`scripts.diff_model_train` writes TensorBoard events under the staged model
+directory. To inspect a training run, point TensorBoard's `--logdir` at
+`OUT_DIR/artifacts`. TensorBoard is listed in the upstream requirements.
 
 The run summary is written to `OUT_DIR/artifacts/workflow_summary.json` (checkpoint path, embedding sidecars, inference outputs); the JSON the wrapper prints to stdout mirrors the same paths plus `exit_code` and a `stderr_tail` for quick triage.
 

@@ -21,17 +21,19 @@ Usage:
 `remove` needs no Codex binary; run it before `codex plugin remove`, which leaves these tables behind.
 `apply` is safe to repeat: it first removes the plugin's existing tables, then writes one fresh table per hook.
 Do not append `toml` output by hand twice, because duplicate tables stop Codex from loading config.toml.
-If anything fails, config.toml is restored byte for byte.
+On failure the helper rolls back its own write, preserving any concurrent user edit.
 Exit codes: 0 ok, 1 no hook of the plugin was listed, 2 the app-server failed or config.toml could not be written.
 Standard library only.
 """
 import argparse
 import json
 import os
-import select
+import queue
+import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -41,7 +43,20 @@ TIMEOUT_S = 30
 def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
     """Start `codex app-server`, initialize, send one request and return its result (raises on error)."""
     proc = subprocess.Popen([codex, "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.DEVNULL, text=True, cwd=cwd, env=env)
+                            stderr=subprocess.DEVNULL, encoding="utf-8", cwd=cwd, env=env)
+    responses = queue.Queue()
+
+    def read_responses():
+        try:
+            for line in proc.stdout:
+                responses.put(line)
+        finally:
+            responses.put(None)
+
+    # Windows select() accepts sockets only. A reader thread also drains already-buffered
+    # JSON lines on POSIX, including notifications followed immediately by our response.
+    reader = threading.Thread(target=read_responses, daemon=True)
+    reader.start()
     try:
         def send(obj):
             proc.stdin.write(json.dumps(obj) + "\n")
@@ -49,19 +64,15 @@ def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
 
         def recv(rid):
             end = time.monotonic() + timeout
-            buf = ""
-            while time.monotonic() < end:
-                ready, _, _ = select.select([proc.stdout], [], [], 0.5)
-                if not ready:
-                    if proc.poll() is not None:
-                        break
-                    continue
-                line = proc.stdout.readline()
-                if not line:
-                    break
-                buf = line.strip()
+            while True:
                 try:
-                    msg = json.loads(buf)
+                    line = responses.get(timeout=max(0, end - time.monotonic()))
+                except queue.Empty:
+                    break
+                if line is None or time.monotonic() > end:
+                    break
+                try:
+                    msg = json.loads(line)
                 except ValueError:
                     continue
                 if msg.get("id") == rid:
@@ -82,6 +93,10 @@ def _rpc(codex, cwd, method, params, timeout=TIMEOUT_S, env=None):
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
+            proc.wait()
+        reader.join(timeout=1)
+        proc.stdin.close()
+        proc.stdout.close()
 
 
 def list_hooks(codex, cwd, plugin=None, env=None):
@@ -105,7 +120,7 @@ def trust_toml(hooks):
     for h in sorted(hooks, key=lambda h: h["key"]):
         # Codex 0.166.0 reports "<hash>/<content hash>"; 0.162.1 reports a single "<hash>" and reads only trusted_hash.
         parts = (h.get("currentHash") or "").split("/")
-        if len(parts) not in (1, 2) or not all(p.startswith("sha256:") and len(p) == 71 for p in parts):
+        if len(parts) not in (1, 2) or not all(re.fullmatch(r"sha256:[0-9a-fA-F]{64}", p) for p in parts):
             raise ValueError("unexpected currentHash for %s: %r" % (h.get("key"), h.get("currentHash")))
         if '"' in h["key"] or "\\" in h["key"] or "\n" in h["key"]:
             raise ValueError("hook key needs TOML escaping: %r" % h["key"])
@@ -133,32 +148,65 @@ def strip_plugin_trust(text, plugin):
     return "".join(out), removed
 
 
-def apply_trust(codex, cwd, plugin, config_path, env=None):
-    """Idempotently persist trust for every hook of `plugin` in config_path; returns a summary dict.
+def _hook_identities(hooks, plugin):
+    identities = {}
+    for hook in hooks:
+        key = hook["key"]
+        if hook["pluginId"] != plugin or not isinstance(key, str) or not key.startswith(plugin + ":"):
+            raise ValueError("hook is outside the selected plugin: %r" % key)
+        if key in identities or not isinstance(hook["command"], str) or not hook["command"]:
+            raise ValueError("duplicate hook key or missing command: %r" % key)
+        identities[key] = (hook["command"], hook["currentHash"])
+    return identities
 
-    Raises on failure after restoring the original file."""
-    original = config_path.read_text() if config_path.exists() else None
-    stripped, removed = strip_plugin_trust(original or "", plugin)
+
+def apply_trust(codex, cwd, plugin, config_path, env=None, *, reviewed_hooks=None):
+    """Persist only the reviewed hook identities and verify them against the app-server."""
+    def read_config():
+        try:
+            return config_path.read_bytes()
+        except FileNotFoundError:
+            return None
+
+    original = current = read_config()
+    stripped, removed = strip_plugin_trust((original or b"").decode("utf-8"), plugin)
+
+    def replace(contents):
+        nonlocal current
+        if read_config() != current:
+            raise RuntimeError("config.toml changed during hook review; rerun the doctor")
+        _write_atomic(config_path, contents)
+        current = contents
+
     try:
-        if original is not None and removed:
-            _write_atomic(config_path, stripped)
+        # The standalone repair command can also clean duplicate old trust tables
+        # before the app-server reads them. The doctor's preview already loaded the config.
+        if reviewed_hooks is None and removed:
+            replace(stripped.encode("utf-8"))
         hooks = list_hooks(codex, cwd, plugin, env=env)
         if not hooks:
             raise LookupError("no hook listed for plugin %s" % plugin)
-        block = trust_toml(hooks)
-        body = stripped.rstrip("\n")
-        _write_atomic(config_path, (body + "\n\n" if body else "") + block)
-        trusted = [h for h in list_hooks(codex, cwd, plugin, env=env) if h.get("trustStatus") == "trusted"]
-        if len(trusted) != len(hooks):
-            raise RuntimeError("%d of %d hooks trusted after apply" % (len(trusted), len(hooks)))
+        approved = reviewed_hooks if reviewed_hooks is not None else hooks
+        identities = _hook_identities(approved, plugin)
+        if _hook_identities(hooks, plugin) != identities:
+            raise RuntimeError("hooks changed after review; review them again")
+        block = trust_toml(approved)
+        newline = "\r\n" if b"\r\n" in (original or b"") else "\n"
+        body = stripped.rstrip("\r\n")
+        replace(((body + newline * 2 if body else "") + block.replace("\n", newline)).encode("utf-8"))
+        verified = list_hooks(codex, cwd, plugin, env=env)
+        if (_hook_identities(verified, plugin) != identities
+                or any(h["trustStatus"] != "trusted" for h in verified)):
+            raise RuntimeError("reviewed hooks changed or were not trusted after apply")
     except BaseException:
-        if original is None:
-            config_path.unlink(missing_ok=True)
-        else:
-            _write_atomic(config_path, original)
+        if current != original and read_config() == current:
+            if original is None:
+                config_path.unlink(missing_ok=True)
+            else:
+                _write_atomic(config_path, original)
         raise
-    return {"config": str(config_path), "tables_removed": removed, "tables_written": len(hooks),
-            "trusted": len(trusted)}
+    return {"config": str(config_path), "tables_removed": removed, "tables_written": len(approved),
+            "trusted": len(verified)}
 
 
 def remove_trust(plugin, config_path):
@@ -166,11 +214,11 @@ def remove_trust(plugin, config_path):
     original = config_path.read_text() if config_path.exists() else ""
     stripped, removed = strip_plugin_trust(original, plugin)
     if removed:
-        _write_atomic(config_path, stripped.rstrip("\n") + "\n" if stripped.strip() else "")
+        _write_atomic(config_path, (stripped.rstrip("\n") + "\n" if stripped.strip() else "").encode("utf-8"))
     return {"config": str(config_path), "tables_removed": removed}
 
 
-def _write_atomic(path, text):
+def _write_atomic(path, contents):
     path = path.resolve()  # write through a symlinked config.toml (dotfiles setups) instead of replacing the link
     path.parent.mkdir(parents=True, exist_ok=True)
     # config.toml can hold credentials, so the temp copy is created private (0600) and only then given the
@@ -178,8 +226,8 @@ def _write_atomic(path, text):
     mode = path.stat().st_mode & 0o777 if path.exists() else 0o600
     fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", suffix=".tmp-hook-trust", dir=path.parent)
     try:
-        with os.fdopen(fd, "w") as stream:
-            stream.write(text)
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(contents)
         os.chmod(tmp, mode)
         os.replace(tmp, path)
     except BaseException:
@@ -206,7 +254,7 @@ def main(argv=None):
         try:
             summary = remove_trust(a.plugin, Path(os.environ["CODEX_HOME"]) / "config.toml")
         except (OSError, ValueError) as exc:  # ValueError covers a config.toml that is not UTF-8
-            print("codex_hook_trust: %s: %s (config.toml unchanged)" % (type(exc).__name__, exc), file=sys.stderr)
+            print("codex_hook_trust: %s: %s" % (type(exc).__name__, exc), file=sys.stderr)
             return 2
         print(json.dumps(summary))
         return 0
@@ -217,7 +265,7 @@ def main(argv=None):
             print("codex_hook_trust: %s" % exc, file=sys.stderr)
             return 1
         except Exception as exc:  # noqa: BLE001
-            print("codex_hook_trust: %s: %s (config.toml unchanged)" % (type(exc).__name__, exc), file=sys.stderr)
+            print("codex_hook_trust: %s: %s" % (type(exc).__name__, exc), file=sys.stderr)
             return 2
         print(json.dumps(summary))
         return 0

@@ -36,6 +36,12 @@ site-specific BMC.
 | 3. Install a Grace Ubuntu image + optional cloud-init | Transfer the image (and a CIDATA config ISO) to the BMC via Redfish SimpleUpdate; attach via Redfish VirtualMedia; BootSourceOverride to USB then reset Grace; verify and detach | [`## Capabilities and modes`](#capabilities-and-modes) Virtual Media rules; [`TASKS.md ### grace-ubuntu-cloud-init`](TASKS.md#grace-ubuntu-cloud-init) |
 | 4. Map a bring-up failure back to its layer | Boot-source -> virtual-media-attach -> firmware-Task -> activation -> cloud-init -> boot-loop; six layers, each with its own evidence | [`## Error taxonomy`](#error-taxonomy) layered split |
 
+The numbering is not an execution order: patterns 1 and 3 are
+**alternative** OS-install targets (run exactly one, chosen in
+[`TASKS.md ## configure`](TASKS.md#configure) step 6), pattern 2 is an
+optional branch that may accompany either when the release notes
+require it, and pattern 4 applies whenever a check fails.
+
 Two cross-cutting rules apply to *every* pattern above:
 
 - **Operate the documented path; do not invent one.** BMC
@@ -92,40 +98,21 @@ the image's documented defaults and change them at once.
 
 BlueField-4 platform firmware (the BMC, the NIC firmware and the other
 components the release's PLDM package lists) updates through the **PLDM for Firmware
-Update** flow driven over Redfish. The class-level surface:
+Update** flow driven over Redfish. The class-level surface is: optional
+host-side NIC firmware via `flint` (only when the release notes
+explicitly require it), push of the `.fwpkg` bundle ({fw-image}) to the
+Redfish UpdateService, monitoring of the returned Redfish Task
+({task-id}), verification of Pending vs Active component versions with
+`pldmtool fw_update GetFwParams -m {eid}`, and activation (often a
+power cycle). A BMC factory reset is recovery-only, never generic
+cleanup. Every one of these steps is MUTATING and routes through
+`doca-hardware-safety/SKILL.md`.
 
-- **NIC firmware from the host (only when explicitly required).** Use
-  `flint` before the platform bundle only when the public release
-  notes for the selected bundle explicitly require that path;
-  otherwise skip it. A power cycle activates it. `flint` is a MUTATING
-  firmware op — route the burn through
-  `doca-hardware-safety/SKILL.md`.
-- **Push the bundle.** Upload the `.fwpkg` bundle ({fw-image}) via a
-  Redfish multipart `POST` to the UpdateService update-multipart
-  endpoint. The BMC stages the contained component images.
-- **Monitor the Task.** The push returns a Redfish **Task** resource
-  ({task-id}). Healthy progression is `TaskState` Running ->
-  Completed with `PercentComplete` climbing to 100; a `Messages`
-  Exception or a non-Completed terminal state is failure. Follow any
-  Task-specific retry/timeout guidance. If none is published, classify
-  the Task as stalled when `TaskState`, `PercentComplete`, and
-  `Messages` are unchanged across two consecutive observations at an
-  operator-approved interval, then stop polling and escalate. Permit
-  only those two observations. If no interval is approved, do not
-  poll; stop with `confirmation_required`, ask the operator to approve
-  an interval, and remain stopped until one is supplied.
-- **Verify the pending images.** `pldmtool fw_update GetFwParams -m
-  {eid}` lists each component's `ActiveComponentVersionString` and
-  `PendingComponentVersionString`. A staged-but-not-active update
-  shows Pending differing from Active; this is expected before
-  activation, not after.
-- **Activate.** Many components activate only on a power cycle (e.g.
-  `ipmitool power cycle`). After activation, re-run GetFwParams and
-  confirm Active now equals the target (Pending cleared).
-- **BMC factory reset is recovery-only.** Do not add it as generic
-  cleanup. It is allowed only when a version-matched public recovery
-  procedure explicitly requires it and the operator requests and
-  separately confirms the exact reset through `doca-hardware-safety`.
+The authoritative step-by-step procedure — including the Task
+stall rule, the per-action confirmation gates and the factory-reset
+conditions — is
+[`TASKS.md ### pldm-firmware-update`](TASKS.md#pldm-firmware-update);
+it is not repeated here.
 
 The target versions for every component come from the **public
 BlueField/DOCA release notes** — this skill never cites a specific

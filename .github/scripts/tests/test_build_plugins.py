@@ -12,6 +12,7 @@ keys must render exactly as before, which the repo's `build-plugins.sh
 import importlib.util
 import io
 import json
+import runpy
 import tempfile
 import unittest
 from contextlib import redirect_stderr
@@ -118,6 +119,105 @@ class AgentPluginFlagTest(unittest.TestCase):
             plugins = Path(tmp)
             self.build(plugins, {**BASE, "agent_plugin": "false"})
             self.assertTrue((plugins / "demo" / "plugin.json").is_file())
+
+
+class BundledSkillsTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name).resolve()
+        self.plugins = self.repo / "plugins"
+        self.catalog = self.repo / "skills" / "finder"
+        self.bundle = self.plugins / "demo" / "skills" / "finder"
+        for directory, content in ((self.catalog, b"standalone v1"), (self.bundle, b"bundled v2")):
+            directory.mkdir(parents=True)
+            (directory / "SKILL.md").write_bytes(content)
+        patch = mock.patch.multiple(bp, REPO_ROOT=self.repo, PLUGINS_DIR=self.plugins)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def build(self, mode="bundled"):
+        bp.build_catalog_plugin({**BASE, "skill_files": mode, "include_skills": ["skills/finder/"]})
+
+    def assert_rejected(self, message):
+        error = io.StringIO()
+        with redirect_stderr(error), self.assertRaises(SystemExit):
+            self.build()
+        self.assertIn(message, error.getvalue())
+        self.assertEqual((self.catalog / "SKILL.md").read_bytes(), b"standalone v1")
+        self.assertFalse((self.plugins / "demo" / ".claude-plugin").exists())
+
+    def test_bundled_survives_repeated_builds(self):
+        example = self.bundle / "examples" / "SKILL.md"
+        example.parent.mkdir()
+        example.write_bytes(b"plugin only")
+        self.build()
+        self.build()
+        self.assertEqual((self.bundle / "SKILL.md").read_bytes(), b"bundled v2")
+        self.assertEqual(example.read_bytes(), b"plugin only")
+        self.assertEqual((self.catalog / "SKILL.md").read_bytes(), b"standalone v1")
+        self.assertTrue((self.plugins / "demo" / ".codex-plugin" / "plugin.json").is_file())
+
+    def test_missing_and_unexpected_skill(self):
+        moved = self.bundle.rename(self.bundle.with_name("other"))
+        self.assert_rejected("missing ['finder'], unexpected ['other']")
+        self.assertEqual((moved / "SKILL.md").read_bytes(), b"bundled v2")
+
+    def test_standalone_removal_leaves_bundled_build_and_version_unchanged(self):
+        versioning = runpy.run_path(str(SCRIPT.with_name("version-plugins.py")))
+        names = versioning["_resolved_skill_set"]
+        payload = versioning["_hash_plugin_tree"]
+        spec = {**BASE, "skill_files": "bundled", "include_skills": ["skills/finder/"]}
+        self.build()
+        before = names(spec, self.repo)
+        hashes = payload(self.plugins / "demo")
+        self.catalog.rename(self.repo / "removed-standalone")
+        self.build()
+        after = names(spec, self.repo)
+        self.assertEqual(before, ("finder",))
+        self.assertEqual(after, before)
+        self.assertEqual(versioning["classify_change"](
+            spec, spec, before, after, hashes, payload(self.plugins / "demo")
+        ), (versioning["ChangeKind"].NONE, []))
+        self.assertEqual((self.bundle / "SKILL.md").read_bytes(), b"bundled v2")
+        self.bundle.rename(self.repo / "removed-bundle")
+        self.assertEqual(names(spec, self.repo), ())
+
+    def test_bundled_rejects_invalid_catalog_reference(self):
+        for entry in ("../skills/finder", "skills/..", "/skills/finder", r"skills/..\finder"):
+            with self.subTest(entry=entry), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                bp.check_bundled_skills(self.bundle.parent, [entry])
+
+    def test_unknown_mode_preserves_existing_bundle(self):
+        error = io.StringIO()
+        with redirect_stderr(error), self.assertRaises(SystemExit):
+            self.build("bundle")
+        self.assertIn("invalid skill_files='bundle'", error.getvalue())
+        self.assertEqual((self.bundle / "SKILL.md").read_bytes(), b"bundled v2")
+
+    def test_missing_root_manifest(self):
+        (self.bundle / "SKILL.md").rename(self.bundle / "guide.md")
+        self.assert_rejected("expected a real bundled skill")
+
+    def test_linked_roots_and_manifest(self):
+        for path in (self.plugins, self.bundle.parent.parent, self.bundle.parent,
+                     self.bundle, self.bundle / "SKILL.md"):
+            with self.subTest(path=path.relative_to(self.repo)):
+                moved = path.rename(self.repo / "saved")
+                path.symlink_to(moved, target_is_directory=moved.is_dir())
+                try:
+                    self.assert_rejected("expected a real bundled skill")
+                finally:
+                    path.unlink()
+                    moved.rename(path)
+
+    def test_existing_copy_and_symlink_use_catalog_bytes(self):
+        self.build("copy")
+        self.assertFalse(self.bundle.is_symlink())
+        self.assertEqual((self.bundle / "SKILL.md").read_bytes(), b"standalone v1")
+        self.build("symlink")
+        self.assertTrue(self.bundle.is_symlink())
+        self.assertEqual(self.bundle.resolve(), self.catalog)
 
 
 if __name__ == "__main__":

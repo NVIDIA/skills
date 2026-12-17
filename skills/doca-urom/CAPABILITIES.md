@@ -164,15 +164,14 @@ side supports, discovered by calling
 | Selecting a plugin for a Worker | Match the discovered plugin's id, then pass its index bitmask to `doca_urom_worker_set_plugins` before starting the Worker | A Worker can only issue Command tasks for the plugins it loaded; the plugin index used in `doca_urom_worker_cmd_task_*` comes from the discovered list |
 | Maximum payload / message sizing | Set the UROM comm-channel limit with `doca_urom_service_set_max_comm_msg_size`; size per-Worker in-flight depth with `doca_urom_worker_set_max_inflight_tasks` | These setters bound the Command task payload and the in-flight queue depth; the `AGAIN` (queue-full) error rate at runtime is proportional to an undersized `max_inflight_tasks` |
 
-**Configuration shape.** *Mandatory* preconditions before
-`doca_ctx_start()` on the Service and then on each Worker: the
-DPU-side UROM Service is deployed and running on the BlueField
-the host intends to offload to; the `doca_urom_service` is bound
-via `doca_urom_service_set_dev` to a `doca_dev` that maps to that
-BlueField; the user / process can open that `doca_dev`;
-`doca_urom_service_get_plugins_list` (on the started Service)
-shows the plugin for the operation family the user intends to
-enqueue, and the Worker selected it via
+**Configuration shape.** *Mandatory* before `doca_ctx_start()` on
+the Service: the DPU-side UROM Service is deployed and running on
+the target BlueField; the `doca_urom_service` is bound via
+`doca_urom_service_set_dev` to a `doca_dev` that maps to it; the
+user / process can open that `doca_dev`. *Mandatory* before
+`doca_ctx_start()` on each Worker: `doca_urom_service_get_plugins_list`
+on the now-started Service shows the plugin for the intended
+operation family, and the Worker selected it via
 `doca_urom_worker_set_plugins`. *Optional* configurations
 (`doca_urom_worker_set_max_inflight_tasks`,
 `doca_urom_service_set_max_workers`, transport-type knobs
@@ -201,7 +200,7 @@ response.
 
 | Error | UROM context where it shows up | UROM-specific cause |
 | --- | --- | --- |
-| `DOCA_ERROR_BAD_STATE` | Any `doca_urom_*` call before `doca_ctx_start()` or after `doca_ctx_stop()`; enqueue called before the context is healthy | Lifecycle violation. Walk the call sequence against the universal Core lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); the most common case is enqueueing before the context has finished starting or progressing the PE. |
+| `DOCA_ERROR_BAD_STATE` | A query or enqueue (e.g. `get_plugins_list`, Command tasks) before `doca_ctx_start()`, a setter after it, or any call after `doca_ctx_stop()`; create / `set_*` before start are valid | Lifecycle violation. Walk the call sequence against the universal Core lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); the most common case is enqueueing before the context has finished starting or progressing the PE. |
 | `DOCA_ERROR_NOT_SUPPORTED` | `doca_urom_worker_set_plugins` / first Command task of a specific operation family / atomic / collective | The plugin providing that operation kind is not loaded on this device + this DOCA install + this UROM Service version. Re-run `doca_urom_service_get_plugins_list` on the started Service; surface BOTH the host-side library version AND the DPU-side service version, because mismatch on either side can produce this error. If the plugins list confirms the plugin is absent, that is the answer — do not paper over with a retry. |
 | `DOCA_ERROR_INVALID_VALUE` | Enqueue with a bad memory descriptor, mismatched remote handle, or oversized payload | The user's memory descriptor (local buffer, remote handle, length, offset) does not validate. Re-check that the local buffer was registered correctly, the remote handle came from the matching peer's export step, and the payload size fits within the comm-channel limit set by `doca_urom_service_set_max_comm_msg_size`. Do not retry; fix the descriptor. |
 | `DOCA_ERROR_NOT_PERMITTED` | `doca_urom_service_create` / `doca_ctx_start` on the Service or Worker; first enqueue | Either the standard `doca_dev` access is missing (the user / process cannot open the target `doca_dev` — same baseline as every other DOCA library), OR — and this is the UROM-specific case the agent MUST surface — the DPU-side UROM Service is not deployed and running on the target BlueField (or it is running but at a version the host library cannot pair with). The two look identical at the `doca-urom` API surface; the fix is different. Check both explicit preconditions: whether the process can enumerate and open the target `doca_dev`, and whether the DPU-side service is running at a compatible version. `doca_dev` access is a host-OS / group-membership fix per `doca-setup ## Safety policy` (`doca-setup/CAPABILITIES.md#safety-policy`); the service-side case routes through the public *DOCA UROM Service* guide reachable via `doca-public-knowledge-map ## DOCA services` (`doca-public-knowledge-map/SKILL.md#doca-services`). Do not choose either cause from this API error alone. |

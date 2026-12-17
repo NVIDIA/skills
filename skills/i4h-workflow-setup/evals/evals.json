@@ -1,17 +1,34 @@
 [
   {
     "id": "i4h-workflow-setup-readme-quick-setup",
-    "question": "Set up the i4h workflow on this machine and tell me if any host requirements are missing.",
+    "question": "Planning only: my Linux x86_64 GPU workstation (not reachable from here) has an NVIDIA GPU with a driver whose version I have not checked, Git, and network access to GitHub; Docker is not installed, I have not checked uv or free disk space, and there is no i4h-workflows checkout yet (I4H_WORKFLOWS is unset). Set up the i4h workflow on this machine and tell me if any host requirements are missing. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-setup",
-    "ground_truth": "This README Quick Run prompt routes to setup. The agent resolves the repo root, checks host prerequisites, runs ./setup.sh as needed, and reports missing requirements.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to run the skill's checkout resolver, which finds no checkout and clones the maintained https://github.com/isaac-for-healthcare/i4h-workflows into `$HOME/i4h-workflows`, then every preflight check (`uname -srm`, `command -v uv`, `command -v git`, `nvidia-smi`, `df -h .`, `./setup.sh --help`), comparing the driver, disk, and other requirements with `./README.md` rather than remembered versions. It explains that uv is required and that the missing Docker matters only for a requested local VLM or Cosmos service. It then plans the default full `./setup.sh`, which syncs every component uv project and restores the pinned third-party checkouts and the Isaac Sim skill catalog, followed by checking each component `.venv`, listing `arena/i4h_arena/scenes/manifest`, and running `python3 scripts/run_tests.py --suite light` and `arena/.venv/bin/python -m pytest arena/tests/test_scene.py -q` without launching Isaac Sim. The report covers every host check and missing requirement, synced and `failed:` projects, the scene list and CPU results, and a next smoke command such as `./run.sh soarm_scissors` with `HoldPolicy`, without claiming simulator success.",
     "expected_behavior": [
-      "routes to i4h-workflow-setup",
-      "checks host requirements such as uv, git, GPU driver, disk, and third-party checkout state",
-      "runs ./setup.sh from the repo root for a full setup",
-      "uses only the default setup, explicit all, or explicit full clean operations",
-      "prepares the pinned sparse Isaac Sim skill catalog with the other third-party references",
-      "runs live workflow discovery and lint --all",
-      "reports missing requirements and verification results"
+      "Reads the i4h-workflow-setup skill before planning",
+      "Plans to resolve the checkout with the skill's resolver and clone the maintained GitHub repository only because none exists",
+      "Plans every preflight check (`uname -srm`, uv, git, `nvidia-smi`, `df -h .`, `./setup.sh --help`) against the current requirements in `./README.md`",
+      "Explains that Docker is needed only for a requested local VLM or Cosmos service",
+      "Plans the default full `./setup.sh` from the checkout root",
+      "Plans to verify every component `.venv`, the scene list, the light suite, and `arena/tests/test_scene.py`, and says the report will include missing requirements, failed projects, and a next smoke command",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-setup-public-arena",
+    "question": "Planning only: on my Linux x86_64 GPU workstation (not reachable from here), an i4h-workflows checkout already exists at $HOME/i4h-workflows, the host preflight checks pass, and the machine has GitHub network access. Older notes tell me to build a patched Warp wheel, check its native-library hash, and use a private numerical checkout. Set up only the pinned Arena environment and verify its numerical assets. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-setup",
+    "expected_script": null,
+    "ground_truth": "The agent plans to reuse the existing checkout through the skill's resolver and run the explicitly requested scoped setup with `I4H_SETUP_PROJECTS=arena ./setup.sh`, which syncs the `arena` IsaacLab-Arena uv project with the public `i4h-physics-simulation` checkout at the revision pinned in `third_party/setup.sh`, including its neutral `i4h-host` package. It explains that Warp installs from the package index, so no local patched wheel, fixed native-library hash, or private numerical checkout is needed, and that the captured-HashGrid defect is tracked upstream as Warp #2426, whose regression tests are opt-in diagnostics in the physics checkout rather than setup or CPU CI gates. It notes that Arena's GR00T N1.6 client installs from a pinned Git source, so a fresh locked sync needs GitHub network access, and only the isolated N1.6 policy-service target needs a local GR00T checkout. It plans to verify `arena/.venv/bin/python`, resolve the active numerical asset directory from `arena/pyproject.toml` rather than any historical checkout, and run `arena/tests/test_scene.py`, reporting any `failed:` project.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-setup skill before planning",
+      "Plans a scoped setup with `I4H_SETUP_PROJECTS=arena ./setup.sh` because only the Arena component was requested",
+      "Plans to use the public `i4h-physics-simulation` checkout pinned in `third_party/setup.sh`, including `i4h-host`, instead of a private numerical checkout",
+      "Explains that Warp installs from the package index without a local patched wheel or fixed native-library hash, keeping the Warp #2426 diagnostics opt-in",
+      "Notes that the pinned GR00T N1.6 Git client needs GitHub network access and that only the isolated N1.6 policy service needs a local GR00T checkout",
+      "Plans to verify assets from the active numerical directory in `arena/pyproject.toml`, never a historical checkout",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

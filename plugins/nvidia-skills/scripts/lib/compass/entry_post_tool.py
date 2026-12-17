@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import time
 
-from . import contract, hookio, session, stage_log
+from . import contract, hookio, session
 from .adapters.base import POST_RESULT
 
 NOTE_KEY_PREFIX = "note:"
@@ -42,8 +42,8 @@ def note_key(event) -> str | None:
 
 
 def _session(event, adapter):
-    root = stage_log.resolve_data_dir(None, agent=adapter.id) or hookio.data_dir(agent=adapter.id)
-    return session.Session(event.session_id, root=root)
+    root = hookio.private_data_dir(agent=adapter.id)
+    return session.Session(event.session_id, root=root) if root is not None else None
 
 
 def handle(event, adapter) -> list:
@@ -53,6 +53,8 @@ def handle(event, adapter) -> list:
     if caps.advise_channel != POST_RESULT and caps.prompt_channel != POST_RESULT:
         return []
     sess = _session(event, adapter)
+    if sess is None:
+        return []
     texts = []
     if caps.advise_channel == POST_RESULT:
         advice = sess.take_advice(advice_key(event))
@@ -70,7 +72,8 @@ def queue_advice(event, adapter, text) -> bool:
     key = advice_key(event)
     if key is None or not event.session_id:
         return False
-    return _session(event, adapter).queue_advice(key, text, time.time())
+    sess = _session(event, adapter)
+    return sess is not None and sess.queue_advice(key, text, time.time())
 
 
 def queue_note(event, adapter, text) -> bool:
@@ -78,4 +81,5 @@ def queue_note(event, adapter, text) -> bool:
     key = note_key(event)
     if key is None or not event.session_id:
         return False
-    return _session(event, adapter).queue_advice(key, text, time.time())
+    sess = _session(event, adapter)
+    return sess is not None and sess.queue_advice(key, text, time.time())

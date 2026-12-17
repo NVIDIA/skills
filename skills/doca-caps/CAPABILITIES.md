@@ -114,9 +114,10 @@ the agent should distinguish, in escalating order:
      `doca-setup ## install` (`doca-setup/TASKS.md#configure`).
    - (b) The install is < DOCA 2.6.0 (the first release that ships
      `doca_caps`). `pkg-config --modversion doca-common` returns
-     `2.5.x` or earlier. Routing: upgrade to ≥ 2.6.0, or use the
-     per-library `doca_<library>_cap_*` C API as the cap-discovery
-     surface until upgraded.
+     `2.5.x` or earlier. Routing: upgrade to ≥ 2.6.0 via
+     `doca-setup/SKILL.md`, or, until upgraded, route the capability
+     question to the matching `libs/<library>` skill, which owns that
+     library's programmatic capability checks.
    - (c) **Partial install on a host that DOES have `doca-common`**
      — `pkg-config --modversion doca-common` returns a version ≥
      2.6.0 but the per-tool package that ships `doca_caps` (on
@@ -224,6 +225,8 @@ log levels, `doca_log_*`, `DOCA_LOGGER_*` env vars) see
   yet decided whether to keep DOCA installed; running it inside the
   NGC container is the documented zero-install path.
 - **Quote what the tool said. Do not paraphrase capability claims.**
+  The column layout is not frozen across versions, so parsers should
+  re-verify field positions against the installed version.
   If the user later asks *"does my setup support feature Y?"*, the
   correct answer is to point at the line of the snapshot that says
   so. If the snapshot does not show feature Y, the answer is *"this

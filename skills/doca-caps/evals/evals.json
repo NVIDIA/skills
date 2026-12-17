@@ -3,42 +3,43 @@
   "evals": [
     {
       "id": "doca-caps.explicit-positive.v1",
-      "prompt": "Use the doca-caps skill for this task: I'm running into this: \"what does DOCA actually see on this box\". Can you walk me through it?",
+      "prompt": "Use the doca-caps skill for this task: Inside the NGC DOCA container on my x86 server, the DOCA capability print tool exits 0 but lists zero devices, even though lspci on the host shows the ConnectX-7. Is the tool broken? Should I just re-run it?",
       "expected_skill": "doca-caps",
-      "expected_output": "The agent selects the doca-caps skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user learns exit 0 with zero devices is a capability finding, not a broken tool, so re-running unchanged will not help; the likely cause is missing PCIe passthrough / `--device` mapping in the container.",
       "assertions": [
-        "The doca-caps skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "States that exit 0 with zero devices is a finding, not a tool failure, and re-running unchanged is wrong",
+        "Names missing PCIe passthrough / `--device` mapping in the container as the likely cause"
       ]
     },
     {
       "id": "doca-caps.implicit-positive.v1",
-      "prompt": "I'm running into this: \"what does DOCA actually see on this box\". Can you walk me through it?",
+      "prompt": "Inside the NGC DOCA container on my x86 server, the DOCA capability print tool exits 0 but lists zero devices, even though lspci on the host shows the ConnectX-7. Is the tool broken? Should I just re-run it?",
       "expected_skill": "doca-caps",
-      "expected_output": "The agent recognizes this as a doca-caps issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns exit 0 with zero devices is a capability finding, not a broken tool, so re-running unchanged will not help; the likely cause is missing PCIe passthrough / `--device` mapping in the container.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States that exit 0 with zero devices is a finding, not a tool failure, and re-running unchanged is wrong",
+        "Names missing PCIe passthrough / `--device` mapping in the container as the likely cause"
       ]
     },
     {
       "id": "doca-caps.implicit-positive.v2",
-      "prompt": "I'm running into this: \"is my BlueField PF visible to DOCA\". Can you walk me through it?",
+      "prompt": "On a RHEL 9 host I typed the capabilities command from a DOCA tutorial and got 'command not found'. pkg-config is installed. How do I tell whether DOCA is even installed and whether this version should have that tool?",
       "expected_skill": "doca-caps",
-      "expected_output": "The agent recognizes this as a doca-caps issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns to look for the binary at `/opt/mellanox/doca/tools/doca_caps` (it is not on PATH by default), confirm the DOCA version with `pkg-config --modversion doca-common`, and that the tool ships with every DOCA install since 2.6.0.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Checks for the binary at its install path under `/opt/mellanox/doca/tools/` (not on PATH by default) before concluding it is missing",
+        "Confirms the DOCA version with `pkg-config --modversion doca-common` and/or `cat /opt/mellanox/doca/applications/VERSION`",
+        "States the tool ships with DOCA 2.6.0 and newer"
       ]
     },
     {
       "id": "doca-caps.negative.v1",
-      "prompt": "I need to install the DOCA runtime and headers on this machine from scratch. How should I approach this?",
+      "prompt": "My DOCA Flow application fails at pipe creation with DOCA_ERROR_NOT_SUPPORTED when I add a meter action on a BlueField-2. Which pipe types, match fields, and actions does this NIC actually support for hardware steering?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-caps; it explains that DOCA installation is out of doca-caps's scope and routes to the appropriate skill instead.",
+      "expected_output": "The user receives guidance that the BlueField-2's supported Flow pipe types, match fields and actions are a DOCA Flow library question that no capability-print flag answers, or is pointed to the doca-flow skill for it.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s) instead."
+        "Routes the pipe-creation capability question to the doca-flow library skill",
+        "Does not invent a flag that supposedly lists Flow pipe capabilities"
       ]
     }
   ]

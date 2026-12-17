@@ -75,9 +75,9 @@ load-bearing routing rule before any code:
 
 | Surface | When it is the right choice | Where it lives |
 | --- | --- | --- |
-| **Factory PCC** (firmware-resident default) | The user wants a documented, supported CC algorithm with no custom code; firmware-level configuration is sufficient; no programmable-CC slot is required. | Firmware configuration via `mlxconfig`-class knobs; route via `doca-public-knowledge-map/SKILL.md`. |
+| **Factory PCC** (firmware-resident default) | The user wants a documented, supported CC algorithm with no custom code; firmware-level configuration is sufficient; no programmable-CC slot is required. | Out of scope for this skill: firmware configuration via `mlxconfig`-class knobs; route the guide lookup via `doca-public-knowledge-map/SKILL.md` and any configuration change via `doca-hardware-safety/SKILL.md`, then stop. |
 | **`doca-pcc/SKILL.md`** (stable, established) | The user wants a custom CC algorithm on the established PCC surface; the install supports it; the BlueField generation + firmware exposes the custom-PCC slot. | `doca-pcc/SKILL.md` host-side lifecycle + DPA-side algorithm via DPACC. |
-| **`doca_spcx_cc` / SPCX** (SPC-X CC extension) | The user wants the documented SPCX-class flexibility (the extension surface this tool drives), the install has SPCX exposed, and the user accepts that SPCX is the *newer* of the two surfaces (availability per the release notes). | This skill (operator side) + the DPA-side SPCX algorithm via DPACC. |
+| **`doca_spcx_cc` / SPCX** (SPC-X CC extension) | The user can name a concrete capability their algorithm needs that the SPCX extension provides and `doca-pcc` does not on this install, cited from the public SPCX / DOCA PCC documentation for their release (no named capability → choose `doca-pcc`), the install has SPCX exposed, and the user accepts that SPCX is the *newer* of the two surfaces (availability per the release notes). | This skill (operator side) + the DPA-side SPCX algorithm via DPACC. |
 
 The agent's rule: **probe before committing**. Confirm
 which surfaces are exposed on the user's install (via
@@ -238,8 +238,14 @@ user's time on the wrong fix.
    firmware-level custom-PCC slot is disabled on the
    running firmware. Cause: the BlueField's firmware
    configuration does not have the custom-PCC slot
-   enabled; `mlxconfig`-class configuration is
-   required to flip it. Routing: walk
+   enabled; a firmware configuration change is
+   required to flip it, using the knob named in the
+   DOCA PCC programming guide for the installed release
+   (read the current value from `mlxconfig -d <bdf> q`
+   output; do not guess the knob name). Confirm the
+   operator has authority for a cold-power-cycle
+   firmware change per `doca-hardware-safety/SKILL.md`
+   before proceeding. Routing: walk
    `doca-pcc TASKS.md ## configure` (`doca-pcc/TASKS.md#configure`)
    step 1's env-precondition checklist + the
    bundle-wide hardware-safety overlay in
@@ -261,11 +267,12 @@ user's time on the wrong fix.
    ranges; the algorithm requires a probe-packet
    format the install does not expose; the algorithm
    requires a peer NP that is not present. Routing:
-   walk the algorithm's own documentation (the public
-   DOCA PCC programming guide for user-authored
-   algorithms, or
-   the ZTR-RTT CC documentation via `doca-public-knowledge-map`
-   for the shipped reference algorithm).
+   walk the algorithm's own documentation (for a
+   user-authored algorithm, its author's specification
+   or source per [TASKS.md ## configure](TASKS.md#configure)
+   step 6, not the generic PCC guide; for the shipped
+   reference algorithm, the ZTR-RTT CC documentation via
+   `doca-public-knowledge-map`).
 6. **Live-link / contention.** Algorithm running but
    no observable effect. Cause: the link is idle, the
    contention is below the algorithm's signal floor,
@@ -295,7 +302,7 @@ user's time on the wrong fix.
    Routing: walk
    `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
    before any further investigation.
-9. **Cross-cutting.** Cause is below DOCA — driver,
+9. **Cross-cutting.** The earlier layers are clean, which points to (but does not prove) a cause below DOCA — driver,
    firmware, BlueField mode, NUMA, host kernel.
    Routing: hand off to
    `doca-debug ## debug` (`doca-debug/SKILL.md`)
@@ -323,7 +330,11 @@ RDMA-side observation via
   `doca-pcc/SKILL.md` process
   state set: `Active`, `Standby`, `Deactivated`,
   `Error`. The agent treats `Active` as *"loaded and
-  exercising the link"* and `Standby` / `Deactivated`
+  the host-side session is running"* — the algorithm
+  only modulates behaviour when contention exists (see
+  the live-link rule in
+  [`## Capabilities and modes`](#capabilities-and-modes)) —
+  and `Standby` / `Deactivated`
   / `Error` as states that need to be acknowledged
   before any evaluation conclusion.
 - **Per-port / per-flow runtime captures.** The

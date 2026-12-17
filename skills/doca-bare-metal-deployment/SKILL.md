@@ -6,10 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - deployment
-    - bare-metal
+  tags: "doca, deployment, bare-metal"
 compatibility: >
   No DOCA install required to read this skill (it is an overlay
   loaded against any DOCA artifact skill); the validation steps
@@ -34,7 +31,9 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for launch /
 supervise / recover, and the capabilities companion for the runtime
-contract. Do not open every companion file.
+contract. Open both when a task step depends on a contract rule
+(for example isolation or restart policy); otherwise open only the
+one the question needs.
 
 **Where to start:** This skill is the bundle's home for *operating*
 a DOCA-linked application binary **directly on hardware** — no

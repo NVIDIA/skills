@@ -54,6 +54,7 @@
         "cdf-simulation",
         "cdf-video-data-augmentation",
         "holoscan-app-debug-build-run",
+        "holoscan-app-lifecycle",
         "holoscan-install-source",
         "hsb-app",
         "hsb-flash",
@@ -116,6 +117,7 @@
       "skills": [
         "i4h-workflow-create",
         "i4h-workflow-dataset-replay",
+        "i4h-workflow-profile",
         "i4h-workflow-scene-edit",
         "i4h-workflow-validate",
         "isaac-cable-insertion-policy-deployment",
@@ -323,6 +325,7 @@
         "cuequivariance",
         "dali-dynamic-mode",
         "data-designer",
+        "enable-monai-mlflow-tracking",
         "fastgen-add-method",
         "fastgen-add-modality",
         "fastgen-add-network",

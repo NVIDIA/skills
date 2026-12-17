@@ -32,8 +32,8 @@ LIB = Path(__file__).resolve().parent / "lib"
 if str(LIB) not in sys.path:
     sys.path.insert(0, str(LIB))
 
-from compass import directive, entry_guard, hookio, route, stage_log  # noqa: E402
-from compass._vendor.storage import atomic_json  # noqa: E402
+from compass import directive, entry_guard, hookio, private_dir, route, stage_log  # noqa: E402
+from compass._vendor.storage import atomic_json, read_json  # noqa: E402
 
 
 class RefusedPath(ValueError):
@@ -75,7 +75,8 @@ def _candidate_log_dirs(data_dir: Path | None, environ=os.environ, home: Path | 
 
 def _tail_records(path: Path, tail_bytes: int = TAIL_BYTES) -> list[dict]:
     try:
-        with open(path, "rb") as fh:
+        stream = os.fdopen(private_dir.open_file(path, os.O_RDONLY), "rb") if os.name == "nt" else open(path, "rb")
+        with stream as fh:
             size = fh.seek(0, os.SEEK_END)
             start = max(0, size - tail_bytes)
             fh.seek(start)
@@ -206,7 +207,7 @@ def _read_existing_config(path: Path) -> dict:
         st = os.lstat(path)
         if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
             raise RefusedPath(f"refusing non-regular config path: {path}")
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = read_json(path) if os.name == "nt" else json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             raise ValueError(f"{path} does not contain a JSON object")
         return dict(data)
@@ -214,6 +215,11 @@ def _read_existing_config(path: Path) -> dict:
 
 
 def _ensure_private_dir(path: Path) -> None:
+    if os.name == "nt":
+        ok, reason = private_dir.ensure_private_dir(path)
+        if not ok:
+            raise RefusedPath(f"refusing data directory {path}: {reason}")
+        return
     if os.path.lexists(path) and os.path.islink(path):
         raise RefusedPath(f"refusing symlinked data dir: {path}")
     if not path.is_dir():
@@ -272,7 +278,11 @@ def _cmd_config(args, environ, out, err, home) -> int:
                 st = os.lstat(cfg_path)
                 if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
                     raise RefusedPath(f"refusing non-regular config path: {cfg_path}")
-                cfg_path.unlink()
+                if os.name == "nt":
+                    with private_dir.windows.directory(data_dir):
+                        cfg_path.unlink()
+                else:
+                    cfg_path.unlink()
             stored = {}
         else:
             print(f"unknown config action {action!r}", file=err)

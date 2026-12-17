@@ -23,6 +23,7 @@ Public API:
                                            level raises PrivateDirRefused (an OSError) carrying the reason.
     PrivateDirRefused                      OSError subclass with ``reason`` and ``filename``.
 
+On Windows, directory handles reject reparse points and the owner and access control list are checked instead of mode bits.
 Standard library only.
 """
 
@@ -32,6 +33,15 @@ import errno
 import os
 import stat
 from pathlib import Path
+
+if os.name == "nt":
+    if __package__:
+        from . import windows_fs as windows
+    else:  # hookio and stage_log can be loaded directly from a file outside the compass package.
+        import importlib.util
+        _spec = importlib.util.spec_from_file_location("compass_windows_fs", Path(__file__).with_name("windows_fs.py"))
+        windows = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(windows)
 
 NOT_A_FOLDER = "data_dir_not_a_folder"
 WRITABLE_BY_OTHERS = "data_dir_writable_by_others"
@@ -58,6 +68,14 @@ def _chmod_private(path: Path) -> bool:
 def ensure_private_dir(path) -> tuple:
     """Make ``path`` a 0700 folder this user owns, or say why not: ``(True, None)`` or ``(False, reason)``."""
     path = Path(path)
+    if os.name == "nt":
+        try:
+            with windows.directory(path, create=True):
+                return True, None
+        except PermissionError:
+            return False, WRITABLE_BY_OTHERS
+        except OSError:
+            return False, NOT_A_FOLDER
     try:
         st = os.lstat(path)
     except FileNotFoundError:
@@ -91,7 +109,7 @@ def ensure_private_path(base, *parts) -> Path:
     Each part must be one plain path component.
     """
     path = Path(base)
-    if not os.path.lexists(path):
+    if os.name == "nt" or not os.path.lexists(path):
         ok, reason = ensure_private_dir(path)
         if not ok:
             raise PrivateDirRefused(path, reason)
@@ -104,3 +122,10 @@ def ensure_private_path(base, *parts) -> Path:
         if not ok:
             raise PrivateDirRefused(path, reason)
     return path
+
+
+def open_file(path, flags, mode=0o600):
+    """Open a state file without following the final link. Windows also pins and checks its parent."""
+    if os.name == "nt":
+        return windows.open_file(path, flags)
+    return os.open(path, flags | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0), mode)

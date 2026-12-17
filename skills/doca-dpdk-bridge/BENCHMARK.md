@@ -10,17 +10,17 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-dpdk-bridge`
 - Validation status: `passed`
-- Evaluation date: 2026-11-29
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
-- Dataset digest: `sha256:39186cf8437329daca290b6e5ecdc2eeca67966dd967b9e18b89708531366ae3` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:2e3b339ce0d81c95721199325ff9f411e89169112954b5d45da6cd83ace7750e` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261129_184355_4690_c0cf88c50450`
-- Source digest: `sha256:aaf1845a08a0c1774114d6b5f8656b014827699f1d77f520e7dbd7ba63263c4b` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261208_091547_3628_d352ad955b0d`
+- Source digest: `sha256:a1d7ac1f08e877a8b82eadc9c6d74f3e68d25a5deefeae5461c889560be667d6` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -31,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-dpdk-bridge | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-dpdk-bridge | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-dpdk-bridge | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-dpdk-bridge | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-dpdk-bridge | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-dpdk-bridge | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-dpdk-bridge | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-dpdk-bridge | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-dpdk-bridge | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-dpdk-bridge | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-dpdk-bridge`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -51,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 97.2% — baseline ran, but no comparable score was available; uplift unavailable | 88.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 87.5% → 100.0% (+12.5 points) |
-| Correctness | 70.0% → 100.0% (+30.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 95.8% (+45.8 points) | 75.0% → 83.3% (+8.3 points) |
-| Efficiency | 89.9% — baseline ran, but no comparable score was available; uplift unavailable | 65.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 86.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 100.0% → 100.0% (±0.0 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 63.6% → 63.6% (±0.0 points) |
+| Efficiency | 73.5% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -72,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 93.2% (-4.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 79.1% → 81.5% (+2.4 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 81.0% → 83.2% (+2.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -83,17 +81,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 634,040 | 255,993 | +378,047 | +147.68% | skill 4/4; base 4/4 |
-| claude-code | doca-dpdk-bridge.explicit-positive.v1 | 212,956 | 37,791 | +175,165 | +463.51% | skill 1/1; base 1/1 |
-| claude-code | doca-dpdk-bridge.implicit-positive.v1 | 213,760 | 74,011 | +139,749 | +188.82% | skill 1/1; base 1/1 |
-| claude-code | doca-dpdk-bridge.implicit-positive.v2 | 170,727 | 107,967 | +62,760 | +58.13% | skill 1/1; base 1/1 |
-| claude-code | doca-dpdk-bridge.negative.v1 | 36,597 | 36,224 | +373 | +1.03% | skill 1/1; base 1/1 |
-| codex | All cases | 382,790 | 328,198 | +54,592 | +16.63% | skill 4/4; base 4/4 |
-| codex | doca-dpdk-bridge.explicit-positive.v1 | 108,641 | 163,281 | -54,640 | -33.46% | skill 1/1; base 1/1 |
-| codex | doca-dpdk-bridge.implicit-positive.v1 | 129,851 | 52,358 | +77,493 | +148.01% | skill 1/1; base 1/1 |
-| codex | doca-dpdk-bridge.implicit-positive.v2 | 100,964 | 69,632 | +31,332 | +45.00% | skill 1/1; base 1/1 |
-| codex | doca-dpdk-bridge.negative.v1 | 43,334 | 42,927 | +407 | +0.95% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,016,830 | 584,191 | +432,639 | +74.06% | skill 8/8; base 8/8 |
+| codex | All cases | 411,658 | 202,866 | +208,792 | +102.92% | skill 4/4; base 4/4 |
+| codex | doca-dpdk-bridge.explicit-positive.v1 | 131,871 | 52,697 | +79,174 | +150.24% | skill 1/1; base 1/1 |
+| codex | doca-dpdk-bridge.implicit-positive.v1 | 135,648 | 38,993 | +96,655 | +247.88% | skill 1/1; base 1/1 |
+| codex | doca-dpdk-bridge.implicit-positive.v2 | 104,647 | 63,728 | +40,919 | +64.21% | skill 1/1; base 1/1 |
+| codex | doca-dpdk-bridge.negative.v1 | 39,492 | 47,448 | -7,956 | -16.77% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 411,658 | 202,866 | +208,792 | +102.92% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -101,21 +94,61 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 17 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 24 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
+  "# DOCA DPDK Bridge capabilities, version overlay, errors, observability, safety" in CAPABILITIES.md (lines 1-19)
+  vs "## Pattern overview" in CAPABILITIES.md (lines 24-30)
+  vs "## Pattern overview" in CAPABILITIES.md (lines 32-48)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 62-66)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 71-76)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 77-80)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 81-88)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 105-111)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 112-117)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 118-128)
+  vs "## Version compatibility" in CAPABILITIES.md (lines 142-179)
+  vs "## Error taxonomy" in CAPABILITIES.md (lines 187-194)
+  vs "## Error taxonomy" in CAPABILITIES.md (lines 195-203)
+  vs "## Safety policy" in CAPABILITIES.md (lines 256-260)
+  vs "## Safety policy" in CAPABILITIES.md (lines 264-273)
+  vs "## Safety policy" in CAPABILITIES.md (lines 278-287)
+  vs "## Examples" in SKILL.md (lines 5-12)
+  vs "## Instructions" in SKILL.md (lines 13-41)
+  vs "## Example questions this skill answers well" in SKILL.md (lines 42-83)
+  vs "## Audience" in SKILL.md (lines 84-110)
+  vs "## When to load this skill" in SKILL.md (lines 111-144)
+  vs "## What this skill provides" in SKILL.md (lines 145-180)
+  vs "## Loading order" in SKILL.md (lines 212-235)
+  vs "## Related skills" in SKILL.md (lines 236-282)
+  vs "# DOCA DPDK Bridge workflows" in TASKS.md (lines 1-34)
+  vs "## configure" in TASKS.md (lines 36-40)
+  vs "## configure" in TASKS.md (lines 42-125)
+  vs "## build" in TASKS.md (lines 131-133)
+  vs "## build" in TASKS.md (lines 134-140)
+  vs "## build" in TASKS.md (lines 141-148)
+  vs "## run" in TASKS.md (lines 187-242)
+  vs "## test" in TASKS.md (lines 244-246)
+  vs "## test" in TASKS.md (lines 257-294)
+  vs "## test" in TASKS.md (lines 296-302)
+  vs "## debug" in TASKS.md (lines 318-321)
+  vs "## debug" in TASKS.md (lines 329-342)
+  vs "## debug" in TASKS.md (lines 344-365)
+  vs "## debug" in TASKS.md (lines 367-384)
+  vs "## Deferred task verbs" in TASKS.md (lines 406-442)
+  vs "## Command appendix" in TASKS.md (lines 474-486) (`CAPABILITIES.md:1`)
 - **MEDIUM** QUALITY/quality_discoverability: Description uses first/second person (`skills/libs/doca-dpdk-bridge/SKILL.md`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/libs/doca-dpdk-bridge/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/libs/doca-dpdk-bridge`)
 - **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): TASKS.md [static; static_parse_limit; analyzers=static_patterns_tool_misuse]: A security-relevant expression could not be fully resolved by the bounded static parser. SkillSpector could not determine this command or code fragment's boundaries. Check: expansion boundary; location: reported source range; unchecked scope: expression. Relevant parser input not fully checked. (`.`)
-- **MEDIUM** SECURITY/Sudo/Root Execution (PE2): Privilege Escalation: sudo  (`CAPABILITIES.md:264`)
-- 12 additional finding(s) are available in the full evaluation artifacts.
+- 20 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

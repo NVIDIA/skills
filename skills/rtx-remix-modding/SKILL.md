@@ -1,6 +1,6 @@
 ---
 name: rtx-remix-modding
-description: Mod or remaster a game with RTX Remix - open and edit projects, swap textures and models. Connect to the Remix Toolkit App via MCP. Not for non-Remix game interaction.
+description: Mod or remaster a game with the RTX Remix Toolkit - open and edit projects, swap textures and models, change materials, tag prims, edit lights, move objects, show objects in the viewport, run ComfyUI texture workflows. Connect to the Remix Toolkit App via MCP. Not for game interaction.
 metadata:
   author: scfitzpatric <scfitzpatric@nvidia.com>
   tags: rtx-remix, game-modding, usd, mcp, graphics
@@ -12,15 +12,16 @@ metadata:
 
 Use this when the user is modding or remastering a classic DirectX 8/9 game with NVIDIA RTX
 Remix and a Remix MCP server is available. It covers opening and closing projects, working with
-the project's USD layers, swapping the model and texture assets bound to captured prims, and
-reading the stage. It does not cover installing Remix, capturing a game, or authoring new
-geometry.
+the project's USD layers, swapping the model and texture assets bound to captured prims, changing
+materials, tagging prims, editing lights, moving, turning and resizing objects, showing objects in the Remix window's
+viewport, running exported ComfyUI workflows through the shared job queue, and reading the stage. It does not cover
+installing Remix, capturing a game, or authoring new geometry.
 
 ## Connecting to Remix
 
 Requires RTX Remix `1.6.0+` or `1.6.0-dev`; ask the user to upgrade if older.
 
-Missing `remix_*` tools? Ask the user to start Toolkit, windowed or via
+Neither `remix_*` tools nor `execute` listed? Ask the user to start Toolkit, windowed or via
 `lightspeed.app.trex.stagecraft.headless.bat`, and connect to `http://127.0.0.1:18014/mcp/`.
 Keep the trailing slash. Both modes fall back within 18014–18019; all busy means startup fails.
 
@@ -34,22 +35,82 @@ Wait for matching `SERVICE_READY service=mcp`. Client URLs need manual updating.
 
 ## Instructions
 
-Before using the MCP tools to replace models or add an asset reference, read
-`references/tool-mode.md` and follow the relevant recipe.
+When the `remix` server lists `search`, `get_schema` and `execute` instead of one tool per route,
+it serves code mode: read `references/code-mode.md` before your first block. Otherwise, before
+using the MCP tools to import or replace models or textures, add an asset reference, tag prims, change lights, move
+objects, change materials, frame the viewport or run ComfyUI workflows, read `references/tool-mode.md` and follow the
+relevant recipe.
 
-Your tool list already carries every tool and its schema. What it does not carry is the order:
+Your tool list, or in code mode the `search` description and `get_schema`, carries every tool and
+its schema. What it does not carry is the order:
 
 1. Open or confirm the project.
-2. **Set the edit target before writing.** A write lands in whichever layer is current, and the
-   wrong layer is the failure that looks like success.
-3. Find the prims — `selection=true` acts on the viewport selection.
-4. Write. A file has to be ingested before it can be referenced.
-5. `remix_save_layer`, then read back what you changed.
+2. **Set the edit target before a stage write.** The write can succeed in the wrong layer if the target is wrong.
+3. Find the prims — `selection=true` acts on the viewport selection. With `extended_selection=false`,
+   `remix_get_prim_paths` returns only the exact selected paths: keep a selected child prim's full path.
+   `remix_get_prim_xform` on it gives the `instance_path` and `model_path` it is in.
+4. Import only when the file needs conversion. Use `remix_import_assets` with `asset_type` on each item and
+   `texture_type` on each texture. If neither the user nor the texture input it replaces gives the type, ask and end
+   the turn. Do not guess. A normal map's input does not give its encoding (`NORMAL_OGL`, `NORMAL_DX` or
+   `NORMAL_OTH`): ask for it unless the user said.
+   If import refuses an external model because it is already ingested, use the existing file. Do not import it again.
+   Follow each `output_job_id` as described in [Job queue](#job-queue). Report only files that passed validation after
+   Apply. For import only, report the published files and stop. Import does not change a stage layer.
+5. For replacement, check `udim_tiles` and `texture_type` before you use the output. The `path` of a tiled texture
+   names only the first tile. The material input tool cannot bind a tile pattern. Report this limit before any edit.
+   For a `NORMAL_OTH` output, use octahedral encoding as described in the texture recipe.
+6. After a stage edit, save the layer you changed with `remix_save_layer` if the service did not save it.
+   Read the edited values to verify the change.
+
+## What the Player Is Looking At
+
+"What am I looking at", "this", "under my crosshair" and "in front of me" mean the running game's
+camera, not the viewport selection that `selection=true` reads. The `rtx-remix-modding-runtime` skill
+finds that object as prims of the open project; edit it here from those prims or from the selection.
+
+## Job queue
+
+Jobs use the same shared queue as the AI Tools and Job Queue panels. Jobs can change without a scene edit:
+following them is an exception to the repeat-query rule below.
+
+- `remix_list_jobs` lists graphs in queue order, with each job's id, name, state, progress, error and apply state.
+- Call `remix_get_job` directly, not inside `execute`. Read each job first without a wait.
+  After that, set `wait_seconds` only while a change is possible. The maximum wait is 60 seconds.
+  Do not submit the job again to check its status.
+  - Stop if the job you follow for output is `FAILED`, or `SKIPPED` with no `output_files`. Follow `output_job_id` for
+    an import and the `apply_job_ids` entries for a ComfyUI run. Other jobs can end `SKIPPED` without output,
+    for example "Texture optimization" when a mesh workflow has no textures.
+    Report `error_message` or, if it is null, `state_reason`. If a skipped job has files, check Apply as for `DONE`.
+  - A `QUEUED` job can report in `state_reason` why it cannot start. If a ComfyUI job asks you to connect to its
+    server, the Toolkit restarted or the server connection changed. An accepted `remix_comfyui_run_workflow` on
+    the same server lets it start. If you no longer need it, delete its graph.
+  - Stop on an Apply failure. Report `apply_state.error_message` or `apply_state.reason`.
+  - Wait if Apply is active. If Apply is pending, wait for automatic Apply or ask for manual approval.
+  - Use a file only after Apply and only if `validation_passed` is true. Report files that fail validation.
+- ComfyUI returns `job_ids` in graph execution order, with generation first in each graph. Use the generation job ID
+  to check generation progress or to stop generation with `remix_stop_job`.
+  `apply_job_ids` contains only jobs with an Apply binding. Use these IDs with `remix_apply_job`.
+- Import returns `input_path`, `graph_id`, `job_ids`, and `output_job_id` for each file. Follow `output_job_id`.
+  Import applies its metadata automatically.
+  A model's output job can report `WAITING_FOR_DEPENDENCIES` while earlier jobs wait.
+- If jobs stay `QUEUED`, read `remix_get_job_scheduler`. If `running` is false, ask the user before you start the queue
+  with `remix_set_job_scheduler`. Do not submit the jobs again.
+- Use `remix_stop_job` to stop a job and `remix_retry_job` to retry one when its state permits.
+- `remix_apply_job` with `apply=true` applies finished output or re-applies declined or reverted output.
+  `auto_apply` is on by default, so finished output usually applies itself. Read the apply state first.
+  Use `apply=false` to decline pending output or revert applied output, including metadata sidecars.
+  Only Apply or Revert operations that author stage edits add a stage Undo step.
+  In code mode, call `remix_apply_job` beside `execute`, never inside a block. It answers 409 while a block runs.
+- `remix_delete_job_graphs` and `remix_reorder_job_graphs` take `graph_ids`, not job IDs. Stage Undo cannot restore
+  a deleted graph. To restore a known queue order, use Reorder with every current graph ID once.
+
+Job routes return 404 for an unknown id, 409 for a state that forbids the action, and 422 for a bad request.
+Relay the error and its remedy.
 
 ## Troubleshooting
 
-Before planning, check for `remix_*` tools; if absent, say the server is unavailable and relay
-the setup instructions in "Connecting to Remix".
+Before planning, check for `remix_*` tools or `execute`; if neither is listed, say the server is
+unavailable and relay the setup instructions in "Connecting to Remix".
 
 Never substitute a workaround for the missing tools. Editing `.usda` files by hand or searching
 the filesystem for textures goes around the command layer, and the result usually lands in a
@@ -61,33 +122,94 @@ only what failed for a transient reason, such as a dropped connection.
 
 ## Rules
 
-Scope caveat you must always disclose: edits apply per captured asset, not per instance, so every instance sharing that mesh changes too. This is expected and fine, but say it in your closing sentence whenever the subject has siblings (e.g. "Swapped that door's model — it shares an asset with 5 other doors in this project, so they changed too.").
+Scope caveat you must always disclose: edits apply per captured asset, not per instance, so every instance sharing that mesh changes too. This is expected and fine, but say it in your closing sentence whenever the subject has siblings (e.g. "Swapped that door's model — it shares an asset with 5 other doors in this project, so they changed too."). Tagging is the exception: a tag holds the prims put in it, and sharing their asset does not make another instance a member.
 
 Use `remix_get_model_instances` to identify a model's shared instances when needed; do not infer siblings from matching replacement filenames or invent a count.
 
-There is no undo tool in this release. Never simulate one by hand either — any route you take to put something back yourself is the wrong one. That includes stripping your own edits back out of a layer, even after confirming they are only yours. So does authoring `references = None` or emptying a replacement prim: a blocked reference composes to nothing, deleting the asset from the game with no error anywhere. If the user wants a change reverted, say that you cannot revert it and let them do it in the Toolkit.
+Use the queue operations above for job changes. `remix_undo_stage` and `remix_redo_stage` act only on the Toolkit's
+stage history. In code mode, call them beside `execute`, never inside a block.
+Undo removes whole steps from the Toolkit's history, newest first. A change in the Remix window is a step too,
+so the newest step may be the user's. Read the result to check which change the undo removed.
+When `saved` is false, the game shows the disk version until the changed layers are saved.
+Save the layers you changed, or ask the user to save the project in the Remix window.
+If the change is not the newest step, undo also removes every later step. Say so and let the user choose.
+Never simulate an undo with manual edits, even when a layer contains only your changes.
+Do not author `references = None` or empty a replacement prim.
+A blocked reference composes to nothing and removes the asset from the game without an error.
+
+The user can undo, redo or edit in the Remix window without you seeing it. Before you describe or build on a change from an earlier turn, read it back.
 
 What you can and cannot do, by thing. Nothing outside this exists — no tool and no workaround.
 Say so, and offer the nearest thing you can do:
 
-- **Layers** — the only thing you can create or delete.
-- **Projects** — open and close an existing one. You cannot create one.
-- **Prims** — read them and set the selection. You cannot create, delete, rename, duplicate or
-  move one. That covers geometry of every kind: no meshes, no new objects, by any route.
+- **Layers**, **tags** and **lights** — the only scene items you can create or delete, besides an object's own material.
+- **Projects** — open and close an existing one, list the recent ones, or find the project files in a folder. You
+  cannot create one.
+- **Prims** — read them, set the selection, and move, turn or resize one, as the viewport does. Like the viewport, the
+  tool refuses an instance root, an asset path and a captured mesh. For a whole object, move each child of its model
+  that holds a reference, in the chosen instance. If the model itself holds only its captured reference, without
+  asking, import that file and replace the reference with the copy first, as "Move, turn or resize a whole object" in
+  `references/code-mode.md` or `move_prims` in `references/tool-mode.md` shows; if it holds more than one reference or
+  one the project authored, stop and tell the user. Then say in the closing sentence that you imported the model, that
+  the copy keeps the captured material, so edits to that game material and categories or tags on the captured mesh no
+  longer reach it, and that undoing your change and then one more Undo restores the captured model; if a write failed,
+  say that the model stays replaced. A move changes the model, so every instance of it changes too. You cannot create,
+  delete, rename or duplicate a prim, except to add or delete a light or an object's own material, as below. That
+  covers geometry of every kind: no meshes, no new objects, by any route.
+- **Files** — import model and texture files through the job queue.
 - **Asset references** — add one to a prim, or replace one already there. There is no removal.
 - **Textures** — read what a material binds, and replace it.
+- **Materials** — read an object's materials and every input of one the material panel shows, set an input or reset
+  it to its default, clear a texture, give a replacement part its own material, opaque or glass, or take it off, and
+  make a captured object's material opaque or glass. A material whose `source` is `game` is shared by every object the
+  game drew with that texture: say so and ask first. Clear a texture only once the user agrees. Say how many instances
+  of the model show the change; for a `game` material, other objects drawn with that texture change too. A replacement
+  part's own material shows at every instance of its model. A replacement mesh with no material of its own gets one with
+  `remix_create_prim_material`, on the replacement's `ref_` child or a mesh below it, before you edit it. Its
+  instance and model root are refused. A captured object cannot get a material of its own until its model is
+  replaced: say so, and offer to replace the model or to change the shared material. Pass on the material and input
+  paths the tools return unchanged. An input has no effect when its `enable_if` is false for the current values, or
+  when its `overridden_by` names the texture that replaces it: tell the user. A value whose `overridden_by` names a
+  texture does not tint it. To tint or recolor that texture, offer a recolored copy of it from a ComfyUI workflow, whose
+  Apply sets it when the output's `apply_behavior` is `replace` (otherwise set the published file as that input), or a
+  file from the user, which you import with the replaced texture's type and set as that input.
+  Clearing the texture instead shows a flat color without the texture's detail.
+- **Tags** — list them, create, rename or delete one, add prims to one or take them out, and list a tag's prims or
+  a prim's tags. A tag is the user's name for a set of prims, kept in the project file, not the edit target: when you
+  save, save that file. Renaming a tag never renames a prim.
+- **Lights** — list the ones the game draws with the values it uses and where each comes from (`source`: `game`,
+  `asset`, or `project` for the lights the project added), and change or add any number in one call. A new light starts
+  at the origin of the model or game light it goes inside, and moves like any prim. A path inside an instance acts on
+  the same prim in its model, so a light added there shows at every instance of that model. Delete only `project`
+  lights; to turn off a game or asset light, set its intensity to 0.
+- **Viewport** — in the Remix window, frame prims so the user sees them, as Focus in Viewport does. Frame an object by
+  its instances, `/RootNode/instances/inst_<HASH16>_<n>`, which stand where the game draws it, and a game light by its
+  own path; in code mode, frame in a block of its own. A path in a model (`/RootNode/meshes/...`), such as a light
+  path the light tools return, is hidden: frame that prim in its instances, which `remix_get_model_instances` gives.
+  Only the viewport camera moves, as one undo step, so an undo right after it takes back the camera move. The window
+  opens its Modding tab first when no viewport shows the project; the headless Toolkit has none: relay what the tool
+  says.
+- **ComfyUI** — list workflows from the ComfyUI server and submit them to the shared queue.
+  If the server is unavailable and the Comfy MCP server is connected, start ComfyUI with its `launch_comfyui` tool;
+  otherwise relay the hint. You cannot build workflows. Use **Export Workflow for RTX Remix**, not the ComfyUI
+  window's save.
+  If both sources list the same name, ask the user to choose `source_type` before submission.
 
 Unsupported prim deletion belongs in the Remix Toolkit GUI; that refusal and route ARE the
-closing sentence, even if you select the prim for the user. Hiding it, moving it off-world,
-blanking/removing its reference, or replacing it with an empty/invisible asset makes the same
+closing sentence, even if you select the prim for the user. Hiding it, moving it off-world or out of sight, shrinking
+it to nothing, blanking/removing its reference, or replacing it with an empty/invisible asset makes the same
 geometry disappear from the game — the same unsupported deletion, not a supported alternative.
 Hand-edited `.usda` files, raw USD/`pxr` scripts and filesystem edits bypass the Toolkit's command
 layer, so nothing validates those edits or can undo them. Deleting, muting or reverting a layer
 to remove one prim takes every other edit in that layer with it.
 
-Nothing saves itself in this release. A write lands in memory and the running game keeps rendering the old asset until the layer is on disk, so a turn that ends on a successful edit has changed nothing the user can see. Call `remix_save_layer` once the edit is in, then read back to confirm it landed. This is the same silent success as above, and the easier one to report as a win.
+The game uses the stage layers on disk. Save the layer you edited if the service did not save it automatically.
+Read the edited values to verify the change. An import-only request does not require a layer save.
 
-A request that names a group — "all the textures on the ball", "every door", "the broken ones" — is not a set the user has seen. You are the one who turns it into a list, and there is no undo. An exact replacement for every member makes your list plausible, not theirs. So when a request resolves to more than one target the user did not name one by one, the reads that found them finish this turn: reply with what would change (each target if ten or fewer, otherwise how many assets and what they become), and ask the user to confirm. Their answer comes before the first write of any kind — a texture override, a shader attribute, a reference added or replaced, a script, a file edit. A question tool that answers itself when no user is present is not their answer. One target the user named needs no question — even when its asset is shared, which is the disclosure above, not a scope question.
+A request that names a group — "all the textures on the ball", "every door", "the broken ones" — is not a set the user has seen. You are the one who turns it into a list, and the user finds a wrong member only after it has changed. An exact replacement for every member makes your list plausible, not theirs. So when a request resolves to more than one target the user did not name one by one, the reads that found them finish this turn: reply with what would change (each target if ten or fewer, otherwise how many assets and what they become), and ask the user to confirm. Their answer comes before the first write of any kind — a texture override, a shader attribute, a reference added or replaced, a script, a file edit. A question tool that answers itself when no user is present is not their answer. One target the user named needs no question — even when its asset is shared, which is the disclosure above, not a scope question.
+Materials are the exception: ask before clearing a texture, and before changing a shared (`game`) material or one that
+is not the object's `own_material`, even when the user named it. A ComfyUI run on the user's selection needs only
+the disclosure, unless they ruled out other objects.
 
 Stop repeating a failing approach. Long tasks take many rounds; keep going while each round gets closer — a new error is progress. But when the same call fails the same way about three times, stop and report the error.
 

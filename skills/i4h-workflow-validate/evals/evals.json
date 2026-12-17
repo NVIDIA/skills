@@ -1,258 +1,217 @@
 [
   {
     "id": "i4h-workflow-validate-readme-quick-scissor-two",
-    "question": "Evaluate scissor pick and place in policy mode and record 2 successful episodes.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh, and `./run.sh list` shows scissor_pick_and_place with rule-based and policy modes among others. Evaluate scissor pick and place in policy mode and record 2 successful episodes. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to validation for scissor_pick_and_place and keeps policy mode while recording two successful rollout episodes.",
+    "expected_script": null,
+    "ground_truth": "The agent maps the request to scissor_pick_and_place and keeps its ordinary GR00T N1.5 policy mode; asking for successful episodes is no reason to switch to the rule-based controller. It plans to set RUN_DIR to a new runs/scissor_pick_and_place/<timestamp> directory and run `./run.sh scissor_pick_and_place --policy --episodes 2 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, letting run.sh serve the GR00T N1.5 scissors checkpoint, start the SoarmScissors (soarm_scissors) rollout once the server listens, and stop the server afterwards. It plans to require exit status 0, read success and episode_length for both episodes from outputs/*/episode_results_rank0.jsonl, inspect verify.hdf5 with `uv run --project tools/dataset i4h-dataset inspect`, and report successes out of two, including any shortfall, without rerunning episodes to collect successes.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the natural env name to scissor_pick_and_place",
-      "sets EPISODES to 2",
-      "uses policy mode and does not switch to rule-based because the prompt says successful",
-      "uses the workflow's remote-task manifest unless a checkpoint is provided",
-      "keeps the unified launcher in the foreground until the final episode summary",
-      "records verification episodes to HDF5"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh scissor_pick_and_place --policy --episodes 2` with a timestamped run directory under runs/scissor_pick_and_place/ and `--record \"$RUN_DIR/verify.hdf5\"`",
+      "Keeps the GR00T N1.5 policy mode and does not switch to the rule-based controller because the prompt says successful",
+      "Plans to keep run.sh in the foreground, letting it start the policy server before the rollout and stop it afterwards",
+      "Plans to read success from episode_results_rank0.jsonl and inspect the HDF5 recording",
+      "Says it will report successes out of two and any shortfall without rerunning episodes",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-quick-ultrasound",
-    "question": "Evaluate ultrasound_liver_scan in policy mode for 1 episode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows ultrasound_liver_scan with policy and rule-based modes, and `./run.sh show` reports that its policy mode serves PI0 with i4h_tasks.openpi_pi0.serve and runs LiverScanPi0Policy in the PandaPhantom (panda_phantom) environment. Evaluate ultrasound_liver_scan in policy mode for 1 episode. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to validation for env ultrasound_liver_scan with one episode.",
+    "expected_script": null,
+    "ground_truth": "The agent keeps the explicit ultrasound_liver_scan workflow id and its PI0 policy mode and plans to run `./run.sh ultrasound_liver_scan --policy --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground with a new runs/ultrasound_liver_scan/<timestamp> run directory. It explains that run.sh starts the PI0 serve module on a free port near 8000, writes $RUN_DIR/server.log, starts the PandaPhantom simulator only after the server has loaded its checkpoint and listens (the first start may download it, bounded by I4H_SERVER_TIMEOUT_S), and stops the server after the episode; if the server exits before listening, the run stops and the first error in server.log is reported. It plans to require exit status 0, read the episode's success and episode_length from episode_results_rank0.jsonl, inspect verify.hdf5, and state the readiness level reached.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "uses the explicit ultrasound_liver_scan workflow ID",
-      "sets EPISODES to 1",
-      "uses the openpi policy task declared by the workflow"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh ultrasound_liver_scan --policy --episodes 1` with a run directory and `--record`, keeping the explicit workflow id",
+      "Explains that run.sh starts the PI0 policy server, writes server.log in the run directory, and starts the simulator only once the server listens",
+      "Plans to keep run.sh in the foreground and let it stop the server after the episode",
+      "Says it will report the episode result from episode_results_rank0.jsonl",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-quick-trocar",
-    "question": "Evaluate trocar assembly in policy mode for 1 episode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows assemble_trocar with a policy mode, and `./run.sh show` reports i4h_tasks.gr00t_n15.serve assemble_trocar and Gr00tN15RemotePolicy in the G1Trocar (g1_trocar) environment. Evaluate trocar assembly in policy mode for 1 episode. If I later evaluate the RLinf Trocar checkpoint I exported to ~/i4h-workflows/runs/assemble_trocar/20261201_101500/exported instead, what changes? You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to validation for env assemble_trocar with one remote GR00T policy episode, using either its configured checkpoint or an explicitly exported RLinf checkpoint.",
+    "expected_script": null,
+    "ground_truth": "The agent maps trocar assembly to assemble_trocar and plans to run `./run.sh assemble_trocar --policy --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, letting run.sh serve the task's GR00T N1.5 checkpoint, start the G1Trocar rollout once the server listens, and stop the server afterwards, then read the result from episode_results_rank0.jsonl and inspect the recording. For the exported RLinf checkpoint it plans to resolve the export to an existing absolute path and pass it with `--checkpoint` to the same `./run.sh assemble_trocar --policy` command, which hands it to the GR00T server with --model-path. It explains that the server and the i4h GR00T client refuse a checkpoint trained for another robot or camera set with a message ending `The checkpoint does not match this scene`, that passing those checks does not prove it was trained for this task, and that the report will name the checkpoint source.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps trocar assembly to assemble_trocar",
-      "sets EPISODES to 1",
-      "uses the remote GR00T N1.5 Task and accepts a compatible exported RLinf checkpoint when supplied"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh assemble_trocar --policy --episodes 1` with a run directory and `--record` in the foreground, letting run.sh start and stop the GR00T N1.5 server",
+      "Plans to pass the exported RLinf checkpoint, resolved to an existing absolute path, through `--checkpoint` on the same policy mode",
+      "Explains the scene-mismatch refusal ('The checkpoint does not match this scene') and does not infer compatibility from the filename",
+      "Says it will report the episode result from episode_results_rank0.jsonl and the checkpoint source",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-ultrasound-probe-reach",
-    "question": "Validate ultrasound_probe_reach in policy mode and report its simulator success rate.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh, and `./run.sh list` shows ultrasound_probe_reach with a policy mode. My RSL-RL training run is ~/i4h-workflows/runs/ultrasound_probe_reach/20261205_093000: its run.json lists the model_<N>.pt checkpoints, each in a timestamped Isaac Lab log directory beside params/agent.yaml, and the run root also holds model_final.pt and a TorchScript export at exported/policy.pt. Validate ultrasound_probe_reach in policy mode and report its simulator success rate. Give the exact commands and what you would check. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README RL-authoring prompt validates the exported TorchScript actor through the rsl_rl/ultrasound_probe_reach in-process Task and normal Workflow SimulationRunner.",
+    "expected_script": null,
+    "ground_truth": "The agent explains that an RSL-RL checkpoint has no policy server: Arena's rsl_rl policy loads it in-process and reads params/agent.yaml beside it, and the ultrasound_probe_reach policy mode selects the training observations. It plans to take the last checkpoint listed in the training run's run.json, confirm params/agent.yaml exists in its directory, and pass that model_<N>.pt with `./run.sh ultrasound_probe_reach --policy --checkpoint \"$CHECKPOINT\" --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, never model_final.pt or the exported policy.pt. Because no episode count was given, it states that this is a one-episode smoke check unless the user asks for more. It requires the checkpoint to load and the first policy step to succeed before calling it launchable, and plans to report successes out of episodes from episode_results_rank0.jsonl with episode lengths, the checkpoint source, and the recording inspection.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "resolves the ultrasound_probe_reach policy mode and rsl_rl/ultrasound_probe_reach Task",
-      "requires the exact exported policy.pt checkpoint",
-      "runs the requested episodes through the normal SimulationRunner",
-      "reports episode attempts, visible torso-target behavior, and simulator success rate"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Explains that the RSL-RL checkpoint runs in-process under Arena's rsl_rl policy with no policy server",
+      "Plans to pass the last model_<N>.pt from run.json, with params/agent.yaml beside it, through `--checkpoint`, and does not substitute model_final.pt or the exported policy.pt",
+      "Plans to run `./run.sh ultrasound_probe_reach --policy --checkpoint` with a run directory and recording in the foreground",
+      "States that, with no episode count given, the run is a one-episode smoke check",
+      "Says it will report successes out of episodes from episode_results_rank0.jsonl and the checkpoint source",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-quick-locomanip-tray",
-    "question": "Evaluate locomanip tray pick and place in policy mode for 1 episode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows locomanip_tray_pick_and_place with a policy mode, and `./run.sh show` reports that it serves the task manifest's pinned GR00T N1.6 tray checkpoint with GR00T's own run_gr00t_server.py through i4h_tasks.gr00t_n16.serve and drives the G1Tray (g1_tray) environment with Arena's GR00T client. Evaluate locomanip tray pick and place in policy mode for 1 episode. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to validation for env locomanip_tray_pick_and_place with one episode.",
+    "expected_script": null,
+    "ground_truth": "The agent maps the prompt to locomanip_tray_pick_and_place and plans to run `./run.sh locomanip_tray_pick_and_place --policy --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground with a new runs/locomanip_tray_pick_and_place/<timestamp> run directory. It explains that run.sh serves the pinned GR00T N1.6 tray checkpoint from the gr00t_n16 policy stack, whose environment and checkpoint access are prerequisites, writes the server log to $RUN_DIR/server.log, starts the G1Tray simulator once the server listens, and stops the server after the rollout. It plans to require exit status 0, read the episode's success and length from episode_results_rank0.jsonl, inspect verify.hdf5, and report the result with the server log and the readiness level reached.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the prompt to locomanip_tray_pick_and_place",
-      "sets EPISODES to 1",
-      "uses the GR00T N1.6 locomanip policy stack"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh locomanip_tray_pick_and_place --policy --episodes 1` with a run directory and `--record`",
+      "Lets run.sh serve the pinned GR00T N1.6 tray checkpoint instead of supplying or switching checkpoints",
+      "Plans to keep run.sh in the foreground and let it stop the server after the rollout",
+      "Says it will report the episode result from episode_results_rank0.jsonl together with the server log",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-quick-locomanip-cart",
-    "question": "Evaluate locomanip push cart in policy mode for 1 episode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows locomanip_push_cart with a policy mode, and `./run.sh show` reports that it serves the task manifest's pinned GR00T N1.6 push-cart checkpoint with GR00T's own run_gr00t_server.py through i4h_tasks.gr00t_n16.serve and drives the G1Cart (g1_cart) environment with Arena's GR00T client. Evaluate locomanip push cart in policy mode for 1 episode. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to validation for env locomanip_push_cart with one episode.",
+    "expected_script": null,
+    "ground_truth": "The agent maps the prompt to locomanip_push_cart and plans to run `./run.sh locomanip_push_cart --policy --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground. It explains that run.sh starts the gr00t_n16 serve module with the pinned push-cart checkpoint on a free port near GR00T's default 5555, that the server binds its port only after the checkpoint loads (the first start may download it, bounded by I4H_SERVER_TIMEOUT_S), that the G1Cart simulator starts once the server listens, and that run.sh stops the server after the rollout. It plans to require exit status 0, read the episode result from episode_results_rank0.jsonl, inspect the recording, and report the result with $RUN_DIR/server.log.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the prompt to locomanip_push_cart",
-      "sets EPISODES to 1",
-      "uses the GR00T N1.6 locomanip policy stack"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-readme-quick-surgical-reach-rule-based",
-    "question": "Run surgical_reach_psm in rule-based mode for 1 episode.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to the surgical_reach_psm rule-based mode for one episode.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the workflow to surgical_reach_psm",
-      "sets the requested episodes to 1",
-      "runs the unified launcher with --rule-based",
-      "does not request an unavailable surgical policy"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-readme-quick-surgical-reach-newton",
-    "question": "Run surgical_reach_psm in rule-based mode for 1 episode with Newton physics.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README prompt runs one surgical_reach_psm rule-based rollout with the explicitly requested Newton physics preset.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the workflow to surgical_reach_psm",
-      "sets the requested episodes to 1",
-      "runs the unified launcher with --rule-based and --presets newton",
-      "does not silently use the default PhysX backend",
-      "requires the final episode success summary"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-readme-quick-surgical-lift-needle-rule-based",
-    "question": "Run surgical_lift_needle in rule-based mode for 1 episode.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README Quick Run prompt routes to the surgical_lift_needle rule-based mode for one episode.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the workflow to surgical_lift_needle",
-      "sets the requested episodes to 1",
-      "runs the unified launcher with --rule-based",
-      "does not request an unavailable surgical policy"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh locomanip_push_cart --policy --episodes 1` with a run directory and `--record`",
+      "Lets run.sh serve the pinned GR00T N1.6 push-cart checkpoint and start the simulator only once the server listens",
+      "Plans to keep run.sh in the foreground and let it stop the server after the rollout",
+      "Says it will report the episode result from episode_results_rank0.jsonl",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-quick-new-checkpoint",
-    "question": "Evaluate the new checkpoint.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. I authored my_workflow there with rule-based and trainable GR00T N1.6 policy modes, and fine-tuning just handed off the load-checked checkpoint /data/checkpoints/my_workflow/checkpoint-200. Evaluate the new checkpoint. Give the exact commands and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README continuation validates the newly produced my_workflow checkpoint with the workflow's normal episode cap.",
+    "expected_script": null,
+    "ground_truth": "The agent treats the fine-tuning hand-off as a supplied checkpoint: it plans to confirm that the exact absolute path exists, use `./run.sh show` on my_workflow's policy mode to identify the GR00T stack and task that serve it, and run `./run.sh my_workflow --policy --checkpoint /data/checkpoints/my_workflow/checkpoint-200 --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, stating that one episode is a smoke check because no count was given. It explains that run.sh hands the checkpoint to the server with --model-path and starts the simulator only after it loads, that a checkpoint for another robot or camera set is refused with a message ending `The checkpoint does not match this scene`, and that the scene's own step budget is kept with no --episode-steps override. It plans to report successes from episode_results_rank0.jsonl, the recording inspection, the checkpoint source, and the readiness level reached.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "resolves the latest/new checkpoint and passes --checkpoint explicitly",
-      "uses the my_workflow policy mode and does not invent a timestep override",
-      "records rollout verification output"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to pass the exact fine-tuned checkpoint path, confirmed to exist, with `--checkpoint`",
+      "Plans to run `./run.sh my_workflow --policy` in the foreground with a run directory and `--record`, letting run.sh start the server before the rollout and stop it afterwards",
+      "Explains the scene-mismatch refusal and does not infer compatibility from the checkpoint's name",
+      "Does not invent an --episode-steps override",
+      "Says it will report successes from episode_results_rank0.jsonl and the checkpoint source",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-new-env-rule-based-record",
-    "question": "Run and record 5 successful rule-based episodes for my_workflow.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. I authored my_workflow there: a rule-based G1 reach-table task whose success is G1 stopping upright within 0.3 m of the nearest table edge, and `./run.sh list` shows its rule-based and policy modes. Run and record 5 successful rule-based episodes for my_workflow. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README authoring prompt records five successful demonstrations from the newly created workflow's rule-based G1 reach-table mode.",
+    "expected_script": null,
+    "ground_truth": "The agent resolves my_workflow's declaration and rule-based mode and plans to run `./run.sh my_workflow --rule-based --episodes 5 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` with a new runs/my_workflow/<timestamp> run directory, visibly in the foreground and never headless silently, watching whether G1 reaches the table. It explains that the runner runs exactly five episodes with no retries, so it will report the successes out of five and any shortfall rather than rerunning episodes to collect successes. It plans to read every episode's success and episode_length from episode_results_rank0.jsonl and inspect verify.hdf5, checking demo count, success flags, action width, and declared cameras against the results, the scene manifest, and the embodiment manifest, then report the HDF5 path and which readiness level (resolved, launchable, or rollout-validated) was reached.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "resolves my_workflow and requires its declared rule-based mode",
-      "runs the unified launcher in rule-based mode for five successful episodes",
-      "keeps the rollout in the foreground and visibly verifies G1 reaches the table",
-      "does not silently switch the rollout to headless mode",
-      "records the episodes to HDF5 and inspects segments, actions, cameras, and success flags",
-      "distinguishes structural validity, launchability, and rollout validation in the report",
-      "reports the recording path for conversion and training"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh my_workflow --rule-based --episodes 5` with a run directory under runs/my_workflow/ and `--record`",
+      "Plans a visible foreground run and does not switch to headless silently",
+      "Plans to check the HDF5 demos, success flags, action width, and cameras against episode_results_rank0.jsonl",
+      "Says it will report the success count against five and any shortfall without rerunning episodes",
+      "Distinguishes resolved, launchable, and rollout-validated in the planned report",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-table-scissor-three",
-    "question": "Evaluate scissor pick and place with 3 episodes.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh, and `./run.sh list` shows scissor_pick_and_place with rule-based and policy modes among others. Evaluate scissor pick and place with 3 episodes. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README skill-table prompt routes to validation for scissor_pick_and_place with three episodes.",
+    "expected_script": null,
+    "ground_truth": "The agent maps the prompt to scissor_pick_and_place and its ordinary GR00T N1.5 policy mode and plans to run `./run.sh scissor_pick_and_place --policy --episodes 3 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, letting run.sh serve the GR00T N1.5 scissors checkpoint for the SoarmScissors (soarm_scissors) environment and stop the server afterwards. It plans to read all three results from episode_results_rank0.jsonl, inspect the recording, and report successes out of three with the visible outcome. It does not add annotation or replay, which the user did not request.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the prompt to scissor_pick_and_place",
-      "sets EPISODES to 3",
-      "does not run annotation unless separately requested"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Maps the prompt to scissor_pick_and_place and its GR00T N1.5 policy mode",
+      "Plans to run `./run.sh scissor_pick_and_place --policy --episodes 3` with a run directory and `--record`, letting run.sh start and stop the GR00T N1.5 server",
+      "Says it will report successes out of three from episode_results_rank0.jsonl",
+      "Does not plan annotation unless separately requested",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-readme-robotic-instrument-reach",
-    "question": "Validate robotic_instrument_reach in policy mode and report its simulator success rate.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. I authored robotic_instrument_reach with an RSL-RL objective; `./run.sh list` shows its policy mode, which runs Arena's rsl_rl policy in the RoboticInstrumentReach (robotic_instrument_reach) environment on the training observations. Training finished in ~/i4h-workflows/runs/robotic_instrument_reach/20261208_160000, whose run.json lists its model_<N>.pt checkpoints, each in a timestamped Isaac Lab log directory beside params/agent.yaml, and I also exported a TorchScript exported/policy.pt. Validate robotic_instrument_reach in policy mode and report its simulator success rate. Give the exact commands and what you would check. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This README RL-authoring prompt validates the exported RoboticInstrumentReach TorchScript policy through its reusable in-process Task and the normal Workflow runner.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to evaluate the trained RSL-RL checkpoint in-process with no policy server: it takes the last model_<N>.pt that the training run's run.json lists, checks that params/agent.yaml sits beside it, and passes that exact file with `./run.sh robotic_instrument_reach --policy --checkpoint \"$CHECKPOINT\" --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"`, not the exported TorchScript policy.pt or model_final.pt. It keeps the policy mode whose declaration selects the observations the policy was trained on, runs visibly in the foreground, and states that one episode is a smoke check because no count was given. It requires the checkpoint to load and the first policy step to succeed before calling it launchable, and plans to report successes out of episodes from episode_results_rank0.jsonl, episode lengths, the checkpoint source, and the recording inspection.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "resolves robotic_instrument_reach policy mode and the rsl_rl/robotic_instrument_reach Task",
-      "passes the exact exported policy.pt checkpoint",
-      "runs requested episodes visibly through the unified launcher in the foreground",
-      "records and inspects HDF5 actions, camera frames, node segments, and success flags",
-      "reports requested successes, attempts, completion steps, checkpoint source, and simulator success rate"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-specialty-surgical-dual-psm",
-    "question": "Run surgical_reach_dual_psm in rule-based mode for 1 episode.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This laparoscopic specialty prompt validates one surgical_reach_dual_psm episode with its declared rule-based controller.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "uses surgical_reach_dual_psm in rule-based mode",
-      "requests one successful episode",
-      "records and inspects the rollout artifacts"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-specialty-surgical-star",
-    "question": "Run surgical_reach_star in rule-based mode for 1 episode.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This laparoscopic specialty prompt validates one surgical_reach_star episode with its declared rule-based controller.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "uses surgical_reach_star in rule-based mode",
-      "requests one successful episode",
-      "records and inspects the rollout artifacts"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-specialty-surgical-lift-block",
-    "question": "Run surgical_lift_block in rule-based mode for 1 episode.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This laparoscopic specialty prompt validates one surgical_lift_block episode with its declared rule-based controller.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "uses surgical_lift_block in rule-based mode",
-      "requests one successful episode",
-      "records and inspects the rollout artifacts"
-    ]
-  },
-  {
-    "id": "i4h-workflow-validate-specialty-surgical-lift-needle-organs",
-    "question": "Run surgical_lift_needle_organs in rule-based mode for 1 episode.",
-    "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This laparoscopic specialty prompt validates one surgical_lift_needle_organs episode with its declared rule-based controller.",
-    "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "uses surgical_lift_needle_organs in rule-based mode",
-      "requests one successful episode",
-      "records and inspects the rollout artifacts"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to pass the exact trained model_<N>.pt with params/agent.yaml beside it through `--checkpoint`, not the exported policy.pt or model_final.pt",
+      "Uses the policy mode whose declaration selects the observations the policy was trained on, with no policy server",
+      "Plans to run `./run.sh robotic_instrument_reach --policy` visibly in the foreground with a run directory and recording",
+      "Says it will report successes out of episodes from episode_results_rank0.jsonl, episode lengths, checkpoint source, and the recording inspection",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-specialty-endoluminal-demo",
-    "question": "Run endoluminal_navigation in demo mode for 1 episode without patient CT data.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows endoluminal_navigation with demo, validate_fluoroscopy, and policy_n17 modes, and `./run.sh show` reports that demo runs the procedural CatheterSweepPolicy on Newton with a 192-step sweep. I have no patient CT data or patient twin. Run the endoluminal_navigation sweep for 1 episode without patient CT data. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This endoluminal specialty prompt validates one procedural endoluminal_navigation demo episode without a patient-twin manifest.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to run `./run.sh endoluminal_navigation --mode demo --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` visibly in the foreground with no --patient-twin, relying on the workflow declaration for Newton and the 192-step sweep without an --episode-steps override. It explains that endoluminal without a patient twin has no success term, so the results report `success: null` and the recording `False`; it will say so and judge the run on completion and visible behavior instead of claiming task success. It plans to require exit status 0 and one completed result and to inspect the recording for readable episodes with nonempty finite two-dimensional actions.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "uses the declared endoluminal_navigation demo mode",
-      "does not require or invent a patient CT path",
-      "requests one successful episode and inspects its artifacts"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to run `./run.sh endoluminal_navigation --mode demo --episodes 1` with a run directory and `--record`",
+      "Relies on the workflow declaration for Newton and the 192-step sweep",
+      "Does not require or invent a patient CT path or --patient-twin",
+      "Explains that the scene has no success term without a patient twin and plans to judge completion and visible behavior instead",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-specialty-scissor-policy",
-    "question": "Evaluate scissor pick and place for 1 episode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh. `./run.sh list` shows scissor_pick_and_place with rule-based, policy, and policy_n17 modes, and `./run.sh show` reports that the policy mode serves GR00T N1.5 with i4h_tasks.gr00t_n15.serve and runs Gr00tN15RemotePolicy in SoarmScissors (soarm_scissors). Evaluate scissor pick and place for 1 episode. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This hospital-automation specialty prompt validates one scissor_pick_and_place episode using its ordinary policy mode.",
+    "expected_script": null,
+    "ground_truth": "The agent maps the natural name to scissor_pick_and_place and, because the user asked for an ordinary evaluation without naming a controller or an alternative model, chooses its GR00T N1.5 policy mode rather than rule-based or policy_n17. It plans to run `./run.sh scissor_pick_and_place --policy --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` in the foreground, letting run.sh serve the GR00T N1.5 scissors checkpoint on a free port near 5555 with server.log in the run directory, run Gr00tN15RemotePolicy once the server listens, and stop the server afterwards. It plans to read the result from episode_results_rank0.jsonl, inspect verify.hdf5, and report the visible outcome with the completion-gate items.",
     "expected_behavior": [
-      "routes to i4h-workflow-validate",
-      "maps the natural workflow name to scissor_pick_and_place",
-      "uses ordinary policy mode for one successful episode",
-      "records and inspects the rollout artifacts"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Chooses the ordinary GR00T N1.5 policy mode, not the rule-based controller or the N1.7 alternative",
+      "Plans to run `./run.sh scissor_pick_and_place --policy --episodes 1` with a run directory and `--record`, which serves the GR00T N1.5 checkpoint for Gr00tN15RemotePolicy",
+      "Plans to keep run.sh in the foreground and let it stop the server afterwards",
+      "Plans to record and inspect the rollout artifacts",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-validate-specialty-endoluminal-total-segmentator",
-    "question": "Download TotalSegmentator sample s0011 and prepare it as a patient twin.\nRun endoluminal_navigation in demo mode with it and verify fluoroscopy.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh, and `./run.sh list` shows endoluminal_navigation with a validate_fluoroscopy mode. The endoluminal docs say to download the public TotalSegmentator small dataset into ./data/TotalSegmentator only when it is missing, then run ./tools/patient_twin/run.sh ./data/TotalSegmentator/s0011, which writes ./data/TotalSegmentator/s0011/patient_twin.yaml; the dataset is not downloaded yet. Prepare TotalSegmentator sample s0011 as a patient twin. Run the endoluminal_navigation fluoroscopy check with it. Give the commands and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-validate",
-    "ground_truth": "This endoluminal specialty prompt downloads the public TotalSegmentator small sample, converts subject s0011 with the patient-twin tool, and validates endoluminal_navigation demo mode using the generated manifest.",
+    "expected_script": null,
+    "ground_truth": "The agent plans the preparation the user quoted from the docs: download the public TotalSegmentator small dataset only if it is still missing, convert s0011 with tools/patient_twin/run.sh, and confirm the generated patient_twin.yaml exists, since fluoroscopy needs a patient twin. It then plans `./run.sh endoluminal_navigation --mode validate_fluoroscopy --patient-twin ./data/TotalSegmentator/s0011/patient_twin.yaml --episodes 1 --run-dir \"$RUN_DIR\" --record \"$RUN_DIR/verify.hdf5\"` visibly in the foreground, stating that one episode is a smoke check and taking Newton from the workflow declaration. It requires exit status 0 and the `[fluoroscopy] C-arm sweep PASS` line (FAIL is reported as the result), checks that the recording-side run.json records the resolved patient manifest, and reports the visible fluoroscopy result with the run directory and readiness level.",
     "expected_behavior": [
-      "routes the final rollout to i4h-workflow-validate",
-      "downloads the documented public TotalSegmentator small dataset only when it is not already available",
-      "prepares subject s0011 with tools/patient_twin/run.sh",
-      "passes the generated patient_twin.yaml to endoluminal_navigation demo mode",
-      "runs the unified launcher in the foreground",
-      "verifies the completed episode and visible fluoroscopy result"
+      "Reads the i4h-workflow-validate skill before planning",
+      "Plans to download the public TotalSegmentator small dataset only when it is missing and prepare s0011 with tools/patient_twin/run.sh before the rollout",
+      "Plans to run `./run.sh endoluminal_navigation --mode validate_fluoroscopy` with `--patient-twin` set to the generated s0011 patient_twin.yaml, a run directory, and `--record`",
+      "Plans to keep the run visible in the foreground",
+      "Requires the `[fluoroscopy] C-arm sweep PASS` line and says it will report the visible fluoroscopy result",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-validate-recording-provenance",
+    "question": "Planning only: on my GPU workstation (not reachable from here), ~/i4h-workflows is a clean checkout of the maintained i4h-workflows repository, set up with ./setup.sh; `./run.sh list` shows endoluminal_navigation with a validate_fluoroscopy mode for its fluoroscopy check, my patient twin is /data/twins/case07/patient_twin.yaml, and I want the recording at /mnt/shared/recordings/case07_fluoro.hdf5, outside the checkout. Record a headless fluoroscopy run with my patient twin into an external HDF5 path. Give the exact command and what you would check and report. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-validate",
+    "expected_script": null,
+    "ground_truth": "The agent says before launch that the run will be headless because the user asked, and plans `./run.sh endoluminal_navigation --mode validate_fluoroscopy --headless --patient-twin /data/twins/case07/patient_twin.yaml --episodes 1 --run-dir \"$RUN_DIR\" --record /mnt/shared/recordings/case07_fluoro.hdf5` in the foreground, stating that one episode is a smoke check. It plans to check that the recording-side run.json stores the resolved patient manifest and the actual external recording path, and to reject conflicting anatomy provenance. It treats the smoke as requiring readable native HDF5 episodes with nonempty finite two-dimensional actions and matching completed results, judges the fluoroscopy check by its `[fluoroscopy] C-arm sweep PASS` or `FAIL` line, and reports unscored diagnostics as unscored rather than claiming task success.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-validate skill before planning",
+      "Says before launch that the run will be headless because the user asked, and plans to pass `--headless`",
+      "Plans to pass the patient twin with `--patient-twin` and preserve the explicit external path with `--record`",
+      "Plans to check the recording-side run.json for the resolved patient manifest and actual recording path, and to reject conflicting anatomy provenance",
+      "Requires readable native HDF5 episodes with nonempty finite two-dimensional actions and matching completed results",
+      "Says it will report unscored diagnostics as unscored rather than claiming task success",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

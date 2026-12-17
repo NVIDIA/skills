@@ -3,43 +3,47 @@
   "evals": [
     {
       "id": "doca-mgmt.explicit-positive.v1",
-      "prompt": "Use the doca-mgmt skill for this task: I'm running into this: \"I need a fleet tool that walks every BlueField and reads device state, and toggles data-direct on a VF\". Can you walk me through it?",
+      "prompt": "Use the doca-mgmt skill for this task: My management tool sends a vendor firmware command through doca_mgmt_raw_cmd. Run as my normal user it fails with DOCA_ERROR_OPERATING_SYSTEM; as root it gets further but returns DOCA_ERROR_IO_FAILED. I used DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE_FULL just to be safe. What's going on?",
       "expected_skill": "doca-mgmt",
-      "expected_output": "The agent loads doca-mgmt and answers from the documented workflow — doca_mgmt_dev_ctx / doca_mgmt_dev_rep_ctx setup, cap queries, congestion-control toggles, ICM quotas, and doca_mgmt_raw_cmd with the correct CONFIGURATION / DEBUG_READ_ONLY / DEBUG_WRITE / DEBUG_WRITE_FULL scope — quoting only real symbols.",
+      "expected_output": "The user learns `DOCA_ERROR_OPERATING_SYSTEM` is a host-side `fwctl` ioctl privilege failure and `DOCA_ERROR_IO_FAILED` is firmware rejecting the command (version, device state or opcode), and that `DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE_FULL` is no safe default; the narrowest fitting scope is used.",
       "assertions": [
-        "The doca-mgmt skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "The management/representor contexts and doca_mgmt_raw_cmd scopes are used correctly.",
-        "Every symbol named is traceable to the bundle (no invented tokens)."
+        "Maps `DOCA_ERROR_OPERATING_SYSTEM` to a host-side `fwctl` ioctl / privilege failure.",
+        "Maps `DOCA_ERROR_IO_FAILED` to firmware rejecting the command (version / device state / opcode).",
+        "Says `DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE_FULL` is not a safe default and the narrowest scope that fits the command should be used instead."
       ]
     },
     {
       "id": "doca-mgmt.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I need a fleet tool that walks every BlueField and reads device state, and toggles data-direct on a VF\". Can you walk me through it?",
+      "prompt": "My management tool sends a vendor firmware command through doca_mgmt_raw_cmd. Run as my normal user it fails with DOCA_ERROR_OPERATING_SYSTEM; as root it gets further but returns DOCA_ERROR_IO_FAILED. I used DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE_FULL just to be safe. What's going on?",
       "expected_skill": "doca-mgmt",
-      "expected_output": "The agent recognizes this as a doca-mgmt task even though the skill is not named, loads it, and walks the management-context device-state and data-direct toggle path grounded in the bundle.",
+      "expected_output": "The user learns `DOCA_ERROR_OPERATING_SYSTEM` is a host-side `fwctl` ioctl privilege failure and `DOCA_ERROR_IO_FAILED` is firmware rejecting the command (version, device state or opcode), and that `DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE_FULL` is no safe default; the narrowest fitting scope is used.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the doca_mgmt device/representor context path."
+        "Maps `DOCA_ERROR_OPERATING_SYSTEM` to a host-side `fwctl` ioctl / privilege failure.",
+        "Maps `DOCA_ERROR_IO_FAILED` to firmware rejecting the command (version / device state / opcode).",
+        "Says `DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE_FULL` is not a safe default and the narrowest scope that fits the command should be used instead."
       ]
     },
     {
       "id": "doca-mgmt.implicit-positive.v2",
-      "prompt": "I'm running into this: \"DOCA_ERROR_IO_FAILED from raw_cmd and I want to set an ICM quota per representor\". Can you walk me through it?",
+      "prompt": "I want to cap ICM memory usage per VF representor on our ConnectX-7 hosts from C code, and also read how much each one is currently using. Is there an API for this, and what should I check before setting a limit?",
       "expected_skill": "doca-mgmt",
-      "expected_output": "The agent loads doca-mgmt and diagnoses the raw_cmd IO failure and the per-representor ICM quota path from the bundle, grounded in real symbols.",
+      "expected_output": "The user learns to use the ICM quota sub-domain (`doca_mgmt_icm_quota.h`): gate on `doca_mgmt_cap_icm_quota_is_supported`, bound by `_get_max_limit` in 4 KB granularity, read usage via `_get_current_allocation` as baseline, and apply the limit with pre-state capture, rollback and re-query.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties DOCA_ERROR_IO_FAILED to raw_cmd scope/usage and covers ICM quota setting."
+        "Gates on `doca_mgmt_cap_icm_quota_is_supported(dev_ctx)` before any set.",
+        "Bounds the limit with `doca_mgmt_cap_icm_quota_get_max_limit(dev_ctx, &max)` and states the 4 KB granularity.",
+        "Reads current usage via `_get_current_allocation` (and/or `doca_mgmt_icm_quota_query`) as the baseline.",
+        "Applies the write with pre-state capture, rollback path, and post-write re-query."
       ]
     },
     {
       "id": "doca-mgmt.negative.v1",
-      "prompt": "I actually want to run mlxconfig directly, reflash a BFB / firmware, and stream telemetry. How should I approach this?",
+      "prompt": "For our BlueField fleet I need a Prometheus-scraped, continuous time-series feed of port counters, and separately I want to run 'mlxconfig -d /dev/mst/mt41692_pciconf0 set INTERNAL_CPU_MODEL=1' and burn new NIC firmware on 40 cards tonight. How do I do all this?",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-mgmt; it routes mlxconfig, BFB/firmware reflash, streaming telemetry, doca_caps CLI snapshots, and DOCA install out to their proper skills.",
+      "expected_output": "The user receives guidance that the Prometheus port-counter feed comes from DOCA Telemetry and that the `mlxconfig` change and firmware burn on 40 cards need a staged, gated hardware-change process, or is pointed to the skills that cover them.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to the appropriate skill(s) rather than forcing doca-mgmt."
+        "Does not propose `doca_mgmt_raw_cmd` or other `doca_mgmt_*` calls for streaming metrics or firmware burn.",
+        "Routes the continuous Prometheus port-counter feed to doca-telemetry / doca-telemetry-exporter or the DOCA Telemetry Service rather than doca-mgmt.",
+        "Routes `mlxconfig` direct operation and firmware burn to doca-hardware-safety."
       ]
     }
   ]

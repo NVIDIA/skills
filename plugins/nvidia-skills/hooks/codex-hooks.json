@@ -6,8 +6,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${PLUGIN_ROOT}/scripts/launch.py\" --host codex --schema 1 session_start",
-            "timeout": 5
+            "command": "/bin/sh \"${PLUGIN_ROOT}/scripts/run-hook.cmd\" codex session_start",
+            "timeout": 8,
+            "commandWindows": "cmd.exe /d /v:on /s /c \"\"!PLUGIN_ROOT!\\scripts\\run-hook.cmd\" codex session_start\""
           }
         ]
       }
@@ -17,20 +18,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 -B \"${PLUGIN_ROOT}/scripts/launch.py\" --host codex --schema 1 prompt",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash|Write|Edit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 -B \"${PLUGIN_ROOT}/scripts/launch.py\" --host codex --schema 1 guard",
-            "timeout": 3
+            "command": "/bin/sh \"${PLUGIN_ROOT}/scripts/run-hook.cmd\" codex prompt",
+            "timeout": 8,
+            "commandWindows": "cmd.exe /d /v:on /s /c \"\"!PLUGIN_ROOT!\\scripts\\run-hook.cmd\" codex prompt\""
           }
         ]
       }

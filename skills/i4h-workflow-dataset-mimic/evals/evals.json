@@ -1,28 +1,34 @@
 [
   {
     "id": "i4h-workflow-dataset-mimic-readme-quick-three-visualize",
-    "question": "Mimic 3 more episodes and visualize my dataset.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout at /work/i4h-workflows is set up with ./setup.sh, and the newest recording under its runs/ is /work/i4h-workflows/runs/scissor_pick_and_place/20261210_101500/recording.hdf5, a record_demos.py recording of scissor_pick_and_place with 4 successful episodes. Mimic 3 more episodes and visualize my dataset. Give me the exact commands and the episode counts you expect. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-mimic",
-    "ground_truth": "This README Quick Run prompt routes first to mimic augmentation for the latest HDF5, then conversion/visualization as follow-up so the dataset can be inspected.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to use the stated newest recording, confirm its successful episodes with uv run --project tools/dataset i4h-dataset inspect, and run uv run --project tools/mimic i4h-mimic <recording> <new run dir>/expanded.hdf5 --episodes 3 --noise 0.01 --seed 0 --include-source --successful-only, with the run directory under runs/scissor_pick_and_place/<timestamp>/. It explains that --episodes counts generated variants, so the expanded file should hold the 4 sources first and then 3 variants, 7 in total (the last source gets no variant), and that variants jitter only the actions, copy the source's frames, and inherit its success flag without re-simulation. Because raw HDF5 is not LeRobot visualizer input, it plans to inspect the expanded file, convert it with i4h-workflow-dataset-convert, then serve it with i4h-lerobot-viz, and report the input and output paths, source, generated, and total counts, noise, seed, and the visualizer URL.",
     "expected_behavior": [
-      "routes primarily to i4h-workflow-dataset-mimic",
-      "uses the latest HDF5 recording as input",
-      "adds three augmented episodes",
-      "continues to conversion and LeRobot visualization when needed",
-      "reports the augmented dataset and visualizer output"
+      "Reads the i4h-workflow-dataset-mimic skill before planning",
+      "Uses the stated newest recording as input and plans to inspect it with `i4h-dataset inspect`",
+      "Plans `i4h-mimic` with `--episodes 3`, `--include-source`, and `--successful-only` into a new `runs/<workflow>/<timestamp>/` directory",
+      "Explains that the output holds the 4 sources and 3 generated variants, 7 in total",
+      "Routes visualization through `i4h-workflow-dataset-convert` and then `i4h-lerobot-viz` instead of visualizing raw HDF5",
+      "Says the report will include source, generated, and total counts and the visualizer URL",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-dataset-mimic-table-ten-episodes",
-    "question": "Expand my scissor pick-and-place recording to 10 episodes with small action and state noise.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout at /work/i4h-workflows is set up with ./setup.sh, and /work/i4h-workflows/runs/scissor_pick_and_place/20261208_140000/recording.hdf5 is a policy-runner recording of scissor_pick_and_place with 6 episodes, 4 of them flagged successful. Expand my scissor pick-and-place recording to 10 episodes with small action and state noise. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-mimic",
-    "ground_truth": "This README skill-table prompt routes to mimic augmentation for a scissor_pick_and_place recording.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to inspect the stated recording with uv run --project tools/dataset i4h-dataset inspect, then run uv run --project tools/mimic i4h-mimic <recording> <new run dir>/expanded.hdf5 --episodes 6 --noise 0.01 --seed 0 --include-source --successful-only in a new runs/scissor_pick_and_place/<timestamp>/ directory, because --episodes counts generated variants and the 4 successful sources kept by --include-source plus 6 variants make 10. It explains that the tool jitters only the recorded actions (--noise is a standard deviation in action units) and adds no independent state noise: states, observations, and camera frames are copied from the source, physics is not rerun, and each variant inherits its source's success flag. It plans to confirm 4 source, 6 generated, and 10 total episodes in the expanded file and to report those limitations.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-mimic",
-      "uses an existing HDF5 recording as input",
-      "expands to the requested episode count",
-      "applies small action noise",
-      "does not claim to add independent state noise or synthesize new camera frames"
+      "Reads the i4h-workflow-dataset-mimic skill before planning",
+      "Uses the stated scissor_pick_and_place recording and plans to inspect it with `i4h-dataset inspect`",
+      "Treats `--episodes` as additional variants and sets it to 6 so the 4 successful sources kept by `--include-source --successful-only` plus the variants total 10",
+      "Applies small action noise with `--noise` (for example 0.01) and keeps the default seed 0",
+      "Explains that the tool adds no independent state noise, does not rerun physics, and copies camera frames from the source",
+      "Plans to confirm the source, generated, and total counts in the expanded file",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

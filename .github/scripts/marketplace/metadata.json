@@ -1227,7 +1227,7 @@
     {
       "path": "skills/dicom-metadata-extract",
       "name": "dicom-metadata-extract",
-      "description": "Used for extracting selected metadata from one DICOM file and flagging standard-tag PHI presence. Not for anonymization or clinical use.",
+      "description": "Extracts selected header metadata from one DICOM file without reading pixel data and reports which standard PHI tags are populated. The script prints JSON to stdout or writes it to a file. The skill also ships a synthetic sample generator and tests. Not for anonymization or clinical use.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -1239,7 +1239,7 @@
     {
       "path": "skills/dicom-series-preflight",
       "name": "dicom-series-preflight",
-      "description": "Used for header-only preflight of one DICOM series folder before conversion or inference. Not for de-identification or clinical clearance.",
+      "description": "Runs a header-only preflight of one DICOM series folder before conversion or inference - scripts/preflight_series.py reads headers without pixel data, checks series count, orientation, spacing, shape, transfer syntax, frame count, and standard PHI tags, and prints JSON findings with a pass, warn, or fail verdict. Each other shipped file does one step - fixtures/generate_fixtures.py writes three synthetic 32-slice CT series to a chosen folder, and the tests run it in a Python subprocess and decode the generated pixels to check them; evals/files/prepare_series.py writes three small synthetic series using only the standard library for eval setup; and the optional SKILL.md demo creates a temporary virtual environment, pip-installs pinned packages from the package index, and runs the generator and preflight there. Not for de-identification or clinical clearance.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -1251,13 +1251,13 @@
     {
       "path": "skills/dicom-series-to-volume",
       "name": "dicom-series-to-volume",
-      "description": "Used for converting one CT DICOM series folder to a HU NIfTI volume with affine evidence. Not for multi-frame DICOM or clinical use.",
+      "description": "Used for DICOM to NIfTI conversion with a JSON geometry and header report, synthetic CT fixture generation, or affine orientation tests. Engineering verification only.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
-        "discovery.activity_tags": "convert,transform,validate"
+        "discovery.activity_tags": "convert,transform,validate,generate,test"
       }
     },
     {
@@ -1431,7 +1431,7 @@
     {
       "path": "skills/doca-common",
       "name": "doca-common",
-      "description": "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Refuse debugging a failing DOCA call (doca-debug), per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n",
+      "description": "Use this skill whenever the user is doing hands-on DOCA programming on a BlueField DPU or ConnectX NIC and needs the foundation primitives every per-library context rests on — walking the doca_ctx lifecycle, discovering doca_dev / doca_devinfo and gating on doca_*_cap_* before trusting a feature, wiring doca_mmap / doca_buf_inventory / doca_buf for zero-copy I/O across libraries, driving doca_pe for completions, or DOCA Log's two-tier (--sdk-log-level vs app-side) model. Trigger even when the user does not say \"DOCA Common\" — typical implicit phrasings include \"my tasks submit but nothing completes\", \"DOCA_ERROR_BAD_STATE from doca_ctx_start\", \"--sdk-log-level does nothing for my DOCA_LOG_DBG lines\", \"share a buf between doca_dma and doca_rdma\", or \"crashes far from the offending line\". Route cross-layer debugging to doca-debug; refuse per-library questions in isolation (load doca-flow / doca-rdma / doca-eth alongside), installing DOCA (doca-setup), or doc lookup (doca-public-knowledge-map).\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "developer_tools",
@@ -1587,7 +1587,7 @@
     {
       "path": "skills/doca-flow",
       "name": "doca-flow",
-      "description": "DOCA Flow packet steering on NVIDIA NICs/DPUs, linked into a C application: match/action pipes, ports, representors, forwarding, hairpin, counters. Trigger on packet steering, classifier, rule-matching, representor, hairpin or 5-tuple-to-queue questions even when \"DOCA Flow\" is not named. Also covers pipe validation before hardware programming, Flow/DOCA version match, and Flow API errors. First app: follow the local bundle (doca-setup, doca-programming-guide, doca-flow, doca-public-knowledge-map). Stage 1 pull nvcr.io/nvidia/doca/doca (NGC catalog tag, never invent); Stage 2 needs a real NIC. Then ls samples inside the container; never emit main.c, a Dockerfile, or hand-typed -l flags. Route software-only host pipelines, plain DPDK `rte_flow`, kernel TC, OVS, BFB bring-up, and DPU OS installation elsewhere. DPU OS installation is destructive and always requires explicit confirmation.\n",
+      "description": "DOCA Flow packet steering on NVIDIA NICs/DPUs, linked into a C application: match/action pipes, ports, representors, forwarding, hairpin, counters. Trigger on packet steering, classifier, rule-matching, representor, hairpin or 5-tuple-to-queue questions even when \"DOCA Flow\" is not named. Also covers pipe validation before hardware programming, Flow/DOCA version match, Flow API errors, and checking Flow API names against the installed headers. First app: follow the local bundle (doca-setup, doca-programming-guide, doca-flow, doca-public-knowledge-map). Stage 1 pull nvcr.io/nvidia/doca/doca (NGC catalog tag, never invent); Stage 2 needs a real NIC. Then ls samples inside the container; never emit main.c, a Dockerfile, or hand-typed -l flags. Route software-only host pipelines, plain DPDK `rte_flow`, kernel TC, OVS, BFB bring-up, and DPU OS installation elsewhere. DPU OS installation is destructive and always requires explicit confirmation.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1791,7 +1791,7 @@
     {
       "path": "skills/doca-socket-relay",
       "name": "doca-socket-relay",
-      "description": "Use this skill when the operator is driving the DOCA Socket Relay to bridge a socket-oriented host application onto a BlueField DPU peer without rewriting it — picking the deployment shape (in-process, sidecar, or BlueField service container), configuring the host-side socket and the DPU-side forwarding endpoint, walking the bind → connect → round-trip → admit-fleet smoke, or diagnosing a stuck/silent relay. Trigger even when the user does not explicitly mention \"DOCA Socket Relay\" — typical implicit phrasings include \"move my socket app onto the BlueField without rewriting it\", \"host app gets ECONNREFUSED on the relay\", \"relay accepts the connection but bytes never arrive on the DPU side\", \"first round-trip works, the rest hang\", \"bridge an AF_UNIX (UDS) socket to a DPU peer over Comch\", or \"I want a sidecar that forwards my socket to the BlueField\". Refuse and route elsewhere for the comch programming API, line-rate raw packet I/O via doca-eth, and DOCA install/bring-up — those belong to other skills.\n",
+      "description": "Use this skill when the operator is driving the DOCA Socket Relay to bridge a socket-oriented host application onto a BlueField DPU peer without rewriting it — picking the deployment shape (co-resident, sidecar, or BlueField service container), configuring the host-side socket and the DPU-side forwarding endpoint, walking the bind → connect → round-trip → admit-fleet smoke, or diagnosing a stuck/silent relay. Trigger even when the user does not explicitly mention \"DOCA Socket Relay\" — typical implicit phrasings include \"move my socket app onto the BlueField without rewriting it\", \"host app gets ECONNREFUSED on the relay\", \"relay accepts the connection but bytes never arrive on the DPU side\", \"first round-trip works, the rest hang\", \"bridge an AF_UNIX (UDS) socket to a DPU peer over Comch\", or \"I want a sidecar that forwards my socket to the BlueField\". Refuse and route elsewhere for the comch programming API, line-rate raw packet I/O via doca-eth, and DOCA install/bring-up — those belong to other skills.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -1863,7 +1863,7 @@
     {
       "path": "skills/doca-telemetry-traceback-application",
       "name": "doca-telemetry-traceback-application",
-      "description": "Use this skill when the operator is driving the DOCA Telemetry Traceback application to monitor telemetry data locally on a BlueField DPU or ConnectX NIC, detect long-term trends and threshold breaches with user-defined rules, and capture pre-event history plus active-event data to a log file. Trigger even when the user does not explicitly mention \"DOCA Telemetry Traceback\" — typical implicit phrasings include \"monitor telemetry trends on the DPU without streaming all raw data\", \"log the samples before and after a threshold breach\", \"set up a rule that triggers when rx bytes/s exceeds 1M\", \"differential greater than rule on a data ID\", \"circular buffer of telemetry samples\", or \"traceback event log\". Refuse and route elsewhere: the DOCA Telemetry Diag programming API and raw counter reads to doca-telemetry, DOCA install/bring-up to doca-setup, and version questions to doca-version.\n",
+      "description": "Use this skill when the operator is building (from the shipped applications tree) and driving the DOCA Telemetry Traceback application to monitor telemetry data locally on a BlueField DPU or ConnectX NIC, detect long-term trends and threshold breaches with user-defined rules, and capture pre-event history plus active-event data to a log file. Trigger even when the user does not explicitly mention \"DOCA Telemetry Traceback\" — typical implicit phrasings include \"monitor telemetry trends on the DPU without streaming all raw data\", \"log the samples before and after a threshold breach\", \"set up a rule that triggers when rx bytes/s exceeds 1M\", \"differential greater than rule on a data ID\", \"circular buffer of telemetry samples\", or \"traceback event log\". Refuse and route elsewhere: the DOCA Telemetry Diag programming API and raw counter reads to doca-telemetry, DOCA install/bring-up to doca-setup, and version questions to doca-version.\n",
       "metadata": {
         "product.primary": "DOCA",
         "classification.category.primary": "infrastructure",
@@ -2185,6 +2185,18 @@
       }
     },
     {
+      "path": "skills/enable-monai-mlflow-tracking",
+      "name": "enable-monai-mlflow-tracking",
+      "description": "Used for adding live MLflow tracking to existing MONAI bundle training, fine-tuning, evaluation or inference, and for recording a bundle model's inference or deployment operation as its own MLflow run. Not for arbitrary custom engines, model registration or clinical use.",
+      "metadata": {
+        "product.primary": "MONAI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,data_scientist,ai_engineer,developer",
+        "discovery.activity_tags": "monitor,integrate,configure,train,measure"
+      }
+    },
+    {
       "path": "skills/ethos-explore",
       "name": "ethos-explore",
       "description": "Captures what an AI agent is supposed to do — its purpose, boundaries, and success criteria — as a durable snapshot for anyone building, evaluating, reviewing, or changing it. Explores the user's codebase and docs first, then asks one intent question at a time for what source cannot supply. Hands its answers to ethos-write, which writes ethos.md. Use over generic brainstorming when the goal is an agent's ethos.md.",
@@ -2391,13 +2403,25 @@
     {
       "path": "skills/holoscan-app-debug-build-run",
       "name": "holoscan-app-debug-build-run",
-      "description": "Use when a concrete holoscan command in holoscan-applications or a standalone Module fails, hangs, regresses, or returns wrong output.",
+      "description": "Use when a concrete holoscan command fails, hangs, regresses, or returns wrong output in holoscan-applications or a standalone Module or app. Non-failing Module work: holoscan-module-lifecycle.",
       "metadata": {
         "product.primary": "Holoscan",
         "classification.category.primary": "physical_ai",
         "catalog.subdomain": "physical-ai",
         "audience": "application_developer,developer,platform_engineer,devops_engineer",
         "discovery.activity_tags": "troubleshoot,debug,test,validate,configure"
+      }
+    },
+    {
+      "path": "skills/holoscan-app-lifecycle",
+      "name": "holoscan-app-lifecycle",
+      "description": "Use for Holoscan apps in holoscan-applications or standalone: create, port, build, run, test, lint, benchmark. Failures: holoscan-app-debug-build-run. Modules, incl. demos: holoscan-module-lifecycle.",
+      "metadata": {
+        "product.primary": "Holoscan",
+        "classification.category.primary": "physical_ai",
+        "catalog.subdomain": "physical-ai",
+        "audience": "application_developer,developer,robotics_developer",
+        "discovery.activity_tags": "generate,migrate,test,benchmark,validate"
       }
     },
     {
@@ -2463,7 +2487,7 @@
     {
       "path": "skills/holoscan-module-lifecycle",
       "name": "holoscan-module-lifecycle",
-      "description": "Develop external Holoscan Modules with the Holoscan CLI and use them in Holoscan applications: scaffold, test, Python bindings, DEB/WHEEL packaging, and clean-consumer proof.",
+      "description": "Develop external Holoscan Modules with the Holoscan CLI and use them in apps: operators, demos, tests, bindings, DEB/WHEEL packaging, clean-consumer proof. Failures: holoscan-app-debug-build-run.",
       "metadata": {
         "product.primary": "Holoscan",
         "classification.category.primary": "developer_tools",
@@ -2571,7 +2595,7 @@
     {
       "path": "skills/i4h-lerobot-viz",
       "name": "i4h-lerobot-viz",
-      "description": "Serve and visually inspect a converted LeRobot dataset in the browser. Use for videos and state/action timelines; do not use for raw workflow HDF5 or incomplete conversion output.",
+      "description": "Serve and visually inspect a converted LeRobot dataset in the browser. Use for videos and state/action timelines; do not use for raw HDF5 recordings or incomplete conversion output.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2583,7 +2607,7 @@
     {
       "path": "skills/i4h-workflow",
       "name": "i4h-workflow",
-      "description": "Orient users to the i4h workflow runtime and route them to the correct stage skill. Use for architecture, support, or where-to-start questions; do not execute a known stage.",
+      "description": "Orient users to the i4h IsaacLab-Arena workflows and route them to the correct stage skill. Use for architecture, support, or where-to-start questions; do not use to execute a known stage.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2595,7 +2619,7 @@
     {
       "path": "skills/i4h-workflow-create",
       "name": "i4h-workflow-create",
-      "description": "Create a minimal blank Workflow scaffold with a Scene containing ground and light plus an idle run mode. Use for fast new Workflow scaffolding.",
+      "description": "Create a blank i4h workflow, a ground-and-light scene that runs as an IsaacLab-Arena environment, listed under its specialty. Use for fast new workflow scaffolding; not to edit an existing scene.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2607,7 +2631,7 @@
     {
       "path": "skills/i4h-workflow-dataset-annotate",
       "name": "i4h-workflow-dataset-annotate",
-      "description": "Grade or filter workflow HDF5 episodes with an OpenAI-compatible vision model. Use for visual success labels; do not use for replay, policy evaluation, or recordings without frames.",
+      "description": "Grade or filter Isaac Lab HDF5 episodes of i4h workflows with an OpenAI-compatible vision model. Use for visual success labels; do not use for replay, policy evaluation, or recordings without frames.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2619,7 +2643,7 @@
     {
       "path": "skills/i4h-workflow-dataset-convert",
       "name": "i4h-workflow-dataset-convert",
-      "description": "Convert workflow HDF5 recordings to LeRobot datasets for training or browser inspection. Use for conversion; do not use for replay, augmentation, or raw-data repair.",
+      "description": "Convert Isaac Lab HDF5 recordings of i4h workflows to LeRobot datasets for training or browser inspection. Use for conversion; do not use for replay, augmentation, or raw-data repair.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2631,7 +2655,7 @@
     {
       "path": "skills/i4h-workflow-dataset-mimic",
       "name": "i4h-workflow-dataset-mimic",
-      "description": "Expand workflow HDF5 demonstrations with action jitter, optionally scoped to node segments. Use for synthetic variants; do not use to collect data, alter state directly, or generate new images.",
+      "description": "Expand HDF5 demonstrations with action jitter, optionally per node segment of older recordings. Use for synthetic variants; do not use to collect data, alter state directly, or generate new images.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2643,7 +2667,7 @@
     {
       "path": "skills/i4h-workflow-dataset-replay",
       "name": "i4h-workflow-dataset-replay",
-      "description": "Replay a workflow HDF5 episode through its original Scene. Use for visual trajectory and recording verification; do not use for policy evaluation or LeRobot data.",
+      "description": "Replay recorded HDF5 episodes in the workflow's Arena environment with replay_demos.py. Use for visual trajectory and recording verification; do not use for policy evaluation or LeRobot data.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2655,7 +2679,7 @@
     {
       "path": "skills/i4h-workflow-dataset-teleop",
       "name": "i4h-workflow-dataset-teleop",
-      "description": "Record demonstrations through a workflow's teleop Task into workflow HDF5. Use for keyboard, leader, VR, or bus input; do not use for policy evaluation or autonomous rule-based Tasks.",
+      "description": "Record teleoperated demonstrations in a workflow's Arena environment with record_demos.py. Use for keyboard, leader-arm, or XR input; do not use for policy evaluation or rule-based recording.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2679,7 +2703,7 @@
     {
       "path": "skills/i4h-workflow-finetune",
       "name": "i4h-workflow-finetune",
-      "description": "Fine-tune a manifest-backed GR00T or openpi remote Task on compatible LeRobot data. Use for training; do not use for inference-only Tasks or checkpoint rollout.",
+      "description": "Fine-tune a manifest-backed GR00T or openpi policy task on compatible LeRobot data. Use for training; do not use for inference-only tasks or checkpoint rollout.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2689,9 +2713,21 @@
       }
     },
     {
+      "path": "skills/i4h-workflow-profile",
+      "name": "i4h-workflow-profile",
+      "description": "Profile a workflow with Nsight Systems and apply a measured step-time optimization. Use for slow steps or nsys reports; do not use for rollout success or policy accuracy.",
+      "metadata": {
+        "product.primary": "Isaac for Healthcare",
+        "classification.category.primary": "physical_ai",
+        "catalog.subdomain": "robotics-simulation",
+        "audience": "simulation_engineer,robotics_developer,developer",
+        "discovery.activity_tags": "profile,optimize,measure,inspect"
+      }
+    },
+    {
       "path": "skills/i4h-workflow-scene-edit",
       "name": "i4h-workflow-scene-edit",
-      "description": "Edit an existing workflow Scene or task contract. Use for assets, layout, cameras, randomization, task text, or success rules; do not use to create a new workflow.",
+      "description": "Edit an existing i4h workflow scene or its policy and task contracts. Use for assets, layout, cameras, randomization, policies, task text, or success rules; do not use to create a new workflow.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2703,7 +2739,7 @@
     {
       "path": "skills/i4h-workflow-setup",
       "name": "i4h-workflow-setup",
-      "description": "Preflight and set up the root-level workflow runtime. Use for installation, missing component environments, or third-party failures; do not use for rollout validation.",
+      "description": "Clone i4h-workflows if missing and set up its component environments and third-party checkouts. Use for installation, missing environments, or third-party failures; not for rollouts.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2715,7 +2751,7 @@
     {
       "path": "skills/i4h-workflow-train-rl",
       "name": "i4h-workflow-train-rl",
-      "description": "Use when training, evaluating, or exporting Workflow policies with online RSL-RL or RLinf, including RL checkpoint and Workflow handoff.",
+      "description": "Train, evaluate, and export workflow policies with online RSL-RL or RLinf. Use for online RL and its checkpoint handoff; do not use for supervised LeRobot fine-tuning or plain checkpoint rollout.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -2727,7 +2763,7 @@
     {
       "path": "skills/i4h-workflow-validate",
       "name": "i4h-workflow-validate",
-      "description": "Run the root-level workflow runtime policy or rule-based rollouts and verify simulator success. Use for evaluation, checkpoints, or local controllers; do not use for replay or dataset annotation.",
+      "description": "Roll out a controller or policy checkpoint in a workflow's Arena environment and verify success. Use for evaluation, checkpoints, or local controllers; do not use for replay or dataset annotation.",
       "metadata": {
         "product.primary": "Isaac for Healthcare",
         "classification.category.primary": "physical_ai",
@@ -4131,7 +4167,7 @@
     {
       "path": "skills/newton-usage",
       "name": "newton-usage",
-      "description": "Set up, build, or debug physics simulations with the Newton Python package. Use when installing Newton, choosing simulation components, finding examples, or diagnosing simulation and runtime problems.",
+      "description": "Install or use the released Newton Python package to find examples, build physics simulations, choose solvers, or diagnose failures.",
       "metadata": {
         "product.primary": "Newton Physics Engine",
         "classification.category.primary": "physical_ai",
@@ -4239,7 +4275,7 @@
     {
       "path": "skills/nv-generate-ct-rflow",
       "name": "nv-generate-ct-rflow",
-      "description": "Used for generating synthetic CT volumes and masks with NV-Generate-CTMR rflow-ct. Not for production training data without review.",
+      "description": "Generates synthetic CT volumes and anatomy label masks with NV-Generate-CTMR rflow-ct. The skill bundles several wrapper scripts and setup commands; each does a single step, such as generating paired CT and labels, a mask alone, a CT image from a mask, or a CT image without labels, listing anatomy labels, cloning the pinned upstream repository, installing its dependencies, or downloading weights and mask data. Not for production training data without review.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -4251,13 +4287,13 @@
     {
       "path": "skills/nv-generate-mr",
       "name": "nv-generate-mr",
-      "description": "Used for generating synthetic body MRI volumes with NV-Generate-CTMR rflow-mr. Not for paired masks or production training data.",
+      "description": "Runs the NV-Generate-CTMR rflow-mr wrapper for synthetic body MRI. Given a JSON config file or default, it can preview GPU requirements or run inference and report generated NIfTI paths, geometry, intensity statistics and SHA-256 hashes. Engineering verification only.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
-        "discovery.activity_tags": "generate,synthesize,validate,inspect"
+        "discovery.activity_tags": "generate,synthesize,inference,validate,inspect"
       }
     },
     {
@@ -4275,19 +4311,19 @@
     {
       "path": "skills/nv-generate-mr-brain-finetune",
       "name": "nv-generate-mr-brain-finetune",
-      "description": "Used for finetuning NV-Generate-CTMR MR-Brain v1 for T1, T2, FLAIR, SWI, or MRA data from a NIfTI datalist. Not for clinical or production data approval.",
+      "description": "Checks brain MRI datalists or finetunes the NV-Generate-CTMR MR-Brain v1 diffusion UNet. Stages configs, creates embeddings and trains on local NIfTI volumes. Can fetch pinned checkpoints and run inference when requested. Engineering verification only.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
         "catalog.subdomain": "vision-ai",
         "audience": "developer,ai_engineer,ml_engineer",
-        "discovery.activity_tags": "fine_tune,train,evaluate,validate"
+        "discovery.activity_tags": "fine_tune,train,validate,inference,generate"
       }
     },
     {
       "path": "skills/nv-generate-vae-finetune",
       "name": "nv-generate-vae-finetune",
-      "description": "Used for finetuning the NV-Generate-CTMR MAISI VAE from CT/MRI NIfTI datalists. Not for clinical or production data approval.",
+      "description": "Finetunes the NV-Generate-CTMR MAISI VAE on CT/MRI NIfTI datalists. The skill bundles a wrapper script, an eval data helper, and setup commands; each does a single step, such as cloning the pinned upstream repository, installing its dependencies, downloading model weights, running training, writing small synthetic eval volumes, or viewing training logs in TensorBoard. Not for clinical or production data approval.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -4311,7 +4347,7 @@
     {
       "path": "skills/nv-reason-ct",
       "name": "nv-reason-ct",
-      "description": "Run NV-Reason-CT inference on user-provided 3D NIfTI chest or abdominal CT volumes for engineering and research workflows. Not for diagnosis, treatment, or clinical reporting.",
+      "description": "Runs NV-Reason-CT inference on one user-provided 3D NIfTI chest or abdominal CT volume and a text prompt for engineering and research workflows, printing the model's text response (upstream default prompts ask for a structured CT report) and run metadata as JSON. Inference needs CUDA and explicit --trust-model-code consent, then runs the model's custom code from a pinned Hugging Face commit or a local export, downloading Hub files from huggingface.co unless cached; truncated output is also saved to --out-dir. Other parts each do one step - a read-only setup check reports packages, GPU, and cached assets; EXAMPLES.md clones the upstream GitHub repository into a temporary directory, pulls its example CT volumes with Git LFS, and pre-downloads the model with the hf CLI; offline tests use test doubles and run the CLI as a subprocess; opt-in live tests run the wrapper and upstream inference.py on cached assets and compare outputs. Not for diagnosis, treatment, or clinical reporting.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -4347,7 +4383,7 @@
     {
       "path": "skills/nv-segment-ct",
       "name": "nv-segment-ct",
-      "description": "Used for running NV-Segment-CT VISTA3D on CT NIfTI volumes and recording label-map evidence.",
+      "description": "Runs NV-Segment-CT VISTA3D segmentation on CT NIfTI volumes and records label-map evidence. The skill bundles a wrapper script, fixture helpers, and setup commands; each does a single step, such as creating a virtual environment, installing dependencies, downloading the model bundle or a public test dataset, writing a synthetic fixture, or running segmentation. Not for clinical interpretation, production deployment, or non-CT modalities.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -4359,7 +4395,7 @@
     {
       "path": "skills/nv-segment-ct-finetune",
       "name": "nv-segment-ct-finetune",
-      "description": "Runs standard or fixed-channel softmax finetuning of NV-Segment-CT VISTA3D on CT NIfTI image/label datasets, with optional MONAI-native MLflow tracking and checkpoint evidence. Uses softmax for predefined, mutually exclusive classes; keeps the standard workflow when point prompts or runtime-variable classes are needed. Not for clinical validation.",
+      "description": "Runs standard or fixed-channel softmax finetuning of NV-Segment-CT VISTA3D on labeled CT NIfTI datasets, with optional MLflow tracking and checkpoint evidence. The skill bundles a wrapper script and setup commands; each does a single step, such as installing dependencies, cloning the pinned upstream source, downloading the model bundle and label dictionary, training, or evaluating. Not for clinical validation.",
       "metadata": {
         "product.primary": "MONAI",
         "classification.category.primary": "ai_and_machine_learning",
@@ -5043,7 +5079,7 @@
     {
       "path": "skills/rtx-remix-modding",
       "name": "rtx-remix-modding",
-      "description": "Mod or remaster a game with RTX Remix - open and edit projects, swap textures and models. Connect to the Remix Toolkit App via MCP. Not for non-Remix game interaction.",
+      "description": "Mod or remaster a game with the RTX Remix Toolkit - open and edit projects, swap textures and models, change materials, tag prims, edit lights, move objects, show objects in the viewport, run ComfyUI texture workflows. Connect to the Remix Toolkit App via MCP. Not for game interaction.",
       "metadata": {
         "product.primary": "RTX Remix",
         "classification.category.primary": "graphics_and_media",

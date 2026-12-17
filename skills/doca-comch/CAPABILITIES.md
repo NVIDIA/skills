@@ -70,7 +70,7 @@ or assuming a message length, call the matching
 | Maximum slow-path message size | `doca_comch_cap_get_max_msg_size(devinfo)` | Device-dependent; sending past the cap silently truncates or fails with `DOCA_ERROR_INVALID_VALUE` |
 | Maximum server connections | `doca_comch_cap_get_max_clients(devinfo)` | DPU-side ceiling; oversizing returns `DOCA_ERROR_NOT_SUPPORTED` at start |
 | Producer / consumer presence | `doca_comch_consumer_cap_is_supported(devinfo)` / `doca_comch_producer_cap_is_supported(devinfo)` | Fast-path is not on every device; agent must not silently assume it |
-| Maximum send queue depth | `doca_comch_cap_get_max_send_tasks(devinfo)` | Used to size the slow-path outstanding-task budget |
+| Maximum send queue depth | `doca_comch_cap_get_max_send_tasks(devinfo)` — confirm the exact name in the installed `doca_comch.h` before quoting it; if no such query is declared there, say so and size the slow-path budget conservatively instead of inventing one | Used to size the slow-path outstanding-task budget. The fast-path producer / consumer task budgets are bounded by their own `doca_comch_producer_cap_get_max_num_tasks` / `doca_comch_consumer_cap_get_max_num_tasks` queries, not by this one |
 
 **Configuration shape.** *Mandatory* configurations before
 `doca_ctx_start()`: at least one of (slow-path recv callback,
@@ -110,7 +110,7 @@ disambiguate before falling back to the cross-library response.
 | --- | --- | --- |
 | `DOCA_ERROR_NOT_PERMITTED` | `doca_comch_server_create`, `_client_create` | The representor (DPU side) or PCIe address (host side) is not visible to this process / user. Route to `doca-setup CAPABILITIES.md ## Observability` (`doca-setup/CAPABILITIES.md#observability`) for representor enumeration. |
 | `DOCA_ERROR_NOT_SUPPORTED` | `doca_ctx_start()` on the server, fast-path `_create` | The implied clients count exceeds the device cap reported by `doca_comch_cap_get_max_clients(devinfo)`, or the device does not advertise consumer / producer support. The public Comch API does not ship a setter for max-clients — the device cap is the hard ceiling; agent must surface the cap value and reshape the program, not invent a setter. |
-| `DOCA_ERROR_BAD_STATE` | Any call after `doca_ctx_stop()` or before `doca_ctx_start()`; submitting a `doca_comch_task_send` (via `doca_task_submit`) before the connection callback reports CONNECTED | Lifecycle violation. Walk the call sequence against the lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); the most common case is sending before the server-side accept callback has fired. |
+| `DOCA_ERROR_BAD_STATE` | A lifecycle-restricted call (task alloc / submit, data-path calls) before `doca_ctx_start()` or after `doca_ctx_stop()` — configuration setters and callback registration are *required* before start, not forbidden; submitting a `doca_comch_task_send` (via `doca_task_submit`) before the connection callback reports CONNECTED | Lifecycle violation. Walk the call sequence against the lifecycle in `doca-programming-guide CAPABILITIES.md ## Capabilities and modes` (`doca-programming-guide/CAPABILITIES.md#capabilities-and-modes`); the most common case is sending before the server-side accept callback has fired. |
 | `DOCA_ERROR_AGAIN` | slow-path `doca_comch_task_send` submit (`doca_task_submit`); producer submit fast-path | The send queue is full. This is *not* a hardware error; the program must drain completions via `doca_pe_progress()` before re-submitting. Same as the cross-library *"would-block, retry after progress"* pattern. |
 | `DOCA_ERROR_CONNECTION_RESET` | Slow-path send-task completion, recv callback | The peer disconnected. The connection state callback will have fired with the matching DISCONNECTED transition; agent must not invent a reconnection policy — defer to the user's higher-level protocol. |
 | `DOCA_ERROR_INVALID_VALUE` | `_task_send_alloc_init` with oversized message | The message exceeds `doca_comch_cap_get_max_msg_size(devinfo)`. The fix is to fragment at the application layer or to switch to the fast-path producer / consumer for bulk data. |
@@ -185,7 +185,14 @@ is reached only through the host ↔ DPU representor / device pair —
 there is no separate Ethernet/TCP fallback path the agent can
 substitute. When the representor or PCIe address is unavailable,
 the right answer is to fix the env, not to point the user at a
-different DOCA library.
+different DOCA library. Concretely, "fix the env" means walking the
+permission matrix above row by row and handing the failing row to
+`doca-setup`: the host representor missing from `/sys/class/net/`
+on the DPU, the process user lacking the required group membership
+or privilege (`id`), the BlueField PCIe address missing from
+`lspci` on the host, or the BlueField mode not matching the
+expected host ↔ DPU pair. Any change to the BlueField mode is a
+hardware-state change and follows `doca-hardware-safety`.
 
 **Slow-path vs fast-path queues are non-overlapping.** Submitting
 a slow-path send-task on the producer context (or vice versa) is

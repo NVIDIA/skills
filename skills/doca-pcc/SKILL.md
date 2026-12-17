@@ -22,10 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - pcc
-    - congestion
+  tags: "doca, pcc, congestion"
 compatibility: >
   Requires DOCA SDK installed at /opt/mellanox/doca on Linux (Ubuntu
   22.04/24.04 or RHEL/SLES) with a BlueField DPU whose DPA processor is
@@ -54,7 +51,10 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 load / debug. Open the capabilities companion for the triple-axis
-cap query. Do not open every companion file.
+cap query.
+Open only the companion the question needs; open both when the question
+spans capabilities and a workflow (for example "is X supported, and how
+do I build it").
 
 **Where to start:** This skill assumes DOCA is already installed,
 the user's BlueField has a DPA processor that the host can see
@@ -94,10 +94,8 @@ instance.
   worked example: *"load a small DPA-side PCC algorithm and
   attach it to the BlueField port that handles my RoCE traffic"*.
   Answered by the two-side-program model + the host-side
-  load-and-attach workflow in
-  ## Capabilities and modes
-  + the bring-up steps in
-  ## configure.
+  load-and-attach workflow in ## Capabilities and modes
+  + the bring-up steps in ## configure.
 - **"Does this BlueField + firmware actually allow a custom PCC
   algorithm, and which PCC features does my DOCA install
   expose?"** — worked example: *"my host has a BlueField and the
@@ -105,33 +103,26 @@ instance.
   instead?"*. Answered by the triple-axis precondition rule
   (BlueField generation must carry a DPA, firmware must have the
   custom-PCC slot enabled, `doca_pcc_cap_*` against the active
-  `doca_devinfo` must agree) in
-  ## Capabilities and modes
-  + the env-precondition checklist in
-  ## configure step 1.
+  `doca_devinfo` must agree) in ## Capabilities and modes
+  + the env-precondition checklist in ## configure step 1.
 - **"Why does my custom PCC fail with `DOCA_ERROR_NOT_PERMITTED`
   even though I have `doca_dev` access?"** — worked example:
   *"the BlueField firmware in this host has the custom-PCC slot
-  disabled"*. Answered by the permission matrix in
-  ## Safety policy
-  + the firmware-side env fix in
-  ## configure step 1.
+  disabled"*. Answered by the permission matrix in ## Safety policy
+  + the firmware-side env fix in ## configure step 1.
 - **"Is this `doca-pcc` library the right tool for what I want,
   or do I want the default firmware PCC or the
   `pcc_counters` CLI?"** — worked example: *"I just want to
   read PCC counters without touching the algorithm"*. Answered
-  by the path-selection rule in
-  ## Capabilities and modes
-  + the deferred-topic boundaries in
-  ## Deferred topic boundaries
+  by the path-selection rule in ## Capabilities and modes
+  + the deferred-topic boundaries in ## Deferred topic boundaries
   which route to
   `doca-public-knowledge-map ## DOCA tools` (`doca-public-knowledge-map/SKILL.md#doca-tools`)
   for the counter tool.
 - **"Is the host-side PCC API I'm reading about on my installed
   DOCA?"** — worked example: *"is the host-side load helper I
   see in the docs available against the DOCA + DPACC versions on
-  this host?"*. Answered by the version-compatibility overlay in
-  ## Version compatibility
+  this host?"*. Answered by the version-compatibility overlay in ## Version compatibility
   which cross-links the canonical detection chain in
   `doca-version/SKILL.md` and adds the
   PCC-specific *DOCA must match DPACC* overlay inherited from
@@ -141,10 +132,8 @@ instance.
   *"`DOCA_ERROR_DRIVER` on the host-side algorithm-load call —
   is it DOCA, the firmware-side custom-PCC slot, or the DPACC-
   produced image?"*. Answered by the PCC overlay on the
-  cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -248,8 +237,7 @@ contain — and pull requests should not add:
   modification on them via the universal modify-a-sample
   workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the PCC-specific overrides in
-  ## modify.
+  layered with the PCC-specific overrides in ## modify.
 - **A specific congestion control algorithm.** This library
   *loads* an algorithm the user supplies; it does *not* define
   one. The agent must refuse to invent algorithm bodies and
@@ -363,7 +351,5 @@ layout" rather than "PCC host-side-specific guidance".
 > PCC only modulates RoCE traffic that already exists on the
 > `doca_dev` the `doca_pcc` was created against. Settle both here
 > and do not audit the DPA-side algorithm body: that is
-> `doca-dpa/SKILL.md`'s surface, and reports
-> firing already proves the body runs — what is unproven is that
-> it is bound and live. Ordered checks in
+> `doca-dpa/SKILL.md`'s surface. Ordered checks in
 > ## debug.

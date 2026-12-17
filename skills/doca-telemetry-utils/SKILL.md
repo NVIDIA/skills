@@ -18,10 +18,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - telemetry
-    - tools
+  tags: "doca, telemetry, tools"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -63,9 +60,11 @@ Quote the tool's output verbatim; never construct Data IDs by hand.
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for
-install / run / test. Open the capabilities companion for
-schema discovery and pairing with the telemetry libraries.
-Do not open every companion file.
+install / run / test / debug. Open the capabilities companion for
+schema discovery, the error taxonomy and pairing with the
+telemetry libraries. Open only the companion the question needs;
+when it spans both (for example a debug walk that needs the
+error taxonomy), opening both is expected.
 
 **Where to start:** This is a tool skill for invoking
 `doca_telemetry_utils` — the documented host-side CLI that
@@ -88,7 +87,12 @@ counter before committing an exporter config to it*, or
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+search or browse the web freely for docs; following the guide URLs listed
+as entry points in `doca-public-knowledge-map` is allowed and is how to
+read the live guide. When the installed tool's output, the live guide and
+this skill disagree, the installed output wins for the run, then the guide,
+then this skill (see the capabilities companion's version-compatibility
+section). Give
 environment checks as commands for the user's DOCA host. For out-of-scope
 requests, name the skill that owns them and stop.
 
@@ -297,16 +301,14 @@ should not add:
    question is in scope (operator-side support
    tooling for a telemetry pipeline, not the
    developer-side library programming).
-2. **For the three invocation classes, the
-   property-dimension model, the per-device support
-   probe, the version overlay, the error taxonomy,
-   the observability surface, and the safety
-   policy, see the capabilities companion.**
-3. **For the documented invocations and the
-   discover → resolve → validate → consume
-   workflow — `install`, `configure`, `build`,
-   `modify`, `run`, `test`, `debug`, `use` — see
-   the tasks companion.**
+   This is the only mandatory step. Then open the
+   companion(s) the question needs, per this table:
+
+| Question type | Open |
+| --- | --- |
+| Invocation classes, property-dimension model, per-device support probe, version overlay, error taxonomy, observability surface, safety policy | the capabilities companion only |
+| Documented invocations and the discover → resolve → validate → consume workflow (`install`, `configure`, `build`, `modify`, `run`, `test`, `debug`, `use`) | the tasks companion only |
+| A workflow that needs a capability fact (e.g. a `## debug` walk that needs the error taxonomy) | both, in either order |
 
 ## Related skills
 

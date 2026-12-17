@@ -2,8 +2,9 @@
 license: Apache-2.0
 name: doca-telemetry-traceback-application
 description: >
-  Use this skill when the operator is driving the DOCA Telemetry
-  Traceback application to monitor telemetry data locally on a
+  Use this skill when the operator is building (from the shipped
+  applications tree) and driving the DOCA Telemetry Traceback
+  application to monitor telemetry data locally on a
   BlueField DPU or ConnectX NIC, detect long-term trends and
   threshold breaches with user-defined rules, and capture
   pre-event history plus active-event data to a log file. Trigger
@@ -21,11 +22,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - telemetry
-    - traceback
-    - monitoring
+  tags: "doca, telemetry, traceback, monitoring"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux with a BlueField DPU or
@@ -52,6 +49,8 @@ the request, and stop.
 
 ## Examples
 
+- **“I need to install DOCA on a fresh BlueField before running any telemetry application.”** — out of scope:
+  installation is owned by `doca-setup`. Say so, name `doca-setup`, and stop; do not list install steps.
 - **“Can I monitor telemetry trends on the DPU without streaming all raw data?”** — in scope. Configure rules and sample history depth; do not use the DOCA Telemetry Diag API directly here.
 - **“The event log is empty even though a threshold was crossed.”** — check rule `comparison_type` and `sample_history_depth`; differential rules require depth samples before functioning.
 - **“How do I build only this application?”** — use the Meson isolation flags; see the tasks companion.

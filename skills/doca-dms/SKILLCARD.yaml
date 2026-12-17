@@ -27,6 +27,7 @@ quality:
 behavior_boundaries:
   documentation_only: true             # bundle ships no runnable code
   hardware_touching_changes_routed_to: "skills/doca-hardware-safety/"
+  destructive_operations_warning: "DMS can apply destructive device operations: gNOI reboot, OS install, factory reset, file transfer, mlxconfig changes and container operations. A wrong target or value can take the device or every workload on it down. Mitigation: The skill warns the user before any such operation, starts from read-only queries, requires explicit confirmation of the target device, and gates each change through doca-hardware-safety (inventory, out-of-band access, maintenance window, apply, verify, rollback); it refuses when no rollback path exists."
   version_policy_routed_to: "skills/doca-version/"
   external_productized_software_routed_to: "skills/doca-public-knowledge-map/"
   see_also:

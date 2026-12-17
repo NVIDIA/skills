@@ -181,6 +181,43 @@ def test_api_backend_rejects_local_files_only(tmp_path: Path) -> None:
     assert "--local-files-only is only valid with --backend local" in proc.stderr
 
 
+# Refuse a live public upload unless the caller confirms it.
+def test_api_backend_requires_upload_confirmation(tmp_path: Path, monkeypatch, capsys) -> None:
+    from PIL import Image
+
+    module = _script_module()
+    path = tmp_path / "cxr.png"
+    Image.new("L", (4, 4)).save(path)
+
+    def fail_upload(**_kwargs):
+        raise AssertionError("upload attempted without confirmation")
+
+    monkeypatch.setattr(module, "_run_hf_space_api_inference", fail_upload)
+    assert module.main([str(path), "--backend", "hf-space-api"]) == 2
+    assert "--confirm-public-upload" in capsys.readouterr().err
+
+    monkeypatch.setattr(
+        module,
+        "_run_hf_space_api_inference",
+        lambda **_kwargs: (
+            "<answer>ok</answer>",
+            {
+                "device": "remote",
+                "torch_dtype": "none",
+                "transformers_version": None,
+                "torch_version": None,
+                "generated_tokens": 0,
+                "truncated_by_max_new_tokens": False,
+                "model_revision": None,
+            },
+        ),
+    )
+    assert module.main([str(path), "--backend", "hf-space-api", "--confirm-public-upload"]) == 0
+    captured = capsys.readouterr()
+    assert module.HF_SPACE_URL in captured.err
+    assert json.loads(captured.out)["runtime"]["mode"] == "hf_space_api"
+
+
 # Ensure streaming output keeps model-generated reasoning tags intact.
 def test_hf_space_stream_preserves_reasoning_and_answer_tags() -> None:
     module = _script_module()

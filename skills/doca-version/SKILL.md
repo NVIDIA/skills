@@ -6,10 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - version
-    - compatibility
+  tags: "doca, version, compatibility"
 compatibility: >
   No DOCA install required to read this skill (it is an overlay
   loaded against any DOCA artifact skill); the validation steps
@@ -32,7 +29,7 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for detect /
 validate / diagnose, and the capabilities companion for the four-way
-match and NGC tag rules. Do not open every companion file.
+match and NGC tag rules. Open only the companion the question needs; when it spans both (for example a capability check followed by a workflow), open both — that is expected.
 
 **Where to start:** This skill is the bundle's single source of
 truth for DOCA *version handling*. Open
@@ -53,21 +50,16 @@ instance.
 
 - **"What DOCA version do I actually have installed?"** — worked
   example: *"the docs say 3.3 but I'm not sure what's on this
-  host"*. Answered by the canonical detection chain in
-  ## configure +
-  ## Capabilities and modes
+  host"*. Answered by the canonical detection chain in ## configure + ## Capabilities and modes
   source-of-truth table.
 - **"My program built but does nothing on the wire — is my install
   consistent?"** — worked example: *"`pkg-config --modversion`
   says 3.3.0; `doca_caps --version` says 3.2.0"*. Answered by the
-  four-way match rule in
-  ## Version compatibility
-  + the partial-install diagnosis in
-  ## debug.
+  four-way match rule in ## Version compatibility
+  + the partial-install diagnosis in ## debug.
 - **"Is this DOCA capability / API / sample on the version I
   have?"** — worked example: *"is the symmetric-RSS hash mode in
-  Flow 2.6.0"*. Answered by the capability-availability lookup procedure in
-  ## test (which uses the
+  Flow 2.6.0"*. Answered by the capability-availability lookup procedure in ## test (which uses the
   capability-availability table schema defined in
   `doca-structured-tools-contract/SKILL.md#schemas`
   with fallback to per-library docs via
@@ -76,29 +68,23 @@ instance.
   worked example: *"host is 3.5.0 GA, BlueField BFB is 3.2.3 LTS"*.
   Answered by the routing to the
   [DOCA Compatibility Policy](https://docs.nvidia.com/doca/sdk/doca-compatibility-policy/index.html)
-  documented in
-  ## Version compatibility.
+  documented in ## Version compatibility.
 - **"I'm inside the NGC DOCA container — what does the version
   match look like?"** — worked example: *"do I still need to check
   pkg-config / applications/VERSION / doca_caps separately?"*.
-  Answered by the NGC container rule in
-  ## Version compatibility
-  + the container path in
-  ## configure.
+  Answered by the NGC container rule in ## Version compatibility
+  + the container path in ## configure.
 - **"How do I write a per-library version-compatibility section
   for a new skill?"** — worked example: *"adding `doca-comch` to
   the bundle, what does its `## Version compatibility` look
-  like?"*. Answered by the per-library overlay pattern in
-  ## Safety policy
-  + the worked-example template in
-  ## modify.
+  like?"*. Answered by the per-library overlay pattern in ## Safety policy
+  + the worked-example template in ## modify.
 - **"My `apt list` shows DOCA `3.3.0109`, but `/etc/apt/sources.list.d/doca.list`
   is pinned at `latest` / a different release — is the next
   `apt install doca-*` going to silently upgrade me?"** — worked
   example: *"I rolled back BFB to 3.1.0105 but my sources still
   point at the latest channel."* Answered by the apt-source
-  consistency precheck in
-  ## apt-source consistency,
+  consistency precheck in ## apt-source consistency,
   which enumerates the three legitimate shapes of a configured
   DOCA apt source (network URL, local file-repo, RHEL/OEL
   equivalent) and the *do-not-install-until-the-source-matches*
@@ -129,6 +115,8 @@ When any cell above fires, the agent MUST:
 1. Cite the **four-source detection chain** from ## Capabilities and modes explicitly in the answer — `pkg-config --modversion doca-common` → `cat /opt/mellanox/doca/applications/VERSION` → `doca_caps --version` → `bfver` plus `cat /etc/mlnx-release` (BlueField hosts). Do not paraphrase or summarize the chain; cite the commands by name. Do NOT substitute `mlxprivhost` or `bfb-info` for the BFB leg — those are common hallucinations and the bundle explicitly bans them in ## Capabilities and modes.
 2. State the **four-way match rule** from ## Version compatibility verbatim if the prompt could possibly involve a mismatch (every deploy-shape question and every debug-shape question can; orientation-shape questions usually cannot).
 3. Refuse to invent a version string. If the agent doesn't have the actual `pkg-config --modversion` output from the user's host, the answer must say so and route to the detection chain — not assert a version from training-data recall.
+
+Exception: if the user's prompt already supplies the output of all four sources (three on a non-BlueField host) and they match after normalization, acknowledge the match and do not ask the user to re-run the chain; otherwise run the chain as required above. Re-detect only when the user reports an install change.
 
 ## Universal version-coherence trigger
 
@@ -162,6 +150,10 @@ version-handling material lives in two companion files:
   install). Plus a `Deferred task verbs` block.
 
 ## Loading order
+
+Before routing, confirm `CAPABILITIES.md` and `TASKS.md` are present
+next to this file; if either is missing, report the missing companion
+and stop rather than reconstructing the rules from memory.
 
 1. Read this skill first to confirm the user's question is in
    scope.

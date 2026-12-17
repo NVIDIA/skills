@@ -25,19 +25,16 @@ just the worked example shown.
 | 1. Pick `doca-mgmt` vs telemetry vs caps vs bench | Decide *before* writing any code whether the operation is a point-in-time programmatic query / modification (mgmt), a continuous stream of metrics (telemetry), an interactive capability snapshot (caps CLI), or a live performance probe (bench) | [`## Capabilities and modes`](#capabilities-and-modes) surface-selection table |
 | 2. Stand up the management context | Open `doca_mgmt_dev_ctx` on a `doca_dev`; optionally open a `doca_mgmt_dev_rep_ctx` on the device's representor (or by PCI address when the representor is unavailable) | [TASKS.md ## configure](TASKS.md#configure) |
 | 3. Query a capability before acting | Each sub-domain has a *cap-supported-first* discipline: `doca_mgmt_cap_*_is_supported` for icm-quota and diagnostics-data; `doca_mgmt_device_caps_general_get` for the general device cap surface | [`## Capabilities and modes`](#capabilities-and-modes) cap-supported-first rule + [TASKS.md ## test](TASKS.md#test) |
-| 4. Modify device state — with rollback wired before the write | The agent never recommends a `doca_mgmt_*_set` / `_modify` / `_set_limit` / `raw_cmd` write without (a) capturing the pre-state, (b) naming the rollback path, (c) cross-linking the bundle-wide hardware-safety meta-policy | [`## Safety policy`](#safety-policy) overlay + [TASKS.md ## modify](TASKS.md#modify) |
-| 5. Issue a raw command with the correct scope | `doca_mgmt_raw_cmd` takes an `enum doca_mgmt_cmd_scope` that classifies operation class and blast radius: `CONFIGURATION` is the broadest configuration-write scope for persistent device-visible state; `DEBUG_WRITE_FULL` is the broadest debug-write scope for firmware-side mutation. The agent picks by operation class, then chooses the *narrowest* scope that satisfies the request | [`## Capabilities and modes`](#capabilities-and-modes) raw-command scope ladder + [TASKS.md ## use](TASKS.md#use) |
+| 4. Modify device state — with rollback wired before the write | Every `doca_mgmt_*_set` / `_modify` / `_set_limit` / `raw_cmd` write is gated; the authoritative gates (pre-state capture, narrowest scope, no-rollback refusal) and the hardware-safety cross-link live only in [`## Safety policy`](#safety-policy) | [`## Safety policy`](#safety-policy) + [TASKS.md ## modify](TASKS.md#modify) |
+| 5. Issue a raw command with the correct scope | `doca_mgmt_raw_cmd` takes an `enum doca_mgmt_cmd_scope` that classifies operation class and blast radius: `CONFIGURATION` is the broadest configuration-write scope for persistent device-visible state; `DEBUG_WRITE_FULL` is the broadest debug-write scope for firmware-side mutation. The agent picks by operation class, then applies the narrowest-scope rule in [`## Safety policy`](#safety-policy) | [`## Capabilities and modes`](#capabilities-and-modes) raw-command scope ladder + [TASKS.md ## use](TASKS.md#use) |
 | 6. Interpret a `DOCA_ERROR_*` from a mgmt call | Map the error to a layer (configuration / capability / lifecycle / fwctl-ioctl / firmware-rejection / driver) and route | [`## Error taxonomy`](#error-taxonomy) mgmt overlay + [TASKS.md ## debug](TASKS.md#debug) |
 
 Two cross-cutting rules that apply to *every* pattern above:
 
-- **Capture pre-state before any write.** Every `_set` / `_modify`
-  / `_set_limit` / `raw_cmd` with a write scope is preceded by
-  the matching `_get` / `_query` against the current state. The
-  pre-state is what the rollback path quotes; without it,
-  rollback is impossible. This is the
-  `doca-hardware-safety` pre-flight inventory (`doca-hardware-safety/CAPABILITIES.md#capabilities-and-modes`)
-  rule applied at the API surface.
+- **Capture pre-state before any write.** See
+  [`## Safety policy`](#safety-policy) policy 1 (authoritative
+  text, including the hardware-safety cross-link); it applies to
+  every write in every pattern.
 - **Capability-supported-first.** Each sub-domain has a
   capability gate: for icm-quota, `doca_mgmt_cap_icm_quota_is_supported`;
   for multi-domain diagnostics data,
@@ -75,8 +72,12 @@ fleet agent needs to programmatically read or write device-level
 state"*, doca-mgmt is the right surface. If the intent contains
 the words *continuous*, *streaming*, *Prometheus*, *time-series*,
 or *real-time monitoring*, telemetry is the right answer. If the
-operator is at an interactive prompt rather than writing code,
-`doca-caps` is the answer. If the question is about throughput
+operator is at an interactive prompt rather than writing code and
+only wants to *look*, `doca-caps` is the answer; an interactive
+operator who wants to *change* device state has no doca-mgmt CLI —
+either run a doca-mgmt program (e.g. built from a shipped sample)
+under the full ## modify workflow, or, for `mlxconfig`-class
+changes, route to `doca-hardware-safety`. If the question is about throughput
 or latency, `doca-bench` is the answer.
 
 ### The management context object model
@@ -107,14 +108,11 @@ operations that don't have a dedicated sub-domain surface. The
 | `DOCA_MGMT_CMD_SCOPE_DEBUG_WRITE` | A debug-write that mutates state with narrower scope than `WRITE_FULL` | Pre-state capture, documented rollback, capability confirmation, and post-write re-query are mandatory. Maintenance-window, OOB-access, and replica-first gates may be relaxed only with explicit operator authorization for a single-device operation confirmed non-traffic-affecting; if either condition cannot be established, refuse and escalate |
 | `DOCA_MGMT_CMD_SCOPE_DEBUG_READ_ONLY` | Read-only debug query; no state mutation | The agent may recommend it without the rollback discipline, but still inside a maintenance window when the device serves traffic |
 
-**Scope selection rule for the agent.** Pick the *narrowest*
-scope that satisfies the user's intent. A read-only query goes
-through `DEBUG_READ_ONLY`; a write that has a dedicated
-sub-domain surface (caps-general, cc-global-status,
-diagnostics-data, icm-quota) should go through that surface, not
-through `raw_cmd`. `raw_cmd` is the escape valve for
-vendor-documented commands without a dedicated wrapper — not the
-primary management surface.
+**Scope selection rule for the agent.** The authoritative
+narrowest-scope rule is [`## Safety policy`](#safety-policy)
+policy 2; use the ladder above to apply it. `raw_cmd` is the
+escape valve for vendor-documented commands without a dedicated
+wrapper — not the primary management surface.
 
 ### Raw HCA capability and register surfaces
 
@@ -313,7 +311,7 @@ indicate:
 | Family | Most common mgmt cause | First action |
 | --- | --- | --- |
 | `DOCA_ERROR_INVALID_VALUE` | A handle / context pointer is NULL, a PCI address string is malformed for `_create_by_pci_addr`, or a `_set_*` field accessor got an out-of-range value | Re-walk the create/configure step in [`## Capabilities and modes`](#capabilities-and-modes); PCI addresses use the `"Domain:Bus:Device.Function"` HEX format (e.g. `"0000:3a:00.2"`) |
-| `DOCA_ERROR_NOT_SUPPORTED` | The sub-domain's `_is_supported` / device-cap check returned a failure, OR the installed DOCA version does not export the requested symbol, OR the device's firmware does not implement the operation | Run the sub-domain's `_is_supported` against the active context; confirm the symbol is in the installed headers per [`## Version compatibility`](#version-compatibility); if both pass, the firmware is the gate |
+| `DOCA_ERROR_NOT_SUPPORTED` | The sub-domain's `_is_supported` / device-cap check returned a failure, OR the device's firmware does not implement the operation. (A symbol the installed DOCA does not export never reaches run time: it fails at compile / link — route that to [`## Version compatibility`](#version-compatibility), not to this row) | Run the sub-domain's `_is_supported` against the active context; if it passes and the symbol compiled and linked against the installed headers, the firmware is the most likely gate |
 | `DOCA_ERROR_BAD_CONFIG` | A sub-domain `_set` was called on a handle with required fields unset (e.g. `doca_mgmt_device_caps_general_set` returns this when `data_direct` was not set before `_set`) | Re-walk the sub-domain handle's field accessors; every field the `_set` requires must be populated via the matching `_set_<field>` before the apply call |
 | `DOCA_ERROR_IN_USE` | A sub-domain `_set` was called against a representor context that is already initialized for the same surface | Re-read the surface's documented re-init rule; some sub-domains require a destroy-then-recreate cycle on the representor context to change fields |
 | `DOCA_ERROR_EMPTY` | A field accessor `_get_*` was called on a handle whose field was never set or whose value the device has not yet returned | The agent surfaces this as a *not-yet-queried* condition, not as an error — call the matching `_get` against the context first |
@@ -407,8 +405,10 @@ follow from that:
    rollback path is refused and routed to the operator's
    change-control process. doca-mgmt is the surface where this
    refusal is enforced at the API call: the agent does not
-   issue a write whose `_get` counterpart cannot reproduce the
-   pre-write state.
+   issue a write unless the pre-write state can be captured by
+   the matching `_get` / `_query` AND written back by the
+   matching `_set` / `_modify` / `raw_cmd` (restoration is a
+   write; the `_get` only captures and then verifies it).
 
 For changes that touch hardware state below the doca-mgmt
 library itself — `mlxconfig`-class writes that bypass DOCA,

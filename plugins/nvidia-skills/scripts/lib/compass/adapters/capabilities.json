@@ -18,9 +18,8 @@
         "2.1.325"
       ],
       "timeout_s": {
-        "guard": 3,
-        "prompt": 5,
-        "session_start": 5
+        "prompt": 8,
+        "session_start": 8
       }
     },
     "hooks_file": "hooks.json",
@@ -71,9 +70,8 @@
         "0.167.0-alpha.4.1"
       ],
       "timeout_s": {
-        "guard": 3,
-        "prompt": 5,
-        "session_start": 5
+        "prompt": 8,
+        "session_start": 8
       }
     },
     "hooks_file": "codex-hooks.json",
@@ -123,10 +121,9 @@
         "3.29.15"
       ],
       "timeout_s": {
-        "guard": 3,
         "post_tool": 10,
-        "prompt": 5,
-        "session_start": 5
+        "prompt": 8,
+        "session_start": 8
       }
     },
     "hooks_file": "cursor-hooks.json",
@@ -181,7 +178,6 @@
         "0.23.3"
       ],
       "timeout_s": {
-        "guard": 3,
         "prompt": 5,
         "session_start": 5
       }

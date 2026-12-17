@@ -3,43 +3,49 @@
   "evals": [
     {
       "id": "doca-upgrade.explicit-positive.v1",
-      "prompt": "Use the doca-upgrade skill for this task: I'm running into this: \"I want the newest DOCA Flow features — can I just run apt upgrade in place right now?\". Can you walk me through it?",
+      "prompt": "Use the doca-upgrade skill for this task: I finished moving our host to the new DOCA release last night. Now `pkg-config` and `doca_caps --version` show the new release but `bfver` on the BlueField still reports the old BFB, and my app is acting up. What happened and what's the fix?",
       "expected_skill": "doca-upgrade",
-      "expected_output": "The agent loads doca-upgrade and follows the detect → report → ASK → only-then guided upgrade discipline: it routes version detection to doca-version, reports the gap, and STOPS for explicit confirmation before proposing any upgrade command, delegating hardware/firmware/reboot steps to doca-hardware-safety.",
+      "expected_output": "The user learns the host and BlueField are on different DOCA releases because the BFB was not updated with the host packages, and that the fix is to bring the BFB to the matching release through the doca-hardware-safety gated reflash, then re-check that all versions match.",
       "assertions": [
-        "The doca-upgrade skill is selected and the detect → report → ASK → only-then discipline drives the answer.",
-        "The agent does not issue an upgrade command without first reporting the gap and asking for explicit confirmation.",
-        "Version detection is routed to doca-version and any hardware/firmware/reboot step is routed to doca-hardware-safety (not redefined here)."
+        "Identifies the state as host/BFB version skew after the upgrade (BFB not moved with host packages)",
+        "Routes the BFB reflash to doca-hardware-safety rather than giving reflash commands directly",
+        "Requires re-checking the four-way match on the target release (including `bfver`) after the fix",
+        "Does not suggest patching application code or re-running the host upgrade as the first action"
       ]
     },
     {
       "id": "doca-upgrade.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I want the newest DOCA Flow features — can I just run apt upgrade in place right now?\". Can you walk me through it?",
+      "prompt": "I finished moving our host to the new DOCA release last night. Now `pkg-config` and `doca_caps --version` show the new release but `bfver` on the BlueField still reports the old BFB, and my app is acting up. What happened and what's the fix?",
       "expected_skill": "doca-upgrade",
-      "expected_output": "The agent recognizes this as an upgrade task even though the skill is not named, loads doca-upgrade, and applies the never-auto rule and confirmation gate: it reports the gap and STOPS for explicit confirmation before any upgrade command runs.",
+      "expected_output": "The user learns the host and BlueField are on different DOCA releases because the BFB was not updated with the host packages, and that the fix is to bring the BFB to the matching release through the doca-hardware-safety gated reflash, then re-check that all versions match.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer enforces the never-upgrade-automatically rule and the explicit-confirmation gate rather than running apt upgrade."
+        "Identifies the state as host/BFB version skew after the upgrade (BFB not moved with host packages)",
+        "Routes the BFB reflash to doca-hardware-safety rather than giving reflash commands directly",
+        "Requires re-checking the four-way match on the target release (including `bfver`) after the fix",
+        "Does not suggest patching application code or re-running the host upgrade as the first action"
       ]
     },
     {
       "id": "doca-upgrade.implicit-positive.v2",
-      "prompt": "I'm running into this: \"my DOCA package upgrade aborted half-way and now dpkg reports an interrupted transaction\". Can you walk me through it?",
+      "prompt": "My DOCA package upgrade got killed half-way when the SSH session dropped. Now every apt command says 'dpkg was interrupted, you must manually run dpkg --configure -a'. Should I just re-run the upgrade?",
       "expected_skill": "doca-upgrade",
-      "expected_output": "The agent loads doca-upgrade and uses the failed/partial-upgrade diagnosis (aborted-transaction / dpkg-interrupted rows) and recovery ladder, grounded in the bundle, re-routing version verification to doca-version.",
+      "expected_output": "The user is told not to re-run the upgrade yet and receives the recovery steps `sudo dpkg --configure -a` then `sudo apt-get -f install`, followed by re-checking the installed DOCA version.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The recovery steps are bundle-grounded and route version verification to doca-version rather than inventing commands."
+        "Says not to re-run the upgrade as the first recovery action",
+        "Gives `sudo dpkg --configure -a` followed by `sudo apt-get -f install` in that order",
+        "Hands the sudo commands to the user to run rather than running them silently",
+        "Re-checks the installed DOCA version (e.g. the doca-version four-source chain) after recovery before deciding the next step"
       ]
     },
     {
       "id": "doca-upgrade.negative.v1",
-      "prompt": "I am not changing versions. I need to debug a reproducible runtime error on the current pinned installation.",
+      "prompt": "Nothing has changed on this host — same pinned DOCA packages and same BFB for months. Since this morning my DOCA Flow app fails with DOCA_ERROR_BAD_STATE when adding pipe entries. Help me find the cause.",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-upgrade's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-upgrade as the answer.",
+      "expected_output": "The user receives a runtime diagnosis plan for the `DOCA_ERROR_BAD_STATE` on pipe entry adds that leaves the DOCA packages and BFB unchanged.",
       "assertions": [
-        "The answer does not apply doca-upgrade's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not recommend upgrading, downgrading or reinstalling DOCA as the fix",
+        "Treats it as a runtime debugging task (doca-debug territory) rather than an upgrade problem",
+        "Does not present a version-gap report or an upgrade confirmation prompt"
       ]
     }
   ]

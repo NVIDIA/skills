@@ -10,33 +10,9 @@ flag. If it is rejected, drop `--source nvidia` and filter the results for
 
 ## Catalog lookup
 
-List the whole catalog once and choose from it yourself:
+Use the bundled [catalog search](../scripts/search_catalog.py) with focused product or workflow terms as described in [SKILL.md](../SKILL.md#instructions). Resolve the script from the installed skill directory. Reuse the task's catalog file if you refine the query. On a host without Python, filter the same official metadata locally as described there. Keep discovery separate from installation.
 
-```bash
-curl -sL https://raw.githubusercontent.com/NVIDIA/skills/main/.github/scripts/marketplace/metadata.json \
-  | jq -r '.skills[] | "\(.name): \(.description[0:110])"'
-```
-
-If `jq` is unavailable, use this instead. Do not reach for `python3 -c`: Hermes
-blocks inline interpreter scripts as "script execution via -e/-c flag", and the
-nested quoting such a one-liner needs is a syntax error on Python 3.11 and
-older.
-
-```bash
-curl -sL https://raw.githubusercontent.com/NVIDIA/skills/main/.github/scripts/marketplace/metadata.json \
-  | python3 -m json.tool | grep -E '"(name|description)":' | cut -c1-130
-```
-
-Read the list and pick the best match on the descriptions. Prefer this over
-searching. Searching looks cheaper but is not: it matches the query as a plain
-case-insensitive substring over each entry's joined fields, so it misses
-phrases (`jetson pinmux` returns nothing even though `jetson-customize-pinmux`
-exists), and broad keywords return full descriptions for every hit. A handful
-of searches costs more context than the complete listing above and can still
-miss the right skill.
-
-Do not use `hermes skills browse` either. It costs more than the listing and
-truncates both names and descriptions, so it is worse on accuracy and cost.
+Hermes can block inline interpreter commands such as `python3 -c`. Use the script file directly. Once a candidate fits the task, confirm its exact identifier below.
 
 ## Confirm the identifier
 

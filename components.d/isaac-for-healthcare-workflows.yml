@@ -4,7 +4,7 @@
 name: Isaac for Healthcare Workflows
 product_primary: Isaac for Healthcare
 repo: isaac-for-healthcare/i4h-workflows
-description: Agent-ready skills for Isaac for Healthcare agentic and catheter-navigation workflows, covering task authoring, data pipelines, policy training and validation, CT-derived digital twins, DRR rendering, and interactive catheter simulation.
+description: Agent-ready skills for Isaac for Healthcare agentic and catheter-navigation workflows, covering task authoring, data pipelines, policy training and validation, and performance profiling.
 links:
   discussions: false
 skills:
@@ -32,6 +32,8 @@ skills:
     catalog_dir: i4h-workflow-train-rl
   - path: skills/i4h-workflow-validate/
     catalog_dir: i4h-workflow-validate
+  - path: skills/i4h-workflow-profile/
+    catalog_dir: i4h-workflow-profile
   - path: skills/i4h-workflow-e2e/
     catalog_dir: i4h-workflow-e2e
   - path: skills/i4h-lerobot-viz/

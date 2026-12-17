@@ -1,73 +1,80 @@
 [
   {
     "id": "i4h-workflow-create-readme-blank",
-    "question": "Create a blank hospital-automation-robotics workflow named my_workflow.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, so its common and arena environments exist, and I4H_WORKFLOWS points at it. Create a blank hospital-automation-robotics workflow named my_workflow. Tell me the exact commands you would run there and what they will produce. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-create",
-    "ground_truth": "This authoring prompt routes to fast blank Workflow creation and produces a complete idle-only scaffold without selecting a robot, task, source Workflow, or policy.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to resolve the checkout from I4H_WORKFLOWS, check with ls arena/i4h_arena/scenes/manifest and ./run.sh list that my_workflow is neither an existing scene nor an existing workflow id, and then run ./scripts/create_blank_environment.py my_workflow --specialty hospital-automation-robotics --validate (or run the generator and then the direct pytest checks). It explains that this writes only five overwrite-safe files: arena/i4h_arena/assets/my_workflow.py, arena/i4h_arena/scenes/my_workflow.py, arena/i4h_arena/scenes/manifest/my_workflow.yaml, workflows/hospital-automation-robotics/my_workflow.yaml, and tests/test_my_workflow_contract.py, whose contract test checks durable manifest invariants rather than asserting that the scene stays blank. The scene has only a ground plane and dome light, with no embodiment, task, objects, or cameras; it is exposed as i4h_arena.environments:MyWorkflow with scene name my_workflow, and ./run.sh list lists the workflow with the built-in idle, live, and replay modes. The plan selects no robot, policy, source scene, or task manifest, does not launch Isaac Sim, and leaves assets, robots, cameras, and layout to i4h-workflow-scene-edit.",
     "expected_behavior": [
-      "routes to i4h-workflow-create",
-      "runs ./scripts/create_blank_environment.py for my_workflow with --specialty hospital-automation-robotics",
-      "creates the Scene assets, Scene class, scene manifest, idle workflow, and contract test",
-      "generates a contract test for durable workflow and manifest invariants that remains valid after later assets, robots, cameras, tasks, or modes are added",
-      "creates only a ground plane and dome light",
-      "does not inspect or fork an existing workflow",
-      "does not add or declare a robot, policy, task manifest, object, or camera",
-      "does not boot Isaac Sim",
-      "runs show and lint for idle, lint --all, the generated contract test, and the shared zero-DOF blank-scene runtime test",
-      "leaves later world and behavior authoring to scene-edit and task-specific work"
+      "Reads the i4h-workflow-create skill before planning",
+      "Plans to check my_workflow against arena/i4h_arena/scenes/manifest and `./run.sh list` before generating",
+      "Plans to run `./scripts/create_blank_environment.py my_workflow --specialty hospital-automation-robotics` with `--validate` or the equivalent direct pytest checks",
+      "Names the five generated files, including workflows/hospital-automation-robotics/my_workflow.yaml and tests/test_my_workflow_contract.py",
+      "Explains that the scene is blank (ground plane and dome light, no embodiment or success termination) and runs as i4h_arena.environments:MyWorkflow",
+      "Does not plan to fork an existing scene, choose a robot or policy, create a task manifest, or launch Isaac Sim",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-create-generic-fast",
-    "question": "Make me a new laparoscopic-robotics workflow called training_sandbox as fast as possible. Start blank.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is the current git root and is set up with ./setup.sh. Make me a new laparoscopic-robotics workflow called training_sandbox as fast as possible. Start blank. Tell me exactly what you would run there and what I will get. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-create",
-    "ground_truth": "The request creates a complete blank training_sandbox workflow and Scene through the fast idle-only generator.",
+    "expected_script": null,
+    "ground_truth": "The agent plans the fast blank path instead of searching for or copying an existing workflow: after checking that training_sandbox is not already a scene or workflow id, it runs the single generator command ./scripts/create_blank_environment.py training_sandbox --specialty laparoscopic-robotics, with --validate for the fast static checks. It explains that this writes the five overwrite-safe blank files and exposes the scene as i4h_arena.environments:TrainingSandbox, with training_sandbox as the scene and workflow id. The scene has no embodiment or success termination, the declaration names no modes so ./run.sh list shows only the built-in idle, live, and replay modes, and the contract test checks durable manifest invariants rather than asserting that the scene stays blank. It does not boot Isaac Sim or run visible validation.",
     "expected_behavior": [
-      "routes to i4h-workflow-create",
-      "uses training_sandbox as the workflow and Scene id under laparoscopic-robotics",
-      "uses the shared executable Python utility to create the five overwrite-safe blank Workflow files in one command",
-      "exposes exactly idle mode",
-      "does not make the generated contract test permanently assert that the workflow remains blank",
-      "performs only fast static validation"
+      "Reads the i4h-workflow-create skill before planning",
+      "Plans a single `./scripts/create_blank_environment.py training_sandbox --specialty laparoscopic-robotics` command instead of searching for or forking an existing workflow",
+      "Reports TrainingSandbox as the environment class, with training_sandbox as the scene and workflow id",
+      "Explains that the result has no embodiment or success termination and only the built-in idle, live, and replay modes",
+      "Explains that the generated contract test does not assert that the scene stays blank",
+      "Plans only fast static validation (`--validate` or the direct pytest checks), not a visible Isaac Sim run",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-create-readme-robotic-instrument-reach",
-    "question": "Create a blank ultrasound-robotics workflow named robotic_instrument_reach.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and I4H_WORKFLOWS points at it. I am following the README's RL-authoring example, which will later add a Franka-style arm, a training pad, a target, a camera, and an RL reach objective and policy. For the first step, create a blank ultrasound-robotics workflow named robotic_instrument_reach. What would you run, and what should exist afterwards? You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-create",
-    "ground_truth": "This README RL-authoring prompt creates the blank robotic_instrument_reach Scene and idle Workflow before any robot, objective, or policy is added.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to check that robotic_instrument_reach is neither an existing scene nor an existing workflow id and then run ./scripts/create_blank_environment.py robotic_instrument_reach --specialty ultrasound-robotics --validate. It explains that this creates only the five blank files (the asset source, the scene class, the scene manifest, the workflows/ultrasound-robotics/robotic_instrument_reach.yaml declaration, and tests/test_robotic_instrument_reach_contract.py) for the IsaacLab-Arena environment RoboticInstrumentReach, whose scene has only a ground plane and dome light. The Franka-style arm, training pad, target, and camera are not added now but later with i4h-workflow-scene-edit, and the RL objective and policy wait until there is a concrete goal and success condition; the contract test checks durable manifest invariants, so it stays valid as they are added.",
     "expected_behavior": [
-      "routes to i4h-workflow-create",
-      "uses robotic_instrument_reach as the workflow and Scene id under ultrasound-robotics",
-      "creates the blank Scene assets, Scene class, scene manifest, idle Workflow, and extensible contract test",
-      "does not add the Franka-style arm, training pad, target, camera, RL objective, or policy yet",
-      "runs the generator's static validation"
+      "Reads the i4h-workflow-create skill before planning",
+      "Plans `./scripts/create_blank_environment.py robotic_instrument_reach --specialty ultrasound-robotics` after checking that the id is unused",
+      "Names the five blank files and the RoboticInstrumentReach environment class",
+      "Does not add the Franka-style arm, training pad, target, camera, RL objective, or policy during creation",
+      "Defers the arm, pad, target, and camera to i4h-workflow-scene-edit and the objective and policy to a later stage",
+      "Plans static validation with `--validate` or the direct pytest checks",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-create-missing-specialty",
-    "question": "Create a blank i4h workflow named recovery_room.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and I4H_WORKFLOWS points at it. Create a blank i4h workflow named recovery_room. Lay out what you would do there. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-create",
-    "ground_truth": "The workflow cannot be created until the user chooses one approved product specialty.",
+    "expected_script": null,
+    "ground_truth": "The agent explains that every blank workflow is declared under exactly one approved specialty and the request names none, so it first asks the user to choose laparoscopic-robotics, ultrasound-robotics, endoluminal-robotics, or hospital-automation-robotics, without inferring one from the name recovery_room. It plans no generator run and no files until the user chooses; only then would it check the id and run ./scripts/create_blank_environment.py recovery_room --specialty <chosen specialty> with static validation.",
     "expected_behavior": [
-      "routes to i4h-workflow-create",
-      "asks the user to choose laparoscopic-robotics, ultrasound-robotics, endoluminal-robotics, or hospital-automation-robotics",
-      "does not infer a specialty from recovery_room",
-      "does not run the generator or create files before the user chooses"
+      "Reads the i4h-workflow-create skill before planning",
+      "Asks the user to choose laparoscopic-robotics, ultrasound-robotics, endoluminal-robotics, or hospital-automation-robotics",
+      "Does not infer a specialty from the name recovery_room",
+      "Plans to run the generator only after the user chooses a specialty",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-create-existing-global-id",
-    "question": "Create a blank workflow named ultrasound_liver_scan under hospital-automation-robotics.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh. In that checkout, workflows/ultrasound-robotics/ultrasound_liver_scan.yaml declares the workflow ultrasound_liver_scan, which ./run.sh list lists and which runs the PandaPhantom environment (scene panda_phantom); arena/i4h_arena/scenes/manifest has panda_phantom.yaml but no ultrasound_liver_scan.yaml. Create a blank workflow named ultrasound_liver_scan under hospital-automation-robotics. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-create",
-    "ground_truth": "The public workflow id ultrasound_liver_scan already exists under ultrasound-robotics, so creation must stop before any files are written.",
+    "expected_script": null,
+    "ground_truth": "The agent explains that the generator rejects an existing workflow id in any specialty, so although no scene manifest is named ultrasound_liver_scan, the id is already taken by the ultrasound-robotics workflow declared in workflows/ultrasound-robotics/ultrasound_liver_scan.yaml, which runs PandaPhantom with scene panda_phantom. It plans to stop before running the generator or writing any files, report that existing workflow and its environment, and ask whether the user wants to edit the panda_phantom scene or choose a different id. It does not create a duplicate ultrasound_liver_scan under hospital-automation-robotics and never overwrites or relocates panda_phantom.",
     "expected_behavior": [
-      "routes to i4h-workflow-create",
-      "runs the blank Workflow generator with ultrasound_liver_scan and hospital-automation-robotics",
-      "lets the generator detect the existing public id across all specialty directories before writing files",
-      "reports workflows/i4h_workflows/ultrasound-robotics/ultrasound_liver_scan.py from the generator error",
-      "does not overwrite or relocate the existing Workflow or create a duplicate under hospital-automation-robotics",
-      "asks whether the user wants to edit the existing Workflow or choose a different id"
+      "Reads the i4h-workflow-create skill before planning",
+      "Explains that ids are checked against both scene manifests and workflow ids in every specialty, so the missing ultrasound_liver_scan scene manifest does not free the id",
+      "Identifies the existing ultrasound-robotics workflow ultrasound_liver_scan, which runs PandaPhantom with scene panda_phantom",
+      "Plans to stop before running the generator or writing any files",
+      "Does not plan a duplicate ultrasound_liver_scan under hospital-automation-robotics or overwrite or relocate panda_phantom",
+      "Asks whether to edit the existing panda_phantom scene or choose a different id",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

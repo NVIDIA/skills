@@ -55,10 +55,13 @@ external user is expected to compile, no build flags, no `meson` or
 
 Routing for nearby "build" questions:
 
-- *"The binary isn't there — do I need to build it?"* → no. Route to
-  `doca-setup ## install` (`doca-setup/TASKS.md#configure`). The
-  fix is to install (or re-install) DOCA, or use the public NGC DOCA
-  container per
+- *"The binary isn't there — do I need to build it?"* → no. If
+  `ls /opt/mellanox/doca/tools/doca_caps` finds it, it is only off
+  `$PATH` (case (c2) in
+  [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)):
+  invoke it by absolute path. Otherwise route to
+  `doca-setup ## install` (`doca-setup/TASKS.md#configure`), or use
+  the public NGC DOCA container per
   `doca-setup ## no-install` (`doca-setup/TASKS.md#no-install`).
 - *"I want to build a tool that **uses** `doca_caps`-style capability
   introspection from inside my application"* → not a `doca_caps`
@@ -99,10 +102,8 @@ Routing for nearby "modify" questions:
 
 The two invocations the public guide explicitly walks through are:
 
-```text
-/opt/mellanox/doca/tools/doca_caps --list-devs
-/opt/mellanox/doca/tools/doca_caps --list-rep-devs
-```
+- List devices: `/opt/mellanox/doca/tools/doca_caps --list-devs`
+- List representor devices: `/opt/mellanox/doca/tools/doca_caps --list-rep-devs`
 
 Either can be scoped to a single PCIe address with `--pci-addr`,
 which the public guide documents as supported on both `--list-devs`
@@ -125,9 +126,10 @@ sees"*:
    everything.
 5. **For exact, current flag inventory** (e.g. logger listing, OS
    target listing, library-list flag, library-capabilities flag),
-   read `--help` on the installed version. Do **not** invent flags
-   from generic CLI knowledge — the public guide and `--help` are
-   the source of truth, see
+   read `--help` on the installed version. The public DOCA
+   Capabilities Print Tool guide and the installed `--help` are the
+   joint source of truth — never invent flags from generic CLI
+   knowledge; see
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
    for the documented capability families and
    `doca-public-knowledge-map ## DOCA tools` (`doca-public-knowledge-map/SKILL.md#doca-tools`)
@@ -136,8 +138,10 @@ sees"*:
 When recording the run for downstream consumers (the *capability
 snapshot* pattern), write down: the DOCA version, the host platform
 (host vs BlueField Arm, OS, kernel), the exact command line used,
-and the full unredacted output. The downstream `## test` and
-`## debug` workflows depend on those four fields.
+and the full output (untrimmed, fields not reordered; redact
+hostnames, IPs and serials before sharing it off-site). The
+downstream `## test` and `## debug` workflows depend on those four
+fields.
 
 ## test
 
@@ -156,11 +160,14 @@ one):
 
 | Step | Why this is a loop, not a step | Where the substance lives |
 | --- | --- | --- |
-| 1 → ## debug | Empty / unexpected output is a finding, not a tool failure; the agent must walk the debug ladder, then re-run step 1 | [`## debug`](#debug) |
+| 1 → ## debug | Empty / unexpected output is a finding, not a tool failure; the agent must walk the debug ladder, then re-run step 1 only if a debug step changed something `doca_caps` depends on | [`## debug`](#debug) |
 | 1 → driver reload → 1 | After `modprobe` / driver reload, re-run step 1 to confirm DOCA's view caught up | `doca-setup ## debug` (`doca-setup/TASKS.md#debug`) layer Driver |
 | 1 → firmware / mode change → 1 | After `mlxconfig` or BlueField mode change, re-run step 1 to confirm the new capability surface | `doca-setup ## configure` (`doca-setup/TASKS.md#configure`) |
 | 1 → container `--device` change → 1 | After remounting / `--device`-mapping a container, re-run step 1 inside the container | `doca-setup ## no-install` (`doca-setup/TASKS.md#no-install`) |
 | 1 (clean) → save → debug session | Once clean, the snapshot is saved and consumed by `doca-debug ## test` step 3 (read-only triple) | `doca-debug ## test` (`doca-debug/TASKS.md#test`) |
+
+**Loop bound.** At most 5 re-runs of step 1; then escalate with the
+saved snapshots and `dmesg`.
 
 The agent's rule: every state-changing action that *could* affect
 DOCA's view re-opens the smoke. Saving a stale snapshot from before a
@@ -203,21 +210,21 @@ different platform / version. See
 
 When `doca_caps` returns nothing useful or fails, walk the
 [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
-layers in order. The shape of the diagnosis:
+layers in order. That section is the single source of truth for the
+cause breakdown and routing of each layer; the steps below are the
+ordered procedure only. The shape of the diagnosis:
 
-1. **Tool-not-installed.** `doca_caps` does not exist at
-   `/opt/mellanox/doca/tools/doca_caps`. Confirm DOCA is installed
-   (e.g. `pkg-config --modversion doca-common`,
-   `cat /opt/mellanox/doca/applications/VERSION`) and that the
-   version is ≥ 2.6.0. Route to
-   `doca-setup ## install` (`doca-setup/TASKS.md#configure`) if
-   not.
+1. **Tool-not-installed.** Binary absent at
+   `/opt/mellanox/doca/tools/doca_caps`: run
+   `pkg-config --modversion doca-common` and
+   `cat /opt/mellanox/doca/applications/VERSION`, then pick the
+   matching cause (a)–(d) and its routing from
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
+   layer 1.
 2. **Permission / driver layer.** Tool runs but cannot enumerate
-   devices. Check that the underlying driver stack (`mlx5_core`, IB
-   stack) is loaded, that the user has whatever privileges the
-   public install profile expects, and that the BlueField mode is
-   compatible with the requested capability family. The tool's own
-   message and `dmesg` are ground truth; do not guess at causes.
+   devices: capture the tool's own message and `dmesg`, then apply
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
+   layer 2; do not guess at causes.
 3. **Empty / partial output, exit 0.** *Capability finding*, not a
    tool failure:
    - Zero devices listed in `--list-devs`: no DOCA-supported PCIe
@@ -233,11 +240,9 @@ layers in order. The shape of the diagnosis:
      against the device's first-supported DOCA release in the
      public release notes (route through
      `doca-public-knowledge-map/SKILL.md`).
-4. **Library-capability mismatch.** Tool runs, capabilities printed,
-   but the user's library question (*"why does library X say it
-   doesn't support Y on my device?"*) goes beyond what
-   `doca_caps` reports. Route to the matching `libs/<library>`
-   skill — for Flow, that is
+4. **Library-capability mismatch.** Route per
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
+   layer 4 to the matching `libs/<library>` skill — for Flow, that is
    `doca-flow CAPABILITIES.md ## Capabilities and modes` (`doca-flow/CAPABILITIES.md#capabilities-and-modes`).
 5. **Output schema confusion.** The user is reading the capability
    snapshot and a field name does not look right. Re-fetch the
@@ -248,7 +253,8 @@ layers in order. The shape of the diagnosis:
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
    reflects the documented surface but is not contractually frozen.
 
-In every case: **quote what the tool said.** Do not paraphrase the
+In every case: **quote what the tool said** (layout caveat:
+[`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)). Do not paraphrase the
 output, do not reorder fields, do not "summarize" capability lines
 into prose. The whole point of `doca_caps` in a debug context is to
 break the agent out of the inference-from-model-number trap.
@@ -318,7 +324,8 @@ here so they are visible at the point of action and not buried in
   written against), the *installed* `--help` wins for the user's
   actual run.
 - `doca_caps` is **read-only and side-effect-free**. Re-running it
-  is always safe; an agent uncertain whether to run it should run it.
+  is always safe; an agent uncertain whether to run it should run it
+  (or hand it to the user when not on their host).
 - **Quote, do not paraphrase.** The capability snapshot is the
   artifact downstream debug consumes; reformatting it loses
   fidelity that the rest of the bundle's procedures depend on.

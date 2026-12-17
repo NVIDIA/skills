@@ -17,18 +17,11 @@ Wrapper validation additionally keeps total voxels at or below
 `512 * 512 * 128`, requires each dimension to be a multiple of 32, and requires
 positive spacing.
 
-## Downloads
+## Model files
 
-For body MR image-only generation, download only the model weights:
-
-```bash
-python -m scripts.download_model_data --version rflow-mr --root_dir ./ --model_only
-```
-
-This path does not use ControlNet, mask generation, or the CT mask database.
-Cached model weights do not imply Python packages are installed. Fresh
-benchmark environments should still run:
-
-```bash
-python -m pip install -r "$NV_GENERATE_ROOT/requirements.txt"
-```
+Select the two body MR weights listed in `runtime.external_assets` in
+[the manifest](../skill_manifest.yaml). The setup command there selects
+`rflow-mr` and requests model files only. ControlNet, the CT mask database,
+and paired masks belong to other workflows. See
+[Prepare a GPU host](../SKILL.md#prepare-a-gpu-host) for dependencies,
+download locations, and the prepared-host run command.

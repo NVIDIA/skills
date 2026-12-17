@@ -1,8 +1,9 @@
 ---
 name: nv-reason-ct
-description: Run NV-Reason-CT inference on user-provided 3D NIfTI chest or abdominal CT volumes for engineering and research workflows. Not for diagnosis, treatment, or clinical reporting.
-license: Apache-2.0
+description: Runs NV-Reason-CT inference on one user-provided 3D NIfTI chest or abdominal CT volume and a text prompt for engineering and research workflows, printing the model's text response (upstream default prompts ask for a structured CT report) and run metadata as JSON. Inference needs CUDA and explicit --trust-model-code consent, then runs the model's custom code from a pinned Hugging Face commit or a local export, downloading Hub files from huggingface.co unless cached; truncated output is also saved to --out-dir. Other parts each do one step - a read-only setup check reports packages, GPU, and cached assets; EXAMPLES.md clones the upstream GitHub repository into a temporary directory, pulls its example CT volumes with Git LFS, and pre-downloads the model with the hf CLI; offline tests use test doubles and run the CLI as a subprocess; opt-in live tests run the wrapper and upstream inference.py on cached assets and compare outputs. Not for diagnosis, treatment, or clinical reporting.
+license: Apache-2.0 AND CC-BY-4.0
 allowed-tools: Bash, Read, Write, Env
+permissions: [env, file_read, file_write, network, shell]
 metadata:
   author: "NVIDIA MedTech <noreply@nvidia.com>"
   tags:
@@ -119,7 +120,7 @@ Environment variables:
 | Variable | When to use |
 |---|---|
 | `NV_REASON_CT_MODEL` | Override the Hub model id or select a complete local export. |
-| `NV_REASON_CT_REVISION` | Select a reviewed Hub model revision; prefer an immutable revision for evidence runs. Ignored for local exports. |
+| `NV_REASON_CT_REVISION` | Select a reviewed Hub model commit. Live inference accepts only a full 40-character commit SHA. Ignored for local exports. |
 | `HF_HOME` | Point to a caller-managed Hugging Face cache. |
 | `HF_HUB_CACHE` | Set an explicit model cache under `HF_HOME` when isolating a run; overrides any inherited shared Hub cache location. |
 | `HF_MODULES_CACHE` | Isolate downloaded Transformers custom-code modules for a disposable run. |
@@ -138,7 +139,7 @@ Inference uses the upstream contract: `AutoModelForImageTextToText` and `AutoPro
 - It checks readable 3D NIfTI structure, positive voxel spacing, a finite affine, and file identity. It does not verify de-identification, Hounsfield-unit calibration, anatomy coverage, crop quality, or clinical correctness.
 - Model output can hallucinate, omit findings, or present unreliable reasoning. Reviewable reasoning text is generated output, not proof of the model's internal computation.
 - CT scans and model weights must be supplied separately. The upstream examples demonstrate inference wiring and provide no clinical ground truth. A successful setup check is not completed model inference.
-- The moving `main` revision is suitable only for development. Replace it with the reviewed immutable public release revision before publication.
+- The default Hub revision is the public release commit `386b93e034983f6c1fc841a43833a1b6a0cd9c13`. Live inference refuses moving refs such as `main`, so custom code runs only from a pinned commit.
 - This wrapper does not cover the Gradio UI, finetuning, retraining, clinical deployment, or patient-facing use.
 
 ## Troubleshooting
@@ -159,6 +160,6 @@ Inference uses the upstream contract: `AutoModelForImageTextToText` and `AutoPro
 
 ## License
 
-This skill's documentation, wrapper, and tests are licensed under Apache-2.0. See [LICENSE](LICENSE) for the full terms.
+This skill's wrapper code and tests are licensed under Apache-2.0, and its documentation under CC-BY-4.0. See the repository [LICENSE](https://github.com/NVIDIA-Medtech/medical-AI-skills/blob/dev/LICENSE) for the full terms.
 
-The separately obtained upstream NV-Reason-CT model code, weights, and example data retain their upstream terms, including [OpenMDW-1.1](https://github.com/NVIDIA-Medtech/NV-Reason-CT/blob/main/LICENSE). The skill's Apache-2.0 license does not relicense those assets. Retain the applicable licenses and notices when redistributing either the skill or upstream materials.
+The separately obtained upstream NV-Reason-CT model code, weights, and example data retain their upstream terms, including [OpenMDW-1.1](https://github.com/NVIDIA-Medtech/NV-Reason-CT/blob/main/LICENSE). The skill's license does not relicense those assets. Retain the applicable licenses and notices when redistributing either the skill or upstream materials.

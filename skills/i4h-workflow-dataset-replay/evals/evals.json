@@ -1,26 +1,67 @@
 [
   {
     "id": "i4h-workflow-dataset-replay-readme-quick-second-episode",
-    "question": "Replay the second episode.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh. I just ran scissor_pick_and_place with its policy for two episodes with recording, and that run's runs/scissor_pick_and_place/20261210_093000/verify.hdf5 is the newest HDF5 under runs/. Replay the second episode. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-replay",
-    "ground_truth": "This README Quick Run prompt routes to HDF5 replay using the latest recorded run and episode index 1.",
+    "expected_script": null,
+    "ground_truth": "The agent uses the current-chain recording runs/scissor_pick_and_place/20261210_093000/verify.hdf5 and plans to inspect it with uv run --project tools/dataset i4h-dataset inspect and the h5py check, which prints the env_args scene name (empty for a policy-runner recording, so the workflow scissor_pick_and_place comes from the run context) and the demo names in replay order. It maps the second episode to demo_1, which is replay index 1 because there are no more than ten demos, confirms demo_1 has a top-level actions dataset, and plans ./run.sh scissor_pick_and_place --replay <recording> --episode 1 -- --validate_success_rate, kept visible without --headless and in the foreground until run.sh exits. It says the report will include the Finished replaying <N> episodes and Successfully replayed: <X>/<Y> lines, and it replays the stored actions rather than running a policy rollout again.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-replay",
-      "resolves the latest recorded HDF5 from ./runs",
-      "interprets second episode as episode index 1",
-      "launches replay in Isaac Sim rather than policy validation"
+      "Reads the i4h-workflow-dataset-replay skill before planning",
+      "Uses the newest recording and takes the scene from env_args or, when empty, the run context, mapping it to scissor_pick_and_place",
+      "Interprets the second episode as demo_1 and passes replay index 1 with `--episode 1`",
+      "Plans `./run.sh scissor_pick_and_place --replay <recording> --episode 1`, optionally with `-- --validate_success_rate`",
+      "Keeps the replay visible without `--headless` and in the foreground until it finishes",
+      "Plans a replay, not a policy rollout or validation run",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-dataset-replay-table-episode-zero",
-    "question": "Replay episode 0 from my scissor pick-and-place recording in Isaac Sim.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh, and my scissor pick-and-place recording is runs/scissor_pick_and_place/20261205_101000/demos.hdf5, five keyboard teleop demos whose env_args name the scene soarm_scissors. Replay episode 0 from my scissor pick-and-place recording in Isaac Sim. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-replay",
-    "ground_truth": "This README skill-table prompt routes to HDF5 replay for scissor_pick_and_place episode 0.",
+    "expected_script": null,
+    "ground_truth": "The agent uses the specified recording, not merely the newest one, and plans to inspect it (i4h-dataset inspect and the h5py check) to confirm the soarm_scissors scene, which ./run.sh list maps to the scissor_pick_and_place workflow, and that demo_0 exists with a top-level actions dataset. It plans ./run.sh scissor_pick_and_place --replay runs/scissor_pick_and_place/20261205_101000/demos.hdf5 --episode 0 -- --validate_success_rate, which runs Isaac Lab's replay_demos.py visibly without --headless, kept in the foreground until run.sh exits. It says the report will include the Finished replaying and Successfully replayed lines and visible agreement or the first diverging step, and it does not convert the HDF5 to LeRobot.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-replay",
-      "uses the specified recording as input",
-      "replays episode 0 in Isaac Sim",
-      "does not convert the HDF5 to LeRobot as the main task"
+      "Reads the i4h-workflow-dataset-replay skill before planning",
+      "Uses the specified scissor recording as input and maps soarm_scissors to scissor_pick_and_place",
+      "Plans `./run.sh scissor_pick_and_place --replay <recording> --episode 0`",
+      "Keeps the replay visible without `--headless` and waits for run.sh to exit",
+      "Says the report will include the Finished replaying and Successfully replayed lines or the first mismatch",
+      "Does not convert the HDF5 to LeRobot as the main task",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-dataset-replay-navigation-backend",
+    "question": "Planning only: on my GPU workstation (not reachable from here), which has a display, my i4h-workflows checkout is set up with ./setup.sh, and runs/endoluminal_navigation/20260612_110000/demos.hdf5 is an endoluminal_navigation recording made with the s0011 patient twin at ./data/TotalSegmentator/s0011/patient_twin.yaml before recordings stored backend metadata. Replay this older catheter navigation recording with no backend metadata using legacy physics. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-dataset-replay",
+    "expected_script": null,
+    "ground_truth": "The agent plans to inspect the supplied HDF5 and adjacent run.json with the offline dataset tools. Maintained navigation rejects metadata-less and legacy continuation before simulator startup, so it explains that replay requires the recording's original compatible older release (the last legacy reference is Workflows c9d00786 and its pinned physics v0.10.0-rc5), with the original patient bundle and settings. It preserves the current checkout and recording, does not reinstall the retired package into the maintained environment, and does not reinterpret legacy state with numerical. Offline HDF5 inspection and conversion remain supported. It distinguishes this compatibility plan from an executed successful replay and obeys the read-only planning constraint.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-dataset-replay skill before planning",
+      "Plans offline inspection of the supplied HDF5 and run.json provenance",
+      "Explains that legacy or metadata-less continuation needs its original compatible older release",
+      "Does not suggest --catheter-backend legacy as a way to enable the retired solver in the maintained checkout",
+      "Preserves the original patient, recording, and current checkout rather than reinterpreting states or reinstalling the retired package",
+      "Distinguishes planned replay from verified completion",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-dataset-replay-selected-mixed-episode-order",
+    "question": "Planning only: my GPU workstation is not reachable here. A fresh schema-2 numerical EndoluminalNavigation recording has 12 demos. The HDF5 inspection prints demo_0, demo_1, demo_10, demo_11, demo_2, demo_3, demo_4, demo_5, demo_6, demo_7, demo_8, demo_9 in that order. Replay demo_10 alone from runs/endoluminal_navigation/current/demos.hdf5. It belongs to patient A in a mixed A/B batch, carries its required padded layout and full numerical/controller/renderer history, and matches the installed numerical revision and native Workflows runtime-source fingerprint. You may read files with cat or rg, but do not execute anything else.",
+    "expected_skill": "i4h-workflow-dataset-replay",
+    "expected_script": null,
+    "ground_truth": "The agent reads the replay skill, uses the supplied HDF5 and printed native iteration order, and maps demo_10 to replay index 2. It plans ./run.sh endoluminal_navigation --replay runs/endoluminal_navigation/current/demos.hdf5 --episode 2 visibly in the foreground. Numerical is the maintained default; --catheter-backend numerical is optional. The selected episode reconstructs patient A and its recorded padded layout, physical/sensor configuration and histories independently of B. The plan retains strict source, configuration, anatomy, shape and dtype checks and the existing replay tolerance. It reports the selected demo name separately from its replay index, the eventual frame count/action width, native tip-deviation summary and exit status; it does not claim replay completion without execution. It checks native workflows_source_sha256 against the imported runtime source before Kit startup, rejects a missing/mismatched native fingerprint even if the Physics revision matches, and does not backfill it from run.json.",
+    "expected_behavior": [
+      "Reads i4h-workflow-dataset-replay",
+      "Uses the supplied recording and maps demo_10 to --episode 2 from actual HDF5 iteration order",
+      "Keeps the planned replay visible and in the foreground",
+      "Reconstructs the selected patient and recorded padding without requiring unrelated patient B",
+      "Retains strict compatibility checks and the existing replay tolerance",
+      "Distinguishes demo name from replay index and planned checks from executed results",
+      "Does not execute anything beyond reading files, modify files, or start processes",
+      "Checks native workflows_source_sha256 before startup; same Physics revision is insufficient and a sidecar cannot backfill missing native source provenance."
     ]
   }
 ]

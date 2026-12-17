@@ -1,6 +1,6 @@
 name: nvidia-skills
 
-version: "2.0.1"
+version: "2.0.2"
 description: "Find the right NVIDIA skill for GPU acceleration, CUDA, AI agents, data loading, training, inference, robotics, Physical AI, Omniverse, simulation, and other NVIDIA-powered workflows."
 
 display_name: NVIDIA Skills
@@ -50,6 +50,8 @@ default_prompts:
 # It also decouples versioning: individual skills are version-managed in the
 # catalog independently of this plugin's version, so a skill update no longer
 # forces a plugin re-release (and vice versa).
+# This catalog entry supplies taxonomy; the plugin ships its own finder.
+skill_files: bundled
 include_skills:
   - skills/nvidia-skill-finder/
 

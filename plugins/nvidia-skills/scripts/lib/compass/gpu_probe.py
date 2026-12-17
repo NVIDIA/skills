@@ -103,6 +103,18 @@ def parse(stdout):
 def smi_path():
     """Absolute, symlink-resolved nvidia-smi: from PATH first, else FALLBACK_DIRS; None when absent."""
     try:
+        if os.name == "nt":
+            # On Windows shutil.which may implicitly search the current project or run a PATHEXT script.
+            # Use full executable paths from driver locations and explicitly configured absolute PATH entries.
+            drivers = (("SystemRoot", "System32"), ("ProgramFiles", "NVIDIA Corporation/NVSMI"))
+            folders = [os.path.join(os.environ[key], sub) for key, sub in drivers if os.environ.get(key)]
+            folders.extend(os.get_exec_path())
+            for folder in folders:
+                if os.path.isabs(folder) and os.path.splitdrive(folder)[0]:
+                    candidate = os.path.join(folder, "nvidia-smi.exe")
+                    if os.path.isfile(candidate):
+                        return os.path.realpath(candidate)
+            return None
         found = shutil.which(QUERY[0])
         if found is None:
             for directory in FALLBACK_DIRS:

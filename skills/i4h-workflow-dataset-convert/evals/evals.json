@@ -1,43 +1,66 @@
 [
   {
     "id": "i4h-workflow-dataset-convert-table-scissor",
-    "question": "Convert my scissor pick-and-place recording into a LeRobot dataset.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, and runs/scissor_pick_and_place/20261209_143000/demos.hdf5 holds the keyboard teleop demonstrations I recorded for scissor pick-and-place. Convert my scissor pick-and-place recording into a LeRobot dataset. Tell me the commands you would run there and what you would check. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-convert",
-    "ground_truth": "This README skill-table prompt routes to HDF5 to LeRobot conversion for a scissor_pick_and_place recording.",
+    "expected_script": null,
+    "ground_truth": "The agent plans to inspect the recording with uv run --project tools/dataset i4h-dataset inspect and the h5py check of its env_args scene and demo datasets, and to take --robot so101 and the --task text from the scissor_pick_and_place policy task manifest (its prompt, or its summary when it has none). It plans uv run --project tools/dataset i4h-dataset convert <recording> runs/scissor_pick_and_place/<new timestamp>/lerobot/local/<name> --robot so101 --repo-id local/<name> --successful-only --task <prompt> into a destination that must not already exist, keeping the default H.264 video codec. It then verifies meta/info.json with repo_id local/<name>, meta/stats.json, the episode parquet, the room and wrist camera videos, a converted episode count matching the successful sources, and action/state widths with state from obs/joint_pos, and reports the dataset path and repo id.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-convert",
-      "maps scissor pick-and-place to scissor_pick_and_place",
-      "uses the source workflow's scene and embodiment manifests",
-      "creates LeRobot parquet, aggregate stats metadata, and H.264 videos",
-      "reports the LeRobot dataset path"
+      "Reads the i4h-workflow-dataset-convert skill before planning",
+      "Plans to inspect the HDF5 with `i4h-dataset inspect` before converting",
+      "Takes `--robot so101` and the `--task` text from the scissor_pick_and_place task manifest",
+      "Plans `uv run --project tools/dataset i4h-dataset convert` with `--repo-id local/<name>` and `--successful-only` into a new runs/scissor_pick_and_place/<timestamp>/lerobot/local/<name> directory",
+      "Plans to verify meta/info.json repo_id, meta/stats.json, episode parquet, and the room and wrist videos",
+      "Says the report will include the dataset path and the source and converted episode counts",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-dataset-convert-latest-training",
-    "question": "Prepare my latest HDF5 recording for training by converting it to a LeRobot dataset.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh. The HDF5 recordings under runs/ there are runs/scissor_pick_and_place/20261203_101500/demos.hdf5 and the newer runs/locomanip_tray_pick_and_place/20261210_164500/demos.hdf5, five G1 keyboard_23d teleop demos recorded with --embodiment g1_locomanip_wbc_pink. The GR00T policy task I will train from it uses the g1 embodiment with 50-D actions. Prepare my latest HDF5 recording for training by converting it to a LeRobot dataset. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-convert",
-    "ground_truth": "This conversion prompt routes to HDF5 to LeRobot conversion for the latest recorded dataset.",
+    "expected_script": null,
+    "ground_truth": "The agent selects the newer runs/locomanip_tray_pick_and_place/20261210_164500/demos.hdf5 as the latest recording, states that choice, and plans to inspect it to confirm its 23-D actions and measured 43-D obs/joint_pos state. Because this 23-D G1 keyboard recording must train the 50-D G1 policy, it plans uv run --project tools/dataset i4h-dataset convert <recording> runs/locomanip_tray_pick_and_place/<new timestamp>/lerobot/local/<name> --robot g1 --repo-id local/<name> --successful-only --task <policy task prompt> --g1-wbc-policy-actions, taking --robot and --task from that policy task's manifest, and notes that the action mapping fails when obs/joint_pos is missing. It then verifies meta/info.json repo_id, meta/stats.json, GR00T's meta/modality.json, the parquet and videos, the converted episode count, and the 43-D state and 50-D action widths, reports any missing state or modality instead of calling the dataset complete, and reports the dataset path for training.",
     "expected_behavior": [
-      "routes to i4h-workflow-dataset-convert",
-      "resolves the latest HDF5 recording",
-      "converts it into LeRobot parquet, aggregate stats metadata, and H.264 videos",
-      "automatically writes and verifies modality metadata for a native G1 state=43 action=50 recording",
-      "uses the explicit G1 WBC mapping only when a 23D G1 recording must train a 50D policy",
-      "reports the converted dataset path for training"
+      "Reads the i4h-workflow-dataset-convert skill before planning",
+      "Selects the newer locomanip_tray_pick_and_place recording as the latest and states that choice",
+      "Takes `--robot` and `--task` from the manifest of the policy task the dataset will train",
+      "Adds `--g1-wbc-policy-actions` because the 23-D G1 keyboard recording must train the 50-D G1 policy",
+      "Checks for the measured 43-D obs/joint_pos state and reports it if missing instead of presenting the action copy as state",
+      "Plans to verify meta/stats.json and meta/modality.json and to report a missing modality instead of calling the dataset complete",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   },
   {
     "id": "i4h-workflow-dataset-convert-readme-convert-and-visualize",
-    "question": "Convert and visualize the recorded data.",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh. Following the README, my_workflow is now the G1 reach-table workflow with a rule-based policy and a trainable GR00T policy task manifest, and I just ran its rule-based mode for five episodes with recording, which wrote runs/my_workflow/20261210_120000/verify.hdf5. Convert and visualize the recorded data. You may read files with commands such as cat or rg, but do not run anything else.",
     "expected_skill": "i4h-workflow-dataset-convert",
-    "ground_truth": "This README continuation converts the recording produced by the preceding my_workflow rollout and then hands the compatible LeRobot output to the browser visualizer.",
+    "expected_script": null,
+    "ground_truth": "The agent uses the current-chain recording runs/my_workflow/20261210_120000/verify.hdf5 and plans to inspect it, reading the scene from env_args or, since policy-runner recordings leave it empty, taking the scene and workflow my_workflow from the run context, and checking for obs/joint_pos. It takes --robot from the embodiment of my_workflow's GR00T policy task manifest and --task from that manifest's prompt (or summary), and plans uv run --project tools/dataset i4h-dataset convert <recording> runs/my_workflow/<new timestamp>/lerobot/local/<name> --robot <embodiment> --repo-id local/<name> --successful-only --task <prompt>. Only after verifying meta/info.json repo_id, meta/stats.json, the parquet, the videos, and the episode counts does it hand the converted LeRobot directory, not the raw HDF5, to the browser viewer tools/dataset/scripts/viz.sh, and it reports the dataset path and repo id.",
     "expected_behavior": [
-      "routes first to i4h-workflow-dataset-convert",
-      "resolves the preceding my_workflow HDF5 recording",
-      "converts all successful episodes to a compatible LeRobot dataset and verifies its metadata and videos",
-      "routes the completed LeRobot dataset to i4h-lerobot-viz",
-      "opens the viewer and reports its local URL",
-      "does not try to visualize the raw HDF5 recording as LeRobot data"
+      "Reads the i4h-workflow-dataset-convert skill before planning",
+      "Uses the my_workflow rule-based recording and takes the scene from env_args or, when it is empty, from the run context",
+      "Takes `--robot` and `--task` from my_workflow's policy task manifest",
+      "Plans `i4h-dataset convert` with `--successful-only` and a `--repo-id local/<name>` that matches the runs/my_workflow/<timestamp>/lerobot/local/<name> directory",
+      "Plans to verify the converted metadata, parquet, and videos before visualizing",
+      "Hands the converted LeRobot directory, not the raw HDF5, to tools/dataset/scripts/viz.sh",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-dataset-convert-native-navigation-provenance",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, and runs/endoluminal_navigation/20261208_153000/demos.hdf5 is an endoluminal_navigation catheter teleop recording made with the Numerical Sim backend and the s0011 patient twin, which is still at its recorded path, ./data/TotalSegmentator/s0011/patient_twin.yaml. The recording carries native backend and patient provenance, and its run.json sits beside it. Convert my Numerical Sim catheter recording to LeRobot using its recorded patient twin. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-dataset-convert",
+    "expected_script": null,
+    "ground_truth": "The agent plans to inspect the supplied HDF5 (i4h-dataset inspect and the h5py check) for its native backend and patient provenance, obs/joint_pos, diagnostics/tip_world_m, and action/state widths, and to take --robot (the endoluminal catheter embodiment) and --task from the policy task or scene manifest. It plans the maintained uv run --project tools/dataset i4h-dataset convert <recording> runs/endoluminal_navigation/<new timestamp>/lerobot/local/<name> --robot catheter --repo-id local/<name> --successful-only --task <prompt> and lets the converter resolve the patient twin from the native provenance or the adjacent run.json, explaining that --patient-twin is needed only to relocate a matching manifest or for older recordings without typed provenance and that a conflicting explicit manifest is rejected. It then checks that meta/source_recordings.json retains the backend and patient provenance and that the converted widths, including the five appended navigation goal columns, match the embodiment's declared modality layout, without changing column semantics.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-dataset-convert skill before planning",
+      "Plans to inspect the HDF5's native provenance, diagnostics/tip_world_m, and action/state widths before converting",
+      "Lets the converter resolve the patient twin from native provenance or the adjacent run.json instead of passing a different manifest",
+      "Explains that a conflicting explicit `--patient-twin` is rejected for a recording with typed provenance",
+      "Plans the maintained `uv run --project tools/dataset i4h-dataset convert` with an endoluminal catheter `--robot`, without changing column semantics",
+      "Plans to check meta/source_recordings.json for backend and patient provenance and the declared modality layout",
+      "Does not execute anything beyond reading files, modify files, or start processes"
     ]
   }
 ]

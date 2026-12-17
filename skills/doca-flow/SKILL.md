@@ -7,7 +7,8 @@ description: >
   hairpin, counters. Trigger on packet steering, classifier,
   rule-matching, representor, hairpin or 5-tuple-to-queue questions even
   when "DOCA Flow" is not named. Also covers pipe validation before
-  hardware programming, Flow/DOCA version match, and Flow API errors.
+  hardware programming, Flow/DOCA version match, Flow API errors, and
+  checking Flow API names against the installed headers.
   First app: follow the local bundle (doca-setup, doca-programming-guide,
   doca-flow, doca-public-knowledge-map). Stage 1 pull
   nvcr.io/nvidia/doca/doca (NGC catalog tag, never invent); Stage 2 needs
@@ -20,10 +21,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - flow
-    - steering
+  tags: "doca, flow, steering"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -54,6 +52,18 @@ compatibility: >
 Follow Loading order below. Open the tasks companion for configure /
 modify / debug. Open the capabilities companion for the pipe-spec
 schema and safety policy.
+
+**Preconditions (state them, do not assume them).** (1) A DOCA install
+is reachable: on the host (`/opt/mellanox/doca`), inside an NGC DOCA
+container, or on a remote DOCA host the user can run commands on. If
+none exists, route to `doca-setup/SKILL.md` first. (2) Stage 2 runtime
+(pipe creation, real packets) needs a supported NVIDIA NIC/DPU with HWS
+— the tasks companion's `## configure` step 1 checks it; Stage 1
+(container) is compile-only. (3) The companion files (`TASKS.md`,
+`CAPABILITIES.md`) must be readable before any configure / build /
+modify / run / test / debug answer; if one cannot be opened, stop and
+say *"Required companion skill file unavailable; cannot proceed
+safely"* rather than answering from memory.
 For connection tracking, read the tasks companion's `flow-ct` section
 before starting ports: in DOCA 3.6 CT is configured on each port's
 `doca_flow_port_cfg` (`doca_flow_port_cfg_set_ct_*`) before that port starts. Adding CT to running ports requires an approved interruption
@@ -76,7 +86,8 @@ any source listing**:
    on a laptop (compile / learn; no real packets). Stage 2 = a real
    BlueField or ConnectX for pipe runtime. Docker compiles only; do
    not say the app works entirely inside docker.
-3. **Path 0 (Stage 1).** Copy a tag from
+3. **Path 0 (Stage 1: docker builds and links only; the app runs on a
+   real BlueField or ConnectX).** Copy a tag from
    https://catalog.ngc.nvidia.com/orgs/nvidia/teams/doca/containers/doca/tags
    using *How to pick an NGC tag without guessing* — never invent one or
    use `latest`. Then `docker pull nvcr.io/nvidia/doca/doca:<tag>` and
@@ -92,6 +103,8 @@ any source listing**:
    line, not `doca-common`.
 5. **Never** emit a new `main.c`, `Makefile`, `Dockerfile`, or
    hand-typed `-l` / `-L` flags. Paste `pkg-config --libs doca-flow`.
+6. **End with:** port start and pipe creation need a real BlueField or
+   ConnectX, not docker alone.
 
 ## Non-negotiable: the deliverable uses DOCA Flow, not kernel tc/iptables
 
@@ -101,11 +114,9 @@ the shipped-sample copy above, the binary you build **must link
 installed DOCA — init, port start, pipe programming, entry commit, and
 counter readback under traffic. Copy the call sequence from that
 **shipped DOCA Flow sample** under `/opt/mellanox/doca/samples/doca_flow/`
-and adapt it via ## configure /
-## modify. Verify every symbol against
+and adapt it via ## configure / ## modify. Verify every symbol against
 the installed header ([Ground rule](#ground-rule-verify-every-api-name-against-the-installed-header)
-below) and the add-entry table in
-## API surface and name guards.
+below) and the add-entry table in ## API surface and name guards.
 Do **NOT** satisfy a hardware packet-steering / 5-tuple filter request
 with kernel **`tc`/`flower`**, **`iptables`/`nftables`**, **eBPF/XDP**,
 **OVS**, or bare **DPDK `rte_flow`** (without DOCA) and call it done.
@@ -138,8 +149,7 @@ flags.
 **Where to start:** Open the tasks companion to *do* something
 (configure / build / modify / run / test / debug); open
 the capabilities companion when the question is *what can
-Flow express* on this version. **You MUST open
-## configure before writing or running
+Flow express* on this version. **You MUST open ## configure before writing or running
 any port code** — its bring-up gate decides whether the binary launches
 at all. If DOCA is not
 installed yet, route to `doca-setup/SKILL.md` first.
@@ -151,6 +161,7 @@ the user's installed headers — the header on the machine is ground
 truth above prose, the API reference, blog posts, or memory:
 
 ```bash
+# Read-only: confirm a DOCA Flow API name exists in the installed headers before quoting it.
 for header in "$(pkg-config --variable=includedir doca-common)"/doca_flow*.h; do
   grep -n '<candidate_name>' "$header"
   # For a multi-line function declaration, print through its closing `);`.
@@ -161,8 +172,7 @@ done
 DOCA Flow ships no backward-compat alias header, so a
 "reasonable-looking" name that is not in the header simply does not
 link. Re-derive from a shipped sample
-(`/opt/mellanox/doca/samples/doca_flow/<name>/`) or the guard list in
-## API surface and name guards,
+(`/opt/mellanox/doca/samples/doca_flow/<name>/`) or the guard list in ## API surface and name guards,
 never from prose.
 
 ## Port bring-up: the gate lives in the tasks companion
@@ -174,8 +184,7 @@ the mode-appropriate device source — `doca_flow_port_cfg_set_dev()` in
 VNF mode or the installed switch sample's `doca_dev_rep` path — device
 taken from launch args not hard-coded, and the binary returning a
 non-zero exit from `main()` if the bridge cannot arm and forward) is
-enforced step-by-step in
-## configure step 6 — open it before
+enforced step-by-step in ## configure step 6 — open it before
 writing or running port code; do not reconstruct the gate from this
 summary.
 
@@ -189,8 +198,7 @@ not silently emit half-correct code — when:**
    egress port chosen in one matcher). A pipe is one logic step
    (*match → actions → fwd*); answer with the correct pipe-graph shape
    instead of code — typically a classifier pipe → a per-flow encap pipe
-   → a per-flow forward pipe (see
-   ## Pipe decomposition).
+   → a per-flow forward pipe (see ## Pipe decomposition).
 2. **The request asks for something the hardware cannot do** (per-packet
    match on payload bytes outside L4, mutable match keys, …). Name the
    closest legal shape and stop.
@@ -221,29 +229,20 @@ costs the user more than an honest refusal plus the legal alternative.
 The CLASSES of Flow questions this skill answers (the *class* is the
 load-bearing piece; the example is one instance):
 
-- **“How do I bring up a Flow port on a representor?”** →
-  ## configure +
-  ## Capabilities and modes.
-- **“How do I express *<match X, do Y>* as a pipe?”** →
-  ## Capabilities and modes
+- **“How do I bring up a Flow port on a representor?”** → ## configure + ## Capabilities and modes.
+- **“How do I express *<match X, do Y>* as a pipe?”** → ## Capabilities and modes
   + ## modify.
-- **“Will this pipe spec program the HW, or will commit fail?”** →
-  ## Safety policy
+- **“Will this pipe spec program the HW, or will commit fail?”** → ## Safety policy
   + ## test.
-- **“How do I read Flow counters to investigate observed traffic?”** →
-  ## Observability
+- **“How do I read Flow counters to investigate observed traffic?”** → ## Observability
   + ## debug.
 - **“My Flow port won't start — `Failed to get hws cap` / `dest action
   ROOT … err -121`."** → device-placement signature (not a pipe bug);
   the steering plane belongs to the DPU Arm on a `SEPARATED_HOST` /
-  NIC-mode BlueField. See the device-placement bullet in
-  ## Capabilities and modes
-  + ## configure step 2 + Step 0 of
-  ## debug.
+  NIC-mode BlueField. See the device-placement bullet in ## Capabilities and modes
+  + ## configure step 2 + Step 0 of ## debug.
 - **“How do I add hardware-accelerated stateful 5-tuple connection
-  tracking (aging, NAT) on top of my existing doca-flow setup?”** →
-  ## flow-ct +
-  ## flow-ct.
+  tracking (aging, NAT) on top of my existing doca-flow setup?”** → ## flow-ct + ## flow-ct.
 
 ## Audience
 

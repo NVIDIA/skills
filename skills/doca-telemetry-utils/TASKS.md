@@ -18,8 +18,10 @@ task-verb contract is uniform across the bundle and
 each carries a meaningful pointer to where the user's
 question actually belongs.
 
-This file is loaded by [`SKILL.md`](SKILL.md) after
-[`CAPABILITIES.md`](CAPABILITIES.md). It walks the
+This file is loaded by [`SKILL.md`](SKILL.md) when the
+question needs a workflow (see the `SKILL.md ## Loading order`
+table); open [`CAPABILITIES.md`](CAPABILITIES.md) as well only
+when the workflow needs a capability fact. It walks the
 agent through the documented invocations of
 `doca_telemetry_utils`, the schema-discovery + per-
 device-support validation workflow, and the hand-off
@@ -303,17 +305,14 @@ collector config is rolled forward).**
    library + the user's exporter code, not by
    this tool.
 3. **Stand up the collector / downstream
-   consumer.** Per
-   `doca-telemetry TASKS.md ## configure` (`doca-telemetry/TASKS.md#configure`)
-   and `## run` (`doca-telemetry/TASKS.md#run`);
-   confirm the collector is up and ready to
-   receive events.
-4. **Run a single-event smoke from the exporter.**
-   Per
-   `doca-telemetry TASKS.md ## test` (`doca-telemetry/TASKS.md#test`):
-   one event for one of the resolved counters; the
-   collector must receive the event with the
-   correct Data ID + correct property values.
+   consumer** per that consumer's own public
+   runbook (`doca-telemetry` reads counters; it does
+   not own collector lifecycle); confirm it is ready
+   before the exporter emits.
+4. **Run a smoke from the exporter**: one event
+   per committed counter; the collector must
+   receive each with the correct Data ID + property
+   values.
 5. **Reverse-resolve the received Data ID via
    this tool** to confirm the value the collector
    sees matches the name + properties the
@@ -346,7 +345,16 @@ counter in the proposed exporter config has been
 (a) resolved cleanly, (b) probed cleanly against
 every target device class, and (c) round-tripped
 end-to-end through one exporter → collector
-smoke.
+smoke. Bound: at most 3 iterations per counter in total, whatever input changed. A
+distinct iteration is any change to the counter name,
+property values, target device PCI address, or DOCA
+version; re-running the identical command with
+identical inputs does not count as a new iteration. A counter
+that still fails after 3 (or gives the same error
+text twice in a row with nothing changed) is left out
+of the proposed config; record the exact command and
+output and route it by its error layer in
+[`## debug`](#debug) rather than iterating further.
 
 This skill does NOT ship a "test fixture" or
 pre-recorded expected output. The expected output
@@ -381,7 +389,27 @@ in order. The shape of the diagnosis:
 4. **Unknown Data ID.** Cross-check the Data ID
    against a fresh forward resolve from the same
    DOCA version; Data IDs are not hand-constructible
-   in general.
+   in general. Recovery when the ID does not reverse-resolve:
+   (a) find out which host and DOCA version produced the
+   ID (the exporter's host, not the collector's) and run
+   the reverse-resolve there — an ID from another version
+   is the most common cause. If the exporter runs on a
+   different host or container than this debug session,
+   obtain the captured Data ID and the exporter host's
+   DOCA version, then either run the reverse-resolve on
+   that host through the operator's approved remote access,
+   or ask the exporter's owner to run
+   `doca_telemetry_utils <DATA_ID>` there and share the
+   output; do not reverse-resolve on the collector's host; (b) if that is not possible,
+   get the counter name from the producer side (the
+   exporter config or the collector's metadata for that
+   stream), list candidates with
+   `doca_telemetry_utils get-counters`, and forward-resolve
+   `doca_telemetry_utils <name> <property-values>` on the
+   producer's DOCA version, comparing the printed Data ID
+   with the captured one; (c) if no candidate name is
+   known, report the ID as unresolved — do not guess a
+   name or decode the ID by hand.
 5. **Property-value-out-of-range.** Run
    `doca_telemetry_utils <name>` without
    properties to print the documented options;
@@ -424,11 +452,7 @@ The agent's hand-off:
    `doca-telemetry/SKILL.md`
    (collector) plus the publisher-side library
    that emits the IDs.
-2. **Stand up the collector** per
-   the actual downstream consumer's public runbook; confirm it is ready before
-   the exporter starts emitting. The `doca-telemetry` skill is a hardware
-   counter reader, not a collector lifecycle owner, so it does not establish a
-   publisher/collector startup-order contract.
+2. **Stand up the collector** per [`## test`](#test) step 3.
 3. **Round-trip an end-to-end smoke** per
    [`## test`](#test); confirm the Data ID the
    collector sees reverse-resolves through this
@@ -502,7 +526,8 @@ the agent should:
 2. If the probe succeeds, the structured tool's output is authoritative for
    the overlapping environment/device-capability fields it reports. It does
    not replace artifact-specific `doca_telemetry_utils` name↔ID resolution or
-   reverse-resolution required by this skill's audit tuple.
+   reverse-resolution required by this skill's audit tuple. If it disagrees
+   with the direct per-device probe, the installed probe wins; record both.
 3. If the probe fails, fall back to the manual
    command in the row.
 4. The schemas the structured tools emit are
@@ -546,10 +571,13 @@ file, restated here so they are visible at the
 point of action and not buried in
 [`SKILL.md`](SKILL.md):
 
-- The **public DOCA Telemetry page** plus the
-  installed `--help` are the joint source of truth. When they disagree,
-  the *installed* output wins for the user's
-  actual run.
+- **Precedence:** installed binary output first, then the
+  public DOCA Telemetry Utils guide for the installed
+  version, then this skill's text — as defined in
+  [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility).
+  When the installed output and the guide disagree, the
+  installed output wins for the user's actual run; quote
+  both and route the skew to `doca-version`.
 - **Exporters ship Data IDs, not names.** Every
   counter in an exporter config is first
   resolved through this tool; a name in the

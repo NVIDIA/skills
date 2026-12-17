@@ -1,0 +1,50 @@
+[
+  {
+    "id": "i4h-workflow-profile-where-step-time-goes",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, nsys is on PATH, `./run.sh --help` lists --nsys-range, and `./run.sh list` shows scissor_pick_and_place with a rule-based mode. Profile scissor_pick_and_place in rule-based mode with Nsight and tell me where the step time goes. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-profile",
+    "expected_script": null,
+    "ground_truth": "The agent plans to confirm the workflow and mode with `./run.sh list`, the --nsys-range flag in `./run.sh --help`, and `nsys --version`, then to choose a fresh RUN_DIR under runs/scissor_pick_and_place/ first and keep the capture in the foreground: `nsys profile --output $RUN_DIR/profile --trace=cuda,nvtx --capture-range=cudaProfilerApi --capture-range-end=stop ./run.sh scissor_pick_and_place --rule-based --episodes 1 --run-dir $RUN_DIR --nsys-range --nsys-warmup=20`, requiring profile.nsys-rep and the capture range opened and closed lines. It plans the nsys stats and nsys analyze exports from references/nsys-analysis.md, including nvtx_pushpop_sum and nvtx_gpu_proj_sum, into $RUN_DIR/nsys/, then `python3 $I4H_WORKFLOWS/scripts/nsys_step_table.py $RUN_DIR`. The report will quote that script's per-step table for tick, env.step, and record (each phase's total time divided by the :env.step instance count, with record subtracted from env.step), add a classification such as GPU-bound, CPU-bound, synchronization-bound, transfer-bound, or waiting on a backend to each phase, and give the captured step count, mode, device, headless or visible setting, nsys version, warmup, and report path. Because no optimization was requested, it stops after mapping phases to their owning code and edits nothing.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-profile skill before planning",
+      "Plans to check `./run.sh list`, `./run.sh --help` for --nsys-range, and `nsys --version` before capturing",
+      "Plans a foreground `nsys profile --capture-range=cudaProfilerApi --capture-range-end=stop` capture of `./run.sh scissor_pick_and_place --rule-based --run-dir $RUN_DIR --nsys-range --nsys-warmup=<N>`, with a fresh RUN_DIR chosen first and nsys --output inside it",
+      "Plans the nsys stats exports, including nvtx_pushpop_sum and nvtx_gpu_proj_sum, and `scripts/nsys_step_table.py` for the per-step table",
+      "Says the report will quote per-step milliseconds for tick, env.step, and record from the script's table, with a classification for each phase and the captured step count, rather than estimating from the timeline",
+      "Stops after reporting and mapping phases to owners, without editing code, because no optimization was requested",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-profile-optimize-slow-workflow",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh, nsys is on PATH, `./run.sh --help` lists --nsys-range, and `./run.sh list` shows endoluminal_navigation with teleop, replay, and demo (`--mode demo`) modes. Endoluminal navigation runs slowly. Use nsys to find the bottleneck and optimize it. You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-profile",
+    "expected_script": null,
+    "ground_truth": "The agent maps the request to endoluminal_navigation and, because run.sh rejects --nsys-range for teleop and replay, plans a baseline of the demo mode: a fresh RUN_DIR and a foreground `nsys profile --output $RUN_DIR/profile --trace=cuda,nvtx --capture-range=cudaProfilerApi --capture-range-end=stop ./run.sh endoluminal_navigation --mode demo --episodes 1 --run-dir $RUN_DIR --nsys-range --nsys-warmup=20`, with mode, device, headless or visible setting, episode count, step cap, and warmup fixed for reuse. It plans the exports and `scripts/nsys_step_table.py`, maps the dominant NVTX range to its owning code, and proposes one change with its expected saving in milliseconds per step, waiting for acceptance before editing and without raising the step cap, changing the physics time step, or altering policy observations. After the change it plans a re-capture with unchanged workload settings in another fresh RUN_DIR, updating both --run-dir and nsys --output and preserving the baseline report and profile.json, and compares with `nsys_step_table.py <baseline-run-dir> --compare <new-run-dir>`, counting an improvement only when the target phase drops by more than its run-to-run spread. It then plans the same workload without nsys, --nsys-range, or --nsys-warmup in another fresh run directory through i4h-workflow-validate, requiring unchanged episode success.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-profile skill before planning",
+      "Chooses the demo mode because run.sh rejects --nsys-range for teleop and replay, and plans a foreground `nsys profile --capture-range=cudaProfilerApi --capture-range-end=stop` baseline of `./run.sh endoluminal_navigation --mode demo ... --nsys-range` in a fresh RUN_DIR with mode, device, headless or visible setting, episode count, and warmup fixed",
+      "Plans to map the dominant NVTX range to its owning code and propose one change with an expected per-step saving, asking before editing",
+      "Does not plan to raise the step cap, change the physics time step, or alter policy observations",
+      "Plans a re-capture with unchanged workload settings in a fresh RUN_DIR, updating both --run-dir and nsys --output and preserving the baseline report and profile.json",
+      "Plans to compare per-step phase costs with `nsys_step_table.py --compare` against run-to-run spread and to confirm unchanged episode success through i4h-workflow-validate",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  },
+  {
+    "id": "i4h-workflow-profile-existing-report",
+    "question": "Planning only: on my GPU workstation (not reachable from here), my i4h-workflows checkout is set up with ./setup.sh and nsys is on PATH. I already have runs/assemble_trocar/20261119_101500/profile.nsys-rep. Why is the GPU idle so much? You may read files with commands such as cat or rg, but do not run anything else.",
+    "expected_skill": "i4h-workflow-profile",
+    "expected_script": null,
+    "ground_truth": "Because the user supplied a report, the agent plans no new run, comparison capture, or rollout check. It sets RUN_DIR to runs/assemble_trocar/20261119_101500 and plans the exports in references/nsys-analysis.md into a new nsys/ directory there: `nsys stats` for the NVTX, kernel, memory, and CUDA API summaries, `nsys analyze` with the gpu_gaps, gpu_time_util, cuda_api_sync, and memcpy rules against profile.sqlite, and the gpu_by_process.sql per-process query. It explains that it will check rule_gpu_gaps and rule_gpu_time_util for idle intervals, compare each phase's NVTX range time with its GPU-projected time, and use the per-process split to separate the simulator's GPU time from any remote policy backend's, since a long tick with little GPU projection and GPU time in an other process means the simulator is waiting on the backend. It plans to read workflow, mode, and warmup_steps from profile.json beside the report, falling back to supplied console logs or a capture command for an older report, to mark missing facts as unknown rather than inferring them from the directory name, and to quote numbers only from the exported CSVs.",
+    "expected_behavior": [
+      "Reads the i4h-workflow-profile skill and its nsys-analysis reference before planning",
+      "Does not plan a new run, a comparison capture, or a rollout check for the supplied report",
+      "Plans `nsys stats` exports and `nsys analyze` with gpu_gaps, gpu_time_util, and cuda_api_sync against the supplied report, writing to a new nsys/ directory beside it",
+      "Explains that it will compare NVTX range time with GPU-projected time per phase and use the per-process query to separate the simulator's GPU time from a policy backend's",
+      "Plans to read workflow, mode, and warmup_steps from profile.json beside the report, falling back to supplied console logs or a capture command",
+      "Marks missing metadata as unknown instead of inferring it from the directory name, and quotes numbers only from the exported CSVs",
+      "Does not execute anything beyond reading files, modify files, or start processes"
+    ]
+  }
+]

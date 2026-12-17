@@ -50,7 +50,11 @@ Steps the agent should walk the operator through:
    `doca-structured-tools-contract ## Schemas` (`doca-structured-tools-contract/SKILL.md#schemas`)
    when the site provides such helpers; otherwise walk the manual command chain
    the same schema section names. Record every captured value in the
-   session — the rollback path will quote them.
+   session — the rollback path will quote them. Redact secrets before
+   the capture leaves the host (BMC / RShim credentials, tokens,
+   passwords, keys in config dumps); keep device identifiers (PCIe
+   BDF, serials, MACs) only where the rollback needs them, and share
+   those through a private channel rather than a public forum post.
 3. **Record the four-way version anchor for the session.** Per
    `doca-version ## configure` (`doca-version/TASKS.md#configure`),
    capture `pkg-config --modversion doca-common`,
@@ -65,7 +69,14 @@ Steps the agent should walk the operator through:
    `mlx5_*` modules are loaded, and the representors the change
    touches are visible. An env-class problem before the change is an
    env-class problem after the change; do not begin the hardware-
-   touching discipline until env-class is clean.
+   touching discipline until env-class is clean. **Exception — state
+   the change itself establishes:** when the change *is* the step that
+   creates a precondition (a hugepage reservation, an eswitch-mode
+   switch or SR-IOV count change that creates the representors, a
+   kernel boot parameter), record that precondition as *absent,
+   established by this change* in the inventory instead of requiring
+   it green here; it becomes a post-change check in [`## run`](#run).
+   Every other precondition still has to be clean before the change.
 5. **Establish out-of-band reachability (when the change is link-
    breaking).** For the link-breaking change classes named in
    [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes)
@@ -86,10 +97,25 @@ Steps the agent should walk the operator through:
    controller are on power that will remain uninterrupted for the
    full burn / reflash and activation window; reserve the named BMC,
    RShim, or physical-console session so another operator or
-   automation cannot take it. A UPS that does not also power the
-   OOB controller is not sufficient. If power continuity or the
-   reserved recovery path cannot be confirmed, stop and escalate;
-   do not begin the burn.
+   automation cannot take it. **Verify exclusivity, do not assume
+   it:** for an RShim console, `fuser -v /dev/rshimN/console` must
+   show no other holder; for a BMC console, check the BMC's
+   active-session list where the installed BMC firmware exposes one;
+   if the OOB interface documents a session lock or privilege
+   (confirm in its manual), acquire it and record it in the session
+   record. If no exclusivity check is possible, the operator states
+   how the session is reserved (change ticket, on-call notice) and
+   that is recorded. A UPS that does not also power the
+   OOB controller is not sufficient. **Verify UPS / feed coverage, do
+   not assume it:** the operator confirms which outlets feed the
+   host, the device's chassis, and the OOB controller (BMC / RShim
+   host / terminal server) from the PDU or BMC outlet mapping, the
+   UPS outlet assignment, or the site's documented power
+   distribution, and names that source in the session record.
+   If power continuity or the reserved recovery path cannot be
+   confirmed — including when the outlet mapping is unknown or
+   cannot be checked — STOP: do not begin the burn, and escalate to
+   the site / facilities owner for the mapping.
 8. **Name the rollback plan and the verification gate up front.**
    Document the rollback path BEFORE the change is applied per
    [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy);
@@ -162,8 +188,14 @@ Steps the agent should walk the operator through (in order):
    either check changed, abort before issuing the burn.
 4. **Apply the documented commit action for the change class.** Per
    [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes):
-   - `mlxconfig`-class writes: a **cold power cycle** (full A/C
-     power removal) of the NIC / DPU. A warm reboot does not commit
+   - `mlxconfig`-class writes: a **cold power cycle** of the NIC /
+     DPU using the documented cold-activation method for the device /
+     parameter (per the vendor release guide — for example a firmware
+     reset or a BMC-driven power cycle where documented); full A/C
+     power removal is used only when the documentation requires it or
+     no lighter documented activation exists (see
+     [CAPABILITIES.md ### Host-side cold power cycle](CAPABILITIES.md#host-side-cold-power-cycle--when-it-is-indicated)).
+     A warm reboot does not commit
      firmware-stored configuration. The agent does not declare the
      change applied after a warm reboot; the agent walks the
      operator through the cold power cycle and confirms the
@@ -353,8 +385,12 @@ skill.
    before accepting the evidence.
 4. **If the residual symptom is at a software layer, hand off.**
    Once the rollback has restored the captured hardware state and a
-   symptom still remains, the symptom now lives at a software layer.
-   Hand off to `doca-debug ## debug` (`doca-debug/TASKS.md#debug`)
+   symptom still remains, the evidence *points to* a software layer —
+   a matching inventory does not prove it, because the inventory only
+   covers the captured fields (a latent hardware fault, a cabling /
+   peer-side change, or an uncaptured setting can still be the cause).
+   Say so in the hand-off, and route back here if the software ladder
+   comes back clean. Hand off to `doca-debug ## debug` (`doca-debug/TASKS.md#debug`)
    with the captured state as evidence; that ladder owns install /
    version / build / link / runtime / program / driver-below
    symptoms once the hardware state is known-good.

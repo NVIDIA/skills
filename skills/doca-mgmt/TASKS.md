@@ -1,7 +1,8 @@
 # DOCA Management workflows
 
 **Where to start:** The verbs run `install → configure → build →
-modify → run → test → debug → use`. Skip ahead only when the user
+modify → run → test → debug → use`. After `## modify` changes source,
+rerun `## build` before `## run`. Skip ahead only when the user
 is already past a verb. The `## modify` verb is **HIGH STAKES**
 because the management plane writes device-level state; the
 agent walks the apply-with-rollback workflow there even when the
@@ -156,36 +157,35 @@ a way that preserves the operator's ability to roll back.
 
 **This verb is HIGH STAKES.** The agent NEVER recommends a
 doca-mgmt write without walking the apply-with-rollback workflow
-below, even when the write looks trivial. The workflow is the
-`doca-hardware-safety` change-application discipline (`doca-hardware-safety/CAPABILITIES.md#capabilities-and-modes`)
-applied at the API surface.
+below, even when the write looks trivial. The gates themselves
+(pre-state capture, narrowest scope, no-rollback refusal) and the
+hardware-safety cross-link are stated once, authoritatively, in
+[`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy);
+the steps below apply them in order and do not restate them.
 
 Apply-with-rollback workflow (every modify pattern):
 
 1. **Pre-flight inventory.** Run the bundle-wide pre-flight
    inventory per
    `doca-hardware-safety TASKS.md ## configure` (`doca-hardware-safety/TASKS.md#configure`)
-   FIRST. The doca-mgmt-specific addendum is the *sub-domain
-   handle pre-state*: create the sub-domain handle, call the
-   matching `_get` / `_query` against the target context, and
-   record every field the upcoming `_set` will touch.
+   FIRST, then apply Safety policy 1 (pre-state capture): create
+   the sub-domain handle, call the matching `_get` / `_query`
+   against the target context, and record every field the
+   upcoming `_set` will touch.
 2. **Confirm capability support.** Re-run the sub-domain's
    capability gate from [`## configure`](#configure) step 5
    against the actual target context. The gate may differ
    between device context and representor context.
-3. **Identify the scope.** If the operation is a `raw_cmd`,
-   pick the narrowest `enum doca_mgmt_cmd_scope` per the
-   ladder in
+3. **Identify the scope.** Apply Safety policy 2 (narrowest
+   scope; dedicated wrapper over `raw_cmd`) using the scope ladder
+   in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes).
-   If a dedicated sub-domain wrapper exists, prefer it over
-   `raw_cmd`.
 4. **Name the rollback path.** Before writing, write down (and
    read back to the user) the exact `_set` / `raw_cmd` call
    that would revert to the captured pre-state. If the
-   pre-state cannot be reproduced by the same surface, the
-   change has *no rollback* and the agent refuses to apply it
-   per
-   `doca-hardware-safety ## Safety policy` (`doca-hardware-safety/CAPABILITIES.md#safety-policy`).
+   pre-state cannot be reproduced by the same surface, Safety
+   policy 3 (no documented rollback → refuse and escalate)
+   applies.
 5. **Maintenance window + OOB precondition.** For any write
    that could affect link state or hardware traffic — most
    notably `cc_global_status` enable/disable, `raw_cmd`
@@ -207,7 +207,12 @@ Apply-with-rollback workflow (every modify pattern):
 7. **Apply the write.** Call the sub-domain's `_set` /
    `_modify` / `_set_limit` / `raw_cmd` on the target context.
    Quote `doca_error_get_descr()` verbatim if the call
-   returns an error; do not paraphrase.
+   returns an error; do not paraphrase. An error return does not
+   prove nothing changed: immediately re-run the step 8 `_get` /
+   `_query` and diff against the pre-state. If it differs, treat
+   it as a partial write and run the step 4 rollback with the
+   same step 8 fail-closed rules; if it matches, stop and diagnose
+   the error before any retry.
 8. **Post-write re-query.** Immediately re-run the matching
    `_get` / `_query` and diff against the pre-state. The diff
    should be exactly the change the user intended. Any
@@ -315,13 +320,19 @@ Iteration shape:
    rollback error or residual diff, stop, preserve the full
    forward/rollback evidence set from [`## modify`](#modify)
    step 8, and escalate for operator intervention.
-7. **Negative test.** Construct one deliberately invalid
-   call (e.g. an ICM-quota limit above `_cap_get_max_limit`,
-   or a `_set` on a context whose `_is_supported` returned
-   failure) and confirm the API returns
+7. **Negative test (replica only).** Construct one deliberately
+   invalid call (e.g. an ICM-quota limit above
+   `_cap_get_max_limit`) and confirm the API returns
    `DOCA_ERROR_INVALID_VALUE` / `DOCA_ERROR_NOT_SUPPORTED` as
    expected. This validates the agent's capability-discovery
-   understanding is itself correct on this DOCA version. If the
+   understanding is itself correct on this DOCA version. The one
+   exception to the [`## configure`](#configure) step 5 /
+   [`## modify`](#modify) step 2 rule (no write without a passing
+   capability gate) is a not-supported negative case in this step: it is allowed only on the replica, only
+   when the replica's own gate actually returned not-supported,
+   and only after the step 3 pre-state capture. If every gate on
+   the replica reports supported, skip that case and record
+   *"skipped"*; never run it on production. If the
    invalid operation unexpectedly succeeds, stop immediately:
    capture the exact target, sub-domain, parameters, capability
    result, return value, and post-operation `_get` / `_query`
@@ -335,7 +346,7 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 
 | Iteration trigger | What it looks like | What changes next iteration |
 | --- | --- | --- |
-| `DOCA_ERROR_NOT_SUPPORTED` on a sub-domain we expected to ship | The user's code references a sub-domain the installed DOCA does not expose | Re-confirm via the sub-domain's capability gate; the EXPERIMENTAL tag means sub-domains can be added / renamed between releases |
+| `DOCA_ERROR_NOT_SUPPORTED` on a sub-domain we expected to ship | The code compiled and linked, but the device / firmware does not support the sub-domain on this context | Re-confirm via the sub-domain's capability gate on the active context. (A sub-domain whose symbols the installed DOCA does not export fails at compile / link — step 1 — not with this runtime error; the EXPERIMENTAL tag means sub-domains can be added / renamed between releases) |
 | `DOCA_ERROR_BAD_CONFIG` from `_set` | The handle was not populated with all required fields before `_set` | Re-walk the sub-domain handle's field accessors; every field the surface requires must be set or `_clear`-ed before `_set` |
 | `DOCA_ERROR_IN_USE` on a representor `_set` | The representor context is already initialized for this surface | Destroy and re-create the representor context, then retry; some surfaces are not field-mutable in place |
 | `DOCA_ERROR_OPERATING_SYSTEM` on `raw_cmd` | The host-side `fwctl` ioctl path is not reachable | Confirm the host kernel exposes the `fwctl` interface; route to `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`) layer 5 |
@@ -345,9 +356,12 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 Loop identity is the same error family on the same sub-domain,
 target device/representor, operation, inputs, and captured
 pre-state, with unchanged return descriptions, capability
-results, trace logs, and post-operation query evidence. Stop
-after two consecutive iterations with that identity produce no
-evidence change — that means the cause is below doca-mgmt.
+results, and post-operation query field values (trace-log
+timestamps, PIDs and other naturally varying fields are
+excluded). Cap the loop at five iterations; stop earlier after
+two consecutive iterations with that identity produce no
+evidence change. Either limit points to a cause below doca-mgmt;
+it does not prove it.
 Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured layer-1-through-5 evidence.
@@ -531,7 +545,7 @@ manual command in the row.
 | `ls /dev/fwctl*` | [`## install`](#install) step 4 | Is the host kernel exposing the `fwctl` character device doca-mgmt's raw command path uses? | One or more `/dev/fwctl*` character devices visible to root |
 | `DOCA_LOG_LEVEL=trace ./<binary>` | [`## run`](#run) step 2 | What did the structured DOCA logger emit for the first failing call? | A trace-level line on every lifecycle transition and every management-plane call |
 | `dmesg | tail -n 40` (requires sudo) | [`## debug`](#debug) layer 7 | What did the kernel / driver / firmware log around the last mgmt call? | Empty or recent benign messages. Repeated firmware / `fwctl` errors → route to `doca-hardware-safety/SKILL.md` for the device-state investigation |
-| `mlxconfig -d <pcie> q | head -n 40` (requires sudo) | [`## debug`](#debug) layer 7 | What firmware-stored config does the NIC / DPU report? | Stable firmware config. Mismatched values vs the pre-state captured in [`## modify`](#modify) indicate the change had side effects beyond the user's intent — trigger the rollback path |
+| `mlxconfig -d <pcie> q | head -n 40` (requires sudo; **read-only query only** — any `mlxconfig` *set* is out of scope and routes to `doca-hardware-safety`) | [`## debug`](#debug) layer 7 | What firmware-stored config does the NIC / DPU report? | Stable firmware config. Mismatched values vs the pre-state captured in [`## modify`](#modify) indicate the change had side effects beyond the user's intent — trigger the rollback path |
 
 For commands shared across libraries (`pkg-config --modversion`,
 `doca_caps`, `cat /opt/mellanox/doca/applications/VERSION`,

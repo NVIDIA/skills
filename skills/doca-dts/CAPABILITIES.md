@@ -32,7 +32,7 @@ deployment shapes; only the *carrier* of the configuration differs
 | DTS pattern | Class shape | Where the substance lives |
 | --- | --- | --- |
 | 1. Pick the deployment shape | (A) BlueField (built-in static pod) vs (B) Host (docker, `-host` image) vs (C) DPF (DPUService / helm chart); the shape decides manifest location, config carrier, and start/stop/upgrade verbs | [`## Capabilities and modes`](#capabilities-and-modes) Architecture + Deployment shapes |
-| 2. Initialize vs reuse the config directory | `telemetry-init.sh` seeds defaults **only when the config dir is empty**; an existing dir is reused as-is (so stale config survives upgrades); reset = delete the dir contents and restart | [`## Capabilities and modes`](#capabilities-and-modes) Architecture; [`## Safety policy`](#safety-policy) config reset |
+| 2. Initialize vs reuse the config directory | `telemetry-init.sh` seeds defaults **only when the config dir is empty**; an existing dir is reused as-is (so stale config survives upgrades); reset = delete the dir contents and restart so init re-runs ([TASKS.md ## configure](TASKS.md#configure) step 3) | [`## Capabilities and modes`](#capabilities-and-modes) Architecture; [`## Safety policy`](#safety-policy) config reset |
 | 3. Enable / disable providers | `enable-provider=<name>` / `disable-provider=<name.component>` in `dts_config.ini` (DPF: `configMapData.providers` CSV); each provider has prerequisites (dpe, fwctl, MFT devices, GPU toolkit) | [`## Capabilities and modes`](#capabilities-and-modes) Providers catalogue |
 | 4. Choose the exporter | Prometheus pull endpoint vs Fluent Bit push vs OpenTelemetry push vs Prometheus Remote Write vs on-disk storage (`output=/data`); pull vs push decides which side must be reachable | [`## Capabilities and modes`](#capabilities-and-modes) Exporters catalogue; [`## Error taxonomy`](#error-taxonomy) exporter layer |
 | 5. Observe and verify | Container logs + `/var/log` mount + Prometheus `/metrics` as the green signal (two scrapes, counter advancing) + data dir + DPF conditions | [`## Observability`](#observability) |
@@ -322,7 +322,8 @@ this skill does not duplicate it.
   the tags shown here are *examples of the shape*, not values
   to reuse (DPU: `1.26.5-doca3.5.0`; host: `1.26.5-doca3.5.0-host`).
   If the page cannot be reached, say so and ask the user to paste the
-  tag list. Rule of record:
+  tag list (the guide-unreachable rule in
+  [`TASKS.md ## Cross-cutting`](TASKS.md#cross-cutting)). Rule of record:
   `doca-setup ## no-install` (`doca-setup/TASKS.md#no-install`).
 - **Chart version != image tag.** The `doca-telemetry` chart has its
   own version series (e.g. `1.26.5`, `1.25.5`) and
@@ -366,7 +367,7 @@ identify the layer before changing anything (the debug loop in
    protects only `telemetry-init.sh` output), so the Fluent Bit
    destination silently resets unless the `-i=`/`-p=` edit is
    re-applied to the new yaml. Signature: DTS starts but with options
-   the operator did not expect. Owner: config dir contents (reset = empty it, restart).
+   the operator did not expect. Owner: config dir contents (reset = empty it, then re-run init per shape).
 4. **DTS process and provider prerequisites layer** — the main
    process restarts in a loop or logs provider errors: `dpe` not
    started for `grpc.*`, `fwctl` not loaded for `diagnostic_data_*`,
@@ -507,7 +508,8 @@ surface is everything *around* it:
 - **Config reset deletes operator configuration.** "Delete all files
   in `.../telemetry/config/`, restart DTS" also removes hand-edited
   `dts_config.ini`, `level_labels.ini`, and `fluent_bit_configs`.
-  Back the directory up before resetting; on BlueField, removing
+  Back the directory up before resetting and make sure init re-runs
+  afterwards; on BlueField, removing
   `/etc/kubelet.d/doca_telemetry_standalone.yaml` disables telemetry
   at the next boot — say so.
 - **Rollback is cheap**: remove the yaml from `/etc/kubelet.d`,

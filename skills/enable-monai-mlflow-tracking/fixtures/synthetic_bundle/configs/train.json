@@ -1,0 +1,75 @@
+{
+  "imports": [
+    "$import torch",
+    "$import monai",
+    "$import ignite"
+  ],
+  "initialize": [
+    "$monai.utils.set_determinism(seed=42)",
+    "$torch.set_num_threads(1)"
+  ],
+  "network": {
+    "_target_": "torch.nn.Linear",
+    "in_features": 2,
+    "out_features": 1
+  },
+  "data": "$[{'image': torch.tensor([float(i), 1.0]), 'label': torch.tensor([float(i) * 0.5])} for i in range(4)]",
+  "loader": {
+    "_target_": "torch.utils.data.DataLoader",
+    "dataset": "@data",
+    "batch_size": 2
+  },
+  "optimizer": {
+    "_target_": "torch.optim.SGD",
+    "params": "$@network.parameters()",
+    "lr": 0.01
+  },
+  "loss": {
+    "_target_": "torch.nn.MSELoss"
+  },
+  "checkpoint_path": "$@output_dir + '/model.pt'",
+  "trainer": {
+    "_target_": "SupervisedTrainer",
+    "device": "cpu",
+    "max_epochs": 4,
+    "train_data_loader": "@loader",
+    "network": "@network",
+    "optimizer": "@optimizer",
+    "loss_function": "@loss",
+    "decollate": false,
+    "train_handlers": [
+      {
+        "_target_": "ValidationHandler",
+        "validator": "@evaluator",
+        "interval": 2,
+        "exec_at_start": true
+      },
+      {
+        "_target_": "CheckpointSaver",
+        "save_dir": "@output_dir",
+        "save_dict": {
+          "model": "@network"
+        },
+        "save_final": true,
+        "final_filename": "model.pt"
+      }
+    ]
+  },
+  "evaluator": {
+    "_target_": "SupervisedEvaluator",
+    "device": "cpu",
+    "val_data_loader": "@loader",
+    "network": "@network",
+    "decollate": false,
+    "key_val_metric": {
+      "val_mse": {
+        "_target_": "ignite.metrics.MeanSquaredError",
+        "output_transform": "$monai.handlers.from_engine(['pred', 'label'])"
+      }
+    }
+  },
+  "output_dir": ".",
+  "run": [
+    "$@trainer.run()"
+  ]
+}

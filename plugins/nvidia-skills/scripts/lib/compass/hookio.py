@@ -136,14 +136,26 @@ def _data_path(agent=None):
     return adapter.paths().data_path() if adapter is not None else _claude_data_path()
 
 
+def private_data_dir(data_dir=None, *, agent=None):
+    """Return a validated state root, or None when the host cannot keep private state."""
+    path = Path(data_dir) if data_dir is not None else _data_path(agent)
+    try:
+        ok, _ = _private.ensure_private_dir(path)
+    except OSError:
+        return None
+    return path if ok else None
+
+
 def data_dir(agent=None):
     """Return the plugin state directory: created 0700 when absent, tightened to 0700 when this user owns it and
     the group or others have any access (``private_dir.ensure_private_dir``, the stage log's rule too).
 
     A folder the rule refuses (a link, another user's folder) is still returned: the stage log refuses to write
-    there on its own, and the session files keep working as before."""
+    there on its own, and the session files keep working as before. Windows refuses an unsafe ACL or reparse point."""
     path = _data_path(agent=agent)
-    _private.ensure_private_dir(path)
+    ok, reason = _private.ensure_private_dir(path)
+    if os.name == "nt" and not ok:
+        raise _private.PrivateDirRefused(path, reason)
     return path
 
 
@@ -212,8 +224,7 @@ def _read_config_file(root):
     """Read ``<root>/config.json`` as a dict without following symlinks or creating directories."""
     try:
         path = Path(root) / CONFIG_FILE
-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
-        fd = os.open(path, flags)
+        fd = _private.open_file(path, os.O_RDONLY)
     except OSError:
         return {}
     try:
@@ -234,6 +245,8 @@ def _read_config_file(root):
 def config_value(name, *, data_dir=None, agent=None):
     """Raw option value from ``<data_dir>/config.json`` (case-insensitive key lookup), or None."""
     root = Path(data_dir) if data_dir is not None else _data_path(agent=agent)
+    if not os.path.lexists(root) or private_data_dir(root) is None:
+        return None
     cfg = _read_config_file(root)
     if not cfg:
         return None

@@ -5,6 +5,7 @@
 Usage:
     python3 scripts/selftest.py                                  run every check on every host
     python3 scripts/selftest.py --prompt "TEXT" [--host ID]      print the note one prompt gets (default claude-code)
+    Either mode accepts --work-dir DIR to place the temporary HOME under an existing directory.
 
 For Claude Code, Codex, Cursor and Hermes it starts ``launch.py --host <id> --schema 1 <entry>`` the way the
 host's hooks file (or, for Hermes, ``hermes/__init__.py``) does, with that host's payload shape, in a temporary
@@ -20,15 +21,25 @@ It prints one PASS or FAIL line per host and check:
 
 It uses the Python standard library only, makes no network request, and exits 1 when any check fails.
 """
+import argparse
+import errno
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCH = ROOT / "scripts" / "launch.py"
+if os.name == "nt":
+    sys.dont_write_bytecode = True  # importing the storage checks must not change the installed plugin
+    lib = str(LAUNCH.parent / "lib")
+    if lib not in sys.path:
+        sys.path.insert(0, lib)
+
 MATCHING = "Speed up my pandas groupby and merge on a 20 GB parquet dataset using the GPU with cuDF"
 GENERIC = "Write a Python one-liner that reverses a string"
 HEADER = "NVIDIA Skill Finder: these NVIDIA skills may be relevant to this prompt"
@@ -44,9 +55,70 @@ HOSTS = {
 }
 
 
+class WorkspaceError(OSError):
+    """The temporary routing home could not be prepared or removed."""
+
+
+def _windows_temp_parent():
+    # tempfile.gettempdir() probes candidates by writing a file before we can check their ACLs.
+    if tempfile.tempdir is not None:
+        return os.fsdecode(tempfile.tempdir)
+    candidates = [os.environ.get(key) for key in ("TMPDIR", "TEMP", "TMP")]
+    candidates.extend((os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
+                       r"C:\temp", r"C:\tmp", r"\temp", r"\tmp", "."))
+    for candidate in filter(None, candidates):
+        try:
+            info = os.lstat(candidate)
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        if stat.S_ISDIR(info.st_mode) or info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            return candidate  # pass the original path, including any reparse point, to the handle-based check
+    raise FileNotFoundError("no existing Windows temporary directory")
+
+
+def _check_temp_parent(path):
+    if os.name == "nt":
+        from compass.windows_fs import check_directory
+        if not check_directory(path, as_parent=True):
+            raise FileNotFoundError(errno.ENOENT, "directory does not exist", str(path))
+
+
+def _error_detail(exc):
+    return f"{exc.filename} ({exc.strerror})" if exc.filename and exc.strerror else str(exc)
+
+
+@contextmanager
+def temporary_home(work_dir=None, *, prefix="skill-finder-selftest-"):
+    """Yield a new, empty home in an existing parent and remove only that home afterwards."""
+    parent, temp = work_dir, None
+    try:
+        try:
+            if parent is None:
+                parent = _windows_temp_parent() if os.name == "nt" else tempfile.gettempdir()
+            parent = Path(os.path.abspath(parent))
+            _check_temp_parent(parent)
+            temp = tempfile.TemporaryDirectory(prefix=prefix, dir=parent)
+            home = Path(temp.name)
+            _check_temp_parent(home)  # an inherit-only grant on the parent may apply to its child
+        except OSError as exc:
+            raise WorkspaceError(f"Cannot prepare a temporary home under {parent or 'the system temporary directory'} "
+                                 f"({_error_detail(exc)}). Pass --work-dir with an existing directory you control.") from exc
+        yield home
+    finally:
+        if temp is not None:
+            try:
+                temp.cleanup()
+            except OSError as exc:
+                raise WorkspaceError(f"Cannot remove temporary home {temp.name} ({_error_detail(exc)}). "
+                                     "Remove it when it is no longer in use.") from exc
+
+
 def run(host, entry, payload, home):
     """One launcher call with a clean environment rooted at ``home``; the parsed JSON it prints."""
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(home), "HERMES_HOME": str(home / ".hermes")}
+    if os.name == "nt":
+        env.update(SystemRoot=os.environ["SystemRoot"], USERPROFILE=str(home),
+                   LOCALAPPDATA=str(home / "AppData" / "Local"), APPDATA=str(home / "AppData" / "Roaming"))
     done = subprocess.run([sys.executable, "-B", str(LAUNCH), "--host", host, "--schema", "1", entry],
                           input=json.dumps(payload), text=True, capture_output=True, env=env,
                           cwd=str(home), timeout=TIMEOUT_S)
@@ -97,30 +169,39 @@ def check_host(host, home):
     ]
 
 
-def show(prompt, host):
-    """Print the note ``host`` would add for ``prompt``, or say that there is none; always exits 0."""
-    with tempfile.TemporaryDirectory(prefix="skill-finder-selftest-") as tmp:
-        _, note = turn(host, prompt, Path(tmp), 1)
+def show(prompt, host, work_dir=None):
+    """Print the note ``host`` would add for ``prompt``, or say that there is none."""
+    with temporary_home(work_dir) as home:
+        _, note = turn(host, prompt, home, 1)
     print(note if isinstance(note, str) and note else "No note: no skill cleared the match threshold for this prompt.")
     return 0
 
 
 def main(argv=None):
-    args = list(sys.argv[1:] if argv is None else argv)
-    if args:
-        if args[0] != "--prompt" or len(args) not in (2, 4) or (len(args) == 4 and args[2] != "--host") \
-                or (len(args) == 4 and args[3] not in HOSTS):
-            print("usage: selftest.py [--prompt TEXT [--host %s]]" % "|".join(HOSTS), file=sys.stderr)
-            return 2
-        return show(args[1], args[3] if len(args) == 4 else "claude-code")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
+    parser.add_argument("--work-dir", metavar="DIR", help="existing parent directory for the temporary routing home")
+    parser.add_argument("--prompt", metavar="TEXT", help="print the note a host would receive for this prompt")
+    parser.add_argument("--host", choices=HOSTS, help="host for --prompt (default: claude-code)")
+    try:
+        args = parser.parse_args(argv)
+        if args.host and args.prompt is None:
+            parser.error("--host requires --prompt")
+    except SystemExit as exc:
+        return 2 if exc.code else 0
     failed = 0
-    with tempfile.TemporaryDirectory(prefix="skill-finder-selftest-") as tmp:
-        for host in HOSTS:
-            home = Path(tmp) / host
-            home.mkdir()
-            for name, passed, detail in check_host(host, home):
-                failed += not passed
-                print("%s %-12s %-17s %s" % ("PASS" if passed else "FAIL", host, name, detail))
+    try:
+        if args.prompt is not None:
+            return show(args.prompt, args.host or "claude-code", args.work_dir)
+        with temporary_home(args.work_dir) as tmp:
+            for host in HOSTS:
+                home = tmp / host
+                home.mkdir()
+                for name, passed, detail in check_host(host, home):
+                    failed += not passed
+                    print("%s %-12s %-17s %s" % ("PASS" if passed else "FAIL", host, name, detail))
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"selftest: {exc}", file=sys.stderr)
+        return 1
     print("selftest: %s (%d failed)" % ("FAIL" if failed else "PASS", failed))
     return 1 if failed else 0
 

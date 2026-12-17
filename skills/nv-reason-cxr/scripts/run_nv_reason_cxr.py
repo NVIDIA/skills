@@ -852,6 +852,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Defaults to local. hf-space-api sends the prompt and image pixels to a public Space.",
     )
     parser.add_argument(
+        "--confirm-public-upload",
+        action="store_true",
+        help=(
+            "Required for a live --backend hf-space-api run: confirms the user agreed to "
+            "send the prompt and image pixels to the public Hugging Face Space."
+        ),
+    )
+    parser.add_argument(
         "--out-dir",
         type=Path,
         default=None,
@@ -928,6 +936,19 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
         mock = bool(args.mock or spec.fixture_mock or _truthy(os.environ.get("MOCK_NV_REASON_CXR")))
+        if not mock and args.backend == "hf-space-api":
+            if not args.confirm_public_upload:
+                print(
+                    "error: --backend hf-space-api uploads the prompt and image pixels to a "
+                    "public Hugging Face Space; pass --confirm-public-upload only after the "
+                    "user agrees, or use --backend local",
+                    file=sys.stderr,
+                )
+                return 2
+            print(
+                f"warning: sending the prompt and re-encoded image pixels to {HF_SPACE_URL}",
+                file=sys.stderr,
+            )
 
         t0 = time.perf_counter()
         if mock:

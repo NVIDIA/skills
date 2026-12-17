@@ -44,7 +44,7 @@ Public API:
     validate(record) -> list[str]
         Return the schema violations of ``record``; empty means valid.
     append(record, data_dir=None) -> bool
-        Validate ``record`` and append it as one line under an fcntl lock.
+        Validate ``record`` and append it as one line under an exclusive file lock.
     prompt_digest(prompt, data_dir=None) -> str | None
         Keyed digest of ``prompt``, or None when no safe key is available.
     resolve_data_dir(data_dir=None) -> Path | None
@@ -68,7 +68,6 @@ Constants: ``STAGES``, ``SOURCES``, ``OUTCOMES``, ``AGENTS``, ``REASONS``,
 from __future__ import annotations
 
 import datetime as _dt
-import fcntl
 import hashlib
 import hmac
 import json
@@ -77,9 +76,13 @@ import re
 import stat
 import sys
 import tempfile
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from pathlib import Path
 from typing import Any
+
+if os.name != "nt":
+    import fcntl
 
 try:
     from . import private_dir as _private
@@ -380,13 +383,14 @@ def _private_dir(root: Path) -> bool:
 def _read_key(path: Path) -> bytes | None:
     """Read the key only if it is a regular file we own with no group or other bits."""
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        fd = _private.open_file(path, os.O_RDONLY)
     except OSError:
         return None
     try:
         st = os.fstat(fd)
-        if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid()
-                or st.st_mode & 0o077 or st.st_size != _KEY_BYTES):
+        if not stat.S_ISREG(st.st_mode) or st.st_size != _KEY_BYTES:
+            return None
+        if os.name != "nt" and (st.st_uid != os.getuid() or st.st_mode & 0o077):
             return None
         key = os.read(fd, _KEY_BYTES + 1)
         return key if len(key) == _KEY_BYTES else None
@@ -396,15 +400,22 @@ def _read_key(path: Path) -> bytes | None:
 
 def _create_key(root: Path) -> None:
     """Write a fresh key to a 0600 temp file and link it into place, so no reader sees a partial key."""
-    fd, tmp = tempfile.mkstemp(prefix=".digest.key.", dir=root)
+    if os.name == "nt":
+        fd, tmp = _private.windows.temporary(root, ".digest.key.")
+    else:
+        fd, tmp = tempfile.mkstemp(prefix=".digest.key.", dir=root)
     try:
-        os.fchmod(fd, 0o600)
+        if os.name != "nt":
+            os.fchmod(fd, 0o600)
         os.write(fd, os.urandom(_KEY_BYTES))
         os.fsync(fd)
         os.close(fd)
         fd = -1
         try:
-            os.link(tmp, root / KEY_NAME)
+            if os.name == "nt":
+                os.rename(tmp, root / KEY_NAME)  # Windows rename atomically refuses an existing destination.
+            else:
+                os.link(tmp, root / KEY_NAME)
         except FileExistsError:
             pass  # another process won the race; its key is used
     finally:
@@ -420,9 +431,10 @@ def _key(root: Path) -> bytes | None:
     path = root / KEY_NAME
     if not _private_dir(root):
         return None
-    if not os.path.lexists(path):
-        _create_key(root)
-    return _read_key(path)
+    with _private.windows.directory(root) if os.name == "nt" else nullcontext():
+        if not os.path.lexists(path):
+            _create_key(root)
+        return _read_key(path)
 
 
 def prompt_digest(prompt: str, data_dir: Path | str | None = None, *,
@@ -485,6 +497,35 @@ def _open_locked_log(root: Path, incoming: int) -> int | None:
     return None
 
 
+@contextmanager
+def _locked_log(root, incoming):
+    if os.name == "nt":
+        # Serialize rotation on a stable sidecar. Close the log before renaming it on Windows.
+        with _private.windows.locked(root, "stage-log"):
+            path = root / LOG_NAME
+            flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT
+            fd = _private.open_file(path, flags)
+            try:
+                size = os.fstat(fd).st_size
+                if size and size + incoming > LOG_MAX_BYTES:
+                    os.close(fd)
+                    fd = None
+                    with _private.windows.rotation_files(path, LOG_KEEP):
+                        _rotate(path)
+                    fd = _private.open_file(path, flags)
+                yield fd
+            finally:
+                if fd is not None:
+                    os.close(fd)
+    else:
+        fd = _open_locked_log(root, incoming)
+        try:
+            yield fd
+        finally:
+            if fd is not None:
+                os.close(fd)  # releases the flock
+
+
 def append(record: dict, data_dir: Path | str | None = None) -> bool:
     """Validate ``record`` and append it as one JSON line under an exclusive lock.
 
@@ -502,15 +543,12 @@ def append(record: dict, data_dir: Path | str | None = None) -> bool:
             return False
         line = (json.dumps(record, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
                 + "\n").encode("utf-8")
-        fd = _open_locked_log(root, len(line))
-        if fd is None:
-            return False
-        try:
+        with _locked_log(root, len(line)) as fd:
+            if fd is None:
+                return False
             view = memoryview(line)
             while view:
                 view = view[os.write(fd, view):]
-        finally:
-            os.close(fd)                       # releases the flock
         return True
     except Exception:  # noqa: BLE001 - never raise to a hook
         return False
@@ -553,13 +591,14 @@ def remove_unused_key(data_dir: Path | str | None = None, *, agent: str | None =
         root = resolve_data_dir(data_dir, agent=agent)
         if root is None:
             return False
-        if os.path.lexists(Path(root) / LOG_NAME):
-            return False
-        path = Path(root) / KEY_NAME
-        if not os.path.lexists(path):
-            return False
-        os.unlink(path)
-        return True
+        with _private.windows.directory(root) if os.name == "nt" else nullcontext():
+            if os.path.lexists(Path(root) / LOG_NAME):
+                return False
+            path = Path(root) / KEY_NAME
+            if not os.path.lexists(path):
+                return False
+            os.unlink(path)
+            return True
     except Exception:  # noqa: BLE001 - never raise to a hook
         return False
 
