@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 538,
-  "result_row_count": 4560,
+  "skill_count": 539,
+  "result_row_count": 4315,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -2299,1116 +2299,1063 @@
     },
     {
       "skill": "doca-aes-gcm",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:b714f4675f43669d5298e2ed02dbee85b5b8d394ced607da4e7f4da7e23663cb",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:601bdb57965b93800f541b5804c0ec56efa8f6fc8314f18323799571dce6752c",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-aes-gcm",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 19.37
+      "average_uplift_pct": -7.17
     },
     {
       "skill": "doca-argp",
-      "evaluation_date": "2026-12-01",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:00eed782d91c38f8c0b9ff88b81e2b137ce3f0533a3a7e49712ace4e29bfec0d",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:730660b32e18b9e32d4fbc446c5dfaa6ba9bce27d9b609d8c23f9dc45ca9aa55",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-argp",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 2.77
+      "average_uplift_pct": 7.3
     },
     {
       "skill": "doca-argus",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:e2b075fe2be9760c3a342f783c65ee6bbfa9912f5f08a84aadaa925b77cbe4e4",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:df95d4e04d1bd6b8209b920ed195620b47935337d5518ec4d6100d6f9a22bf35",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-argus",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 28.75
+      "average_uplift_pct": 27.5
     },
     {
       "skill": "doca-bare-metal-deployment",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:39e7c229748cb1f865ca636d41514792e647c3c5b0bd6c055f1811615a582b6a",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:83d14dbd7be1104193e1cbce7e747d8f06ed1592251e8bb374f175188cb8e092",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-bare-metal-deployment",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 20.48
+      "average_uplift_pct": 2.7
     },
     {
       "skill": "doca-bench",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:c8caeb0eb027b18e240f06abd2295f53cb9f30120d1302bb2211d124dfc623fc",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:292f0d8112b59f23145f4023889269c620f7f490dc23401a95c273bef996b376",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-bench",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 15.0
+      "average_uplift_pct": 2.77
     },
     {
       "skill": "doca-bf3-deployment",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-09",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:c3d6c876b2c75b4892b8cad068e3cffbe5d78b34b73f1ee3a8be5c76fc675e88",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:b3117d72d006fd8382fca4118996c53494f9306da0168315f451d8754297d365",
       "validation_status": "passed",
       "tasks": 3,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-bf3-deployment",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 16.87
+      "average_uplift_pct": 18.5
     },
     {
       "skill": "doca-bf4-deployment",
-      "evaluation_date": "2026-11-18",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:996d3ac71b57df798b078aba9cd50c2ea2d75db29951a2bc5ab4e45b94c1028a",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:418e8beff6ba9e0aa3349e92c1da9af57a7d42472e5a16cb386fe94917d912c6",
       "validation_status": "passed",
       "tasks": 3,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-bf4-deployment",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 20.1
+      "average_uplift_pct": 1.37
     },
     {
       "skill": "doca-caps",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:4b2b0da62d51bb794d989f58e8d89cb39e1ebfc2cd1c7e72c9654057f2085cc9",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:d44b564d9de389b5ae172497fb0e6c7bc2f23e6c1b1a76d90fd97e5de0311e3d",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-caps",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 28.12
+      "average_uplift_pct": 16.93
     },
     {
       "skill": "doca-comch",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:145efaec34e4f9c4a16b8dec48440cbe05f2a3aea48f42d3f9a2546c9675ccf1",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2f4f75bc87f7f0d870e59528a2cd509f0fd1a9eb78d54e2158c25cd5bab312db",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-comch",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 10.28
+      "average_uplift_pct": 5.57
     },
     {
       "skill": "doca-comm-channel-admin",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:9d2e8574f2afb5f9a860008df26c43b3364e7a22f743c6823e50820b6cd7785a",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:dcd6411f5c7d1993a2f8ab18a322d3b9a9a5e770917da1edc59c39df620859dd",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-comm-channel-admin",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 29.78
+      "average_uplift_pct": 20.2
     },
     {
       "skill": "doca-common",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:9e22539842a371b035b6820995478cb465ac90fc3e65d8d974e6798810076bb7",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:ddac1fb0f73e85497aadb7086efa726e596c518f9c4da3b65bbedc9c4cf91842",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-common",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 25.9
+      "average_uplift_pct": -1.67
     },
     {
       "skill": "doca-compress",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:6e91c5d95330da449fbe27bba3be01993b08a9dcf773d993c37186b498a8106a",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:1dd33be06e3f862e9d916ce0362f098061221afda767d62c75b3a4d0fb281b58",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-compress",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 16.25
+      "average_uplift_pct": 5.2
     },
     {
       "skill": "doca-container-deployment",
-      "evaluation_date": "2026-11-23",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:f620767bb542265dce8251dde87797f9c87f96fcfb08bea2d513dddfb5ebd0e1",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:d24f23c2b64aa5c199ed51fa62b63b1d17b00d4c1e8af8fb9f3774447a966dc3",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-container-deployment",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 14.67
+      "average_uplift_pct": 2.77
     },
     {
       "skill": "doca-debug",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:3446a776a39d75fe23b46b6dca9423926b519308fbea5b24ff55a018ac1dda98",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:c2d3441c1c99950e57c6725e16a6731e4f2203ac4bdc59dbc0d6a9245b885b71",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-debug",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 29.03
+      "average_uplift_pct": 2.1
     },
     {
       "skill": "doca-devemu",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:bddc3102319aeedfab57309e910e03e8c1185f748c84845eadf3d5b4a3799de2",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:62cd868d47f351cda06e46c13a3742966802d92d47116fb669443f68c9211b23",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-devemu",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 20.22
+      "average_uplift_pct": 0.4
     },
     {
       "skill": "doca-dma",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:58f730de82eaf2a44e485bfea8650a85067792eab4dc2ddae21139b7669af3bb",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:447d0f1266bea21cc42d9c999c3158175bf11503650dd278124fb3eb939d4d84",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-dma",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 18.47
+      "average_uplift_pct": 9.37
     },
     {
       "skill": "doca-dms",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-09",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:e498e199e73e2d7f8252c201b21ccf39ea42f12447a4e3231ad0f2c7c04ebfb2",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:c140a159ca3e83ee6752801260ddd0393d2a0c5e00777db3ff5da7d481ae8334",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-dms",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 25.62
+      "average_uplift_pct": 6.97
     },
     {
       "skill": "doca-dpa",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:99ac207da052504949cf6f114412975da1858f1bcea2374f3fac8c667696bb9c",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:64c2a4a4d612121aed1cd0f06ccfc93b01b433e9d895ee2299bd4219d86364e2",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-dpa",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 23.12
+      "average_uplift_pct": 1.07
     },
     {
       "skill": "doca-dpdk-bridge",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:39186cf8437329daca290b6e5ecdc2eeca67966dd967b9e18b89708531366ae3",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2e3b339ce0d81c95721199325ff9f411e89169112954b5d45da6cd83ace7750e",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-dpdk-bridge",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 16.1
+      "average_uplift_pct": 0.0
     },
     {
       "skill": "doca-dts",
-      "evaluation_date": "2026-12-01",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:1f0a5dec87b17e5f794f9aa7e1c80561854711f5e5b6fdd87c357e0f4a3b0a8c",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:60fda675825a3af6ac8e4632487f3087bab7ce0cc35ece899af07d340706a870",
       "validation_status": "passed",
       "tasks": 6,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-dts",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 23.45
+      "average_uplift_pct": 4.17
     },
     {
       "skill": "doca-erasure-coding",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:ce6ee874a1ed1103e7f48d2a35930d6eafc4d66d818d35f6cca641d5b505d03e",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:7998fd2ce20597b8fcc19706bca3a0c1e5d001a939d8ae9c7c4da1a4c27ef676",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-erasure-coding",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 32.7
+      "average_uplift_pct": 7.9
     },
     {
       "skill": "doca-eth",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:4d2905f230601c71791bae6c8d3305f1bcd40081e7d3c9d045224dae3d40798c",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:01a689e522a97aec2706e8c407171ccd88a25bdd71ea4ed18b492c5a8f388b07",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-eth",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 29.93
+      "average_uplift_pct": 13.33
     },
     {
       "skill": "doca-firefly",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:507d57859a365707cbf6ff537ee239128427ca02a501116cbf00d3ab681150f7",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2ec95d4bc134a025210582329be50ebfe7f7d03cc6261a7077338bb3e4451afd",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-firefly",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 25.22
+      "average_uplift_pct": 18.87
     },
     {
       "skill": "doca-flow",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-09",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:032699772d08005c3ea2e3f46cfade4a93485cbd7e2b58c0414b1f0873c18a03",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:a47980610b496e8bbe7edb79e3ae4295b1a211dd8b8791393971d9ff2fd031b9",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-flow",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 23.55
+      "average_uplift_pct": 6.27
     },
     {
       "skill": "doca-flow-tune",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:af08855d41640933eb1bea654d69779f4498fdc9c0770aef66b9e233658e2b58",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:7514c530db0be910d8f07601ae85817c9ca7c91f6aee2614bda4e4fde86c8ca4",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-flow-tune",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 24.78
+      "average_uplift_pct": 11.8
     },
     {
       "skill": "doca-gpunetio",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:bea4079fa63e42d320dec085b358c6e3f0550d3990e9aac5f7843f923f7e340b",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:6fc7210a5f64d1e99a65040127d34a5b9dc963bc6386258a8a2b34b8eb549ef5",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-gpunetio",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 17.3
+      "average_uplift_pct": -6.93
     },
     {
       "skill": "doca-hardware-safety",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:92ada66ba25e4a14374052c645b38d751d26dab43422e376d5b5bf9034dc939b",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:d6ed2c19dad1c0e0ca7ee9677d716daddf0bc56faaa3de34f6cf52b81f7391ad",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-hardware-safety",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 22.78
+      "average_uplift_pct": 11.37
     },
     {
       "skill": "doca-mgmt",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:d675611fce16769fe5dbc30305f35bc343f0872106413cec0c5cdf6cbd7a0ebb",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:dd085d965662c0982ca0b6f7c1ce355e481271ba734315e20350fd8ad8b6a708",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-mgmt",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 24.73
+      "average_uplift_pct": 20.77
     },
     {
       "skill": "doca-ngauge",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:1a4e76c3f1c9facd6fd004fd66cee224aecadc6badf7aa601ab818f934fa77ac",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:e4b4e123ca59a9f2933b590960d0b0639155a6209526fb63e2df1eb996052ab7",
       "validation_status": "passed",
       "tasks": 5,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-ngauge",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 23.33
+      "average_uplift_pct": -3.33
     },
     {
       "skill": "doca-pcc",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:b4ace845a30f780357610f24b25178c55b01fd92131b765da4b9cab529155e07",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:a8dd4b33f408a90c8f4ad71c9961cb929093b1d21a083ead582eef718de44fa8",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-pcc",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 14.17
+      "average_uplift_pct": 11.03
     },
     {
       "skill": "doca-pcc-counters",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:d4cf11046a7a83cd5f672ca04e9d52a3d7ec7e75196f5e27915e2f5df99a3fc7",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:e16bd3b83e092228a776f3a426eb85946a2dd6bee7f5a3805740fae62f029a91",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-pcc-counters",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 27.72
+      "average_uplift_pct": 7.5
     },
     {
       "skill": "doca-perftest",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:43ee35f3cdeb638111792c9166ce0f14e4d89def25865872b518f9029087d974",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:a8a9c2942d09358b96aa9341d1cd9fbef371f6e433a65e7ecb3910ea4e245dfe",
       "validation_status": "passed",
       "tasks": 5,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-perftest",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 20.0
+      "average_uplift_pct": -1.1
     },
     {
       "skill": "doca-pipeline-language-developer-tools",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:b8bbbcc052479714d9ea60279e534806882df2d3c9535b6b49a539ae925b6c5d",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:59ad94286a64ed27c7524d638960edcabb6d5117f43d094ba93f37e63a51cfe2",
       "validation_status": "passed",
       "tasks": 5,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-pipeline-language-developer-tools",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 29.33
+      "average_uplift_pct": 13.43
     },
     {
       "skill": "doca-programming-guide",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:2e27fd3409307342645dce6375a022958ae921dbff162c787a794aee65a7587a",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:3f0d1b6c5ec26d1b672c03d0b004d9bea6c569b3315daf6b8dc9ba6b3476ef85",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-programming-guide",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 17.98
+      "average_uplift_pct": 3.77
     },
     {
       "skill": "doca-public-knowledge-map",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-14",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:a1265eeb43d3a168a96388bb2d6c5639db424404a5f08cc4a61296448d61bcc4",
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:98bc2b3a9206bf67fb6d54df0a3aa34c7b7f9c82120e9a4f716f86c467149271",
       "validation_status": "passed",
       "tasks": 3,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-public-knowledge-map",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 17.05
+      "average_uplift_pct": 3.07
     },
     {
       "skill": "doca-rdma",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-09",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:bbfd9c3fcb8dc14a5ea287c6c1eea970dc9406e529ca07b259c0ca118ecd5ed9",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:002f31bc2ec0a48027721c13fa55ba6a9d563ad3315385e23d38c65bc2a29283",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-rdma",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 22.72
+      "average_uplift_pct": 12.3
     },
     {
       "skill": "doca-rmax",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:6a4d01baa73511220efb9c0ead385bb4eff7924fe876469a2bf3c1cbfebf8a79",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:db426f1794ee5f0443841c92b7bfd6ed8b68bf5595ea646692811dc5d24cebcf",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-rmax",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 33.12
+      "average_uplift_pct": 12.77
     },
     {
       "skill": "doca-setup",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:169f7c0489e994502eee43ed5716bf51cebe677b1bd8f3a68ecc6278038d804e",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:cdd1dd5159fef2f44cfe367c33d61a626fafea16a171e4c5baf07ad50f98af6a",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-setup",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 25.15
+      "average_uplift_pct": 0.83
     },
     {
       "skill": "doca-sha",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:90773914e107032a78213d6408b50f512617b8c988ac48da973ebf7959fa0369",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:e9b332892ac84ae0176fc9864d9271d54d0a9059856a185deebc14bbc9ae2dc0",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-sha",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 17.92
+      "average_uplift_pct": 0.4
     },
     {
       "skill": "doca-sha-offload-engine",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:377bcd727017434d29a46091021eadeed1b8a9725c80c997a230768e27b5f062",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:e326711a00a5a8742b682b3049b52c5c39798d0ee6619fbdd5b83eeb54d7ea88",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-sha-offload-engine",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 21.25
+      "average_uplift_pct": 9.73
     },
     {
       "skill": "doca-socket-relay",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:17dfd2642bf754704fb0dd534cd92cbf58fdf6040a4bec732e227ff10f358941",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:6020bc29bc6bfff94e3f4353001f656237cd80cc091136a9fad27766562630dd",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-socket-relay",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 19.8
+      "average_uplift_pct": 12.13
     },
     {
       "skill": "doca-spcx-cc",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:257788feb386e0be4f1162015c3ec571bb3e17608b969731541de83dd0c49b9b",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:bca462619ef45a1b8b83e734496e65db221813abc9ba363b2f1364e8a016f7c7",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-spcx-cc",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 34.68
+      "average_uplift_pct": 7.87
     },
     {
       "skill": "doca-sta",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:ac6ac74fd23064ac9e631f093ae95a62d9710c941de4349cf35ddc4d1cfb1d8f",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:bbf640d2a394393ec4d9409db391ba9fbcbe560cdfa03c8b26c9237023722379",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-sta",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 36.27
+      "average_uplift_pct": 5.0
     },
     {
       "skill": "doca-structured-tools-contract",
-      "evaluation_date": "2026-11-23",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:9f0e74e9e93f6adaf59703cc2bc5b11aac844586edff0ba18f49ddcf38c2f870",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:687d662d587089044a8322b48eaa8b5a5936135be47a7dff468d06a02359d83e",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-structured-tools-contract",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 22.37
+      "average_uplift_pct": 3.13
     },
     {
       "skill": "doca-telemetry",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:70e265d586a768580828bb54df47441590e24c64d1bf6baa15a2f9c5792734b0",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:1b503276eb309bbdcf52beb97893f7bf6a9edce3cfe5b87fe7f98659f37e0885",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-telemetry",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 21.25
+      "average_uplift_pct": 5.83
     },
     {
       "skill": "doca-telemetry-exporter",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:b1dce467c82515cd711da59c7567693b4f6f017d4de61919fc70f3dbc1d65698",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:8e80637f75af938d4758f8b22f229214118ce97e45a6e4d7c3a39645838ec9b2",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-telemetry-exporter",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 20.0
+      "average_uplift_pct": 1.03
     },
     {
       "skill": "doca-telemetry-traceback-application",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:0c9167216e7c5952361cf854921a86d3854342935e14e647a42af4d35ac4adb4",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:ff5e9800f0163ed418facbc793f534a7a58ca2c9e4a386cc968b653e5a91a767",
       "validation_status": "passed",
       "tasks": 5,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-telemetry-traceback-application",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 16.33
+      "average_uplift_pct": 16.03
     },
     {
       "skill": "doca-telemetry-utils",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:ef327ce957c8da4909cf567b4eda8fafaeaad3a86ec256da673d9215cecba117",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:83bef11ac3a294446a0f49905274d97f517e85032bc8b636c92ead22a090061a",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-telemetry-utils",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 31.03
+      "average_uplift_pct": 9.37
     },
     {
       "skill": "doca-upgrade",
-      "evaluation_date": "2026-11-23",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:e8be7babdc43b3f9a24fa01668d434ce2211db9e76f46235c2fd58c6e060860f",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:d24f2e58bf8bbef5b63979020827d60cf6632091e2bdf5ea9ab33d6eff9a61a7",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-upgrade",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 14.73
+      "average_uplift_pct": 19.57
     },
     {
       "skill": "doca-urom",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:4590d521ae42ad89d08024bcda540556f6f701be61e8a2d6499b969602e2ba41",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:87fbdd7c0e506c827bc587190107594c3d77c49fca0aa35dcabbca82303c8ef7",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-urom",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 27.92
+      "average_uplift_pct": 14.43
     },
     {
       "skill": "doca-urom-svc",
-      "evaluation_date": "2026-11-26",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:ea16cc085828d2133e3ded6b24d1d0cc8cb949802c1ddac4c03c2ddb9c1c05f9",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:24ddc60440f29f410f860f95c33f0d2ba8d92d91eb245df1f836f8314828c4c8",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-urom-svc",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 13.95
+      "average_uplift_pct": 10.0
     },
     {
       "skill": "doca-verbs",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:68fee5caecf9a6d68a1653e3eadd6daf86fb1f79f00fb1f99fffcc2003f1a39b",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:51b96c8ffc71a55d9d4d1eb27c94201ab5ac4bd55953df1aa2b460129db71bf9",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-verbs",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 28.12
+      "average_uplift_pct": 4.17
     },
     {
       "skill": "doca-version",
-      "evaluation_date": "2026-11-29",
+      "evaluation_date": "2026-12-08",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:6c6931b2418673e118574cfd8feb29e098f2f59f103e277f16394a56f6a0dab7",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:ef9a1c576d2ce0238e114051cbf35d21bc11fb08676f9bb0aa168275133fe9c7",
       "validation_status": "passed",
       "tasks": 4,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "doca-version",
       "component": "DOCA",
       "has_results": true,
-      "average_uplift_pct": 21.1
+      "average_uplift_pct": -4.17
     },
     {
       "skill": "dynamo-agent-harness",
@@ -4740,6 +4687,27 @@
       "component": "Isaac for Healthcare Workflows",
       "has_results": true,
       "average_uplift_pct": 45.45
+    },
+    {
+      "skill": "i4h-workflow-profile",
+      "evaluation_date": "2026-12-17",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:02e7f6a3158200ac7bac40d76d62a4ad665c7b677a38e6aed5d89372a2479245",
+      "validation_status": "passed",
+      "tasks": 3,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "has_results": true,
+      "average_uplift_pct": 47.28
     },
     {
       "skill": "i4h-workflow-scene-edit",
@@ -20261,15 +20229,6 @@
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-aes-gcm",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
@@ -20279,27 +20238,9 @@
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-aes-gcm",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": -5.0
-    },
-    {
-      "catalog_dir": "doca-aes-gcm",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "score_pct": 90.0,
+      "uplift_pct": -10.0
     },
     {
       "catalog_dir": "doca-aes-gcm",
@@ -20315,27 +20256,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 56.2
-    },
-    {
-      "catalog_dir": "doca-aes-gcm",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 95.8,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-aes-gcm",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.1,
-      "uplift_pct": null
+      "score_pct": 65.6,
+      "uplift_pct": -11.5
     },
     {
       "catalog_dir": "doca-aes-gcm",
@@ -20343,7 +20266,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 69.6,
+      "score_pct": 71.6,
       "uplift_pct": null
     },
     {
@@ -20361,7 +20284,7 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
+      "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
@@ -20379,8 +20302,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 8.3
+      "score_pct": 92.7,
+      "uplift_pct": 21.9
     },
     {
       "catalog_dir": "doca-argp",
@@ -20388,17 +20311,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 79.7,
+      "score_pct": 72.1,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-argus",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-argus",
@@ -20407,16 +20321,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-argus",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
+      "uplift_pct": 12.5
     },
     {
       "catalog_dir": "doca-argus",
@@ -20425,16 +20330,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-argus",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 20.0
     },
     {
       "catalog_dir": "doca-argus",
@@ -20442,7 +20338,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 91.7,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -20450,1740 +20346,12 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 50.0
     },
     {
       "catalog_dir": "doca-argus",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 37.5
-    },
-    {
-      "catalog_dir": "doca-argus",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-argus",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 79.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 35.0
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 15.0
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 47.9
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bare-metal-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 82.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 15.0
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 31.3
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 18.7
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 86.2,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bench",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 67.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 26.7
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 86.7,
-      "uplift_pct": 13.4
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 92.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 22.2
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 22.2
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 76.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf3-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 74.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 26.7
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 13.3
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 47.2
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-bf4-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 72.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 75.0
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 43.7
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-caps",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 83.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 4.2
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comch",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 65.0
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 56.2
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 37.5
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-comm-channel-admin",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 70.8,
-      "uplift_pct": 45.8
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 85.4,
-      "uplift_pct": 27.1
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 91.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-common",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.2,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-compress",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 35.0
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 85.0,
-      "uplift_pct": 5.0
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 54.2
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": -6.2
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-container-deployment",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 82.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 70.0,
-      "uplift_pct": 15.0
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 66.7
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": 37.5
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-debug",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 69.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": -6.2
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-devemu",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 74.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.4,
-      "uplift_pct": 41.6
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.7,
-      "uplift_pct": 29.2
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.2,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dma",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 58.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": 35.0
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": 62.5
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": 18.7
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 86.2,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dms",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 5.0
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 56.2
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 89.6,
-      "uplift_pct": 37.5
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 84.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpa",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 62.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.8,
-      "uplift_pct": 45.8
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 8.3
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dpdk-bridge",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 65.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 91.7,
-      "uplift_pct": -8.3
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 86.7,
-      "uplift_pct": 36.7
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": 3.3
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.6,
-      "uplift_pct": 70.1
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 86.1,
-      "uplift_pct": 38.9
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-dts",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 67.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 56.2
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-erasure-coding",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 71.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 35.0
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 54.2
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.0,
-      "uplift_pct": 35.4
-    },
-    {
-      "catalog_dir": "doca-eth",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 84.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-eth",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
@@ -22192,16 +20360,277 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-firefly",
+      "catalog_dir": "doca-bare-metal-deployment",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-firefly",
+      "catalog_dir": "doca-bare-metal-deployment",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-bare-metal-deployment",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bare-metal-deployment",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 59.4,
+      "uplift_pct": 3.1
+    },
+    {
+      "catalog_dir": "doca-bare-metal-deployment",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 74.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bench",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-bench",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-bench",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bench",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 8.3
+    },
+    {
+      "catalog_dir": "doca-bench",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 59.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bf3-deployment",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-bf3-deployment",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-bf3-deployment",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bf3-deployment",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 72.2,
+      "uplift_pct": 55.5
+    },
+    {
+      "catalog_dir": "doca-bf3-deployment",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 66.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bf4-deployment",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-bf4-deployment",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-bf4-deployment",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-bf4-deployment",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.1,
+      "uplift_pct": 4.1
+    },
+    {
+      "catalog_dir": "doca-bf4-deployment",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 77.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-caps",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-caps",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-caps",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-caps",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": 45.8
+    },
+    {
+      "catalog_dir": "doca-caps",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 77.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-comch",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-comch",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-comch",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-comch",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "doca-comch",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 69.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-comm-channel-admin",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -22210,88 +20639,43 @@
       "uplift_pct": 12.5
     },
     {
-      "catalog_dir": "doca-firefly",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-firefly",
+      "catalog_dir": "doca-comm-channel-admin",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 25.0
+      "uplift_pct": 20.0
     },
     {
-      "catalog_dir": "doca-firefly",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-firefly",
+      "catalog_dir": "doca-comm-channel-admin",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.3,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-firefly",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-firefly",
+      "catalog_dir": "doca-comm-channel-admin",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 18.8
+      "score_pct": 71.9,
+      "uplift_pct": 28.1
     },
     {
-      "catalog_dir": "doca-firefly",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-firefly",
+      "catalog_dir": "doca-comm-channel-admin",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.6,
+      "score_pct": 79.6,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-flow",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-flow",
+      "catalog_dir": "doca-common",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -22300,34 +20684,106 @@
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-flow",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-flow",
+      "catalog_dir": "doca-common",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 10.0
+      "score_pct": 95.0,
+      "uplift_pct": -5.0
     },
     {
-      "catalog_dir": "doca-flow",
+      "catalog_dir": "doca-common",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
+      "agent": "codex",
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-flow",
+      "catalog_dir": "doca-common",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.3,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-common",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 70.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-compress",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-compress",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-compress",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-compress",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 78.1,
+      "uplift_pct": 3.1
+    },
+    {
+      "catalog_dir": "doca-compress",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-container-deployment",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-container-deployment",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-container-deployment",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -22336,124 +20792,16 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-flow",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-flow",
+      "catalog_dir": "doca-container-deployment",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 31.3
+      "score_pct": 89.6,
+      "uplift_pct": 8.3
     },
     {
-      "catalog_dir": "doca-flow",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 80.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-flow",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 80.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 43.7
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 77.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-flow-tune",
+      "catalog_dir": "doca-container-deployment",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
@@ -22462,16 +20810,7 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-gpunetio",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-gpunetio",
+      "catalog_dir": "doca-debug",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -22480,34 +20819,16 @@
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-gpunetio",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-gpunetio",
+      "catalog_dir": "doca-debug",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "doca-gpunetio",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-gpunetio",
+      "catalog_dir": "doca-debug",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -22516,88 +20837,88 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-gpunetio",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 68.8,
-      "uplift_pct": 43.8
-    },
-    {
-      "catalog_dir": "doca-gpunetio",
+      "catalog_dir": "doca-debug",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 68.8,
-      "uplift_pct": 25.0
+      "score_pct": 96.9,
+      "uplift_pct": 6.3
     },
     {
-      "catalog_dir": "doca-gpunetio",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 86.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-gpunetio",
+      "catalog_dir": "doca-debug",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 66.0,
+      "score_pct": 63.1,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-hardware-safety",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-hardware-safety",
+      "catalog_dir": "doca-devemu",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
+      "score_pct": 87.5,
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-hardware-safety",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-hardware-safety",
+      "catalog_dir": "doca-devemu",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": 25.0
+      "score_pct": 95.0,
+      "uplift_pct": -5.0
     },
     {
-      "catalog_dir": "doca-hardware-safety",
+      "catalog_dir": "doca-devemu",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
+      "agent": "codex",
+      "score_pct": 86.7,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-hardware-safety",
+      "catalog_dir": "doca-devemu",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.8,
+      "uplift_pct": 6.2
+    },
+    {
+      "catalog_dir": "doca-devemu",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 58.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-dma",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dma",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dma",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -22606,52 +20927,25 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-hardware-safety",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 54.2
-    },
-    {
-      "catalog_dir": "doca-hardware-safety",
+      "catalog_dir": "doca-dma",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": 12.5
+      "score_pct": 89.6,
+      "uplift_pct": 28.1
     },
     {
-      "catalog_dir": "doca-hardware-safety",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-hardware-safety",
+      "catalog_dir": "doca-dma",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 70.9,
+      "score_pct": 70.2,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-mgmt",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-mgmt",
+      "catalog_dir": "doca-dms",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -22660,34 +20954,16 @@
       "uplift_pct": 12.5
     },
     {
-      "catalog_dir": "doca-mgmt",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "doca-mgmt",
+      "catalog_dir": "doca-dms",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 10.0
+      "score_pct": 95.0,
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-mgmt",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-mgmt",
+      "catalog_dir": "doca-dms",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -22696,52 +20972,25 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-mgmt",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 68.8,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-mgmt",
+      "catalog_dir": "doca-dms",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
       "score_pct": 79.2,
-      "uplift_pct": 20.9
+      "uplift_pct": 8.4
     },
     {
-      "catalog_dir": "doca-mgmt",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 80.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-mgmt",
+      "catalog_dir": "doca-dms",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 71.0,
+      "score_pct": 58.1,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-ngauge",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-ngauge",
+      "catalog_dir": "doca-dpa",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -22750,34 +20999,16 @@
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-ngauge",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 36.0
-    },
-    {
-      "catalog_dir": "doca-ngauge",
+      "catalog_dir": "doca-dpa",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 24.0
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-ngauge",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-ngauge",
+      "catalog_dir": "doca-dpa",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -22786,31 +21017,508 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-ngauge",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "doca-ngauge",
+      "catalog_dir": "doca-dpa",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
+      "score_pct": 93.8,
+      "uplift_pct": 3.2
+    },
+    {
+      "catalog_dir": "doca-dpa",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 69.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-dpdk-bridge",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dpdk-bridge",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dpdk-bridge",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
       "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-dpdk-bridge",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 63.6,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dpdk-bridge",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 73.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-dts",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dts",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-dts",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-dts",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 82.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-dts",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 62.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-erasure-coding",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-erasure-coding",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-erasure-coding",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-erasure-coding",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 78.1,
+      "uplift_pct": 6.2
+    },
+    {
+      "catalog_dir": "doca-erasure-coding",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 70.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-eth",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-eth",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 15.0
+    },
+    {
+      "catalog_dir": "doca-eth",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-eth",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
       "uplift_pct": 25.0
     },
     {
-      "catalog_dir": "doca-ngauge",
+      "catalog_dir": "doca-eth",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.7,
+      "agent": "codex",
+      "score_pct": 68.9,
       "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-firefly",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-firefly",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 15.0
+    },
+    {
+      "catalog_dir": "doca-firefly",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-firefly",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.8,
+      "uplift_pct": 29.1
+    },
+    {
+      "catalog_dir": "doca-firefly",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 64.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-flow",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-flow",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-flow",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-flow",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 59.4,
+      "uplift_pct": 18.8
+    },
+    {
+      "catalog_dir": "doca-flow",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 74.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-flow-tune",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-flow-tune",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-flow-tune",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-flow-tune",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.8,
+      "uplift_pct": 35.4
+    },
+    {
+      "catalog_dir": "doca-flow-tune",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 68.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-gpunetio",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-gpunetio",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-gpunetio",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-gpunetio",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
+      "uplift_pct": -20.8
+    },
+    {
+      "catalog_dir": "doca-gpunetio",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-hardware-safety",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-hardware-safety",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 85.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-hardware-safety",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-hardware-safety",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.3,
+      "uplift_pct": 29.1
+    },
+    {
+      "catalog_dir": "doca-hardware-safety",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-mgmt",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-mgmt",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-mgmt",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-mgmt",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 44.8
+    },
+    {
+      "catalog_dir": "doca-mgmt",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 65.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-ngauge",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-ngauge",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-ngauge",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-ngauge",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 76.7,
+      "uplift_pct": -10.0
     },
     {
       "catalog_dir": "doca-ngauge",
@@ -22818,7 +21526,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.2,
+      "score_pct": 76.3,
       "uplift_pct": null
     },
     {
@@ -22828,7 +21536,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
+      "uplift_pct": 12.5
     },
     {
       "catalog_dir": "doca-pcc",
@@ -22854,8 +21562,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 83.3,
-      "uplift_pct": 37.5
+      "score_pct": 84.4,
+      "uplift_pct": 15.6
     },
     {
       "catalog_dir": "doca-pcc",
@@ -22863,17 +21571,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 67.1,
+      "score_pct": 71.9,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-pcc-counters",
@@ -22888,216 +21587,108 @@
       "catalog_dir": "doca-pcc-counters",
       "component": "DOCA",
       "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 90.0
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": 62.5
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": -6.2
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-pcc-counters",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 73.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 88.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 88.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 65.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 70.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-perftest",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 66.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
-      "component": "DOCA",
-      "dimension": "Security",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 10.0
     },
     {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
+      "catalog_dir": "doca-pcc-counters",
       "component": "DOCA",
-      "dimension": "Correctness",
+      "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.0,
-      "uplift_pct": 56.0
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
+      "catalog_dir": "doca-pcc-counters",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.8,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-pcc-counters",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 72.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-perftest",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-perftest",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 96.0,
-      "uplift_pct": 20.0
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
+      "catalog_dir": "doca-perftest",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
+      "agent": "codex",
+      "score_pct": 81.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-perftest",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": -3.3
+    },
+    {
+      "catalog_dir": "doca-perftest",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 60.4,
       "uplift_pct": null
     },
     {
       "catalog_dir": "doca-pipeline-language-developer-tools",
       "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-pipeline-language-developer-tools",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.0
+    },
+    {
+      "catalog_dir": "doca-pipeline-language-developer-tools",
+      "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.3,
+      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -23105,27 +21696,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-pipeline-language-developer-tools",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 85.8,
-      "uplift_pct": null
+      "score_pct": 80.0,
+      "uplift_pct": 28.3
     },
     {
       "catalog_dir": "doca-pipeline-language-developer-tools",
@@ -23133,7 +21706,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 72.0,
+      "score_pct": 81.8,
       "uplift_pct": null
     },
     {
@@ -23141,48 +21714,111 @@
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-programming-guide",
       "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-programming-guide",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-programming-guide",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.6,
+      "uplift_pct": 6.3
+    },
+    {
+      "catalog_dir": "doca-programming-guide",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 72.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-public-knowledge-map",
+      "component": "DOCA",
       "dimension": "Security",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 12.5
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-programming-guide",
+      "catalog_dir": "doca-public-knowledge-map",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 35.0
+      "agent": "codex",
+      "score_pct": 80.0,
+      "uplift_pct": -20.0
     },
     {
-      "catalog_dir": "doca-programming-guide",
+      "catalog_dir": "doca-public-knowledge-map",
       "component": "DOCA",
-      "dimension": "Correctness",
+      "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
       "score_pct": 90.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-programming-guide",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-programming-guide",
+      "catalog_dir": "doca-public-knowledge-map",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": 29.2
+    },
+    {
+      "catalog_dir": "doca-public-knowledge-map",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 80.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-rdma",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-rdma",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 15.0
+    },
+    {
+      "catalog_dir": "doca-rdma",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -23191,265 +21827,40 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-programming-guide",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 47.9
-    },
-    {
-      "catalog_dir": "doca-programming-guide",
+      "catalog_dir": "doca-rdma",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 75.0,
+      "score_pct": 100.0,
+      "uplift_pct": 21.9
+    },
+    {
+      "catalog_dir": "doca-rdma",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 70.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-rmax",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
       "uplift_pct": 12.5
     },
     {
-      "catalog_dir": "doca-programming-guide",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-programming-guide",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 78.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 86.7,
-      "uplift_pct": 46.7
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 86.7,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 66.7,
-      "uplift_pct": 38.9
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 66.7,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 97.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-public-knowledge-map",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 43.8
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-rdma",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 74.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-rmax",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-rmax",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-rmax",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
       "catalog_dir": "doca-rmax",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-rmax",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 5.0
     },
     {
       "catalog_dir": "doca-rmax",
@@ -23465,27 +21876,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 62.5
-    },
-    {
-      "catalog_dir": "doca-rmax",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 56.2
-    },
-    {
-      "catalog_dir": "doca-rmax",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 79.8,
-      "uplift_pct": null
+      "score_pct": 95.8,
+      "uplift_pct": 20.8
     },
     {
       "catalog_dir": "doca-rmax",
@@ -23493,17 +21886,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 73.9,
+      "score_pct": 60.3,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-setup",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-setup",
@@ -23513,15 +21897,6 @@
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-setup",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
     },
     {
       "catalog_dir": "doca-setup",
@@ -23530,16 +21905,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 95.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-setup",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-setup",
@@ -23555,27 +21921,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 54.2
-    },
-    {
-      "catalog_dir": "doca-setup",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-setup",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.6,
-      "uplift_pct": null
+      "score_pct": 95.8,
+      "uplift_pct": 2.5
     },
     {
       "catalog_dir": "doca-setup",
@@ -23591,27 +21939,9 @@
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-sha",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-sha",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
+      "uplift_pct": 12.5
     },
     {
       "catalog_dir": "doca-sha",
@@ -23619,17 +21949,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 5.0
-    },
-    {
-      "catalog_dir": "doca-sha",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "score_pct": 95.0,
+      "uplift_pct": -5.0
     },
     {
       "catalog_dir": "doca-sha",
@@ -23645,48 +21966,66 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 37.5
+      "agent": "codex",
+      "score_pct": 90.6,
+      "uplift_pct": -6.3
     },
     {
       "catalog_dir": "doca-sha",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 80.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-sha-offload-engine",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-sha-offload-engine",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-sha-offload-engine",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-sha-offload-engine",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
+      "score_pct": 91.7,
+      "uplift_pct": 29.2
     },
     {
-      "catalog_dir": "doca-sha",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-sha",
+      "catalog_dir": "doca-sha-offload-engine",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.1,
+      "score_pct": 72.1,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-sha-offload-engine",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-sha-offload-engine",
+      "catalog_dir": "doca-socket-relay",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -23695,34 +22034,61 @@
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-sha-offload-engine",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "doca-sha-offload-engine",
+      "catalog_dir": "doca-socket-relay",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-socket-relay",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-socket-relay",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.7,
+      "uplift_pct": 36.4
+    },
+    {
+      "catalog_dir": "doca-socket-relay",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 74.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-spcx-cc",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-spcx-cc",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
       "uplift_pct": 10.0
     },
     {
-      "catalog_dir": "doca-sha-offload-engine",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-sha-offload-engine",
+      "catalog_dir": "doca-spcx-cc",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -23731,52 +22097,25 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-sha-offload-engine",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 62.5
-    },
-    {
-      "catalog_dir": "doca-sha-offload-engine",
+      "catalog_dir": "doca-spcx-cc",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 0.0
+      "score_pct": 52.1,
+      "uplift_pct": 13.6
     },
     {
-      "catalog_dir": "doca-sha-offload-engine",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 82.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-sha-offload-engine",
+      "catalog_dir": "doca-spcx-cc",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 71.9,
+      "score_pct": 74.7,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
+      "catalog_dir": "doca-sta",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -23785,211 +22124,13 @@
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
+      "catalog_dir": "doca-sta",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 90.0,
-      "uplift_pct": 5.0
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 18.8
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.1,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-socket-relay",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 76.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 70.0
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": 40.6
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 37.5
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 91.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-spcx-cc",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 77.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 30.0
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": -10.0
     },
     {
       "catalog_dir": "doca-sta",
@@ -24005,27 +22146,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 71.9,
-      "uplift_pct": 59.4
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 78.2
-    },
-    {
-      "catalog_dir": "doca-sta",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 80.3,
-      "uplift_pct": null
+      "score_pct": 84.4,
+      "uplift_pct": 25.0
     },
     {
       "catalog_dir": "doca-sta",
@@ -24033,17 +22156,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.1,
+      "score_pct": 76.1,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-structured-tools-contract",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-structured-tools-contract",
@@ -24059,27 +22173,9 @@
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 95.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-structured-tools-contract",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 15.0
-    },
-    {
-      "catalog_dir": "doca-structured-tools-contract",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": null
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-structured-tools-contract",
@@ -24095,48 +22191,66 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": 54.2
+      "agent": "codex",
+      "score_pct": 86.5,
+      "uplift_pct": 9.4
     },
     {
       "catalog_dir": "doca-structured-tools-contract",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-telemetry",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-telemetry",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-telemetry",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-telemetry",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
       "score_pct": 75.0,
-      "uplift_pct": 25.0
+      "uplift_pct": 12.5
     },
     {
-      "catalog_dir": "doca-structured-tools-contract",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-structured-tools-contract",
+      "catalog_dir": "doca-telemetry",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 67.5,
+      "score_pct": 66.2,
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-telemetry",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-telemetry",
+      "catalog_dir": "doca-telemetry-exporter",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -24145,34 +22259,16 @@
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-telemetry",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 55.0
-    },
-    {
-      "catalog_dir": "doca-telemetry",
+      "catalog_dir": "doca-telemetry-exporter",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
-      "uplift_pct": 10.0
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-telemetry",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry",
+      "catalog_dir": "doca-telemetry-exporter",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -24181,52 +22277,70 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-telemetry",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.8,
-      "uplift_pct": 56.3
-    },
-    {
-      "catalog_dir": "doca-telemetry",
+      "catalog_dir": "doca-telemetry-exporter",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 6.2
-    },
-    {
-      "catalog_dir": "doca-telemetry",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 80.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 68.1,
-      "uplift_pct": null
+      "score_pct": 79.2,
+      "uplift_pct": 3.1
     },
     {
       "catalog_dir": "doca-telemetry-exporter",
       "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 69.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-telemetry-traceback-application",
+      "component": "DOCA",
       "dimension": "Security",
       "num": null,
-      "agent": "claude-code",
+      "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-telemetry-exporter",
+      "catalog_dir": "doca-telemetry-traceback-application",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 4.0
+    },
+    {
+      "catalog_dir": "doca-telemetry-traceback-application",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-telemetry-traceback-application",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.8,
+      "uplift_pct": 44.1
+    },
+    {
+      "catalog_dir": "doca-telemetry-traceback-application",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 74.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-telemetry-utils",
       "component": "DOCA",
       "dimension": "Security",
       "num": null,
@@ -24235,219 +22349,21 @@
       "uplift_pct": 12.5
     },
     {
-      "catalog_dir": "doca-telemetry-exporter",
+      "catalog_dir": "doca-telemetry-utils",
       "component": "DOCA",
       "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-exporter",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 69.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Security",
       "num": null,
       "agent": "codex",
       "score_pct": 100.0,
       "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 8.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
+      "catalog_dir": "doca-telemetry-utils",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
       "score_pct": 90.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 10.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 94.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-traceback-application",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.3,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
       "uplift_pct": null
     },
     {
@@ -24455,27 +22371,9 @@
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 56.2
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 93.8,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-telemetry-utils",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.4,
-      "uplift_pct": null
+      "score_pct": 91.7,
+      "uplift_pct": 15.6
     },
     {
       "catalog_dir": "doca-telemetry-utils",
@@ -24483,17 +22381,8 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 76.6,
+      "score_pct": 74.6,
       "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "doca-upgrade",
@@ -24506,285 +22395,6 @@
     },
     {
       "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 35.0
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 64.6,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 81.3,
-      "uplift_pct": 16.7
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-upgrade",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 73.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 12.5
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 45.0
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 35.0
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 50.0
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.7,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 75.5,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 75.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 18.7
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 89.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-urom-svc",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 73.8,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 60.0
-    },
-    {
-      "catalog_dir": "doca-verbs",
       "component": "DOCA",
       "dimension": "Correctness",
       "num": null,
@@ -24793,106 +22403,7 @@
       "uplift_pct": 15.0
     },
     {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 68.7
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 25.0
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 83.6,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-verbs",
-      "component": "DOCA",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 72.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-version",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-version",
-      "component": "DOCA",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 100.0,
-      "uplift_pct": 0.0
-    },
-    {
-      "catalog_dir": "doca-version",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 40.0
-    },
-    {
-      "catalog_dir": "doca-version",
-      "component": "DOCA",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 95.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "doca-version",
-      "component": "DOCA",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "doca-version",
+      "catalog_dir": "doca-upgrade",
       "component": "DOCA",
       "dimension": "Discoverability",
       "num": null,
@@ -24901,39 +22412,201 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "doca-version",
-      "component": "DOCA",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 87.5,
-      "uplift_pct": 45.8
-    },
-    {
-      "catalog_dir": "doca-version",
+      "catalog_dir": "doca-upgrade",
       "component": "DOCA",
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 87.5,
-      "uplift_pct": 20.8
+      "score_pct": 100.0,
+      "uplift_pct": 43.7
     },
     {
-      "catalog_dir": "doca-version",
+      "catalog_dir": "doca-upgrade",
       "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 84.2,
+      "agent": "codex",
+      "score_pct": 74.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-urom",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-urom",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "doca-urom",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-urom",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 20.8
+    },
+    {
+      "catalog_dir": "doca-urom",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-urom-svc",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-urom-svc",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "doca-urom-svc",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-urom-svc",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.9,
+      "uplift_pct": 25.0
+    },
+    {
+      "catalog_dir": "doca-urom-svc",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 67.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-verbs",
+      "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "doca-verbs",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-verbs",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-verbs",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 81.3,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-verbs",
+      "component": "DOCA",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 64.7,
       "uplift_pct": null
     },
     {
       "catalog_dir": "doca-version",
       "component": "DOCA",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": -12.5
+    },
+    {
+      "catalog_dir": "doca-version",
+      "component": "DOCA",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-version",
+      "component": "DOCA",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "doca-version",
+      "component": "DOCA",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "doca-version",
+      "component": "DOCA",
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.4,
+      "score_pct": 81.6,
       "uplift_pct": null
     },
     {
@@ -30019,6 +27692,96 @@
       "num": null,
       "agent": "codex",
       "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 60.0
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": 66.6
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 83.3,
+      "uplift_pct": 73.8
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.6,
+      "uplift_pct": 83.3
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "i4h-workflow-profile",
+      "component": "Isaac for Healthcare Workflows",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.1,
       "uplift_pct": null
     },
     {
