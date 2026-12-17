@@ -4755,7 +4755,7 @@
     {
       "path": "skills/omniverse-cad-to-simready",
       "name": "omniverse-cad-to-simready",
-      "description": "Coordinate the end-to-end CAD/source-asset to SimReady workflow. Use for broad requests such as CAD to SimReady, source asset to simulation-ready USD, or prop packaging that require conversion, material/physics assignment, SimReady conformance, validation, and optional package creation; deploy or verify Content Agents services first when property assignment is enabled; route single-stage work through nested references.",
+      "description": "Open this SKILL.md first for CAD-to-SimReady workflows and single-stage requests, including Physics-only requests to add physics to an existing USD while preserving its materials. Route conversion, material assignment, conformance, validation and packaging to the matching reference. Delegate Material, Physics and optional Texture to upstream v0.6 agentic skills. Native Windows supports conversion only. Do not select this skill for viewer-only requests such as building a browser or desktop RTX USD viewer for SimReady assets.",
       "metadata": {
         "product.primary": "Omniverse",
         "classification.category.primary": "physical_ai",
