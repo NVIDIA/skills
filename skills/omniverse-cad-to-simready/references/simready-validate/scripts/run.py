@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
-from script_utils import emit_json_report, issue_requirement, find_cli
+from script_utils import emit_json_report, issue_requirement, provisioned_simready_validator
 from simready_profiles import DEFAULT_PROFILE, DEFAULT_PROFILE_VERSION
 from upstream_versions import git_upstreams
 
@@ -25,7 +25,6 @@ from preflight_manifest import (
     load_preflight_manifest,
     preflight_required,
     preflight_status_check,
-    ready_executable_from_runtime,
     ready_path_from_runtime,
     ready_path_from_upstream,
 )
@@ -229,7 +228,22 @@ def _apply_single_component_rbmb001_policy(report: dict[str, Any], asset_path: P
     return report
 
 
-def _blocked_report(asset_path: Path | None, command: list[str], profile: str, profile_version: str | None, error: str, next_step: str = "fix-simready-profile-validation") -> dict[str, Any]:
+def _blocked_report(
+    asset_path: Path | None,
+    command: list[str],
+    profile: str,
+    profile_version: str | None,
+    error: str,
+    next_step: str = "fix-simready-profile-validation",
+    *,
+    skipped_checks: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
+    check_id = f"{profile}@{profile_version}" if profile_version else profile
+    resolved_skipped = (
+        skipped_checks
+        if skipped_checks is not None
+        else [{"id": check_id, "reason": error, "source": "wrapper"}]
+    )
     return {
         "asset_path": str(asset_path.resolve()) if asset_path else "",
         "validator_skill": SKILL,
@@ -245,10 +259,198 @@ def _blocked_report(asset_path: Path | None, command: list[str], profile: str, p
         "requirement_counts": {},
         "issue_counts": _empty_counts(),
         "issues": [],
+        "skipped_checks": resolved_skipped,
         "warnings": [],
         "errors": [error],
         "next_step": next_step,
     }
+
+
+_SKIPPED_STATUSES = frozenset({"skipped", "not_applicable", "not-applicable", "not applicable", "not_run", "not-run", "not run"})
+
+
+def _append_skipped_check(
+    target: list[dict[str, str]],
+    seen: set[tuple[str, str]],
+    check_id: Any,
+    reason: Any,
+    source: str,
+) -> None:
+    identifier = str(check_id or "").strip()
+    if not identifier:
+        return
+    normalized_source = source if source in {"runtime", "wrapper"} else "runtime"
+    key = (identifier, normalized_source)
+    if key in seen:
+        return
+    seen.add(key)
+    target.append(
+        {
+            "id": identifier,
+            "reason": str(reason or "skipped").strip() or "skipped",
+            "source": normalized_source,
+        }
+    )
+
+
+def _collect_skipped_items(
+    value: Any,
+    *,
+    default_reason: str,
+    default_source: str,
+    target: list[dict[str, str]],
+    seen: set[tuple[str, str]],
+) -> None:
+    if not value or isinstance(value, bool):
+        return
+    if isinstance(value, dict):
+        for key, item_reason in value.items():
+            reason = item_reason.get("reason") if isinstance(item_reason, dict) else item_reason
+            source = item_reason.get("source", default_source) if isinstance(item_reason, dict) else default_source
+            _append_skipped_check(target, seen, key, reason or default_reason, str(source))
+        return
+    if isinstance(value, str):
+        for item_id in _parse_failing_requirements(value):
+            _append_skipped_check(target, seen, item_id, default_reason, default_source)
+        return
+    if isinstance(value, list):
+        for item in value:
+            if isinstance(item, dict):
+                item_id = item.get("id") or item.get("requirement_id") or item.get("feature_id") or item.get("name")
+                item_reason = item.get("reason") or item.get("message") or item.get("status") or default_reason
+                item_source = str(item.get("source") or default_source)
+                _append_skipped_check(target, seen, item_id, item_reason, item_source)
+            else:
+                _append_skipped_check(target, seen, item, default_reason, default_source)
+
+
+def _extract_skipped_checks(
+    payload: dict[str, Any],
+    *,
+    features_summary: dict[str, Any] | None = None,
+) -> list[dict[str, str]]:
+    skipped: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    for key, reason, source in (
+        ("skipped_checks", "skipped by runtime", "runtime"),
+        ("skipped_requirements", "skipped by runtime", "runtime"),
+        ("skipped_features", "skipped by runtime", "runtime"),
+        ("not_applicable", "not applicable", "runtime"),
+        ("not_run", "not run", "runtime"),
+        ("excluded_features", "filtered out by profile", "wrapper"),
+        ("filtered_features", "filtered out by profile", "wrapper"),
+    ):
+        _collect_skipped_items(
+            payload.get(key),
+            default_reason=reason,
+            default_source=source,
+            target=skipped,
+            seen=seen,
+        )
+
+    for feature in payload.get("feature_results", []):
+        if not isinstance(feature, dict):
+            continue
+        feature_id = str(feature.get("feature_id") or feature.get("id") or "")
+        status = str(feature.get("status") or "").strip().lower()
+        if status in _SKIPPED_STATUSES or feature.get("skipped") is True or feature.get("not_applicable") is True:
+            _append_skipped_check(
+                skipped,
+                seen,
+                feature_id,
+                feature.get("reason") or status or "skipped",
+                str(feature.get("source") or "runtime"),
+            )
+        for key, reason in (
+            ("skipped_requirements", f"skipped in {feature_id}" if feature_id else "skipped by runtime"),
+            ("not_applicable_requirements", f"not applicable in {feature_id}" if feature_id else "not applicable"),
+            ("not_run_requirements", f"not run in {feature_id}" if feature_id else "not run"),
+        ):
+            _collect_skipped_items(
+                feature.get(key),
+                default_reason=reason,
+                default_source="runtime",
+                target=skipped,
+                seen=seen,
+            )
+
+    for issue in payload.get("issues", []):
+        if not isinstance(issue, dict):
+            continue
+        issue_status = str(issue.get("status") or issue.get("severity") or "").strip().lower()
+        if issue_status in _SKIPPED_STATUSES:
+            item_id = _issue_requirement_id(issue) or issue.get("feature_id") or issue.get("id")
+            _append_skipped_check(
+                skipped,
+                seen,
+                item_id,
+                issue.get("reason") or issue.get("message") or issue_status,
+                str(issue.get("source") or "runtime"),
+            )
+
+    if isinstance(features_summary, dict):
+        for feature_id, feature_payload in features_summary.items():
+            if not isinstance(feature_payload, dict):
+                continue
+            status = str(feature_payload.get("status") or "").strip().lower()
+            if (
+                status in _SKIPPED_STATUSES
+                or feature_payload.get("skipped") is True
+                or feature_payload.get("not_applicable") is True
+            ):
+                _append_skipped_check(
+                    skipped,
+                    seen,
+                    feature_id,
+                    feature_payload.get("reason") or status or "skipped",
+                    "runtime",
+                )
+            for key, reason in (
+                ("skipped requirements", f"skipped in {feature_id}"),
+                ("skipped_requirements", f"skipped in {feature_id}"),
+                ("skipped", f"skipped in {feature_id}"),
+                ("not applicable requirements", f"not applicable in {feature_id}"),
+                ("not_applicable_requirements", f"not applicable in {feature_id}"),
+                ("not_applicable", f"not applicable in {feature_id}"),
+                ("not run requirements", f"not run in {feature_id}"),
+                ("not_run_requirements", f"not run in {feature_id}"),
+                ("not_run", f"not run in {feature_id}"),
+            ):
+                _collect_skipped_items(
+                    feature_payload.get(key),
+                    default_reason=reason,
+                    default_source="runtime",
+                    target=skipped,
+                    seen=seen,
+                )
+            requirements = feature_payload.get("requirements")
+            if isinstance(requirements, dict):
+                for req_id, req_info in requirements.items():
+                    req_status = (
+                        str(req_info.get("status") or "").strip().lower()
+                        if isinstance(req_info, dict)
+                        else str(req_info or "").strip().lower()
+                    )
+                    if req_status in _SKIPPED_STATUSES:
+                        reason = req_info.get("reason") if isinstance(req_info, dict) else req_status
+                        _append_skipped_check(skipped, seen, req_id, reason or req_status, "runtime")
+            elif isinstance(requirements, list):
+                for req_info in requirements:
+                    if not isinstance(req_info, dict):
+                        continue
+                    req_status = str(req_info.get("status") or "").strip().lower()
+                    if req_status in _SKIPPED_STATUSES:
+                        req_id = req_info.get("id") or req_info.get("requirement_id")
+                        _append_skipped_check(
+                            skipped,
+                            seen,
+                            req_id,
+                            req_info.get("reason") or req_info.get("message") or req_status,
+                            "runtime",
+                        )
+
+    return skipped
 
 
 def _normalize_report(
@@ -262,6 +464,7 @@ def _normalize_report(
     issues = payload.get("issues", [])
     if not isinstance(issues, list):
         issues = []
+    skipped_checks = _extract_skipped_checks(payload)
     issue_counts = _empty_counts()
     for issue in issues:
         if not isinstance(issue, dict):
@@ -296,6 +499,7 @@ def _normalize_report(
         "requirement_counts": payload.get("requirement_counts", {}),
         "issue_counts": issue_counts,
         "issues": issues,
+        "skipped_checks": skipped_checks,
         "warnings": warnings,
         "errors": errors,
         "next_step": payload.get("next_step", "simready-conform-profile" if errors else "simready-profile-validation-complete"),
@@ -312,9 +516,7 @@ def _venv_python(venv_dir: Path) -> Path:
 
 
 def _resolve_cli() -> str | None:
-    # Use only a provisioned runtime; preflight owns installation.
-    manifest, _, _ = load_preflight_manifest()
-    return ready_executable_from_runtime(manifest, "simready_validate") or find_cli(TOOL)
+    return provisioned_simready_validator()
 
 
 def _parse_failing_requirements(value: Any) -> list[str]:
@@ -354,7 +556,21 @@ def _normalize_feature_summary_report(
         entry = {}
 
     if not entry.get("features_summary"):
-        return _blocked_report(asset_path, command, profile, profile_version, "Validator returned no evaluated profile features")
+        check_id = f"{profile}@{profile_version}" if profile_version else profile
+        return _blocked_report(
+            asset_path,
+            command,
+            profile,
+            profile_version,
+            "Validator returned no evaluated profile features",
+            skipped_checks=[
+                {
+                    "id": check_id,
+                    "reason": "Validator returned no evaluated profile features",
+                    "source": "runtime",
+                }
+            ],
+        )
 
     profile_name = str(entry.get("profile_id", profile))
     resolved_profile_version = str(entry.get("profile_version", profile_version))
@@ -404,6 +620,7 @@ def _normalize_feature_summary_report(
     if completed.returncode != 0 and not errors:
         errors.append(completed.stderr.strip() or completed.stdout.strip() or f"{TOOL} exited with {completed.returncode}")
     passed = not errors
+    skipped_checks = _extract_skipped_checks(entry, features_summary=features_summary if isinstance(features_summary, dict) else None)
     report = {
         "asset_path": str(asset_path.resolve()),
         "validator_skill": SKILL,
@@ -419,6 +636,7 @@ def _normalize_feature_summary_report(
         "requirement_counts": requirement_counts,
         "issue_counts": issue_counts,
         "issues": issues,
+        "skipped_checks": skipped_checks,
         "warnings": [],
         "errors": errors,
         "next_step": "simready-profile-validation-complete" if passed else "simready-conform-profile",
@@ -527,23 +745,33 @@ def validate_profile(
     command = [TOOL, str(asset_path), "--profile", profile, *(["--profile-version", profile_version] if profile_version else [])]
     executable = _resolve_cli()
     if executable is None:
-        error = f"{TOOL} runtime is not provisioned: no ready `simready_validate` preflight manifest entry and no {TOOL} on PATH. This reference does not install it."
+        error = f"{TOOL} runtime is not provisioned: a ready `simready_validate` preflight manifest entry with a valid venv executable is required. This reference does not install it."
         next_step = f"python3 {PREFLIGHT_SCRIPT} --targets validation --env-file preflight.env to check readiness. Ask before adding --install for the missing runtime, then source preflight.env and rerun after setup"
         return _blocked_report(asset_path, command, profile, profile_version, error, next_step)
-    if profile_version is None:
-        # The CLI's venv owns the installed release, even when this wrapper runs
-        # from a different interpreter. Reuse the existing venv path helpers.
-        runtime_python = _venv_python(Path(executable).resolve().parent.parent)
+    if not asset_path.is_file():
+        return _blocked_report(asset_path, command, profile, profile_version, f"Input USD file does not exist: {asset_path}", "supply-readable-usd")
+    available_profiles = []
+    runtime_python = _venv_python(Path(executable).resolve().parent.parent)
+    if runtime_python.is_file() or profile_version is None:
         if not runtime_python.is_file():
-            runtime_python = Path(sys.executable)
-        probe_command = [str(runtime_python), str(Path(__file__).resolve().parents[3] / "shared" / "simready_profiles.py"), "--profile", profile]
+            return _blocked_report(asset_path, command, profile, profile_version, "Missing validator runtime Python")
+        probe_command = [str(runtime_python), str(Path(__file__).resolve().parents[3] / "shared" / "simready_profiles.py"),
+                         "--profile", profile, "--include-catalog"]
+        if profile_version is not None:
+            probe_command += ["--profile-version", profile_version]
         if foundation_spec_root:
             probe_command += ["--spec-root", str(foundation_spec_root)]
         probe = subprocess.run(probe_command, capture_output=True, text=True, timeout=120, check=False)
         if probe.returncode:
             return _blocked_report(asset_path, command, profile, profile_version, probe.stderr.strip() or "Could not resolve installed profile target")
         try:
-            profile_version = json.loads(probe.stdout.strip().splitlines()[-1])["version"]
+            catalog = json.loads(probe.stdout.strip().splitlines()[-1])
+            available_profiles = catalog["available_profiles"]
+            if "error" in catalog:
+                report = _blocked_report(asset_path, command, profile, profile_version, catalog["error"])
+                report["available_profiles"] = available_profiles
+                return report
+            profile_version = catalog["version"]
         except (ValueError, IndexError, KeyError) as exc:
             return _blocked_report(asset_path, command, profile, profile_version, f"Invalid profile catalog probe: {exc}")
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -561,7 +789,15 @@ def validate_profile(
         if not output_path.exists():
             return _blocked_report(asset_path, run_command, profile, profile_version, f"{TOOL} did not produce JSON output")
         payload = json.loads(output_path.read_text(encoding="utf-8"))
-    return _normalize_runtime_payload(asset_path, run_command, profile, profile_version, payload, completed)
+    if not (payload.get(str(asset_path)) or payload.get(str(asset_path.resolve()))) and not payload.get("assets") and not payload.get("profile_results"):
+        topology = _inspect_asset_topology(asset_path)
+        if not topology["inspected"] and "unavailable" not in str(topology["reason"]).lower():
+            return _blocked_report(asset_path, run_command, profile, profile_version,
+                                   f"Cannot open input USD {asset_path}: {topology['reason']}", "repair-input-usd")
+    report = _normalize_runtime_payload(asset_path, run_command, profile, profile_version, payload, completed)
+    if available_profiles:
+        report["available_profiles"] = available_profiles
+    return report
 
 
 def emit(payload: dict[str, Any], report_path: Path | None, markdown_report_path: Path | None) -> None:

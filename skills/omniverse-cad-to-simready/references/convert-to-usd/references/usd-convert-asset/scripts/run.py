@@ -15,7 +15,9 @@ import sys
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "shared"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from asset_runtime import check_asset_version
 from preflight_manifest import (
     load_preflight_manifest,
     preflight_required,
@@ -44,6 +46,8 @@ UPSTREAM_SKILL_URL = f"{UPSTREAM_REPO_URL}/blob/{UPSTREAM['ref']}/skills/omniver
 UPSTREAM_ROOT_ENV = "PHYSICAL_AI_SKILL_HUB_UPSTREAM_ROOT"
 PIP_PACKAGE = package_requirement("usd-convert-asset")
 INSTALL_HINT = (
+    f"PowerShell: py -3.12 -m pip install '{PIP_PACKAGE}'. Set $env:USD_CONVERT_ASSET_PYTHON "
+    "to the full path of that Python executable." if os.name == "nt" else
     "Install the usd-convert-asset CLI with "
     f"`python3.12 -m pip install '{PIP_PACKAGE}'`, then make sure "
     "`usd-convert-asset` is on PATH. If the package is unavailable for the "
@@ -292,6 +296,16 @@ def convert_asset_to_usd(
     errors: list[str] = []
     if output_extension not in USD_OUTPUT_SUFFIXES:
         errors.append(f"unsupported USD output extension: {output_extension}")
+    # The upstream argparse parser accepts abbreviations and attached values.
+    # Do not let forwarded flags redirect either of the wrapper's paths.
+    for arg in passthrough:
+        flag = arg.partition("=")[0]
+        long_path_flag = flag.startswith("--") and len(flag) > 2 and (
+            "--input".startswith(flag) or "--output".startswith(flag)
+        )
+        if flag.startswith(("-i", "-o")) or long_path_flag:
+            errors.append("Use the positional source and destination. Additional input/output overrides are not supported.")
+            break
     if detected_format == "unknown":
         errors.append(
             f"unsupported asset source format: {suffix or 'unknown'}; "
@@ -309,10 +323,14 @@ def convert_asset_to_usd(
         preflight_check = preflight_status_check("usd-convert-asset", "usd_convert_asset")
         if not preflight_check["passed"]:
             errors.append(preflight_check["message"])
+    version_errors = []
+    if not errors and converter_executable:
+        installed, version_errors = check_asset_version(converter_executable)
+        errors.extend(version_errors)
+        if installed:
+            warnings.append(f"Installed {TOOL} version: {installed}. Required: {PIP_PACKAGE}.")
     if errors:
-        install_hint = ""
-        if converter_executable is None:
-            install_hint = INSTALL_HINT
+        install_hint = INSTALL_HINT if converter_executable is None or version_errors else ""
         return ConversionReport(
             source_asset_path=str(source_asset),
             source_format=detected_format,

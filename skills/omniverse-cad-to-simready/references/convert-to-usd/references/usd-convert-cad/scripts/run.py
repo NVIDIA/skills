@@ -24,7 +24,7 @@ from preflight_manifest import (
     ready_executable_from_runtime,
     ready_path_from_upstream,
 )
-from script_utils import emit_json_report, subprocess_output, tail_text
+from script_utils import emit_json_report, subprocess_output, tail_text, windows_arm64_cad_limitation
 from upstream_versions import compatible_version, compatible_range, UPSTREAM_VERSION_MANIFEST_PATH, git_upstreams, package_requirement, package_version
 
 
@@ -52,6 +52,14 @@ INSTALL_HINT = (
     f"'{PIP_PACKAGE}' --extra-index-url https://pypi.nvidia.com "
     f'&& export {CONVERTER_PYTHON_ENV}="$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad/bin/python"'
 )
+
+if platform.system() == "Windows":
+    INSTALL_HINT = (
+        "In PowerShell, create the isolated interpreter and install the supported wheel:\n"
+        'py -3.12 -m venv "$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad"\n'
+        '$env:USD_CONVERT_CAD_PYTHON = "$HOME/.omniverse-cad-to-simready/venvs/usd-convert-cad/Scripts/python.exe"\n'
+        f'& $env:USD_CONVERT_CAD_PYTHON -m pip install "{PIP_PACKAGE}" --extra-index-url https://pypi.nvidia.com'
+    )
 
 USD_OUTPUT_SUFFIXES = {".usd", ".usda", ".usdc", ".usdz"}
 IMPORT_CHECK_TIMEOUT_SECONDS = 120
@@ -363,22 +371,26 @@ def probe_source(
     skill_md: Path | None = None,
 ) -> dict[str, Any]:
     source_asset = source_asset.resolve()
-    if preflight_required() and converter_python is None:
-        preflight_check = preflight_status_check("usd-convert-cad", "usd_convert_cad")
-        if not preflight_check["passed"]:
-            return {
-                "source_asset_path": str(source_asset),
-                "source_format": "unknown",
-                "converter_skill": SKILL,
-                "converter_tool": TOOL,
-                "supported": False,
-                "sidecar_inputs": [],
-                "warnings": [],
-                "errors": [preflight_check["message"]],
-                "install_hint": preflight_check["message"],
-            }
     suffix = real_suffix(source_asset)
     suffixes, source_label = supported_cad_suffixes(skill_md)
+    host_limitation = windows_arm64_cad_limitation() if suffix in suffixes else None
+    blocker = host_limitation
+    if suffix in suffixes and not blocker and preflight_required() and converter_python is None:
+        preflight_check = preflight_status_check("usd-convert-cad", "usd_convert_cad")
+        if not preflight_check["passed"]:
+            blocker = preflight_check["message"]
+    if blocker:
+        return {
+            "source_asset_path": str(source_asset),
+            "source_format": "cad",
+            "converter_skill": SKILL,
+            "converter_tool": TOOL,
+            "supported": False,
+            "sidecar_inputs": [],
+            "warnings": [],
+            "errors": [blocker],
+            "install_hint": blocker,
+        }
     limitation = platform_limitation(suffix)
     supported = suffix in suffixes and limitation is None
     warnings = [f"Capability lookup uses the {source_label}."]
@@ -415,6 +427,22 @@ def cad_to_usd(
     output_extension = output_extension if output_extension.startswith(".") else f".{output_extension}"
     output_usd_path = output_directory / f"{source_asset.stem}{output_extension}"
     extra_args = list(extra_args or [])
+
+    limitation = windows_arm64_cad_limitation()
+    if limitation:
+        return ConversionReport(
+            source_asset_path=str(source_asset),
+            source_format="cad",
+            converter_skill=SKILL,
+            converter_tool=TOOL,
+            converter_command=[],
+            output_directory=str(output_directory),
+            output_usd_path="",
+            generated_files=[],
+            errors=[limitation],
+            install_hint=limitation,
+            next_step="",
+        )
 
     python = resolve_converter_python(converter_python)
     command = [

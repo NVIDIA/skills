@@ -10,13 +10,11 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
-from script_utils import check_result as _check, emit_json_report, find_cli
+from script_utils import check_result as _check, emit_json_report, provisioned_simready_validator
 
 from preflight_manifest import (
-    load_preflight_manifest,
     preflight_required,
     preflight_status_check,
-    ready_executable_from_runtime,
 )
 
 
@@ -34,8 +32,7 @@ def main(argv: list[str] | None = None) -> int:
             payload = {"skill": SKILL, "passed": False, "checks": [preflight_check], "errors": [preflight_check["message"]]}
             emit_json_report(payload, args.report)
             return 1
-    manifest, _, _ = load_preflight_manifest()
-    executable = ready_executable_from_runtime(manifest, "simready_validate") or find_cli(TOOL)
+    executable = provisioned_simready_validator()
     # The locked PyPI tier supplies validation specs. Git is needed only for
     # separately selected Foundation authoring/package tools.
     tool_message = f"{TOOL} executable: {executable}" if executable else (

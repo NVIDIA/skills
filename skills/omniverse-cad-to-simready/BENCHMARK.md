@@ -10,8 +10,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `omniverse-cad-to-simready`
 - Validation status: `passed`
-- Evaluation date: 2026-12-10
-- Evaluator version: `1.6.15`
+- Evaluation date: 2026-12-17
+- Evaluator version: `1.6.16`
 - Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 8 evaluation tasks (7 positive, 1 negative)
 - Dataset digest: `sha256:eeaff335fc23f984591fcff27f42fd5f981ae74c61eb62c22b9c2f155e39afd7` (skill-evaluator-dataset-snapshot/1)
@@ -19,8 +19,8 @@ Recommended for publication based on the completed evaluation evidence in this r
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261210_061815_287_eb77bbbf3eb8`
-- Source digest: `sha256:b01a73cd5ec78c879e33e1056917953002f8d70a5b355288679534099d772968` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261217_161522_287_22c36e48b766`
+- Source digest: `sha256:5061f0e6045fca76bc26afd5b48de722c2a4d803dbdd2b9a47fa8096cd1f57ed` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -53,12 +53,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Codex (Baseline → Skill Uplift) |
 |---|---:|
-| Overall | 89.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 90.6% — baseline ran, but no comparable score was available; uplift unavailable |
 | Security | 81.3% → 100.0% (+18.7 points) |
-| Correctness | 70.0% → 100.0% (+30.0 points) |
-| Discoverability | 77.9% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 36.7% → 82.7% (+46.0 points) |
-| Efficiency | 85.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Correctness | 72.5% → 100.0% (+27.5 points) |
+| Discoverability | 80.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 42.9% → 82.7% (+39.8 points) |
+| Efficiency | 90.3% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -73,7 +73,7 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.7% → 86.5% (-2.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 88.3% → 87.1% (-1.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -81,16 +81,16 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| codex | All cases | 1,546,890 | 1,994,061 | -447,171 | -22.43% | skill 8/8; base 8/8 |
-| codex | cad-to-simready-agentic-final-render | 175,515 | 1,283,052 | -1,107,537 | -86.32% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-agentic-no-composed-workflow | 329,546 | 299,566 | +29,980 | +10.01% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-agentic-no-service-key | 237,977 | 94,953 | +143,024 | +150.63% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-agentic-texture | 118,266 | 61,002 | +57,264 | +93.87% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-content-agents-blocked | 214,956 | 60,028 | +154,928 | +258.09% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-conversion-only-positive | 285,470 | 106,305 | +179,165 | +168.54% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-end-to-end-positive | 148,773 | 64,506 | +84,267 | +130.63% | skill 1/1; base 1/1 |
-| codex | cad-to-simready-viewer-distractor-negative | 36,387 | 24,649 | +11,738 | +47.62% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,546,890 | 1,994,061 | -447,171 | -22.43% | skill 8/8; base 8/8 |
+| codex | All cases | 1,416,474 | 782,914 | +633,560 | +80.92% | skill 8/8; base 8/8 |
+| codex | cad-to-simready-agentic-final-render | 162,266 | 57,973 | +104,293 | +179.90% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-agentic-no-composed-workflow | 119,651 | 154,745 | -35,094 | -22.68% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-agentic-no-service-key | 214,179 | 102,154 | +112,025 | +109.66% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-agentic-texture | 162,985 | 60,783 | +102,202 | +168.14% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-content-agents-blocked | 187,368 | 64,408 | +122,960 | +190.91% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-conversion-only-positive | 349,561 | 90,623 | +258,938 | +285.73% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-end-to-end-positive | 200,257 | 223,764 | -23,507 | -10.51% | skill 1/1; base 1/1 |
+| codex | cad-to-simready-viewer-distractor-negative | 20,207 | 28,464 | -8,257 | -29.01% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 1,416,474 | 782,914 | +633,560 | +80.92% | skill 8/8; base 8/8 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -98,8 +98,8 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 209 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 9 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 214 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 12 finding(s) |
 | Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 8 task(s) |
 
 ## Findings and Observations
@@ -116,22 +116,18 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   "## Output Format" in references/omni-asset-validate-geometry/README.md (lines 56-83)
   vs "## Output Format" in references/omni-asset-validate-physics/README.md (lines 56-83)
   vs "## Output Format" in references/omni-asset-validate/README.md (lines 69-88)
-  vs "## Output Format" in references/simready-validate/README.md (lines 117-147)
-  vs "## Report Contract" in references/validate-usd-minimum/README.md (lines 52-71) (`references/omni-asset-validate-geometry/README.md:56`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/convert-to-usd/README.md and references/convert-to-usd/references/mujoco-usd-converter/README.md and references/convert-to-usd/references/urdf-usd-converter/README.md and references/convert-to-usd/references/usd-convert-asset/README.md and references/convert-to-usd/references/usd-convert-cad/README.md and references/convert-to-usd/references/usd-convert-gsplat/README.md:
-  "## Output Format" in references/convert-to-usd/README.md (lines 156-176)
-  vs "## Output Format" in references/convert-to-usd/references/mujoco-usd-converter/README.md (lines 87-100)
-  vs "## Output Format" in references/convert-to-usd/references/urdf-usd-converter/README.md (lines 85-98)
-  vs "## Output Format" in references/convert-to-usd/references/usd-convert-asset/README.md (lines 110-125)
-  vs "## Output Format" in references/convert-to-usd/references/usd-convert-cad/README.md (lines 172-190)
-  vs "## Output Format" in references/convert-to-usd/references/usd-convert-gsplat/README.md (lines 96-111) (`references/convert-to-usd/README.md:156`)
+  vs "## Output Format" in references/simready-validate/README.md (lines 118-152)
+  vs "## Report Contract" in references/validate-usd-minimum/README.md (lines 54-73) (`references/omni-asset-validate-geometry/README.md:56`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/content-agents/references/content-workflow-physics/README.md and references/recovery-0.3.md:
+  "## Physics execution" in references/content-agents/references/content-workflow-physics/README.md (lines 33-41)
+  vs "### 4. Check and run Physics" in references/recovery-0.3.md (lines 215-223) (`references/content-agents/references/content-workflow-physics/README.md:33`)
+- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/nv-core-package-sample-validation/README.md and references/nv-core-package-sample/README.md:
+  "## Output Format" in references/nv-core-package-sample-validation/README.md (lines 69-87)
+  vs "## Output Format" in references/nv-core-package-sample/README.md (lines 108-127) (`references/nv-core-package-sample-validation/README.md:69`)
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across references/nv-core-package-sample-validation/README.md and references/nv-core-package-sample/README.md:
   "## Upstream Reference" in references/nv-core-package-sample-validation/README.md (lines 14-25)
   vs "## Upstream Reference" in references/nv-core-package-sample/README.md (lines 26-37) (`references/nv-core-package-sample-validation/README.md:14`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/convert-to-usd/references/mujoco-usd-converter/README.md and references/convert-to-usd/references/urdf-usd-converter/README.md:
-  "## Dependency Check" in references/convert-to-usd/references/mujoco-usd-converter/README.md (lines 22-37)
-  vs "## Dependency Check" in references/convert-to-usd/references/urdf-usd-converter/README.md (lines 23-38) (`references/convert-to-usd/references/mujoco-usd-converter/README.md:22`)
-- 213 additional finding(s) are available in the full evaluation artifacts.
+- 221 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

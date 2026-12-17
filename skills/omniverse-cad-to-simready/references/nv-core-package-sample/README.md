@@ -10,7 +10,7 @@ for the checkout, with `SIMREADY_FOUNDATION_ROOT` as the per-repository override
 Use this reference when the user wants to turn a clean, self-contained folder of
 USD files into a SimReady package. For CAD-to-SimReady workflow outputs, create
 that folder first with `assemble-package-source` and pass
-`{output_root}/deliverable` here. This is a packaging workflow skill, not a CAD
+the assembly report’s `deliverable_root` (`{output_root}/deliverable/{asset_name}`) here. This is a packaging workflow skill, not a CAD
 conversion workflow. It runs the SimReady package phases explicitly:
 
 ```text
@@ -21,7 +21,7 @@ source folder
 -> report package result
 ```
 
-The installed reference entrypoint is `scripts/run.py`. It creates `com.nvidia.simready.packaging.json`, `.metadata/com.nvidia.simready.packaging.bom.json`, `.metadata/com.nvidia.simready.root_usds.json`, and a package report for the local backend.
+The installed reference entrypoint is `scripts/run.py`. It creates `com.nvidia.simready.packaging.json`, `.metadata/com.nvidia.simready.packaging.bom.json`, `.metadata/com.nvidia.simready.root_usds.json`, and a package report for the local backend. The local receipt at `.metadata/com.nvidia.simready.local-package-preflight.json` records the local verdict and any failing requirement codes. Only the native validator can establish profile conformance.
 
 ## Upstream Reference
 
@@ -52,7 +52,7 @@ Collect:
 
 | Input | Requirement |
 |---|---|
-| `source` | Required clean package source folder. For CAD-to-SimReady outputs, use `{output_root}/deliverable`, not the workflow output root or `pipeline/`. For the local backend, this folder becomes the package root. |
+| `source` | Required clean package source folder. For CAD-to-SimReady outputs, use the assembly report’s `deliverable_root` (`{output_root}/deliverable/{asset_name}`), not the workflow output root or `pipeline/`. For the local backend, this folder becomes the package root. |
 | `name` | Required package name, such as `apple_a01` or `minimal_package`. |
 | `version` | Required package version; default to `1.0.0` only when the user has not specified one. |
 | `license` | Required SPDX license identifier or `LicenseRef-*`; do not invent a license for a user's asset. |
@@ -77,7 +77,9 @@ Ask before overwriting an existing package definition unless the user explicitly
 Local package creation:
 
 ```bash
+# Inspect all thumbnails first. Use visible only if each shows the intended subject.
 python3 /path/to/skills/omniverse-cad-to-simready/references/nv-core-package-sample/scripts/run.py /path/to/source \
+  --thumbnail-review visible \
   --name minimal_package \
   --version 1.0.0 \
   --license MIT \
@@ -88,7 +90,9 @@ python3 /path/to/skills/omniverse-cad-to-simready/references/nv-core-package-sam
 WRAPP-backed publishing through the upstream sample:
 
 ```bash
+# Inspect all thumbnails first. Use visible only if each shows the intended subject.
 python3 /path/to/skills/omniverse-cad-to-simready/references/nv-core-package-sample/scripts/run.py /path/to/source \
+  --thumbnail-review visible \
   --backend wrapp \
   --upstream-scripts-dir "$HOME/.omniverse-cad-to-simready/upstreams/simready-foundation/skills/simready-foundation-create-package/assets/scripts" \
   --repo /path/to/repo \
@@ -123,16 +127,34 @@ The report includes:
 
 ## Pass/Fail Policy
 
+For local packages, author USD asset paths relative to the layer that contains
+them, with forward slashes and a leading `./` or `../`. For example, a layer
+may use `./parts/mesh.usda` or `../textures/albedo.png` if the target stays
+inside the package root. An absolute path fails even if it points inside the
+source folder. Package self-containment checks still apply with
+`--skip-pre-validation`.
+
 Fail when:
 
 - the source folder is missing
 - root USD entries are missing, malformed, duplicated, missing on disk, or cannot be opened
-- asset references in any USD layer of the package are absolute, search-path based, escape the package root, point to missing files, or point to a file that isn't an asset type (USD, USDZ, PNG, JPEG, EXR, M4A, MP3, WAV, MDL, TIFF, TGA or HDR)
+- asset references in any USD layer of the package are absolute, search-path based, escape the package root, target reserved `.metadata/` or `com.nvidia.simready.packaging.json`, point to missing files, or point to a file that isn't an asset type (USD, USDZ, PNG, JPEG, EXR, M4A, MP3, WAV, MDL, TIFF, TGA or HDR)
+- the package folder contains files beyond the declared USD roots, supported
+  dependencies, expected thumbnails and recognized provenance sidecars
+- a supplied thumbnail is unreadable, uniform or so smooth and low-contrast that it could show only the backdrop. Reframe and rerender the asset, then confirm it is visible by eye.
+- reserved metadata contains stale or unknown files, or a directory cannot be read
+- `--report` or `--markdown-report` resolves inside the package directory (rejected before any write or WRAPP dispatch; failure is printed to stdout only)
 - package definition required fields are invalid
 - metadata entries, BOM entries, content hashes, package hashes, or root-USD metadata are invalid
 - the upstream WRAPP workflow fails
 
-Warn when package content includes files outside the current MVP supported type set but those files are not referenced by USD layers, and when a USD layer references an MDL, TIFF, TGA or HDR file.
+These checks run before WRAPP dispatch and still apply with
+`--skip-pre-validation` or `--skip-post-validation`. Use the managed SimReady
+Foundation checkout for WRAPP. Both the scripts directory and the resolved
+`create_simready_package.py` must stay inside that checkout. If a check fails,
+reassemble into a clean folder and keep the original inputs.
+
+Warn when a USD layer references an MDL, TIFF, TGA or HDR file.
 
 ## Next Steps
 

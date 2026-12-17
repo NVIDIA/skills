@@ -39,6 +39,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
+from package_inputs import strip_operator_paths
 from script_utils import emit_json_report
 
 BASE_COLOR_HINTS = ("base_color", "basecolor", "albedo", "diffuse", "emission", "emissive")
@@ -124,7 +125,7 @@ def apply_final_fixups(input_usd: Path, output_usd: Path) -> dict[str, Any]:
         report["errors"].append("Final asset must be a .usd file holding crate data.")
         return report
     try:
-        from pxr import Usd, UsdPhysics, UsdShade
+        from pxr import Usd, UsdPhysics, UsdShade, UsdUtils
     except ImportError:
         report["errors"].append("OpenUSD Python (pxr) is required for the final fix-ups.")
         return report
@@ -135,7 +136,23 @@ def apply_final_fixups(input_usd: Path, output_usd: Path) -> dict[str, Any]:
         return report
     # Decide on the composed source (asset paths resolve there), edit the flattened copy so no
     # opinion survives in a weaker layer.
-    flat_layer = source.Flatten()
+    # An upstream flatten can already have written operator paths into the layer doc.
+    flat_layer = source.Flatten(addSourceFileComment=False)
+    strip_operator_paths(flat_layer)
+
+    # Flatten anchors local dependencies to the source layers. Rebase the
+    # flattened paths against the destination, including nested sublayers.
+    def relative_asset(value: str) -> str:
+        if not Path(value).is_absolute():
+            return value
+        path = Path(os.path.relpath(value, output_usd.parent)).as_posix()
+        return path if path.startswith("../") else "./" + path
+
+    try:
+        UsdUtils.ModifyAssetPaths(flat_layer, relative_asset)
+    except (ValueError, OSError, RuntimeError) as exc:
+        report["errors"].append(f"Cannot rebase asset paths next to the final USD: {exc}")
+        return report
     stage = Usd.Stage.Open(flat_layer)
     for fix in color_space_decisions(source):
         if "warning" in fix:

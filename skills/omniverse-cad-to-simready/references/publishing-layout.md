@@ -15,7 +15,7 @@ for local agentskills.io-style discovery, and `.codex/skills` and
 ## Frontmatter Field Placement
 
 Frontmatter keeps `version` and `tools` at top level for agentskills.io
-runtime compatibility. NVCARPS discoverability fields live under `metadata`
+runtime compatibility. Catalog discoverability fields live under `metadata`
 (`metadata.author`, `metadata.tags`, `metadata.domain`,
 `metadata.languages`) rather than at top level, so this skill satisfies both
 the agentskills.io runtime contract and the repo's own catalog metadata

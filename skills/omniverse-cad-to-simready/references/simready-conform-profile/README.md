@@ -150,7 +150,8 @@ overwrite source files.
    skipped, or blocked.
 8. Stop at the first failed authoring step unless the user asks for best-effort
    continuation.
-9. The router always ends with `scripts/final_fixups.py`. On the flattened
+9. The router runs `scripts/final_fixups.py` only after earlier steps succeed.
+   A blocking unit check stops the run before final fix-ups. On the flattened
    stage it removes colour-space opinions on empty or 8-bit base-colour inputs
    (the renderer reads them as sRGB) and sets other non-raw texture inputs to
    `raw` (VM.TEX.002). It binds the single physics material to colliders that
@@ -159,6 +160,11 @@ overwrite source files.
    (NP.005); the pinned validator evaluates no features for a `.usdc` root.
    Every change is listed in `final-fixups/final-fixups.json`.
 10. Hand off the router's `output_usd_path` to `simready-validate`.
+
+The report keeps `failed_requirements` from the input validation report
+(`failed_requirements_scope` is `input_validation_report`). A requirement such as
+`NP.005` can also appear in `requirements_repaired` when its repair is verified.
+Use the validation report for the exported USD to determine remaining failures.
 
 ## Command Patterns
 
@@ -178,7 +184,11 @@ sed -n '1,220p' "$SIMREADY_FOUNDATION_ROOT/skills/simready-foundation-conform-fe
 ```
 
 Run the local router when you already have a validation report, or before final
-validation to apply deterministic Core and unit repairs:
+validation to apply Core repairs and check the profile's unit policy.
+Selecting `--repair UN.007` requests a check. Robotics-Prop requires `VG.025`,
+so non-metre inputs such as `metersPerUnit = 0.01` return `BLOCKED`. Follow
+the FET001 handoff to re-export in metres or rescale the authored data,
+verify dimensions and physics distances, then rerun conformance:
 
 ```bash
 python3 /path/to/skills/omniverse-cad-to-simready/references/simready-conform-profile/scripts/run.py \
@@ -239,7 +249,7 @@ The workflow summary should include:
 ## Required Artifact and Fact Handoffs
 
 The router reports `upstream_handoffs` for SR.002, SR.004, SL.001,
-SL.MAT.001 and VG.025. These are pending authoring work, never repairs or
+SL.MAT.001, UN.006 and VG.025. These are pending authoring work, never repairs or
 profile passes; follow them before rerunning the same final asset gate. Execute
 all upstream sources from the lock-selected checkout, even when a navigation
 URL says `main`. Missing caller facts are input blockers, not missing renderers
@@ -269,6 +279,10 @@ or metadata frameworks.
   `UsdSemantics.LabelsAPI.Apply(material_prim, "material").CreateLabelsAttr()`;
   set the nonempty token array to accepted material labels on every Material,
   including physics Materials, with no time samples. Do not invent labels.
+- **UN.006:** hand off the up-axis failure to FET001 Standard. Confirm the
+  intended orientation and re-export in the profile's coordinate system.
+  Changing only the axis label can change how the asset is interpreted.
+  Rerun validation before accepting the result.
 - **VG.025 / UN.007:** follow
   https://github.com/NVIDIA/simready-foundation/blob/v2026.08.0/skills/simready-foundation-conform-fet-001-standard/SKILL.md
   Unit Repair Policy. Prefer meter-unit re-export or staged authored-data

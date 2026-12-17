@@ -76,7 +76,7 @@
     },
     "source_units": {
       "type": "object",
-      "description": "Source-unit declaration result when --source-units was given."
+      "description": "Declared source unit metadata or the observed stage unit and axis for unitless input."
     },
     "source_up_axis": {
       "type": "object",

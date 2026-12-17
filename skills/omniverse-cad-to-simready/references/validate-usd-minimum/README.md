@@ -16,6 +16,8 @@ Validate:
 - `upAxis` is authored or discoverable
 - `metersPerUnit` is authored or discoverable
 - the stage has at least one prim
+- a default prim of kind `component` contains geometry, including instances or
+  analytic shapes. A converted component with only an empty root fails this check.
 - the root/default prim is valid
 - composition dependencies such as payloads and references are resolvable enough for the stage to open
 

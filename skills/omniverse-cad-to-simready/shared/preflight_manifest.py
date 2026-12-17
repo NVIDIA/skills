@@ -182,11 +182,12 @@ def preflight_status_check(target: str, component: str) -> dict[str, Any]:
     detail = f"Preflight manifest: {path}"
     if entry:
         detail = f"{detail}; {component} status: {entry.get('status')}"
-        if staleness_reason:
-            detail = f"{detail}; {staleness_reason}"
+    block_message = preflight_block_message(target, path)
+    if staleness_reason:
+        block_message = f"{block_message}; {component}: {staleness_reason}"
     return {
         "name": f"preflight_{target}_ready",
         "passed": passed,
         "severity": "error",
-        "message": detail if passed else preflight_block_message(target, path),
+        "message": detail if passed else block_message,
     }

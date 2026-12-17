@@ -5,20 +5,30 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import unicodedata
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import sys
-from tempfile import mkdtemp
+from tempfile import NamedTemporaryFile, mkdtemp
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "shared"))
 
-from script_utils import check_result_with_code as _check, inspect_png
+from script_utils import check_result_with_code as _check, inspect_png, thumbnail_pixel_check
 
-from package_inputs import local_dependencies
+from package_inputs import (
+    KNOWN_ASSET_SUFFIXES,
+    SUPPORTED_REFERENCED_SUFFIXES,
+    is_recognized_provenance_sidecar,
+    local_dependencies,
+    local_mdl_siblings,
+    strip_operator_paths,
+    udim_tiles,
+)
 from preflight_manifest import preflight_required, preflight_status_check
 
 
@@ -28,8 +38,12 @@ URI_PREFIXES = ("http://", "https://", "omniverse://", "s3://", "ngc://", "mdl:/
 
 
 def _normalize_asset_name(value: str) -> str:
+    value = unicodedata.normalize("NFC", value)
     normalized = re.sub(r"[^a-z0-9]+", "_", value.lower()).strip("_")
     normalized = re.sub(r"_+", "_", normalized)
+    if not value.isascii():
+        digest = hashlib.sha256(value.encode("utf-8")).hexdigest()[:16]
+        return f"{normalized or 'asset'}_{digest}"
     return normalized or "asset"
 
 
@@ -40,8 +54,6 @@ def _is_uri(value: str) -> bool:
 
 def _resolve_authored_path(source_layer_path: Path, authored_path: str) -> Path | None:
     if not authored_path or _is_uri(authored_path):
-        return None
-    if "[" in authored_path and "]" in authored_path:
         return None
     path = Path(authored_path)
     if not path.is_absolute():
@@ -68,7 +80,7 @@ def _anchored_relative(from_dir: Path, target: Path) -> str:
     except OSError:
         rel = Path(os.path.relpath(target, from_dir))
     value = rel.as_posix()
-    if not value.startswith((".", "/")):
+    if not value.startswith(("./", "../")):
         value = f"./{value}"
     return value
 
@@ -81,11 +93,13 @@ def _file_same(left: Path, right: Path) -> bool:
 
 def _copy_with_collision(source: Path, destination: Path) -> Path:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists() and _file_same(source, destination):
-        return destination
     target = destination
     counter = 1
-    while target.exists() and not _file_same(source, target):
+    while target.exists():
+        # Equal USD bytes can resolve relative assets from different folders.
+        # Every source layer needs its own target before rewriting begins.
+        if source.suffix.lower() not in USD_SUFFIXES and _file_same(source, target):
+            return target
         target = destination.with_name(f"{destination.stem}_{counter}{destination.suffix}")
         counter += 1
     shutil.copy2(source, target)
@@ -122,6 +136,29 @@ def _target_asset_path(source_asset: Path, final_usd: Path, simready_root: Path)
     return simready_root / "assets" / source_asset.name
 
 
+def _mdl_destination(module: Path, target: Path, siblings: set[Path]) -> Path:
+    """Choose one directory for the module and its relative imports before copying."""
+    # Identical entry modules can import different files. Check the whole set
+    # before reusing a directory, since renaming individual files breaks imports.
+    files = [(path, path.relative_to(module.parent)) for path in (module, *siblings)]
+
+    def conflicts(directory: Path) -> bool:
+        if not directory.is_dir():
+            return directory.exists()
+        for source, relative in files:
+            existing = directory / relative
+            if existing.exists() and (not existing.is_file() or not _file_same(source, existing)):
+                return True
+        return False
+
+    directory = target.parent
+    index = 1
+    while conflicts(directory):
+        directory = target.parent.with_name(f"{target.parent.name}_{index}")
+        index += 1
+    return directory / module.name
+
+
 def _rewrite_asset_path_value(
     *,
     value: Any,
@@ -142,13 +179,44 @@ def _rewrite_asset_path_value(
     if not original or _is_uri(original):
         return value, None
     source_asset = _resolve_authored_path(source_layer_path, original)
+    if source_asset is not None and "<UDIM>" in original:
+        pattern = _target_asset_path(source_asset, final_usd, simready_root)
+        tiles = udim_tiles(source_asset)
+        if not tiles or any(not tile.is_relative_to(source_root) for tile in tiles):
+            unresolved.append(f"{source_layer_path}:{original}")
+            return value, None
+        for tile in tiles:
+            target = pattern.with_name(tile.name)
+            if target.exists() and not _file_same(tile, target):
+                raise ValueError(f"Conflicting UDIM tile destination: {target.name}")
+            if tile not in copied:
+                copied[tile] = _copy_with_collision(tile, target)
+                copied_records.append({"source": str(tile), "destination": str(target), "relative_path": target.relative_to(simready_root).as_posix()})
+        rewritten = _anchored_relative(target_layer_path.parent, pattern)
+        return Sdf.AssetPath(rewritten), {"layer": str(target_layer_path), "original": original, "rewritten": rewritten}
     if source_asset is None or not source_asset.is_relative_to(source_root) or not source_asset.is_file():
         unresolved.append(f"{source_layer_path}:{original}")
         return value, None
     source_asset = source_asset.resolve()
     target_asset = copied.get(source_asset)
     if target_asset is None:
-        target_asset = _copy_with_collision(source_asset, _target_asset_path(source_asset, final_usd, simready_root))
+        destination = _target_asset_path(source_asset, final_usd, simready_root)
+        if source_asset.suffix.lower() == ".mdl":
+            siblings = local_mdl_siblings(source_asset, source_root)
+            destination = _mdl_destination(source_asset, destination, siblings)
+            target_asset = _copy_with_collision(source_asset, destination)
+            if target_asset.name != source_asset.name:
+                raise ValueError(f"Conflicting MDL module destination: {source_asset.name}")
+            for sibling in sorted(siblings):
+                target = target_asset.parent / sibling.relative_to(source_asset.parent)
+                if target.exists() and not _file_same(sibling, target):
+                    raise ValueError(f"Conflicting MDL sibling destination: {sibling.name}")
+                if copied.get(sibling) != target:
+                    _copy_with_collision(sibling, target)
+                    copied.setdefault(sibling, target)
+                    copied_records.append({"source": str(sibling), "destination": str(target), "relative_path": target.relative_to(simready_root).as_posix()})
+        else:
+            target_asset = _copy_with_collision(source_asset, destination)
         copied[source_asset] = target_asset
         copied_records.append(
             {
@@ -174,7 +242,7 @@ def _rewrite_layer(
 ) -> list[dict[str, str]]:
     from pxr import Sdf
 
-    layer = Sdf.Layer.FindOrOpen(str(target_layer_path))
+    layer = Sdf.Layer.OpenAsAnonymous(str(target_layer_path))
     if layer is None:
         unresolved.append(f"could not open assembled layer: {target_layer_path}")
         return []
@@ -209,8 +277,11 @@ def _rewrite_layer(
     # Native traversal includes assetInfo, dictionaries, arrays, time samples
     # and variants, in addition to composition and attribute defaults.
     UsdUtils.ModifyAssetPaths(layer, rewrite)
-    if rewritten_paths:
-        layer.Save()
+    # Export a fresh layer so removed documentation cannot linger in an
+    # incrementally saved binary crate.
+    if strip_operator_paths(layer) or rewritten_paths:
+        if not layer.Export(str(target_layer_path)):
+            raise OSError(f"Cannot export assembled layer: {target_layer_path.name}")
     return rewritten_paths
 
 
@@ -243,8 +314,9 @@ def _self_containment_checks(deliverable_root: Path, simready_root: Path) -> lis
             if not authored or _is_uri(str(authored)):
                 continue
             resolved = _resolve_authored_path(usd_path, str(authored))
-            exists = resolved is not None and resolved.is_file()
-            inside = exists and _safe_relative_to(resolved, deliverable_root) is not None
+            paths = udim_tiles(resolved) if resolved and "<UDIM>" in str(authored) else [resolved]
+            exists = bool(paths) and all(path is not None and path.is_file() for path in paths)
+            inside = exists and all(_safe_relative_to(path, deliverable_root) is not None for path in paths)
             checks.append(
                 _check(
                     f"dependency_self_contained:{usd_path.relative_to(deliverable_root).as_posix()}:{authored}",
@@ -256,21 +328,6 @@ def _self_containment_checks(deliverable_root: Path, simready_root: Path) -> lis
     return checks
 
 
-def _thumbnail_pixel_checks(thumbnail: Path, inspection: dict[str, Any]) -> list[dict[str, Any]]:
-    # Same fail-closed rule as the render-usd render gate: pixel
-    # inspection is what proves the thumbnail is not blank, so an unavailable
-    # inspection (missing Pillow, unreadable PNG, ...) is a blocker rather than
-    # a skip. There is deliberately no --no-fail-on-uniform opt-out here: that
-    # flag exists on the render stage for diagnostic-only runs, while every
-    # thumbnail assembled here ships inside the deliverable.
-    if inspection.get("available") is False:
-        message = inspection.get("warning", "Could not inspect thumbnail pixels")
-        return [_check("thumbnail_pixel_inspected", False, str(message), code="SR.002")]
-    if inspection.get("uniform"):
-        return [_check("thumbnail_non_uniform", False, f"Thumbnail is blank/uniform by pixel inspection: {thumbnail}", code="SR.002")]
-    return [_check("thumbnail_non_uniform", True, f"Thumbnail has visible pixel variation: {thumbnail}", "info", code="SR.002")]
-
-
 def _errors_from_checks(checks: list[dict[str, Any]]) -> list[str]:
     return [check["message"] for check in checks if check["severity"] == "error" and not check["passed"]]
 
@@ -279,10 +336,70 @@ def _warnings_from_checks(checks: list[dict[str, Any]]) -> list[str]:
     return [check["message"] for check in checks if check["severity"] == "warning" and not check["passed"]]
 
 
+def _check_report_destination(path: Path, inputs: set[Path], reserved: tuple[Path, ...]) -> None:
+    """Refuse aliases of inputs and paths managed by the output transaction."""
+    resolved = path.resolve()
+    if (
+        resolved in inputs
+        or path.is_symlink()
+        or any(resolved.is_relative_to(root) or path.absolute().is_relative_to(root) for root in reserved)
+    ):
+        raise ValueError("Choose a report path outside the inputs, deliverable and assembly control paths.")
+    try:
+        info = path.stat()
+    except FileNotFoundError:
+        return
+    if not path.is_file() or info.st_nlink != 1:
+        raise ValueError("Choose a dedicated, unlinked assembly report file.")
+
+
 def _write_report(report_path: Path, report: dict[str, Any]) -> None:
     report["assembly_report_path"] = str(report_path)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    with NamedTemporaryFile("w", dir=report_path.parent, encoding="utf-8", delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(report, stream, indent=2, sort_keys=True)
+        stream.write("\n")
+    try:
+        temporary.replace(report_path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def _acquire_output_lock(lock: Path):
+    handle = lock.with_suffix(".kernel-lock").open("a+b")
+    try:
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as exc:
+        handle.close()
+        raise OSError("Another assembly owns this asset's output. Retry when that process finishes.") from exc
+    # Older assemblers protect their output with mkdir(). Keep that marker
+    # for the duration of this write so both generations exclude one another.
+    marker = lock / "kernel-owner"
+    try:
+        try:
+            lock.mkdir()
+        except FileExistsError:
+            if lock.is_symlink() or not marker.is_file():
+                raise OSError(f"Legacy assembly lock {lock}. Confirm the previous writer has stopped, then remove its empty lock directory and retry.")
+        else:
+            marker.touch(exist_ok=False)
+    except OSError:
+        handle.close()
+        raise
+    return handle
+
+
+def _quarantine_incomplete(deliverable_root: Path, pipeline_root: Path, report: dict[str, Any]) -> None:
+    incomplete = Path(mkdtemp(prefix=".assembly-incomplete-", dir=pipeline_root))
+    deliverable_root.rename(incomplete / "incomplete")
+    report["warnings"].append(f"Moved incomplete assembly out of delivery to {incomplete}")
 
 
 def assemble(args: argparse.Namespace) -> dict[str, Any]:
@@ -317,82 +434,144 @@ def assemble(args: argparse.Namespace) -> dict[str, Any]:
         "next_step": "fix-assembly-inputs",
     }
     checks = report["checks"]
-    if (report_path.resolve().is_relative_to(deliverable_root.resolve())
-            or report_path.resolve() in {final_usd, args.thumbnail.resolve(), final_usd.with_suffix(".json")}):
-        report["errors"].append("Choose a report path outside the inputs and the deliverable.")
-        return report
     if preflight_required():
         preflight_check = preflight_status_check("assemble-package-source", "openusd_python")
         if not preflight_check["passed"]:
             report["errors"] = [preflight_check["message"]]
-            _write_report(report_path, report)
             return report
-    checks.append(_check("final_usd_exists", final_usd.is_file(), f"Final USD exists: {final_usd}" if final_usd.is_file() else f"Final USD does not exist: {final_usd}"))
+
+    source_root = pipeline_root if final_usd.is_relative_to(pipeline_root) else final_usd.parent
+    lock = pipeline_root / f".assemble-{asset_name}.lock"
+    recovery = pipeline_root / f".assemble-{asset_name}.previous"
+    try:
+        # Until we know the entire input set, even a failure report could destroy a dependency.
+        if not final_usd.is_file():
+            raise ValueError(f"Final USD does not exist: {final_usd}")
+        sidecar = final_usd.with_suffix(".json")
+        inputs = {final_usd, args.thumbnail.resolve(), sidecar.resolve()}
+        reserved = (deliverable_root.parent, recovery, lock, lock.with_suffix(".kernel-lock"))
+        for folder in (pipeline_root, deliverable_root, *reserved):
+            if folder.is_symlink() or folder.resolve() != folder:
+                raise ValueError("Assembly output and recovery paths must not redirect through links.")
+        _check_report_destination(report_path, inputs, reserved)
+    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+        report["errors"].append(str(exc))
+        return report
+
+    try:
+        layers, dependencies = local_dependencies(final_usd, source_root, rebase_identifier=True)
+    except (ImportError, OSError, RuntimeError, ValueError) as exc:
+        report["errors"].append(str(exc))
+        # Dependency discovery failed. Never replace an existing file here:
+        # even a dedicated-looking report could be an unknown input.
+        if (args.report and report_path.suffix.lower() == ".json"
+                and not report_path.resolve().is_relative_to(pipeline_root)
+                and report_path.parent.resolve() == report_path.parent.absolute()):
+            try:
+                with report_path.open("x", encoding="utf-8") as stream:
+                    report["assembly_report_path"] = str(report_path)
+                    json.dump(report, stream, indent=2, sort_keys=True)
+            except OSError as write_error:
+                report.pop("assembly_report_path", None)
+                report["errors"].append(str(write_error))
+        return report
+
+    inputs.update(layers)
+    inputs.update(dependencies)
+    try:
+        _check_report_destination(report_path, inputs, reserved)
+    except (OSError, RuntimeError, ValueError) as exc:
+        report["errors"].append(str(exc))
+        return report
+
+    def save_report() -> bool:
+        try:
+            _check_report_destination(report_path, inputs, reserved)
+            _write_report(report_path, report)
+        except (OSError, RuntimeError, ValueError) as exc:
+            report.pop("assembly_report_path", None)
+            report.update(passed=False, status="FAIL", next_step="fix-assembly-inputs")
+            report["errors"].append(str(exc))
+            return False
+        return True
+
+    checks.append(_check("final_usd_exists", True, f"Final USD exists: {final_usd}"))
     checks.append(_check("thumbnail_exists", args.thumbnail.is_file(), f"Thumbnail exists: {args.thumbnail}" if args.thumbnail.is_file() else f"Thumbnail does not exist: {args.thumbnail}", code="SR.002"))
     if args.thumbnail.is_file():
         thumbnail_inspection = inspect_png(args.thumbnail)
         report["thumbnail_inspection"] = thumbnail_inspection
-        checks.extend(_thumbnail_pixel_checks(args.thumbnail, thumbnail_inspection))
+        checks.append(thumbnail_pixel_check(args.thumbnail, thumbnail_inspection))
     if _errors_from_checks(checks):
         report["errors"] = _errors_from_checks(checks)
-        _write_report(report_path, report)
+        save_report()
         return report
 
-    if root_usd_path.exists() and not args.overwrite:
-        checks.append(_check("root_usd_not_existing", False, f"Root USD already exists: {root_usd_path}; pass --overwrite to replace it"))
-        report["errors"] = _errors_from_checks(checks)
-        _write_report(report_path, report)
-        return report
-
-    source_root = pipeline_root if final_usd.is_relative_to(pipeline_root) else final_usd.parent
     try:
-        # Check the input tree before copying or replacing any existing deliverable.
-        layers, dependencies = local_dependencies(final_usd, source_root, rebase_identifier=True)
-        sidecar = final_usd.with_suffix(".json")
+        allowed = SUPPORTED_REFERENCED_SUFFIXES | KNOWN_ASSET_SUFFIXES
+        if any(asset.suffix.lower() not in allowed for asset in dependencies):
+            raise ValueError("Unsupported USD dependency. Use only supported assets in the source folder.")
         if sidecar.exists() and not sidecar.resolve().is_relative_to(source_root):
             raise ValueError("The provenance sidecar is outside the source asset folder.")
-        inputs = {*dependencies, *layers, args.thumbnail.resolve(), sidecar.resolve()}
-        if args.overwrite and any(p.is_relative_to(deliverable_root.resolve()) for p in inputs):
+        if any(p.is_relative_to(deliverable_root) or p.is_relative_to(recovery) for p in inputs):
             raise ValueError("An assembly input is inside the deliverable. Use the original pipeline inputs.")
-        if deliverable_root.is_symlink() or deliverable_root.parent.resolve() != output_root / "deliverable":
-            raise ValueError("The deliverable directory must be inside the workflow output.")
+        pipeline_root.mkdir(parents=True, exist_ok=True)
+        deliverable_root.parent.mkdir(parents=True, exist_ok=True)
     except (OSError, RuntimeError, ValueError) as exc:
         report["errors"].append(str(exc))
-        _write_report(report_path, report)
+        save_report()
         return report
 
-    pipeline_root.mkdir(parents=True, exist_ok=True)
-    deliverable_root.parent.mkdir(parents=True, exist_ok=True)
-    lock = pipeline_root / f".assemble-{asset_name}.lock"
     try:
-        lock.mkdir()
-    except FileExistsError:
-        report["errors"].append("Another assembly owns this asset's output. Check the running job before retrying.")
+        owner = _acquire_output_lock(lock)
+    except OSError as exc:
+        report["errors"].append(str(exc))
+        save_report()
         return report
     try:
+        report["status"] = "RUNNING"
+        if not save_report():
+            return report
         backup = None
+        if recovery.is_dir():
+            if deliverable_root.exists():
+                _quarantine_incomplete(deliverable_root, pipeline_root, report)
+            recovery.rename(deliverable_root)
         if args.overwrite and deliverable_root.exists():
-            backup = Path(mkdtemp(prefix=".assembly-", dir=deliverable_root.parent))
-            deliverable_root.rename(backup / "previous")
-        elif root_usd_path.exists():
-            raise ValueError("The deliverable already exists; pass --overwrite to replace it.")
+            backup = recovery
+            deliverable_root.rename(backup)
+        elif deliverable_root.exists() and any(deliverable_root.iterdir()):
+            raise ValueError("The deliverable is not empty. Use a clean folder or explicitly approve --overwrite.")
         try:
             _write_deliverable(final_usd, args.thumbnail, deliverable_root, source_root, layers, report)
         finally:
-            if backup is not None:
-                if not report["passed"]:
-                    if deliverable_root.exists():
-                        deliverable_root.rename(backup / "incomplete")
-                    (backup / "previous").rename(deliverable_root)
-                else:
-                    report["warnings"].append(f"Overwrote existing deliverable root: {deliverable_root}")
-                shutil.rmtree(backup)
+            if not report["passed"]:
+                if deliverable_root.exists():
+                    _quarantine_incomplete(deliverable_root, pipeline_root, report)
+                if backup is not None:
+                    backup.rename(deliverable_root)
+            elif backup is not None:
+                report["warnings"].append(f"Overwrote existing deliverable root: {deliverable_root}")
+                # Retire the complete backup atomically before deleting any of it.
+                # Only .previous is eligible for recovery after an interruption.
+                retired = Path(mkdtemp(prefix=".assembly-retired-", dir=pipeline_root))
+                backup.rename(retired / "previous")
+                try:
+                    shutil.rmtree(retired)
+                except OSError as exc:
+                    report["warnings"].append(f"Could not remove retired backup {retired}: {exc}")
     except (OSError, RuntimeError, ValueError) as exc:
         report.update(passed=False, status="FAIL", next_step="fix-assembly-inputs")
         report["errors"].append(str(exc))
     finally:
-        lock.rmdir()
-    _write_report(report_path, report)
+        try:
+            if report.get("assembly_report_path"):
+                save_report()
+        finally:
+            try:
+                (lock / "kernel-owner").unlink()
+                lock.rmdir()
+            finally:
+                owner.close()
     return report
 
 
@@ -403,7 +582,7 @@ def _write_deliverable(final_usd: Path, thumbnail: Path, deliverable_root: Path,
     simready_root = root_usd_path.parent
     root_usd_name = root_usd_path.name
     thumbnail_target = Path(report["thumbnail_path"])
-    simready_root.mkdir(parents=True, exist_ok=True)
+    simready_root.mkdir(parents=True, exist_ok=False)
     copied: dict[Path, Path] = {}
     layer_pairs: list[tuple[Path, Path]] = []
     for source_layer in layers:
@@ -420,15 +599,20 @@ def _write_deliverable(final_usd: Path, thumbnail: Path, deliverable_root: Path,
         )
 
     thumbnail_target.parent.mkdir(parents=True, exist_ok=True)
-    # Preserve the provenance union when the root USD is renamed for delivery.
+    # Preserve recognized provenance union when the root USD is renamed for delivery.
     source_sidecar = final_usd.with_suffix(".json")
     if source_sidecar.is_file():
-        target_sidecar = root_usd_path.with_suffix(".json")
-        shutil.copy2(source_sidecar, target_sidecar)
-        report["copied_files"].append({
-            "source": str(source_sidecar), "destination": str(target_sidecar),
-            "relative_path": target_sidecar.relative_to(simready_root).as_posix(),
-        })
+        if is_recognized_provenance_sidecar(source_sidecar, root_usd=final_usd):
+            target_sidecar = root_usd_path.with_suffix(".json")
+            shutil.copy2(source_sidecar, target_sidecar)
+            report["copied_files"].append({
+                "source": str(source_sidecar), "destination": str(target_sidecar),
+                "relative_path": target_sidecar.relative_to(simready_root).as_posix(),
+            })
+        else:
+            report["warnings"].append(
+                f"Skipped unrecognized same-stem JSON sidecar (not a recognized SimReady provenance payload): {source_sidecar.name}"
+            )
     shutil.copy2(thumbnail, thumbnail_target)
     report["copied_files"].append(
         {

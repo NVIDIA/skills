@@ -231,6 +231,18 @@ def validate_minimum_usd(
 
     prims = list(stage.Traverse())
     checks.append(_check("has_prims", len(prims) > 0, "Stage has prims" if prims else "Stage has no prims"))
+    # A converter can produce a valid-looking component with just a root Xform.
+    # Keep structural checks for generic layers and accept non-mesh geometry.
+    if default_prim_valid and Usd.ModelAPI(default_prim).IsKind("component"):
+        has_geometry = any(
+            prim.IsA(UsdGeom.Boundable)
+            for prim in Usd.PrimRange(default_prim, Usd.TraverseInstanceProxies())
+        )
+        checks.append(_check(
+            "component_has_geometry",
+            has_geometry,
+            "Component has geometry" if has_geometry else "Component has no geometry. Check the source format and reconvert.",
+        ))
 
     root_prims = stage.GetPseudoRoot().GetChildren()
     metadata["root_prim_paths"] = [str(prim.GetPath()) for prim in root_prims]

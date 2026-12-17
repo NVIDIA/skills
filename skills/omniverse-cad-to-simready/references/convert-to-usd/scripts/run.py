@@ -27,6 +27,7 @@ import argparse
 from dataclasses import dataclass, field, replace
 import importlib.util
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -37,7 +38,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from declare_source_units import SOURCE_UNIT_METERS
+from declare_source_units import SOURCE_UNIT_METERS, inspect_stage
 
 
 SKILL = "convert-to-usd"
@@ -96,11 +97,18 @@ class ConversionReport:
     next_step: str = NEXT_STEP
 
     @property
+    def recommended_step(self) -> str:
+        if self.errors and self.next_step == NEXT_STEP:
+            return self.install_hint or "Correct the reported conversion errors and retry with a supported source file."
+        return self.next_step
+
+    @property
     def passed(self) -> bool:
         return not self.errors
 
     def to_dict(self) -> dict[str, Any]:
         payload = {
+            "passed": self.passed,
             "source_asset_path": self.source_asset_path,
             "source_format": self.source_format,
             "converter_skill": self.converter_skill,
@@ -112,7 +120,7 @@ class ConversionReport:
             "sidecar_inputs": self.sidecar_inputs,
             "warnings": self.warnings,
             "errors": self.errors,
-            "next_step": self.next_step,
+            "next_step": self.recommended_step,
         }
         if self.converter_reference:
             payload["converter_reference"] = self.converter_reference
@@ -141,7 +149,7 @@ class ConversionReport:
             f"- Converter command: `{command}`",
             f"- Output directory: `{self.output_directory}`",
             f"- Output USD: `{self.output_usd_path}`",
-            f"- Next step: `{self.next_step}`",
+            f"- Next step: `{self.recommended_step}`",
             "",
             "## Generated Files",
             "",
@@ -160,16 +168,24 @@ class ConversionReport:
         if self.install_hint:
             lines.extend(["", "## Install Hint", "", self.install_hint])
         if self.source_units:
-            lines.extend(
-                [
-                    "",
-                    "## Source Units",
-                    "",
-                    f"- Declared unit: `{self.source_units.get('source_units')}`",
-                    f"- metersPerUnit: `{self.source_units.get('meters_per_unit_before')}` -> "
-                    f"`{self.source_units.get('meters_per_unit_after')}`",
-                ]
-            )
+            lines.extend(["", "## Source Units", ""])
+            if self.source_units.get("declared") is False:
+                lines.extend(
+                    [
+                        f"- Declared: `false` (assumed by `{self.source_units.get('assumed_by')}`)",
+                        f"- Assumed metersPerUnit: `{self.source_units.get('meters_per_unit')}`",
+                        f"- Stage upAxis: `{self.source_units.get('up_axis')}`",
+                        "- Note: pass `--source-units` to declare the real length unit.",
+                    ]
+                )
+            else:
+                lines.extend(
+                    [
+                        f"- Declared unit: `{self.source_units.get('source_units')}`",
+                        f"- metersPerUnit: `{self.source_units.get('meters_per_unit_before')}` -> "
+                        f"`{self.source_units.get('meters_per_unit_after')}`",
+                    ]
+                )
         if self.source_up_axis:
             lines.extend(
                 [
@@ -201,16 +217,15 @@ def is_existing_usd(source_asset: Path) -> bool:
         return False
     if header.startswith(b"#usda") or header.startswith(b"PXR-USDC"):
         return True
-    if zipfile.is_zipfile(source_asset):
+    if source_asset.suffix.lower() == ".usdz" and zipfile.is_zipfile(source_asset):
         try:
             with zipfile.ZipFile(source_asset) as archive:
-                for name in archive.namelist():
-                    with archive.open(name) as member:
-                        member_header = member.read(16)
-                    if member_header.startswith(b"#usda") or member_header.startswith(b"PXR-USDC"):
-                        return True
-                return False
-        except zipfile.BadZipFile:
+                members = archive.infolist()
+                if not members or members[0].compress_type != zipfile.ZIP_STORED or members[0].flag_bits & 1:
+                    return False
+                with archive.open(members[0]) as member:
+                    return member.read(16).startswith((b"#usda", b"PXR-USDC"))
+        except (OSError, zipfile.BadZipFile):
             return False
     return False
 
@@ -324,8 +339,24 @@ def source_relative_label(path: Path, root: Path) -> str:
 def supported_source_label(selection: SourceSelection, root: Path) -> str:
     label = source_relative_label(selection.source_asset, root)
     if selection.selected_probe is None:
+        if is_previous_output(selection.source_asset):
+            return f"`{label}` (prior conversion output)"
         return f"`{label}` (existing USD)"
     return f"`{label}` ({selection.selected_probe.converter_skill}, {selection.selected_probe.source_format})"
+
+
+def is_previous_output(asset: Path) -> bool:
+    report = asset.parent / "conversion.json"
+    try:
+        if not report.is_file() or report.is_symlink() or report.stat().st_size > 1024 * 1024:
+            return False
+        data = json.loads(report.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("errors") != [] or not data.get("converter_reference"):
+            return False
+        output = data.get("output_usd_path")
+        return isinstance(output, str) and bool(output) and Path(os.path.abspath(report.parent / output)) == asset
+    except (OSError, ValueError, RecursionError):
+        return False
 
 
 def report_with_warnings(report: ConversionReport, warnings: list[str]) -> ConversionReport:
@@ -348,13 +379,21 @@ def directory_inspection_report(source_directory: Path, output_directory: Path, 
     )
 
 
+def unsupported_source_hint(probes: list[ProbeResult]) -> str:
+    """Prefer the specialist that recognized the format over unrelated setup hints."""
+    for probe in probes:
+        if probe.source_format != "unknown" and probe.install_hint:
+            return probe.install_hint
+    return next((probe.install_hint for probe in probes if probe.install_hint), "")
+
+
 def unsupported_directory_report(
     source_directory: Path,
     output_directory: Path,
     inspected_count: int,
     probes: list[ProbeResult],
 ) -> ConversionReport:
-    install_hint = next((probe.install_hint for probe in probes if probe.install_hint), "")
+    install_hint = unsupported_source_hint(probes)
     if inspected_count == 0:
         detail = "no files"
         error = "directory source is empty; expected exactly one supported source file"
@@ -437,6 +476,11 @@ def select_directory_source(
 
     selection = selections[0]
     label = source_relative_label(selection.source_asset, source_directory)
+    if selection.selected_probe is None and is_previous_output(selection.source_asset):
+        return None, directory_inspection_report(
+            source_directory, output_directory,
+            f"`{label}` is a prior conversion output. Select the USD file explicitly to reuse it.",
+        )
     warning = f"Directory source contained exactly one supported source file; selected `{label}` for conversion."
     return replace(selection, warnings=[warning]), None
 
@@ -565,7 +609,24 @@ def append_selection_warnings(report: ConversionReport, selected: ProbeResult, p
 
 
 def unsupported_report(source_asset: Path, output_directory: Path, probes: list[ProbeResult]) -> ConversionReport:
-    install_hint = next((probe.install_hint for probe in probes if probe.install_hint), "")
+    for probe in probes:
+        if probe.source_format == "cad" and probe.errors:
+            return ConversionReport(
+                source_asset_path=str(source_asset),
+                source_format=probe.source_format,
+                converter_skill=SKILL,
+                converter_reference=probe.converter_skill,
+                converter_tool=probe.converter_tool,
+                converter_command=[],
+                output_directory=str(output_directory),
+                output_usd_path="",
+                generated_files=[],
+                warnings=probe.warnings,
+                errors=probe.errors,
+                install_hint=probe.install_hint,
+                next_step=probe.install_hint,
+            )
+    install_hint = unsupported_source_hint(probes)
     return ConversionReport(
         source_asset_path=str(source_asset),
         source_format="unknown",
@@ -577,6 +638,7 @@ def unsupported_report(source_asset: Path, output_directory: Path, probes: list[
         generated_files=[],
         warnings=probe_warnings(probes),
         errors=["no converter reference reported support for this source asset"],
+        next_step=install_hint or "Supply a supported source file. Extract ordinary ZIP archives before conversion.",
         install_hint=install_hint,
     )
 
@@ -664,6 +726,98 @@ def declare_source_frame(
     return report
 
 
+def _inspect_converted_stage(usd_path: Path) -> dict[str, Any] | None:
+    if not usd_path.is_file():
+        return None
+    python = openusd_python()
+    if python == sys.executable:
+        info = inspect_stage(usd_path)
+    else:
+        try:
+            result = subprocess.run(
+                [python, str(DECLARE_SOURCE_UNITS_SCRIPT), str(usd_path), "--inspect-stage"],
+                capture_output=True, text=True, timeout=60, check=True,
+            )
+            info = json.loads(result.stdout)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+    if not isinstance(info, dict) or info.get("errors") or info.get("up_axis") not in ("Y", "Z"):
+        return None
+    scale = info.get("meters_per_unit")
+    if type(scale) not in (int, float) or not 0 < scale < math.inf:
+        return None
+    return info
+
+
+def _record_assumed_source_units(report: ConversionReport, *, source_units: str | None) -> ConversionReport:
+    """Record the converter's assumed stage unit and up axis for unitless sources when undeclared."""
+
+    if report.errors or source_units or report.source_units or not report.output_usd_path:
+        return report
+    source_format = report.source_format.lower()
+    source_suffix = Path(report.source_asset_path).suffix.lower().removeprefix(".")
+    if source_format not in UNITLESS_SOURCE_FORMATS and source_suffix not in UNITLESS_SOURCE_FORMATS:
+        return report
+    stage_info = _inspect_converted_stage(Path(report.output_usd_path))
+    if stage_info is None:
+        return replace(report, warnings=[*report.warnings, "Could not inspect output units. Verify scale before use."])
+    assumed_by = report.converter_tool or report.converter_skill
+    unitless_format = source_format if source_format in UNITLESS_SOURCE_FORMATS else source_suffix
+    meters_per_unit = stage_info["meters_per_unit"]
+    up_axis = stage_info["up_axis"]
+    assumed = {
+        "declared": False,
+        "meters_per_unit": meters_per_unit,
+        "up_axis": up_axis,
+        "assumed_by": assumed_by,
+    }
+    warning = (
+        f"Source format `{unitless_format}` has no length unit; `{assumed_by}` assumed "
+        f"metersPerUnit={meters_per_unit} with stage upAxis={up_axis}. Pass `--source-units` "
+        "to declare the real length unit."
+    )
+    return replace(report, source_units=assumed, warnings=[*report.warnings, warning])
+
+
+def _convert_checked_mesh(source: Path, directory: Path, options: list[str] | None) -> ConversionReport:
+    """Only publish the selected converter's root after inspecting its geometry."""
+    converter = "usd-convert-asset"
+    directory.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".mesh-", dir=directory) as temporary:
+        stage = Path(temporary)
+        report = run_converter(source, stage, converter, extra_args=options)
+        failed = replace(report, output_directory=str(directory), output_usd_path="", generated_files=[])
+        if report.errors:
+            return failed
+        output = Path(report.output_usd_path)
+        if (
+            output.parent != stage or output.stem != source.stem
+            or output.suffix not in {".usd", ".usda", ".usdc", ".usdz"}
+            or output.is_symlink() or not output.is_file()
+        ):
+            return replace(failed, errors=["Converter did not return the expected staged USD."])
+        info = _inspect_converted_stage(output)
+        if not info or not info.get("has_geometry"):
+            error = "Converted stage has no geometry" if info else "Could not verify converted geometry with OpenUSD"
+            return replace(
+                failed, errors=[error],
+                next_step="Verify the source file format and OpenUSD installation, then retry conversion.",
+            )
+        # Move complete sidecar trees without following or merging into existing
+        # paths. Keep their relative names, and install the root last.
+        target = directory / output.name
+        sidecars = [item for item in stage.iterdir() if item != output]
+        if any(os.path.lexists(directory / item.name) for item in sidecars):
+            return replace(failed, errors=["Sidecar destination already exists. Use a fresh output directory."])
+        try:
+            for item in sidecars:
+                item.rename(directory / item.name)
+            output.replace(target)
+        except OSError as exc:
+            return replace(failed, errors=[f"Could not install converted USD: {exc}. Retry in a fresh directory."])
+        return replace(report, output_directory=str(directory), output_usd_path=str(target))
+
+
 def convert_to_usd(
     source_asset: Path,
     output_directory: Path,
@@ -703,9 +857,59 @@ def convert_to_usd(
     if converter_skill is None or selected_probe is None:
         return unsupported_report(source_asset, output_directory, probes)
 
-    report = run_converter(source_asset, output_directory, converter_skill, extra_args=extra_args)
+    try:
+        if converter_skill == "usd-convert-asset" and selected_probe.source_format in {"stl", "obj"}:
+            report = _convert_checked_mesh(source_asset, output_directory, extra_args)
+        else:
+            report = run_converter(source_asset, output_directory, converter_skill, extra_args=extra_args)
+    except OSError as exc:
+        report = ConversionReport(
+            source_asset_path=str(source_asset),
+            source_format=selected_probe.source_format,
+            converter_skill=SKILL,
+            converter_tool=selected_probe.converter_tool,
+            converter_reference=converter_skill,
+            converter_command=[],
+            output_directory=str(output_directory),
+            output_usd_path="",
+            generated_files=[],
+            errors=[f"Could not stage conversion output: {exc}"],
+            next_step="Retry with a writable output directory.",
+        )
     report = report_with_warnings(append_selection_warnings(report, selected_probe, probes), directory_warnings)
-    return declare_source_frame(report, source_units, source_up_axis)
+    report = declare_source_frame(report, source_units, source_up_axis)
+    return _record_assumed_source_units(report, source_units=source_units)
+
+
+def _portable_report(report: ConversionReport, base: Path) -> ConversionReport:
+    """Keep local handoff paths usable from the JSON report directory or the invocation directory."""
+    def local(value: str) -> str:
+        if not value or not Path(value).is_absolute():
+            return value
+        try:
+            return Path(os.path.relpath(value, base)).as_posix()
+        except ValueError:  # Different Windows volumes.
+            path = Path(value)
+            if path.is_relative_to(Path.home()):
+                return (Path("~") / path.relative_to(Path.home())).as_posix()
+            return path.as_posix()
+
+    def diagnostic(value: str) -> str:
+        for path in (report.output_directory, report.source_asset_path, *report.converter_command):
+            if path and Path(path).is_absolute():
+                for spelling in (path.replace("\\", "\\\\"), path, Path(path).as_posix()):
+                    value = value.replace(spelling, local(path))
+        return value.replace(str(Path.home()), "~")
+
+    return replace(
+        report, source_asset_path=local(report.source_asset_path),
+        output_directory=local(report.output_directory), output_usd_path=local(report.output_usd_path),
+        generated_files=[local(path) for path in report.generated_files],
+        sidecar_inputs=[local(path) for path in report.sidecar_inputs],
+        converter_command=[Path(arg).name if i == 0 else local(arg) for i, arg in enumerate(report.converter_command)],
+        warnings=[diagnostic(item) for item in report.warnings],
+        errors=[diagnostic(item) for item in report.errors],
+    )
 
 
 def emit_report(
@@ -713,15 +917,23 @@ def emit_report(
     *,
     report_path: Path | None = None,
     markdown_report_path: Path | None = None,
-) -> None:
-    report_json = report.to_json()
-    if report_path is not None:
-        report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(report_json, encoding="utf-8")
-    if markdown_report_path is not None:
-        markdown_report_path.parent.mkdir(parents=True, exist_ok=True)
-        markdown_report_path.write_text(report.to_markdown(), encoding="utf-8")
-    print(report_json, end="")
+) -> ConversionReport:
+    # Write JSON last so it can include a failure to write Markdown.
+    report = _portable_report(report, report_path.absolute().parent if report_path else Path.cwd())
+    for path, render in ((markdown_report_path, ConversionReport.to_markdown), (report_path, ConversionReport.to_json)):
+        if path is None:
+            continue
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(render(report), encoding="utf-8")
+        except OSError as exc:
+            report = replace(
+                report,
+                errors=[*report.errors, f"Could not write report {path.name}: {exc.strerror}"],
+                next_step="Choose a writable report location and retry.",
+            )
+    print(report.to_json(), end="")
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -753,7 +965,7 @@ def main(argv: list[str] | None = None) -> int:
         source_units=args.source_units,
         source_up_axis=args.source_up_axis,
     )
-    emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report)
+    report = emit_report(report, report_path=args.report, markdown_report_path=args.markdown_report)
     return 0 if report.passed else 1
 
 

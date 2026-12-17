@@ -88,7 +88,22 @@ def main() -> None:
     parser.add_argument("--profile", default=DEFAULT_PROFILE)
     parser.add_argument("--profile-version")
     parser.add_argument("--spec-root", type=Path)
+    parser.add_argument("--include-catalog", action="store_true")
     args = parser.parse_args()
+    if args.include_catalog:
+        root = args.spec_root or Path(str(files("simready.foundation.tier_core")))
+        available = [
+            {"name": name, "version": version}
+            for name, versions in profile_versions(root).items()
+            for version, released in versions.items() if released
+        ]
+        try:
+            name, version = resolve_profile(args.profile, args.profile_version, spec_root=root)
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc), "available_profiles": available}))
+            return
+        print(json.dumps({"name": name, "version": version, "available_profiles": available}))
+        return
     name, version = resolve_profile(args.profile, args.profile_version, spec_root=args.spec_root)
     print(json.dumps({"name": name, "version": version}))
 

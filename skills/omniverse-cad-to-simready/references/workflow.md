@@ -1,5 +1,14 @@
 # CAD to SimReady Workflow Reference
 
+For a mixed intake folder, list original sources, unsupported files, existing
+USD inputs and prior conversion outputs separately. Check the output path in
+a nearby `conversion.json` against the actual USD, resolving relative paths
+from the report directory. A matching successful report identifies prior
+output. A shared filename alone cannot establish that history. If the report
+is unreadable or ambiguous, say the origin is unknown. Ask the user to select
+one input before reuse or conversion. For unitless geometry, confirm the
+intended units before proceeding.
+
 ## Inputs
 
 Collect these inputs before running:
@@ -26,10 +35,22 @@ Do not move or rewrite source assets unless the user explicitly asks.
 
 ## Minimum Viable Scope
 
-Conversion-only is a valid workflow request. When the user asks only to convert
-or smoke-test source asset conversion, set `property_assignment_intent=skip`,
-skip Content Agents tooling when rendering is also out of scope, run `convert-to-usd`, then run
-`validate-usd-minimum` on the generated USD if conversion succeeds.
+Conversion-only is a valid workflow request. Set `property_assignment_intent=skip`
+and omit Content Agents tooling when rendering is also out of scope.
+
+- **Native Windows** supports conversion only. If the request includes
+  enrichment, validation, conformance, rendering or packaging, stop before
+  preflight and direct the user to Linux or WSL2. For a conversion request
+  check only the selected converter, use `convert-to-usd`, then return the
+  output and report. Do not run `validate-usd-minimum` or start another stage.
+- **Linux or WSL2** conversion-only requests use `convert-to-usd` followed by
+  `validate-usd-minimum` after successful conversion.
+- **Physics only on an existing USD** starts with the parent
+  [CAD skill](../SKILL.md). On a supported assignment host, keep the original
+  USD as input, check the selected tooling and minimum USD viability, and
+  follow [Physics](content-agents/references/content-workflow-physics/README.md)
+  with its required simulation and review. Return the accepted Physics USD
+  and evidence. Skip conversion, Material and any unrequested downstream stages.
 
 Treat a Gaussian splat conversion request as conversion-only unless the user
 explicitly requests a SimReady asset. A converted splat contains visual
