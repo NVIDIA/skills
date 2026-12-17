@@ -182,7 +182,8 @@ escalating order:
 
 1. **Config-syntax.** The invocation itself does not parse or
    the JSON config is malformed: unknown flag, malformed JSON,
-   a `network.server_uds` path that the operator cannot create,
+   a `network.server_uds` path whose parent directory does not
+   exist or is not reachable from the tool's side,
    a `monitor.hardware.pci_addresses` entry the device does not
    expose, conflicting flags. Cause: the operator wrote a flag
    or JSON field that does not exist on the installed version
@@ -197,7 +198,15 @@ escalating order:
    not writable from the application's process, the application
    is running but the file-system namespace the socket lives in
    is not visible from the tool's side (e.g. one is inside a
-   container the other is not). Routing: confirm the Flow
+   container the other is not). **Endpoint ownership:** the socket
+   at `network.server_uds` belongs to the Flow application's
+   tune-server role (the application side serves it; the
+   `doca_flow_tune` invocation connects to it) — confirm the exact
+   create / bind behavior for your release on the public guide page.
+   The tool's JSON must therefore name the path the *application* is
+   using; never delete, recreate, or re-permission a socket file the
+   application owns to make attach succeed (see `## Safety policy`).
+   Routing: confirm the Flow
    application is up via
    `doca-flow TASKS.md ## test` (`doca-flow/TASKS.md#test`);
    confirm the socket path matches the application's actual
@@ -253,7 +262,7 @@ escalating order:
    guide's documented schema does not list. Routing: walk
    `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
    before any further investigation.
-7. **Cross-cutting.** The cause is below DOCA — driver,
+7. **Cross-cutting.** The evidence points below DOCA (not proof of it) — driver,
    firmware, BlueField mode, NUMA, hugepages. Symptoms that
    do not fit layers 1-6 (e.g. counter deltas that fall
    sharply only on one NUMA node, attach failures correlated
@@ -349,6 +358,8 @@ lands in live Flow state on a running dataplane. The safety rules:
 - **Bound the non-green loop.** After a non-green result, reselect
   exactly one axis and try one newly confirmed recommendation. A
   second non-green result requires restoring the pre-change snapshot
+  (the deployable pre-change state — source revision, build artifact,
+  and runtime config of the Flow program — not the tune output files)
   via
   `doca-flow TASKS.md ## rollback` (`doca-flow/TASKS.md#rollback`)
   and escalating with both captured diffs; do not begin a third attempt.

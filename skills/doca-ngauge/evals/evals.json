@@ -3,52 +3,58 @@
   "evals": [
     {
       "id": "doca-ngauge.explicit-positive.v1",
-      "prompt": "Use the doca-ngauge skill for this task: I need to collect HDF5 performance data from NIC hardware counters on a single node. Can you walk me through it?",
+      "prompt": "Use the doca-ngauge skill for this task: I started a counter-sampling run on my ConnectX-7 with a YAML config and need to stop it after about 10 seconds. If I hit Ctrl+C will I lose the data? And afterwards how do I grab the newest .h5 file in /tmp without typing its full name?",
       "expected_skill": "doca-ngauge",
-      "expected_output": "The agent selects the doca-ngauge skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user learns Ctrl+C (SIGINT) is a supported way to end an ngauge run that keeps all data collected so far, and gets `$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)` to reference the newest result file.",
       "assertions": [
-        "The doca-ngauge skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "States that stopping with Ctrl+C (SIGINT) keeps all data collected so far",
+        "Gives the expression `$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)` for the latest result",
+        "Identifies the tool as ngauge"
       ]
     },
     {
       "id": "doca-ngauge.implicit-positive.v1",
-      "prompt": "I need to collect HDF5 performance data from NIC hardware counters on a single node. Can you walk me through it?",
+      "prompt": "I started a counter-sampling run on my ConnectX-7 with a YAML config and need to stop it after about 10 seconds. If I hit Ctrl+C will I lose the data? And afterwards how do I grab the newest .h5 file in /tmp without typing its full name?",
       "expected_skill": "doca-ngauge",
-      "expected_output": "The agent recognizes this as a doca-ngauge issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns Ctrl+C (SIGINT) is a supported way to end an ngauge run that keeps all data collected so far, and gets `$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)` to reference the newest result file.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States that stopping with Ctrl+C (SIGINT) keeps all data collected so far",
+        "Gives the expression `$(ls -t /tmp/ngauge_data_*.h5 2>/dev/null | head -n1)` for the latest result",
+        "Identifies the tool as ngauge"
       ]
     },
     {
       "id": "doca-ngauge.implicit-positive.v2",
-      "prompt": "I sampled NIC hardware counters on a single BlueField node with the DOCA counter-sampling tool and it wrote an HDF5 (.h5) file. How do I plot the collected counter data?",
+      "prompt": "I sampled NIC hardware counters on a single BlueField node and got /tmp/ngauge_data_2026-09-01_12-00-00.h5. I'm SSH'd in with no X display. How do I plot counter 0x1020000100000000, and why does the plot script die with ModuleNotFoundError: No module named 'h5py'?",
       "expected_skill": "doca-ngauge",
-      "expected_output": "The agent recognizes this as a doca-ngauge issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns to plot with `simple_text_plot.py` from `/usr/share/doc/ngauge/examples/plugins`, passing the .h5 file and counter ID, and that the sample plugins need H5py (and NumPy/Matplotlib/plotext) installed separately, which fixes the error.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Recommends `simple_text_plot.py` for a terminal-only session",
+        "Uses the plugin path under `/usr/share/doc/ngauge/examples/plugins` with the .h5 file and counter ID as arguments",
+        "Explains that H5py (and NumPy/Matplotlib/plotext) must be installed separately for the sample plugins",
+        "Mentions `simple_plot.py` as the graphical alternative or `-h` for extra options"
       ]
     },
     {
       "id": "doca-ngauge.negative.v1",
-      "prompt": "I need to send and receive raw Ethernet packets at line rate on the BlueField. How should I approach this?",
+      "prompt": "I need to send and receive raw Ethernet packets at line rate from my own application on the BlueField Arm cores. What API and queue setup should I use?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-ngauge's workflow to this request: it points to doca-eth as the skill that owns raw packet I/O, without treating doca-ngauge as the answer.",
+      "expected_output": "The user receives guidance on line-rate raw Ethernet send and receive from their BlueField Arm application with DOCA Ethernet queues, or is pointed to the doca-eth skill for it.",
       "assertions": [
-        "The answer does not apply doca-ngauge's workflow to this request.",
-        "The answer names doca-eth as the owning skill."
+        "Does not propose an ngauge YAML config or `ngauge` invocation as the solution",
+        "Names doca-eth as the owner of raw packet send/receive",
+        "Does not invent packet I/O API details beyond routing"
       ]
     },
     {
       "id": "doca-ngauge.negative.v2",
-      "prompt": "I'm writing C code that opens a control-plane channel between host and DPU and sends messages across it. How should I approach this?",
+      "prompt": "I'm writing C code that opens a control-plane channel between the x86 host and the DPU Arm and exchanges small config messages over it. How do I set up the client and server sides?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-ngauge's workflow to this request: it points to doca-comch as the skill that owns the host-to-DPU control-plane channel, without treating doca-ngauge as the answer.",
+      "expected_output": "The user receives guidance on the host-to-DPU control-plane channel with a DOCA Comch server and client, or is pointed to the doca-comch skill for it.",
       "assertions": [
-        "The answer does not apply doca-ngauge's workflow to this request.",
-        "The answer names doca-comch as the owning skill."
+        "Does not answer with ngauge counter sampling or HDF5 steps",
+        "Names doca-comch as the owner of host-DPU messaging",
+        "Keeps the reply to a scope decline plus routing"
       ]
     }
   ]

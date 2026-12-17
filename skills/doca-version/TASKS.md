@@ -2,7 +2,7 @@
 
 **Where to start:** The verbs run `configure → build → modify → run
 → test → debug`. Skip ahead only when the user is already past a
-verb. The `## test` verb is the four-way match + capability-availability
+verb. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is the four-way match + capability-availability
 lookup loop (read sources → cross-check → look up min-version per
 capability → loop back if drift detected), not a one-shot pass —
 see the eval-loop overlay in `## test` below.
@@ -35,24 +35,41 @@ Steps the agent should walk the user through:
    If present, run it and read `version.consistent`
    — one line, four-way match pre-computed. Report *"using
    structured `<helper>`"* per the contract's report rule.
+   If `version.consistent` is `null` (not determinable per the
+   schema), read `version.consistency_note` for the missing legs and
+   treat the four-way match as not evaluated — never as passing.
    If the command fails, emits invalid JSON, or omits
    `version.consistent`, record the helper failure and fall back to
    the manual chain; do not infer coherence from partial output.
-2. **If structured helper absent, walk the manual chain.** In
+2. **If structured helper absent, walk the manual chain.**
+   ⚠ Host-access gate: run these commands yourself ONLY if the user
+   confirms you are on the target host; otherwise give each command
+   to the user and treat values you have not seen as unknown (per the
+   *Host checks* note in [SKILL.md](SKILL.md)). In
    order: `pkg-config --modversion doca-common`, `cat
    /opt/mellanox/doca/applications/VERSION`, `doca_caps --version`.
    Before the runtime leg, resolve the installed binary without
    assuming it is on `PATH`:
    `DOCA_CAPS="$(command -v doca_caps || true)"; test -n "$DOCA_CAPS" || DOCA_CAPS=/opt/mellanox/doca/tools/doca_caps; test -x "$DOCA_CAPS"`.
-   Stop and report the missing runtime source if that final test
-   fails; otherwise invoke `"$DOCA_CAPS" --version`. This is the
+   If that final test fails, do **not** stop the chain: record the
+   runtime leg as *absent* (a partial-install signal per
+   [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility)),
+   continue with the remaining legs, and disambiguate
+   package-absent vs off-`PATH` per the `doca_caps` row in
+   [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy).
+   Otherwise invoke `"$DOCA_CAPS" --version`. This is the
    chain's `doca_caps --version` leg.
    On BlueField hosts also: `bfver` (BlueField Arm console, or on the host against a standalone BFB file) and `cat /etc/mlnx-release` (BlueField Arm side). Do NOT substitute `mlxprivhost` (privileged-host configuration, not BFB version) or `bfb-info` (not a real NVIDIA-documented tool); both are common hallucinations.
    Quote the version observed from each source; never paraphrase.
    Report *"falling back to manual chain"* per the contract.
-3. **Compare the four sources.** All four must agree. If any
-   disagree, the install is partial; route to [`## debug`](#debug)
-   ladder step 2 before continuing.
+3. **Compare the four sources.** Normalize first, per the
+   comparison rule in
+   [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility),
+   then compare the sources that were present. All present sources
+   must agree. If any disagree, the install is partial; route to
+   [`## debug`](#debug) ladder step 2 before continuing. If a source
+   was absent, report the absent legs and say the four-way match
+   could not be fully evaluated — never report it as passing.
 4. **Identify the host kind.** Host (x86 / Arm with BlueField as
    SmartNIC), BlueField (Arm running the BFB image directly), or
    inside-NGC-container. The host kind decides which
@@ -117,8 +134,11 @@ Three runtime checks the agent recommends in order:
 1. **`doca_caps --version`.** Resolve `doca_caps` through the
    `DOCA_CAPS` command above before invocation; do not assume it is on
    `PATH`. The result is the runtime DOCA version visible to the
-   program and must match the build-time version from
-   [`## build`](#build).
+   `doca_caps` process, which must match the build-time version from
+   [`## build`](#build). It does not prove which libraries the user's
+   program loads: to confirm that, also run `ldd <program>` in the
+   program's own environment (same `LD_LIBRARY_PATH`) and verify every
+   DOCA library resolves to the same install prefix.
 2. **`ldconfig -p | grep doca`.** Which DOCA `*.so` files the
    runtime linker can find. If multiple DOCA installs exist on the
    host, this is where the cross-version trap shows up — the
@@ -186,11 +206,26 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 
 Loop termination: run the version sweep once and, only when one
 evidence-backed correction changes the captured version state, run it
-one more time. Stop after that second sweep regardless of outcome. If
-it is still inconsistent or reveals another required correction, the
-cause is below version handling; escalate to
-`doca-debug ## debug` (`doca-debug/TASKS.md#debug`) with both
-captures as evidence.
+one more time. Stop after that second sweep regardless of outcome
+(maximum two sweeps). The *captured version state* is the tuple: the
+normalized string from each of the four sources (or *absent*),
+`PKG_CONFIG_PATH`, `LD_LIBRARY_PATH`, and the DOCA prefix that
+`ldconfig -p | grep doca` resolves to; command timestamps and
+unrelated environment variables are excluded. An
+*evidence-backed correction* is one change (reinstall, path fix, BFB
+re-image) that the debug ladder tied to a specific captured
+disagreement. If the second sweep is still inconsistent, the
+version-level correction did not converge: hand the remaining
+disagreement back to `doca-setup` for a consistent reinstall and end
+this loop — do NOT start a third sweep yourself. The loop restarts
+from step 1 (with a fresh two-sweep budget) only after `doca-setup`
+reports the reinstall complete; if `doca-setup` cannot resolve it,
+report the captured disagreement to the user as unresolved and
+stop. If the
+version state is coherent but the symptom persists, that *points to*
+a layer outside version handling (it does not prove the cause is
+there); escalate to `doca-debug ## debug` (`doca-debug/TASKS.md#debug`)
+with both captures as evidence.
 
 ## debug
 
@@ -225,8 +260,10 @@ the other layers redirect.
      reinstall.
    - BFB version differs from host package version → cross-host
      compatibility-window question. Cite the [DOCA Compatibility
-     Policy](https://docs.nvidia.com/doca/sdk/doca-compatibility-policy/index.html);
-     bring host and DPU into agreement.
+     Policy](https://docs.nvidia.com/doca/sdk/doca-compatibility-policy/index.html).
+     Report the pair as not four-way coherent; if the policy lists
+     the pair as unsupported, bring host and DPU into agreement (the
+     BFB change itself is routed to `doca-hardware-safety`).
 3. **Verify the fix.** After the reinstall, re-run [`## test`](#test)
    step 1. The four-way match must hold before any other layer
    is re-considered.
@@ -320,10 +357,14 @@ referenced from the cross-cutting precondition step there.
       sync, and the agent surfaces that the host is on a frozen
       release.
 
-4. **Action depending on which mismatch.** The agent surfaces the
-   mismatch to the user AND surfaces the documented apt-source-pin
-   recommendation BEFORE any further `apt install` / `apt upgrade`
-   runs:
+4. **Action depending on which mismatch.** This skill's part is
+   read-only: steps 1-3 are captures and a comparison. The agent
+   surfaces the mismatch to the user AND surfaces the documented
+   apt-source-pin recommendation BEFORE any further `apt install` /
+   `apt upgrade` runs. Editing the apt source, `apt update`, and any
+   package (re)install are package actions owned by
+   `doca-setup ## configure` (`doca-setup/TASKS.md#configure`); this
+   skill names the target state and routes the change there:
     - Prefer pinning the apt source to the explicit `X.Y.Z` URL
       form documented in the DOCA Installation Guide (reached
       through
@@ -332,12 +373,13 @@ referenced from the cross-cutting precondition step there.
       installs, NOT for landing on a known target release.
     - When the source channel and installed version genuinely
       diverge, the safe path is: (a) pick the release the operator
-      WANTS this host on, (b) reconfigure the apt source to that
-      explicit `X.Y.Z` channel, (c) `apt update && apt-cache policy
-      doca-common` to confirm "Candidate" matches the target, (d)
-      THEN re-install the DOCA package set to converge the host on
-      that release (per the documented Installation Guide procedure
-      — the agent does not invent the package list).
+      WANTS this host on, then hand off to `doca-setup` to (b)
+      reconfigure the apt source to that explicit `X.Y.Z` channel,
+      (c) refresh the package index and confirm with `apt-cache policy
+      doca-common` that "Candidate" matches the target, and (d) THEN
+      re-install the DOCA package set to converge the host on that
+      release (per the documented Installation Guide procedure — the
+      agent does not invent the package list).
 
 5. **Tie back to the four-source detection chain.** Once the apt
    source is reconciled with the installed release, re-run the
@@ -356,7 +398,10 @@ referenced from the cross-cutting precondition step there.
 
 The precheck is intentionally simple to run (two grep / dpkg
 captures plus a comparison) precisely because the agent should run
-it on EVERY install-shaped session. Skipping it is the most common
+it on EVERY install-shaped session — any session in which an
+`apt install`, `apt upgrade`, package reinstall, or apt-source edit
+is about to be recommended or run on a host that already has DOCA
+packages installed. Skipping it is the most common
 way an otherwise-clean version-handling session ends with the user
 on a release they did not ask for.
 

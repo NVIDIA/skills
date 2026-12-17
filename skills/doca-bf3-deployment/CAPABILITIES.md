@@ -181,13 +181,28 @@ is *not yet* confirmed healthy is classified by the six-state
 [`TASKS.md ## debug`](TASKS.md#debug). The states are the SAME six
 vetted in
 `doca-bare-metal-deployment ### bluefield-state-classifier` (`doca-bare-metal-deployment/TASKS.md#bluefield-state-classifier`);
-this skill is their BF3 home.
+this skill is their BF3 home. This section is the **authoritative**
+per-state evidence / recovery definition; `TASKS.md ## debug` carries
+only the evaluation order and the recovery procedure around it.
 
 1. **`installer-still-running`.** `bfb-install` still resident on
    the host AND the RShim console buffer still emitting documented
    installer progress lines. Root cause class: install in flight,
    not failure. Recovery: WAIT — aborting a first-flash push
-   mid-write is what *creates* the next state down.
+   mid-write is what *creates* the next state down. **Wait bound:**
+   keep waiting while new progress lines keep appearing, up to the
+   install duration the release-matched BSP manual documents. If no
+   new console line appears for that documented interval, or the
+   documented total is exceeded, the installer is stalled: still do
+   not abort or power-cycle; STOP, preserve the console buffer and
+   `bfb-install` output, and escalate. If the manual documents no
+   bound, do not invent one: ask the operator to set an explicit
+   stall threshold (change-control plan or prior fleet installs),
+   record it and its source in the
+   escalation note, keep waiting without aborting until it elapses,
+   then escalate with the preserved evidence. If the operator cannot
+   supply a threshold, do not wait open-endedly: escalate now with the
+   preserved evidence (still without aborting the installer).
 2. **`uefi-only`.** The RShim console reports the documented
    UEFI-exit marker but never reaches the documented `Linux up`
    marker. Root cause class: kernel did not hand off to userspace —
@@ -196,18 +211,27 @@ this skill is their BF3 home.
    host `dmesg`, do a documented cold power cycle (via BMC, not
    `reboot` from the dead Arm side) BEFORE re-pushing.
 3. **`linux-up-tmfifo-down`.** Documented `Linux up` marker present,
-   BUT the TMFIFO probe returns no host-side address. Root cause
+   BUT the TMFIFO probe returns no host-side address, OR the
+   interface has an address but `ip route get <bf-ip>` resolves via
+   local loopback. Root cause
    class: TMFIFO interface never came up (driver / udev / link
    state). Recovery: re-check the host RShim daemon, run the
    documented TMFIFO bring-up, THEN re-run the `ip route get`
-   loopback check.
+   loopback check (a freshly-bound TMFIFO can land in the loopback
+   failure mode and look like it works).
 4. **`tmfifo-up-ssh-down`.** TMFIFO probe passes (and `ip route get`
    confirms the route goes to the BF3, not local loopback), BUT SSH
    to the documented Arm-side endpoint refuses or hangs. Root cause
    class: Arm-side `sshd` not yet listening, OR the operator's
-   `authorized_keys` / password was not in the `bf.cfg`. Recovery:
+   SSH key / password was not seeded by the `bf.cfg`. Recovery:
    wait the documented `sshd`-ready bound, else fall through to the
-   RShim console and re-seed credentials there.
+   RShim console for a userspace prompt and re-seed credentials
+   there; on the next push seed the key via the `bfb_modify_os()`
+   hook in `bf.cfg` (per [`TASKS.md ## run`](TASKS.md#run) step 1,
+   there is no top-level `authorized_keys` parameter). If the
+   release-matched manual gives no `sshd`-ready bound, do not invent
+   one or wait indefinitely: preserve the console and route evidence
+   and escalate for the release-specific bound.
 5. **`arm-ok-host-pfs-unbound`.** Arm-side SSH alive and OS healthy,
    BUT host-side enumeration is broken — `lspci -d 15b3:` shows the
    PFs, `ip link show` does NOT show the netdevs, `ibv_devinfo` is
@@ -217,17 +241,21 @@ this skill is their BF3 home.
    `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`),
    then return to the identical readiness smoke in
    [`TASKS.md ## test`](TASKS.md#test); do NOT launch any DOCA
-   binary in this state.
+   binary in this state — every device-open fails with a misleading
+   error.
 6. **`host-bf-version-mismatch`.** Everything above looks healthy,
    but the four-way version match owned by
    `doca-version/SKILL.md` does not close.
    Recovery: walk `doca-version/TASKS.md`
-   in full, resolve apt-source / repo-pin drift first, route any
-   host-side reinstall through `doca-setup/SKILL.md`.
+   in full, resolve apt-source / repo-pin drift per
+   `doca-version TASKS.md ## apt-source consistency` (`doca-version/TASKS.md#apt-source-consistency`)
+   BEFORE installing anything, and route any host-side reinstall
+   through `doca-setup/SKILL.md`.
 
 Three cross-cutting rules: **evaluate all six states and report every
 match before selecting a recovery**; **recover in dependency order**
-(installer → boot/Arm → TMFIFO → SSH → PF binding → version); and
+(installer → boot/Arm → TMFIFO → SSH → PF binding → version), one
+recovery at a time starting with the highest-priority match; and
 **never declare healthy from absence of evidence** (a TMFIFO `ping`
 without `ip route get`, an SSH connect without `uptime`/`dmesg`, an
 `lspci` listing without a usable netdev are each NOT proof). Each

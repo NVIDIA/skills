@@ -43,7 +43,9 @@ Two cross-cutting rules that apply to *every* pattern above:
   a Common API symbol or a device capability without checking is the
   most common hallucination failure mode at the foundation layer.
 - **Lifecycle is universal across libraries.** `cfg-create →
-  cfg-set-* → init → start → use → stop → destroy` is the same shape
+  cfg-set-* → init → start → use → drain (`doca_ctx_flush_tasks`, or
+  `doca_pe_progress` until `doca_ctx_get_num_inflight_tasks` == 0) → stop →
+  destroy` is the same shape
   for every DOCA Core context regardless of which library it belongs
   to. Skipping a stage or calling an operation outside its allowed
   window returns `DOCA_ERROR_BAD_STATE`; the right response is to
@@ -70,7 +72,7 @@ signatures; constants and prototypes are not recited here.
 | Logging (two-tier SDK / app level model, source registration, `DOCA_LOG_*` emission, backends) | `doca_log.h` (under the installed infrastructure include tree) | [`## log`](#log) | [`## log`](TASKS.md#log) |
 | Zero-copy data buffers (memory-mapping, inventory, per-buffer handles, buf pools, buf arrays) | `doca_mmap.h`, `doca_buf.h`, `doca_buf_inventory.h`, `doca_buf_pool.h`, `doca_buf_array.h` | [`## buf`](#buf) | [`## configure`](TASKS.md#configure), [`## use`](TASKS.md#use) |
 | Buffer initialization | `doca_buf.h` | [`## buf`](#buf) | [`## configure`](TASKS.md#configure), [`## use`](TASKS.md#use) |
-| Context lifecycle (the universal `cfg-create → start → use → stop → destroy` shape every `doca_*_create` returns) | `doca_ctx.h` | [`## ctx`](#ctx) | [`## configure`](TASKS.md#configure), [`## run`](TASKS.md#run) |
+| Context lifecycle (the universal `cfg-create → start → use → drain (doca_ctx_flush_tasks) → stop → destroy` shape every `doca_*_create` returns) | `doca_ctx.h` | [`## ctx`](#ctx) | [`## configure`](TASKS.md#configure), [`## run`](TASKS.md#run) |
 | Device-as-context conversion | `doca_dev.h` | [`## dev`](#dev) | [`## configure`](TASKS.md#configure) |
 | Device discovery (devinfo enumeration, opening, representor discovery, capability queries) | `doca_dev.h` | [`## dev`](#dev) | [`## configure`](TASKS.md#configure), [`## use`](TASKS.md#use) |
 | Device link-state query | `doca_dev.h` | [`## dev`](#dev) | [`## use`](TASKS.md#use) |
@@ -118,7 +120,7 @@ load-bearing call shapes are the rows below.
 | Object | What it is | Lifecycle call | Used by |
 | --- | --- | --- | --- |
 | Log source | Per-source identity (typically one per `.c` file or one per component) under which `DOCA_LOG_*` lines are emitted | `doca_log_register_source(<name>, &source_id)` — called once at component init time, BEFORE any `DOCA_LOG_*` from that source. Mirrored by `doca_log_unregister_source` at teardown | The user's app, once per logical source |
-| `DOCA_LOG_*` macros | User-facing emission macros — INFO, DEBUG, ERR (ERROR), CRIT (CRITICAL), WARN (WARNING) — each takes a source ID + a printf-style format and varargs | n/a (compile-time macro expansion) | The user's app, every emission |
+| `DOCA_LOG_*` macros | User-facing emission macros — INFO, DEBUG, ERR (ERROR), CRIT (CRITICAL), WARN (WARNING). In the shipped samples they take only a printf-style format and varargs and emit under the source registered for that file (copy the file-scope registration line from any sample `.c`); the explicit `doca_log_register_source(<name>, &source_id)` path is for code that manages source IDs itself — check the installed `doca_log.h` for which macro or function form takes an explicit source ID before quoting one | n/a (compile-time macro expansion) | The user's app, every emission |
 | `doca_log_level_*` functions | Runtime-adjustment surface for the app-tier level (global lower / upper limit, per-source level) | n/a (call any time after the source is registered) | The user's app, on a level-change event (signal, RPC, config reload) |
 | Backends / sinks | Pluggable output destinations — `doca_log_backend_create_standard` (the default `stderr` sink) plus `_with_file`, `_with_fd`, `_with_buf`, `_with_syslog`, each with an `_sdk` variant for the SDK tier | Created at app init time before the first `DOCA_LOG_*` emission; each backend has its own per-tier upper / lower level setter | The user's app, on log routing setup |
 
@@ -193,7 +195,9 @@ the handle.
 `DOCA_ERROR_BAD_STATE`; destroying a `doca_dev` while an `mmap` is
 still registered on it returns the same. The teardown order is the
 canonical dependency order: drain outstanding tasks → stop contexts
-→ destroy library contexts → stop and destroy inventories → stop and
+→ destroy library contexts → release every remaining `doca_buf`
+(`doca_buf_dec_refcount` until each handle returns to its inventory)
+→ stop and destroy inventories → stop and
 destroy mmaps → destroy progress engines → close devices → destroy
 devinfo lists. See [TASKS.md ## use](TASKS.md#use) for the worked
 buffer-lifecycle walk.
@@ -229,21 +233,32 @@ The lifecycle every DOCA Core context follows:
    through `doca_pe_progress`. Skipping this step is the canonical
    "tasks submit but nothing completes" failure mode (see
    [`## progress engine`](#progress-engine)).
-4. **Start.** `doca_ctx_start(ctx)` transitions to RUNNING. The
+4. **Start.** `doca_ctx_start(ctx)` transitions to RUNNING. For some
+   contexts the start is asynchronous: it can return
+   `DOCA_ERROR_IN_PROGRESS` (not a failure), and the context reaches
+   RUNNING only after further `doca_pe_progress` calls. Wait for
+   RUNNING via `doca_ctx_get_state` or the state-changed callback,
+   with an application deadline, before the first submit. The
    library-specific *use* calls (`doca_<library>_task_*_submit`,
    …) only make sense in the RUNNING state.
 5. **Use.** Submit tasks, drain completions through the PE.
-6. **Stop.** `doca_ctx_stop(ctx)` transitions toward IDLE. Outstanding
-   tasks must be flushed first via `doca_ctx_flush_tasks` or by
-   draining the PE until `doca_ctx_get_num_inflight_tasks` reads 0.
+6. **Drain, then stop.** Drain first: `doca_ctx_flush_tasks(ctx)`, or
+   loop `doca_pe_progress(pe)` until `doca_ctx_get_num_inflight_tasks(ctx)`
+   is 0. Only then `doca_ctx_stop(ctx)` (transitions toward IDLE).
+   Stop can also complete asynchronously: keep calling
+   `doca_pe_progress` until `doca_ctx_get_state` (or the
+   state-changed callback) reports IDLE before destroying, bounded
+   by the same deadline as the drain (see
+   [TASKS.md ## use](TASKS.md#use) step 14).
 7. **Destroy.** The library-specific `doca_<library>_destroy(...)`
    releases the context. Destroying before stop returns
    `DOCA_ERROR_BAD_STATE`.
 
 **State-change callbacks.** `doca_ctx_set_state_changed_cb` lets the
 user observe lifecycle transitions; `doca_ctx_get_state` queries the
-current state synchronously. Both are advisory — the lifecycle order
-is the contract.
+current state synchronously. They do not replace the lifecycle
+order (that is the contract), but they are how the program confirms
+an asynchronous start / stop actually reached RUNNING / IDLE.
 
 **User data.** `doca_ctx_set_user_data` / `_get_user_data` attaches an
 opaque cookie to the context so completion callbacks can find their
@@ -393,7 +408,10 @@ multi-PE topologies.
 the per-ctx `doca_ctx_get_num_inflight_tasks(ctx)` are the way to
 drain on shutdown — call `doca_ctx_flush_tasks` (or stop the ctx)
 and then loop `doca_pe_progress(pe)` until the count is zero before
-destroying.
+destroying. Bound the loop with a deadline; if the count is still
+non-zero when it expires, follow the timeout path in
+[TASKS.md ## use](TASKS.md#use) step 14 rather than spinning
+forever or destroying under in-flight tasks.
 
 **Notification mode.** `doca_pe_set_event_mode` (experimental) +
 `doca_pe_get_notification_handle` + `doca_pe_request_notification`
@@ -526,7 +544,7 @@ specifically indicate at the foundation layer:
 | Error | Common subsystem where it shows up | Common-specific cause | First action |
 | --- | --- | --- | --- |
 | `DOCA_ERROR_BAD_STATE` | Any of `doca_ctx_*`, `doca_mmap_*`, `doca_buf_inventory_*`, `doca_pe_*` | Lifecycle violation. The object was operated on outside its allowed window: `ctx_start` before `connect_ctx`; `mmap_add_dev` after `mmap_start`; `buf_inventory_buf_get_by_args` before `buf_inventory_start`; `pe_progress` after `pe_destroy`. | Walk the lifecycle in [`## ctx`](#ctx) / [`## buf`](#buf) / [`## progress engine`](#progress-engine); confirm each call's preconditions BEFORE retrying. |
-| `DOCA_ERROR_INVALID_VALUE` | `doca_dev_open` (invalid devinfo), `doca_mmap_set_memrange` (bad range), `doca_buf_*` (out-of-range handle), `doca_log_*` (level enum / unregistered source) | The call's arguments did not pass validation. For `doca_log`, the most common cause is an unregistered source ID passed to a `DOCA_LOG_*` macro; for `doca_mmap`, a memrange that overlaps an existing range; for `doca_dev_open`, a devinfo that was destroyed (the destroy_list call invalidates every devinfo pointer it owned). | Re-check the call's arguments against the headers. The cap-query family is also `INVALID_VALUE`-prone when the devinfo passed in was destroyed — re-fetch from a live `doca_devinfo_create_list`. |
+| `DOCA_ERROR_INVALID_VALUE` | `doca_dev_open` (invalid devinfo), `doca_mmap_set_memrange` (bad range), `doca_buf_*` (out-of-range handle), `doca_log_*` (level enum / unregistered source) | The call's arguments did not pass validation. For `doca_log`, the most common cause is an unregistered or stale source ID passed to a `doca_log_*` call that takes one explicitly; for `doca_mmap`, a memrange that overlaps an existing range; for `doca_dev_open`, a devinfo that was destroyed (the destroy_list call invalidates every devinfo pointer it owned). | Re-check the call's arguments against the headers. The cap-query family is also `INVALID_VALUE`-prone when the devinfo passed in was destroyed — re-fetch from a live `doca_devinfo_create_list`. |
 | `DOCA_ERROR_NOT_SUPPORTED` | Any `doca_*_cap_*` query that returns false at runtime, then the actual call that depends on it. Common examples: `doca_mmap_cap_is_export_pci_supported` returning false followed by `doca_mmap_export_pci`; a `doca_devinfo` that does not advertise hotplug-manager support followed by the corresponding `doca_dev_*` call; an experimental log level (`TRACE`) on a release that does not expose it | The device, firmware, or DOCA version does not support what the user requested. Climb back up: drop the optional capability, choose a different device, or upgrade the install. | Re-run the cap-query against the *active* `doca_devinfo`; if false, that is the answer. Do not retry the same call on the same device. |
 | `DOCA_ERROR_NOT_PERMITTED` | `doca_dev_open` (insufficient permissions to open the device), `doca_mmap_*` (insufficient permissions on the registered memory or the device-side mapping) | Host-side env issue. Common causes: RDMA stack module loads, user not in the right group, ulimits, IOMMU mode mismatch, missing capabilities (`CAP_SYS_RAWIO` / `CAP_NET_ADMIN` depending on the device class). | Route to `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`) — the layer below the Common API is the suspect. This is *not* a Common-spec error. |
 | `DOCA_ERROR_NO_MEMORY` | `doca_buf_inventory_buf_get_by_args` (inventory pool exhausted), `doca_mmap_create` / `_add_dev` (cannot register memory), custom log sink with backpressure | Resource exhaustion. The buffer pool is sized for a maximum number of in-flight handles; exhausting it is normal back-pressure and the right response is `doca_buf_dec_refcount` on completed work before requesting new buffers. | Re-read [`## buf`](#buf) for the inventory sizing rule; do not retry blindly. For the log subsystem this is rare on the default `stderr` sink (which does not queue) and only fires with a custom queueing backend. |

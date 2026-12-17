@@ -94,7 +94,7 @@ For the canonical DOCA version-detection chain, the four-way match rule, NGC con
 - **The tool ships under the `Comm Channel` name even on DOCA installs ≥ 2.5.** The companion library was renamed to `doca-comch` in DOCA 2.5 (see `doca-comch CAPABILITIES.md ## Version compatibility` (`doca-comch/CAPABILITIES.md#version-compatibility`) for the rename); the admin tool's public guide URL slug remains `DOCA-Comm-Channel-Admin-Tool`. An agent searching for *"DOCA Comch Admin"* on `docs.nvidia.com` should fall back to the Comm Channel Admin Tool guide and surface the naming asymmetry to the user, not assume the tool is missing.
 - **Confirm the tool is present before assuming availability.** If the user reports the binary is absent under `/opt/mellanox/doca/tools/`, the right answer is to confirm the installed DOCA version per `doca-version TASKS.md ## configure` (`doca-version/TASKS.md#configure`) and route to `doca-setup/SKILL.md` for an upgrade or reinstall, not to recommend a wrapper script that simulates the tool from outside.
 - **Where it runs:** on the x86 / Arm host that has DOCA installed, *or* on the BlueField Arm side. Same binary, same flags; the set of channels it sees differs by side per [`## Capabilities and modes`](#capabilities-and-modes).
-- **Tool version must match the comch `*.so` it inspects.** A program built against one DOCA train inspected by an admin tool from a different train is the same partial-install hazard as case (a) ≠ (c) in the four-way-match rule. When in doubt, run `pkg-config --modversion doca-comch` and the tool's own `--version` per `doca-version CAPABILITIES.md ## Version compatibility` (`doca-version/CAPABILITIES.md#version-compatibility`) and quote both.
+- **Tool version must match the comch `*.so` it inspects.** A program built against one DOCA train inspected by an admin tool from a different train is the same partial-install hazard as case (a) ≠ (c) in the four-way-match rule. When in doubt, run `pkg-config --modversion doca-comch` and the tool's own `--version` per `doca-version CAPABILITIES.md ## Version compatibility` (`doca-version/CAPABILITIES.md#version-compatibility`) and quote both. `pkg-config` shows the dev package, not the loaded `*.so`; check `ldd <program> | grep doca_comch` (or `/proc/<pid>/maps`).
 
 ## Error taxonomy
 
@@ -112,7 +112,8 @@ The error layers the agent should distinguish, in escalating order:
    device. If MFT is not installed, `resourcedump` is absent from
    `PATH`, privileges are insufficient, or a child invocation
    exits non-zero, capture the admin tool's exit status and full
-   stderr plus the failing `resourcedump` exit/stderr. Do not
+   stderr plus the failing `resourcedump` exit/stderr (informational
+   warnings with exit 0 and complete tables do not block). Do not
    interpret missing tables as “no channels.” Route MFT install,
    PATH, and privilege remediation to
    `doca-setup ## debug` (`doca-setup/TASKS.md#debug`), then
@@ -198,7 +199,9 @@ The Comm Channel Admin Tool is read-only:
   verbatim.
 - **Fail closed on `resourcedump`.** Missing MFT, a missing PATH
   entry, insufficient privilege, non-zero child exit, or child
-  stderr is a setup failure, not an empty-channel result. Route to
+  stderr reporting a privilege / `PATH` / MFT failure is a setup
+  failure (informational warnings with exit 0 and complete tables are
+  not), not an empty-channel result. Route to
   `doca-setup/SKILL.md` before interpreting
   the tables.
 

@@ -18,10 +18,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - pcc
-    - counters
+  tags: "doca, pcc, counters"
 compatibility: >
   Requires DOCA/MFT on Linux with a ConnectX-7 or BlueField-3
   device only (BlueField-3: Arm in DPU mode, host in NIC mode),
@@ -45,23 +42,33 @@ compatibility: >
   `pkg-config --modversion doca-pcc` and `doca_caps --version`
   must agree (doca-version); a mismatch goes to `doca-version ## debug`
   layer 2 before any counter is quoted.
+  If a source is missing (package query reports not installed,
+  `pkg-config` has no `doca-pcc` module, or `doca_caps` is absent),
+  record that source as `unavailable` rather than stopping, compare
+  the sources that remain, and report the missing component as a
+  possible partial install for `doca-version ## debug` layer 2; if
+  the `doca-pcc-counters` package itself is missing, also confirm the
+  script is present (`TASKS.md ## configure` step 1) before reading.
 - **"How do I read the PCC diagnostic counters on this device?"** —
   this is in scope. Arm then query; do not treat this as PCC
   algorithm tuning.
 - **"The script printed ERROR: Bad Device."** — resolve the mst
   path before assuming firmware is broken.
-- **"Can I trust these counters on my install?"** Match versions before
-  quoting any counter: the installed `doca-pcc-counters` package version,
-  `pkg-config --modversion doca-pcc` and `doca_caps --version`, checked
-  against the DOCA Compatibility Policy through `doca-version`; any
-  disagreement goes to `doca-version ## debug` layer 2 (partial install)
-  first.
+- **"Bad Request: choose 'set' or 'query'" — is there a help flag?** No
+  flags or `--help`: only `set` or `query` plus an mst device path. Not
+  alongside DOCA Ngauge / Telemetry. Drop evidence is the
+  `*_EVENT_WRED_DROP` counters, where zero is often legitimate.
+- **"Counter reads 0."** Usually no events: confirm real RoCE traffic. Not
+  armed: one `set`, then `query`. Before/after: query, change, query, diff.
 
 ## Instructions
 
-Follow Loading order below. Open the tasks companion for run /
-debug. Open the capabilities companion for the fixed counter set.
-Do not open every companion file.
+Follow Loading order below. Open the tasks companion (TASKS.md)
+for configure / run / test / debug steps. Open the capabilities
+companion (CAPABILITIES.md) for the fixed counter set, mechanism and
+error taxonomy. Open only the companion the question needs; when it
+spans both (e.g. a debug walk that needs the error taxonomy),
+opening both is expected.
 
 **Where to start:** This is a tool skill for invoking
 `pcc_counters.sh` — a small bash script that arms and reads the

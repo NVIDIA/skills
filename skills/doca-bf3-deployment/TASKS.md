@@ -1,7 +1,7 @@
 # DOCA BlueField-3 (BF3) deployment — Tasks
 
 **Where to start:** The verb order is `configure → build → modify →
-run → test → debug`. For BF3 platform bring-up, `build` is a
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. For BF3 platform bring-up, `build` is a
 *routing stub* — there is no application or BFB artifact to build
 inside this skill (building a DOCA-linked binary lives in
 `doca-programming-guide/SKILL.md`;
@@ -26,11 +26,32 @@ meta-policy — this file adds only the BF3-specific sequencing. These
 operations are destructive: verify the exact target and require explicit
 target-bound confirmation before issuing any command.
 
+**What STOP means in this file.** Issue no further mutating command
+(no BFB push, `bf.cfg` change, firmware burn, `mlxconfig set`, power
+cycle, PF rebind or reinstall); read-only probes may continue.
+Preserve the evidence captured so far, tell the operator which gate
+failed and what would clear it, and name the escalation target: the
+operator's platform / change-control owner, and NVIDIA support or the
+BlueField Platform Software documentation reached through
+`doca-public-knowledge-map`. Resume only when the failed gate is
+cleared, re-entering the workflow at that gate.
+
 ## configure
 
 Preparing the BF3 bring-up, confirming every precondition the push
 will rely on, and recognizing the install side BEFORE any BFB is
 pushed.
+
+**Prerequisites checklist (confirm with the operator before step 1).**
+Each item is verified by the step named: physical BF3 present and
+powered (step 2); host-side RShim access — `rshim` daemon running and
+`/dev/rshim*` tree present (steps 2–3); matching DOCA-Host install on
+the host (`pkg-config --modversion doca-common`, step 2); BFB image
+downloaded from the public DOCA Downloads page with a verified SHA
+(step 5); an OOB path to the BF3 (step 4). If any item cannot be
+confirmed, STOP (as defined above) — do not assume it. The BFB, SHA
+and OOB items gate only a push: read-only verification or diagnosis
+with no push planned needs steps 1–3 and 6 only.
 
 1. **Recognise the install side.** Confirm with the operator which
    side the work touches — host-side DOCA-Host on the host OS, OR
@@ -63,8 +84,8 @@ pushed.
    BMC IPMI serial-over-LAN, or physical UART to reach the BF3 if
    the push breaks the Arm OS — per the safety precondition in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
-   Without one, the bar to proceed is "stop, escalate" per
-   `doca-hardware-safety/SKILL.md`.
+   **Hard gate:** without a confirmed OOB path, STOP per
+   `doca-hardware-safety/SKILL.md` — do not proceed to the BFB push.
 5. **Verify the BFB image.** Confirm the BFB image SHA matches the
    SHA the operator downloaded from the documented public DOCA
    Downloads page (route via
@@ -81,6 +102,16 @@ pushed.
    anchor — without a BEFORE state, "rollback" is a phrase, not a
    thing the operator can do. Close the four-way match per
    `doca-version TASKS.md ## configure` (`doca-version/TASKS.md#configure`).
+   **Arm side inaccessible (repair / recovery push):** when the Arm OS
+   is down or unreachable — the reason for the push — record each
+   Arm-side anchor that cannot be read as `unavailable` with the
+   reason, capture the host-side and `flint` anchors that are
+   readable, and proceed; the four-way match is then closed after the
+   push in [`## test`](#test) step 5. This is the only case where an
+   anchor may be missing before the push. **Existing mismatch the push
+   repairs:** if readable anchors disagree and the planned push is the
+   corrective action, record the mismatch as the BEFORE state and
+   proceed; the match closes in [`## test`](#test) step 5.
 7. **Decide the DPU mode BEFORE the push.** If the BF3 must boot in
    a specific mode (DPU / embedded-function vs separated-host / NIC
    mode), that decision belongs at BFB-install time — the
@@ -124,8 +155,9 @@ BFB, the `bf.cfg`, or the underlying mode/version state changes**.
    re-opens the readiness smoke in [`## test`](#test) — the new BFB
    may land a different Arm-side DOCA version, a different host PF
    layout, or a different mode. Re-walk [`## configure`](#configure)
-   step 6 (version anchors), then [`## run`](#run), then
-   [`## test`](#test).
+   step 5 (verify the new BFB image checksum — a new image is never
+   pushed unverified) and step 6 (version anchors), then
+   [`## run`](#run), then [`## test`](#test).
 2. **A `bf.cfg` change is a bring-up event.** Editing the password,
    the `authorized_keys` hook, or the mode-set hook changes the
    post-install state; treat each edit as a fresh push and re-walk
@@ -141,7 +173,9 @@ BFB, the `bf.cfg`, or the underlying mode/version state changes**.
    `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`);
    this skill does NOT walk that burn. Control returns here at
    [`## configure`](#configure) step 6 once the change is complete
-   and verified per the meta-policy.
+   and verified per the meta-policy. A new BFB image is checksum-
+   verified per [`## configure`](#configure) step 5 BEFORE the
+   reflash is handed off, never after.
 
 The anti-pattern alert: re-pushing a BFB or editing a `bf.cfg`
 without re-running the readiness smoke is the canonical *"the DPU
@@ -176,7 +210,11 @@ preconditions in [`## configure`](#configure) are done.
    Arm side reboots through UEFI to Linux up to first-boot init. The
    BFB reflash is a mutating change — load
    `doca-hardware-safety/SKILL.md`
-   ALONGSIDE for the preflight / OOB / rollback discipline.
+   ALONGSIDE before issuing the push and execute it via
+   `doca-hardware-safety ## modify` (preflight / OOB / rollback
+   discipline); the same applies to any `mlxconfig set`, firmware
+   burn or kernel-parameter change. Return to this skill only after
+   the change is complete and verified.
 3. **Do NOT trust `bfb-install` exit code 0 alone.** This is the
    single most expensive failure mode. A known failure mode is
    `bfb-install` exiting 0 while the Arm-side flow only partially
@@ -187,7 +225,15 @@ preconditions in [`## configure`](#configure) are done.
    documented `Linux up` marker, (c) the documented `DPU is ready`
    marker. If (a) is present or (b)/(c) are absent, the install is
    **partial** — advance to [`## debug`](#debug) instead of
-   declaring success.
+   declaring success. **Partial NIC-firmware update** (the
+   `NIC firmware update failed` signature, or `flint -d <bdf> q`
+   showing a firmware level other than the one the BFB bundles):
+   do not re-push or burn from this skill. Record the `flint` output
+   next to the BEFORE anchor and hand the firmware disposition
+   (retry the documented update, keep the running level, or roll back)
+   to `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`);
+   the Arm-side classifier in [`## debug`](#debug) still runs, and
+   the four-way match stays open until the disposition is verified.
 4. **Verify the RShim console and TMFIFO channel.** Watch
    `/dev/rshim<N>/console` for the documented boot markers, then
    bring up TMFIFO: `ip addr show tmfifo_net0` (or the `tm-br`
@@ -220,8 +266,10 @@ replaces.
    reports ready within the manual's documented bound, the BF3 is
    partial — advance to [`## debug`](#debug). If the release-matched
    manual provides no bound, do not wait indefinitely or invent one:
-   stop the poll, preserve the console evidence, and escalate for a
-   release-specific bound before classifying readiness.
+   stop the poll, preserve the console evidence, and escalate (STOP,
+   as defined at the top of this file) to the operator's platform
+   owner or NVIDIA support for the release-specific bound before
+   classifying readiness.
 2. **Route the host PF rebind if netdevs are missing.** A
    push can leave the host `mlx5` driver stale: PFs present in
    `lspci -d 15b3:` but `ip link show` shows no netdevs and
@@ -267,9 +315,15 @@ four-way match. A changed command set is not comparable evidence.
 Loop termination: "same kind" means the same failing check category
 (readiness markers, PF binding, install verification, ownership, or
 version match); "change nothing" means the identical smoke fails
-with a materially identical captured evidence tuple. Stop after two
-consecutive smokes meet both conditions — that means the cause is
-below the platform layer (BFB image, host OS, silicon). Escalate to
+with a materially identical captured evidence tuple — every field of
+the tuple above has the same pass/fail value and the same identity
+values (marker present/absent, failure lines, egress device, PF and
+netdev lists, BFB / FW strings, four-way result); timestamps, uptime,
+console byte offsets and counters are excluded. Stop after two
+consecutive smokes meet both conditions, or after **5** smoke
+iterations in total, whichever comes first — this points to a cause
+below the platform layer (BFB image, host OS, silicon); it does not
+prove it. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`) with
 the captured evidence. Once the smoke is green, hand off — running a
 binary to
@@ -295,44 +349,18 @@ skill for `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modif
 this skill owns only BF3-specific ordering and the identical
 post-recovery smoke.
 
-1. **`installer-still-running`.** `bfb-install` resident + console
-   still emitting progress lines → WAIT, do not abort. Aborting a
-   first-flash push mid-write creates the next state down.
-2. **`uefi-only`.** UEFI-exit marker present but no `Linux up` →
-   capture console + host `dmesg`, do a documented cold power cycle
-   (via BMC, not `reboot` from the dead Arm side) BEFORE re-pushing.
-3. **`linux-up-tmfifo-down`.** `Linux up` present but the TMFIFO
-   probe returns no host-side address → re-check the host RShim
-   daemon, run the documented TMFIFO bring-up, THEN re-run the
-   `ip route get` loopback check (a freshly-bound TMFIFO can land in
-   the loopback failure mode and look like it works).
-4. **`tmfifo-up-ssh-down`.** TMFIFO route confirmed to the BF3 (not
-   loopback) but SSH refuses/hangs → wait the documented
-   `sshd`-ready bound; else fall through to the RShim console for a
-   userspace prompt and re-seed credentials; put `authorized_keys`
-   in the `bf.cfg` on the next push. If the release-matched manual
-   gives no bound, do not invent one or wait indefinitely: preserve
-   the console and route evidence and escalate for the
-   release-specific bound.
-5. **`arm-ok-host-pfs-unbound`.** Arm SSH alive + OS healthy but
-   host enumeration broken (`lspci` shows PFs, `ip link` does not
-   show netdevs, `ibv_devinfo` empty) → route the documented PF
-   rebind through `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`),
-   then return to the identical smoke in [`## test`](#test). Do NOT
-   launch any DOCA binary in this state — every device-open fails
-   with a misleading error.
-6. **`host-bf-version-mismatch`.** Everything above healthy but the
-   four-way match does not close → walk
-   `doca-version/TASKS.md` in full,
-   resolve apt-source / repo-pin drift per
-   `doca-version TASKS.md ## apt-source consistency` (`doca-version/TASKS.md#apt-source-consistency`)
-   BEFORE installing anything, and route any host reinstall through
-   `doca-setup/SKILL.md`.
+Per-state evidence, recovery and wait bounds are NOT repeated here;
+read them in CAPABILITIES before acting on any match.
 
-After all six are evaluated, recover in dependency order: first
-protect an in-flight installer; then restore boot/Arm reachability
-(`uefi-only`); then TMFIFO; then SSH; then host PF binding; finally
-host/BFB version alignment. Apply one recovery at a time and re-run
+**Mutating recoveries load the safety meta-policy first.** Before any
+mutating recovery above (BMC cold power cycle, BFB re-push, PF
+rebind, `mlxconfig set`, firmware burn, kernel-parameter change),
+load `doca-hardware-safety/SKILL.md` alongside this skill and execute
+the mutation via `doca-hardware-safety ## modify`; return here only
+after the change is complete and verified.
+
+After all six are evaluated, apply one recovery at a time in the
+priority order above and re-run
 the identical smoke/evidence tuple after each. If two consecutive
 post-recovery tuples are identical, stop and escalate rather than
 repeating the same recovery.
@@ -341,9 +369,7 @@ Cross-cutting host-layer issues (kernel version, driver state, PCIe
 link state, hugepage health) that survive a healthy classifier walk
 drop to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`). Never
-declare the BF3 healthy from absence of evidence — a TMFIFO `ping`
-without `ip route get`, an SSH connect without `uptime`/`dmesg`, an
-`lspci` listing without a usable netdev are each NOT proof.
+declare the BF3 healthy from absence of evidence (CAPABILITIES rule).
 
 ## Deferred task verbs
 

@@ -1,7 +1,7 @@
 # DOCA Firefly Service — Tasks
 
 **Where to start:** The order is `configure → build → modify → run →
-test → debug`. The `## test` verb is an iterative loop, not a
+test → debug`. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is an iterative loop, not a
 one-shot pass — see the eval-loop overlay in `## test` below. For
 Firefly, `build` and `modify` are about *deployment configuration*
 (container image selection, mounted config file, host-follower
@@ -44,7 +44,10 @@ end-to-end discipline before the container starts.
    Then check the BlueField PTP prerequisites the Firefly Service
    Guide for the installed DOCA release lists (the values below are
    from the DOCA 3.5 guide; re-check them against the version-matched
-   guide before relying on them). Query first; change nothing yet:
+   guide before relying on them; if the version-matched guide is
+   inaccessible, stop and ask the operator to provide the prerequisite
+   values from their guide — do not proceed on these 3.5 defaults).
+   Query first; change nothing yet:
     - **Firmware and BSP.** Firmware must be 24.34.1002 or higher and
       the BlueField image 3.9.0 or higher. Read the running firmware
       (e.g. `fw_ver` in `ibv_devinfo`) and compare.
@@ -109,7 +112,14 @@ end-to-end discipline before the container starts.
    or `ptp4l` / `phc2sys` reading the PHC. Without this step the
    host clock does NOT follow the Firefly-disciplined PHC, no
    matter how cleanly the container comes up. Capture the device
-   path the host will read (`/dev/ptpN`) and the follower's config
+   path the host will read (`/dev/ptpN`) and **verify its identity**:
+   `ptpN` numbering is per-host and not stable across devices, so
+   confirm the index belongs to the BlueField port Firefly
+   disciplines — `ethtool -T <host-side-interface-of-that-BlueField>`
+   reports the interface's "PTP Hardware Clock" index, which must
+   equal `N` (and `ls /sys/class/ptp/ptpN/device` should resolve to
+   that BlueField's PCI function). Never pick `/dev/ptp0` by default.
+   Record the follower's config
    intent; the body of the host-side config file is the host
    operator's responsibility and lives in upstream Linux PTP /
    chrony docs, not in Firefly.
@@ -220,7 +230,10 @@ not, stop and hand off to the BlueField container-runtime owner.
    **Take the YAML from the NGC Firefly resource.** The NGC Firefly
    resource carries the current `doca_firefly.yaml` for the release.
    Check that the YAML's `image:` tag matches your DOCA release
-   before deploying (copying it into `/etc/kubelet.d`).
+   before deploying it with the BlueField's container runtime per the
+   public Container Deployment Guide (step 2; on the kubelet-standalone
+   runtime that guide describes, this is the static-pod manifest
+   directory, `/etc/kubelet.d`).
 2. **Start the container per the public Container Deployment Guide
    pattern.** Mount the Firefly config file at the path the public
    Firefly Service Guide names. The runtime command shape (e.g.
@@ -246,14 +259,26 @@ not, stop and hand off to the BlueField container-runtime owner.
    requiring a slave/master terminal state.
 5. **Confirm the BlueField PHC is being disciplined.** The PHC
    offset (relative to its master) and frequency adjustment are
-   the numeric proof. Use the upstream PTP tooling (e.g. `pmc`,
-   `phc_ctl`) the public guide cites; do not invent commands.
+   the numeric proof. Use the upstream PTP tooling the public guide
+   cites (e.g. `pmc` `GET CURRENT_DATA_SET` for the offset from
+   master, or the daemon's offset / frequency log lines); do not
+   invent commands. A `phc_ctl /dev/ptpN get` time read only shows
+   the PHC exists and ticks — it is not offset / frequency proof.
 6. **Wire the host-side follower NOW.** Per the host-follower step
    in `## configure`, start chrony with the PHC source or `ptp4l` /
-   `phc2sys` reading the PHC. Confirm `chronyc tracking` (or `pmc`
+   `phc2sys` reading the PHC. The follower's config body is the host
+   operator's responsibility per upstream Linux PTP / chrony docs —
+   Firefly only provides the disciplined PHC. Confirm `chronyc tracking` (or `pmc`
    against the host's PTP daemon) reports the BlueField PHC as the
-   reference and a tight offset. Without this step the host clock
-   does NOT follow the PHC.
+   reference and a tight offset. "Reports the PHC as the reference"
+   means concretely: for chrony, the *Reference ID* shown by
+   `chronyc tracking` is the refid of the `refclock PHC` line that
+   points at the `/dev/ptpN` verified in `## configure` step 4 (chrony
+   shows the refclock's configured or default refid, not the string
+   "BlueField"), and `chronyc sources` marks that refclock as the
+   selected source; for a `phc2sys` follower, its offset lines name
+   that same `/dev/ptpN` (or its interface) as the source. Without
+   this step the host clock does NOT follow the PHC.
 7. **Single-event smoke (next: `## test` step 1).** Before driving
    any consumer workload, walk `## test` step 1 once to confirm
    end-to-end discipline holds; only then layer the consumer
@@ -282,7 +307,7 @@ just one PTP profile):
 | Step | Why this is a loop, not a step | Where the substance lives |
 | --- | --- | --- |
 | 1 → 4 → 1 | Step 4 (consumer-workload check) often reveals an as-deployed gap in the host-follower or in the Firefly config; loop back to step 1 | [`## test`](#test) step 4 |
-| 2 → ## debug | When the four-axis smoke does NOT progress past `LISTENING`, the deployment is non-functional — escalate to `## debug` layer 2 immediately, do not run later steps | [`## debug`](#debug) |
+| 2 → ## debug | When the four-axis smoke does NOT progress past `LISTENING` (transparent clock: does not meet the guide's forwarding / correction condition), the deployment is non-functional — escalate to `## debug` layer 2 immediately, do not run later steps | [`## debug`](#debug) |
 | 3 → ## configure → 3 | When the host follower does not track the PHC, the host-side config is wrong — loop back to `## configure` step 4 and re-run | [`## configure`](#configure) |
 | 1..5 → ## run | Each loop iteration ends with a smoke; if all five pass, hand off to live `## run` traffic | [`## run`](#run) |
 
@@ -290,11 +315,28 @@ The agent's rule: every mutation re-opens the sweep. A configuration
 change followed by *"it probably still works"* is exactly the
 failure mode the iterative loop is here to prevent.
 
+**Loop bound.** At most **3** sweeps per test session, one mutation
+between consecutive sweeps. A sweep made *no progress* when the first
+failing step, the PTP port state(s), and the PHC offset band (within
+vs outside the profile spec) are all the same as in the previous
+sweep — ignore timestamps and offset values that naturally fluctuate
+inside the same band. Two consecutive no-progress sweeps, or a third
+non-green sweep, end the loop: stop mutating, restore the last known
+good config if one exists, and escalate to `## debug` / the
+operator with the capability snapshot (step 5), the container logs,
+and the follower's status output.
+
 1. **End-to-end smoke.** With Firefly running and the host follower
    wired, confirm in this order: (a) Firefly container stdout shows
-   PTP advanced to `SLAVE` or `MASTER` per the chosen role; (b)
-   PHC offset reported by `pmc` / `phc_ctl` is within the
-   profile's expected range; (c) host-side follower reports the
+   PTP advanced to `SLAVE` or `MASTER` per the chosen role — for a
+   boundary clock, every configured port in its documented state; for
+   a transparent clock, there is no slave / master terminal state, so
+   use the guide's forwarding and residence-time-correction condition
+   from [`## run`](#run) step 4 instead; (b)
+   PHC offset reported by `pmc` (`GET CURRENT_DATA_SET`) or the PTP
+   daemon's offset / frequency log lines is within the profile's
+   expected range (`phc_ctl` time reads are liveness only, not offset
+   evidence); (c) host-side follower reports the
    PHC as its reference with a tight offset; (d) the host's
    `date` / `clock_gettime(CLOCK_REALTIME)` agrees with an
    independent source within the profile's spec.
@@ -302,7 +344,9 @@ failure mode the iterative loop is here to prevent.
    profile, domain, interface, and transport with the upstream peer;
    confirm captured PTP traffic and peer state agree. Do not mutate a
    live timing domain merely to prove the mismatch path.
-3. **Host-follower smoke.** Confirm the follower names the BlueField
+3. **Host-follower smoke.** (The follower's config body is the host
+   operator's, per upstream Linux PTP / chrony docs; Firefly only
+   provides the disciplined PHC.) Confirm the follower names the BlueField
    PHC as its source and that its offset changes in step with the PHC
    observations. This is the required live/shared-system check.
 4. **Consumer-workload smoke.** For Rivermax SMPTE, run the
@@ -343,7 +387,9 @@ without clearing the layer above. The five layers match
    running and not restart-looping? Symptoms: container exits
    immediately, image pull fails, restart count climbing.
    Resolution: confirm the image tag matches what the public guide
-   names for the operator's DOCA release; confirm the config mount
+   names for the operator's DOCA release (a tag that lags the host
+   DOCA package is expected — see the overlay in
+   [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility)); confirm the config mount
    path matches what the public guide names; confirm BlueField has
    the runtime configured per the public Container Deployment
    Guide. This layer is owned by the container runtime, not by
@@ -369,10 +415,27 @@ without clearing the layer above. The five layers match
    chrony source is winning. Walk `chronyc tracking`,
    `chronyc sources`, and (if `ptp4l` is the follower) `pmc`
    against the host's PTP daemon. This layer is owned by upstream
-   Linux PTP / chrony, not by Firefly — Firefly is correct.
+   Linux PTP / chrony, not by Firefly — a locked Firefly with a
+   drifting host clock points to the follower, though it does not by
+   itself prove Firefly's configuration is right.
    If it is the BlueField OS clock that jumps while the PHC is locked,
    check that NTP (`systemd-timesyncd`, chrony, ntpd) is stopped on the
    BlueField — it fights `phc2sys` (see `## configure` step 2).
+   **PHC contention check (belongs to this layer).** Symptom: Firefly
+   reports a lock, but the PHC offset or frequency oscillates or steps
+   periodically, or the host follower's offset jumps. Cause: more than
+   one process is *adjusting* the same PHC (a second Firefly / `ptp4l`
+   instance on the BlueField, or a host-side `phc2sys` / `ptp4l`
+   configured to write to the BlueField PHC instead of only reading
+   it). Detection (read-only): on each side, list processes holding
+   the PHC device open — `fuser -v /dev/ptpN` or `lsof /dev/ptpN`
+   (as root) — plus `ps -ef | grep -E 'ptp4l|phc2sys|chronyd'`, and
+   check each follower's config for which clock it disciplines. Only
+   Firefly may adjust the BlueField PHC; host followers read it. Do
+   not stop the extra process from here — report it and let the
+   operator decide (see
+   [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy)
+   *one Firefly container per BlueField*).
 4. **PTP-aware-path layer.** PTP locks; sync acquired; offset and
    jitter wildly past the profile's spec. Resolution: a non-PTP-
    aware switch in the path is silently adding variable latency
@@ -390,7 +453,10 @@ without clearing the layer above. The five layers match
    for 5G UPF / finance / distributed DB, the workload's own docs.
 6. **Version layer.** When the public Firefly Service Guide page
    appears to disagree with what the deployed container does, the
-   docs version may not match the container tag. Walk
+   docs version may not match the container tag. A tag that simply
+   lags the host DOCA package is expected; what matters is that the
+   guide page being read is the one for the **running tag's** release.
+   Walk
    `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`)
    layer 2 (partial install / version mismatch) and apply the
    container-tag overlay from
@@ -440,10 +506,10 @@ the agent should:
 | --- | --- | --- | --- |
 | Container lifecycle | The BlueField container manager's start / stop / status command for the Firefly container, per the public Container Deployment Guide | [`## run`](#run) | Container `running`, restart count stable. |
 | Container logs | The BlueField container manager's log-stream command for the Firefly container | [`## debug`](#debug) layer 1 + 2 | PTP state-machine transitions visible; no documented error / warning lines repeating. |
-| PHC offset / frequency | `pmc -u -b 0 'GET CURRENT_DATA_SET'` or `phc_ctl /dev/ptpN get` (upstream Linux PTP tooling — quote the exact form from the public Firefly guide) | [`## run`](#run) step 5; [`## debug`](#debug) layer 2 | Offset within the chosen profile's spec; frequency adjustment converged. |
+| PHC offset / frequency | `pmc -u -b 0 'GET CURRENT_DATA_SET'` (offset from master) or the PTP daemon's offset / frequency log lines (upstream Linux PTP tooling — quote the exact form from the public Firefly guide). `phc_ctl /dev/ptpN get` reads PHC time only — liveness, not discipline proof | [`## run`](#run) step 5; [`## debug`](#debug) layer 2 | Offset within the chosen profile's spec; frequency adjustment converged. |
 | Ports-state inspection | `pmc -u -b 0 'GET PORT_DATA_SET'` (upstream Linux PTP) | [`## debug`](#debug) layer 2 | Slave/master roles reach their documented state; boundary-clock validation covers every configured upstream/downstream PTP port; transparent-clock validation uses the guide's documented forwarding and residence-time-correction condition rather than a slave/master terminal state. |
 | On-the-wire confirmation | `tcpdump` for PTP traffic on the configured interface (upstream Linux / `tcpdump` — defer to its own docs for the exact filter) | [`## debug`](#debug) layer 2 | PTP frames egress / ingress as the role expects; domain numbers in the frames match the configured domain. |
-| Host-follower status (chrony) | `chronyc tracking` and `chronyc sources` (upstream chrony) | [`## run`](#run) step 6; [`## debug`](#debug) layer 3 | Reference ID corresponds to the PHC; offset tight; stratum / leap status sane. |
+| Host-follower status (chrony) | `chronyc tracking` and `chronyc sources` (upstream chrony) | [`## run`](#run) step 6; [`## debug`](#debug) layer 3 | Reference ID is the refid of the `refclock PHC` line for the verified `/dev/ptpN` (see [`## run`](#run) step 6); that refclock is the selected source in `chronyc sources`; offset tight; stratum / leap status sane. |
 | Host-follower status (`ptp4l`) | `pmc` against the host-side PTP daemon (upstream Linux PTP) | [`## run`](#run) step 6; [`## debug`](#debug) layer 3 | Host's PTP daemon reports the PHC as its source; offset tight. |
 | Container tag in use | The BlueField container manager's image-inspect command for the running Firefly container | [`## run`](#run) step 1; [`## debug`](#debug) layer 6 | Tag matches what the public Firefly Service Guide names for the operator's DOCA release. |
 

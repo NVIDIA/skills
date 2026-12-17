@@ -17,10 +17,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - verbs
-    - rdma
+  tags: "doca, verbs, rdma"
 compatibility: >
   Requires DOCA SDK (local /opt/mellanox/doca, NGC container or remote
   host) on Linux (Ubuntu 22.04/24.04 or RHEL/SLES) with a BlueField DPU
@@ -63,7 +60,9 @@ compatibility: >
 ## Instructions
 
 Follow [`## Loading order`](#loading-order). Open only the companion
-that matches the question.
+that matches the question; open both when the question spans both
+(for example a configure step that depends on a capability or
+safety decision) — that is expected, not a violation.
 
 ## STOP — most RDMA tasks do NOT belong here
 

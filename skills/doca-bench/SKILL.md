@@ -17,10 +17,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: tool
   doca_version: "3.6"
-  tags:
-    - doca
-    - bench
-    - perf
+  tags: "doca, bench, perf"
 compatibility: >
   Requires DOCA SDK ≥ 2.7.0 (a local install at /opt/mellanox/doca, the
   NGC DOCA container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04
@@ -40,15 +37,31 @@ compatibility: >
 - **"What does this DOCA library actually deliver on this device?"** —
   this is in scope. Stay on `doca_bench`; do not write a custom
   microbenchmark.
+- **"My mean latency looks great / throughput says the NIC is slow."** —
+  a mean alone is not a valid result: report the percentile (tail)
+  breakdown. Latency and throughput modes are not interchangeable, so
+  never compare across modes. A flag parse failure means a misspelled
+  flag: copy names from the installed `doca_bench --help`.
 - **"Which DOCA libraries can `doca_bench` drive on this install?"** —
-  probe the built-in query first; empty enumeration is a missing
-  library, not a bench failure.
+  probe the built-in query first; if the query succeeds but omits the
+  target library, that is a missing library (route to `doca-setup`),
+  not a bench failure. If the query itself errors or returns nothing
+  at all, treat it as a device-binding / install problem and follow
+  the tasks companion `## debug` layer 2 instead.
+- **"Instrument my own app's latency / stream metrics to
+  Prometheus."** — not this skill. Name both halves in the reply:
+  build the timing into the app (matching `libs/<library>` skill,
+  `doca-programming-guide`), and stream production metrics through
+  the DOCA Telemetry Service (`doca-dts`) or a Prometheus exporter.
+  `doca_bench` is not for production use.
 
 ## Instructions
 
-Follow Loading order below. Open the tasks companion for configure /
-run / debug. Open the capabilities companion for modes and
-measurement soundness. Do not open every companion file.
+Follow Loading order below. Open the tasks companion (`TASKS.md`)
+when the question is a configure / run / test / debug procedure.
+Open the capabilities companion (`CAPABILITIES.md`) when the question
+is about modes, supported libraries, or measurement soundness. Open
+both only when the question spans both.
 
 **Where to start:** This is a tool skill for invoking `doca_bench`,
 the cross-library micro-benchmark harness. Open
@@ -84,8 +97,10 @@ the worked example is one instance.
   surfaced in
   the capabilities companion
   + the tasks companion step 2
-  (probe-before-bench). Empty enumeration = library not installed,
-  not bench failure.
+  (probe-before-bench). A successful query that omits the target =
+  library not installed, not bench failure; a failed or entirely
+  empty query = device-binding / install problem (tasks companion
+  `## debug` layer 2).
 - **"Is this number reliable, or did I miss the warm-up?"** —
   worked example: *"why does my first-second number differ from my
   steady-state number"*. Answered by the measurement-soundness
@@ -183,10 +198,8 @@ Do **not** load this skill for general DOCA orientation, library
 API work, or installation. For those, use
 `doca-public-knowledge-map/SKILL.md`,
 the matching `libs/<library>` skill, or
-`doca-setup/SKILL.md`. Do not load it for
-*application-level* end-to-end benchmarking either — `doca_bench`
-measures the DOCA library surface, not the user's application
-above it.
+`doca-setup/SKILL.md`. Application timing and production
+metrics: see Examples.
 
 ## What this skill provides
 

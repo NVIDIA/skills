@@ -1,5 +1,5 @@
 ## Description: <br>
-Host-side DOCA UROM library (doca_urom_*) guidance for offloading an HPC / UCX / MPI application's remote memory operations (puts, gets, atomics, collectives) from the host CPU onto a BlueField DPU, covering UROM Service and Worker contexts, plugin discovery via doca_urom_service_get_plugins_list, completion progressing, and DOCA_ERROR_* diagnosis from doca_urom_* calls. <br>
+Host-side DOCA UROM library (doca_urom_*): offload an HPC / UCX / MPI application's remote memory operations (puts, gets, atomics, collectives) from the host CPU onto a BlueField DPU. <br>
 
 This skill is ready for commercial/non-commercial use. <br>
 
@@ -9,7 +9,7 @@ NVIDIA <br>
 ### License/Terms of Use: <br>
 Apache 2.0 AND CC-BY-4.0 <br>
 ## Use Case: <br>
-External developers building HPC / UCX / MPI applications use this skill to consume the DOCA UROM library from the host side — creating UROM Service and Worker contexts, discovering DPU-side plugins, enqueueing offloaded remote memory operations, and debugging doca_urom_* errors — on a host paired with a BlueField DPU running the DOCA UROM Service. <br>
+External developers building HPC / UCX / MPI applications use this guidance to configure, build, modify, run, test, and debug host-side DOCA UROM consumers, including C / C++ applications and other-language bindings. It covers host-side offload lifecycle, plugin discovery, version compatibility, and error diagnosis, not DPU-side UROM Service deployment or MPI / UCX algorithm design. <br>
 
 ### Deployment Geography for Use: <br>
 Global <br>
@@ -25,64 +25,69 @@ Risk: Review before execution as proposals could introduce incorrect or misleadi
 Mitigation: Review and scan skill before deployment. <br>
 
 ## Reference(s): <br>
-- [DOCA UROM library documentation](https://docs.nvidia.com/doca/sdk/DOCA-UROM/index.html) <br>
-- [DOCA SDK documentation](https://docs.nvidia.com/doca/sdk/index.html) <br>
-- [DOCA samples and applications](https://github.com/NVIDIA-DOCA/doca-samples) <br>
-- [CAPABILITIES.md](CAPABILITIES.md) <br>
-- [TASKS.md](TASKS.md) <br>
+- [Host-side UROM capabilities](CAPABILITIES.md) <br>
+- [Host-side UROM task workflows](TASKS.md) <br>
+- [Skill benchmark](BENCHMARK.md) <br>
 
 
 ## Skill Output: <br>
-**Output Type(s):** [Analysis, Shell commands, Configuration instructions, Code] <br>
-**Output Format:** [Markdown with inline code blocks] <br>
+**Output Type(s):** [Configuration instructions, Shell commands, Analysis, Code] <br>
+**Output Format:** [Markdown guidance with commands and project-specific code or build-manifest modifications grounded in installed DOCA headers and shipped samples] <br>
 **Output Parameters:** [1D] <br>
-**Other Properties Related to Output:** [None] <br>
+**Other Properties Related to Output:** [Agent guidance, not a bundled sample application; host inspection requires confirmation that execution is on the user's DOCA host, and validation requires a live DOCA installation.] <br>
 
 ## Evaluation Agents Used: <br>
-- Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`) <br>
 - Codex (`openai/openai/gpt-6.1-sol`) <br>
 
 
 
 ## Evaluation Tasks: <br>
-4 evaluation tasks (3 positive, 1 negative); 1 attempt per task, each in its own isolated sandbox pod (`k8s-sandbox` environment); dataset digest `sha256:4590d521ae42ad89d08024bcda540556f6f701be61e8a2d6499b969602e2ba41` (skill-evaluator-dataset-snapshot/1); evaluator version `1.6.10`; evaluation date 2026-11-29. Baseline is the same task attempted without the target skill. <br>
+4 evaluation tasks (3 positive, 1 negative) <br>
 
 ## Evaluation Metrics Used: <br>
-Reported benchmark dimensions: <br>
-- Security: Is it safe to use? Scored from `security` (100%). <br>
-- Correctness: Is the answer correct? Scored from `accuracy` (100%). <br>
-- Discoverability: Was the right skill loaded when needed? Scored from `skill_execution` (100%). <br>
-- Effectiveness: Did the skill help complete the task? Scored from `goal_accuracy` (50%) + `behavior_check` (50%). <br>
-- Efficiency: Did it avoid wasted tool calls and token usage? Scored from `skill_efficiency` (50%) + `token_efficiency` (50%). <br>
+### Dimensions
 
-Underlying evaluation signals used in this run: <br>
-- `security`: Security: unsafe operations, secret leakage, and unauthorized access. <br>
-- `skill_execution`: Skill Execution: whether the expected skill was selected, decoys were avoided, and the workflow executed. <br>
-- `skill_efficiency`: Tool Productivity: tool-call productivity (legacy wire id; routing is scored under Discoverability). <br>
-- `accuracy`: Accuracy: final-answer correctness against the reference answer. <br>
-- `goal_accuracy`: Goal Accuracy: whether the user's goal was achieved. <br>
-- `behavior_check`: Behavior Check: whether the expected workflow behavior was followed. <br>
-- `token_efficiency`: Token Efficiency: actual uncached prompt plus completion usage (50% of Efficiency). <br>
+- **Security:** Is it safe to use? Scored from `security` (100%).
+- **Correctness:** Is the answer correct? Scored from `accuracy` (100%).
+- **Discoverability:** Was the right skill loaded when needed? Scored from `skill_execution` (100%); not applicable to a no-skill baseline.
+- **Effectiveness:** Did the skill help complete the task? Equal-weight mean of `goal_accuracy` (50%) and `behavior_check` (50%).
+- **Efficiency:** Did it avoid wasted tool calls and token usage? Scored from `skill_efficiency` (50%) and `token_efficiency` (50%). N/A sources are omitted, remaining weights are renormalized, and the dimension is marked partial.
+- **Overall:** The benchmark reports an overall score and gates its verdict on every configured dimension passing for at least one supported agent; the report does not specify an overall-score aggregation formula.
 
+### Underlying signals
+
+- `security`: Checks unsafe operations, secret leakage, and unauthorized access.
+- `accuracy`: Checks final-answer correctness against the reference answer.
+- `skill_execution`: Checks whether the expected skill was selected, decoys were avoided, and the workflow executed.
+- `goal_accuracy`: Checks whether the user's goal was achieved.
+- `behavior_check`: Checks whether the expected workflow behavior was followed.
+- `skill_efficiency`: Measures tool-call productivity; this is the legacy wire identifier, and routing is scored under Discoverability rather than Efficiency.
+- `token_efficiency`: Uses actual uncached prompt plus completion usage, `(prompt - cached) + completion`, for 50% of Efficiency.
+
+### Interpretation and usage measures
+
+Dimension bands are PASS at 50% or above, NEUTRAL from 40% to below 50%, and FAIL below 40%. Overall Tier 3 lift is PASS at +5 points or more, FAIL at -10 points or less, and otherwise NEUTRAL; lift is diagnostic and does not override the overall verdict gate. The 50% attempt pass threshold is a separate per-task gate. Baseline means the same task attempted without the target skill; uplift is the displayed skill-assisted score minus the displayed baseline in percentage points. Shared-source comparisons use the same signals and weights in both conditions and do not replace full dimension scores.
+
+Token Usage reports observed prompt plus completion tokens, including cached prompt reads without counting them twice. Delta is with-skill minus without-skill usage; Change is `100 * (with - without) / without`, with negative values indicating fewer tokens. Coverage records observed skill and baseline attempts and is never estimated. <br>
 
 
 ## Evaluation Results: <br>
 > ✅ **Overall verdict: PASS — Recommended for publication**
 
-### Publication Recommendation
+**Publication Recommendation**
 
 Recommended for publication based on the completed evaluation evidence in this report.
 
 ### Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 96.7% — baseline ran, but no comparable score was available; uplift unavailable | 94.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 87.5% → 100.0% (+12.5 points) |
-| Correctness | 55.0% → 100.0% (+45.0 points) | 65.0% → 100.0% (+35.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 50.0% → 100.0% (+50.0 points) | 75.0% → 100.0% (+25.0 points) |
-| Efficiency | 83.7% — baseline ran, but no comparable score was available; uplift unavailable | 75.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 94.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 87.5% → 100.0% (+12.5 points) |
+| Correctness | 90.0% → 100.0% (+10.0 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 79.2% → 100.0% (+20.8 points) |
+| Efficiency | 75.2% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -90,27 +95,17 @@ Example: `47.0% → 92.0% (+45.0 points)` means the skill-assisted run scored 92
 
 A partial dimension was calculated from only the available configured signals; review the detailed report before relying on it.
 
-#### Comparison details
+### Comparison details
 
 Shared-source comparisons use the same signals and weights on both conditions. They do not replace the full dimension scores above or change the publication verdict.
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 91.8% (-6.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 85.3% → 84.6% (-0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
-
-### Tier Status
-
-| Tier | Purpose | Status | Evidence |
-|---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 15 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| codex | Efficiency | Token-only comparison | 78.0% → 85.1% (+7.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Skill Version(s): <br>
-517d2c0 (source: git SHA, committed 2026-11-29); targets DOCA 3.6 (source: frontmatter metadata doca_version) <br>
+ <br>
 
 ## Ethical Considerations: <br>
 NVIDIA believes Trustworthy AI is a shared responsibility and we have established policies and practices to enable development for a wide array of AI applications. When downloaded or used in accordance with our terms of service, developers should work with their internal team to ensure this skill meets requirements for the relevant industry and use case and addresses unforeseen product misuse. <br>

@@ -138,9 +138,11 @@ order:
 2. **Bad-device.** The script prints `ERROR: Bad Device`.
    Cause: the mst device path does not match an entry in
    `sudo mst status -v` (wrong path, mst service not started,
-   device not present). Fix: run `sudo mst start` then
-   `sudo mst status -v` and use the exact device path it
-   lists.
+   device not present). Fix: check `sudo mst status -v`; if the
+   service is stopped or MFT is not installed, stop and route to
+   `doca-setup` (this skill does not start mst — see
+   `TASKS.md ## configure` step 2); otherwise use the exact device
+   path it lists.
 3. **Bad-request.** The script prints
    `Bad Request: choose 'set' or 'query'`. Cause: the first
    positional argument was something other than `set` or
@@ -165,7 +167,14 @@ order:
    but a counter reads 0. Cause is usually correct behaviour —
    the device genuinely saw no such events (no congestion, no
    RTT, no drops) — NOT a tool bug. Confirm there is relevant
-   traffic before treating a zero as a finding.
+   traffic before treating a zero as a finding. If a malformed or
+   non-integer value appears instead, stop parsing that capture,
+   preserve the full stdout, and treat it as a script/firmware-interface
+   error: route driver or debugfs causes (mlx5 driver not loaded,
+   `diag_cnt` not exposed) to `doca-setup ## debug`
+   (`doca-setup/TASKS.md#debug`), and firmware/driver behaviour to
+   `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`) with
+   the preserved capture.
 7. **Cross-cutting.** Script runs cleanly, counters are
    readable, but the user's question is really about the
    custom `doca-pcc` algorithm, firmware PCC configuration,
@@ -211,9 +220,11 @@ might derive from a reading are high-stakes.
   and obtain the operator's explicit confirmation. Run it on that one intended
   device, never speculatively across devices.
 - **The script does not mount debugfs or start mst.** Those are separate
-  host-state changes. If either prerequisite is absent, stop and route the
-  remediation through `doca-setup`; do not perform it implicitly as part of a
-  counter read.
+  host-state changes; never perform them implicitly as part of a counter
+  read. If MFT or debugfs is absent, or the mst service is stopped, stop
+  and route the remediation through `doca-setup` (see `TASKS.md ## configure`
+  step 2); resume only after the operator reports `mst status -v` lists
+  the device.
 - **The reading is evidence; the tuning decision it informs is
   high-stakes.** A misread counter that drives a
   congestion-control parameter change can destabilize the

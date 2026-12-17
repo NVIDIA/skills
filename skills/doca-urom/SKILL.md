@@ -20,10 +20,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - urom
-    - hpc
+  tags: "doca, urom, hpc"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -51,7 +48,10 @@ compatibility: >
 
 Follow Loading order below. Open the tasks companion for configure /
 offload / debug. Open the capabilities companion for service vs
-worker contexts. Do not open every companion file.
+worker contexts. Open only the companion the question needs; open
+both when the question spans both (for example a configure step that
+depends on plugin discovery or the version-pairing rule) — that is
+expected, not a violation.
 
 **Where to start:** This skill assumes DOCA is installed on both
 host and BlueField, the DOCA UROM Service is deployed and running
@@ -73,7 +73,8 @@ executor**; they are a paired contract.
 
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
-Answer completely from it, quoting only its symbols and commands. Do not
+Answer completely from it, quoting only its symbols and commands (plus
+exact symbols it tells you to read from installed headers / samples). Do not
 search the web or browse docs freely; when a step says to quote from the live guide, take that guide's URL from `doca-public-knowledge-map` and read only that page. For
 out-of-scope requests, name the skill that owns them and stop.
 

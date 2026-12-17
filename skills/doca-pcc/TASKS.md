@@ -1,7 +1,7 @@
 # DOCA PCC workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop
 (single small-algorithm smoke → traffic-affecting smoke →
 sustained run → loop back if a precondition changes), not a
@@ -28,7 +28,10 @@ the next call.
 ## Loads fine but no on-wire change
 
 A load that returned success has already cleared the
-install, version, build, link and custom-PCC-slot layers, so do
+install, version, build and link layers, and the custom-PCC-slot
+layer too *unless* the slot was recently changed and the required
+BlueField reset has not happened (the transitional state from
+[`## configure`](#configure) step 1 — check that record first), so do
 not open with the install → driver walk or with the algorithm
 body. Check the host side in this order:
 
@@ -39,8 +42,7 @@ body. Check the host side in this order:
 3. **No RDMA / RoCE traffic on that port** to modulate (route to
    `doca-rdma`).
 
-Reports firing does not distinguish these: the body runs in all
-three. The DPA-side algorithm body is a later, conditional cause
+Reports alone do not distinguish these; confirm each directly. The DPA-side algorithm body is a later, conditional cause
 owned by `doca-dpa` and must not lead. Layer 5 below has the detail.
 
 ## configure
@@ -59,8 +61,10 @@ Steps the agent should walk the user through:
    is the precondition agents most often miss, and a disabled slot
    looks like a permission bug at the API surface. If the slot was
    just enabled, confirm the BlueField has completed the required
-   reset; otherwise stop and route to `doca-setup` for the
-   hardware-safe reset workflow. Any failing environment row is an env /
+   reset; otherwise stop — a BlueField reset is a hardware-state
+   change, so route it through `doca-hardware-safety` (`doca-hardware-safety/CAPABILITIES.md#safety-policy`) (pre-flight inventory,
+   out-of-band access, maintenance window, rollback) rather than
+   resetting from this skill. Any failing environment row is an env /
    firmware / version fix via
    `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`)
    + `doca-version TASKS.md ## configure` (`doca-version/TASKS.md#configure`),
@@ -109,18 +113,22 @@ Steps the agent should walk the user through:
    histogram with `doca_pcc_dev_histogram_init` (mode from the
    `DOCA_PCC_DEV_HISTOGRAM_MODE_*` family) and manage it with the
    `doca_pcc_dev_histogram_*` family. Validate limits with the
-   `doca_pcc_dev_get_*` family before declaring. These
-   declarations are mandatory before runtime; skipping them
-   leaves the configure flow incomplete. Set the algorithm
+   `doca_pcc_dev_get_*` family before declaring. On DOCA 3.5+
+   these declarations are mandatory before runtime; on earlier
+   installs follow the installed sample. On DOCA 3.6+, set the algorithm
    preconfiguration path with `doca_pcc_set_algo_preconfig_path()`
    (declared in the DOCA PCC public header) before loading the
-   algorithm image. Then load the
+   algorithm image. On earlier installs that call does not exist
+   (`grep` the installed PCC header to confirm); skip it and follow
+   the installed sample's configuration flow instead. Then load the
    `doca_pcc_app` produced by `dpacc`
    from the user's DPA-side algorithm source into the
    `doca_pcc`; then set whatever host-side parameters the
-   algorithm exposes. Start it with `doca_pcc_start()` (there is
-   no `doca_pcc_as_ctx`) — this is the moment the algorithm becomes
-   live on the port. Record the order so teardown follows the
+   algorithm exposes. Configure only writes this sequence into the
+   host source: the image does not exist until [`## build`](#build),
+   and `doca_pcc_start()` (there is no `doca_pcc_as_ctx`) is executed
+   once, in [`## run`](#run) step 2, after the [`## test`](#test)
+   approved-scope gate. Record the order so teardown follows the
    reverse lifecycle in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
 6. **Confirm the attached port actually has RDMA / RoCE
@@ -175,6 +183,21 @@ This skill carries only the PCC-specific overlay:
 | What NOT to add to the host link line | The DPA-side libraries that the algorithm body may call from inside the DPA (named generically here so we don't invent the symbol set) — those are linked into the DPA-side translation unit by `dpacc`, NOT into the host executable | Adding DPA-side libraries to the host link line is a common first-build error; the host side links only against `doca-pcc` + `doca-common` |
 | Minimum DOCA version | Query with `pkg-config --modversion doca-pcc`; never hardcode | Cross-version build/runtime mixing breaks per [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility) |
 | Minimum DPACC version | Cross-check the installed `dpacc` version against the DOCA Compatibility Policy linked from [CAPABILITIES.md ## Version compatibility](CAPABILITIES.md#version-compatibility) | Mismatched DOCA + DPACC combos fail at link time or at load time with `DOCA_ERROR_DRIVER` |
+
+**What the DPACC embed step is.** It is the build action that
+compiles the DPA-side translation units with `dpacc` and produces a
+host-linkable artifact carrying the DPA algorithm image under an
+application name; the host-side code then references that
+application when it configures the `doca_pcc` context, before
+`doca_pcc_start()`. Do not reconstruct it from memory: in the shipped
+reference application it is wired by `build_device_code.sh`, invoked
+from the application's `meson.build` (both under
+`/opt/mellanox/doca/applications/pcc/`). Read that script for the
+exact `dpacc` invocation on this install, reuse it unchanged in the
+user's build, and confirm any flag against the DPACC guide routed via
+`doca-public-knowledge-map/SKILL.md`. The same pattern for generic
+DPA applications is in `doca-dpa TASKS.md ## build`
+(`doca-dpa/TASKS.md#build`).
 
 For non-C host-side consumers (Rust, Go, Python) that drive
 host-side PCC setup and embed a custom PCC algorithm image
@@ -236,8 +259,7 @@ Steps the agent should walk the user through:
    attach-to-port section in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
    `doca_pcc_start()` is the moment the
-   loaded algorithm becomes live on the port; before this
-   point the algorithm is loaded but inert. A successful
+   loaded algorithm becomes live on the port. A successful
    start does NOT yet imply the algorithm is having a
    visible effect — that needs traffic on the port AND the
    host observing the algorithm's reports.
@@ -246,9 +268,7 @@ Steps the agent should walk the user through:
    reports the algorithm emits flow through the progress
    engine; a host that starts the `doca_pcc` and then blocks
    without progressing the PE will see no reports and
-   conclude *“the algorithm is broken”* incorrectly. This is
-   the cross-library *“PE not progressed”* failure mode
-   applied to PCC.
+   conclude *“the algorithm is broken”* incorrectly.
 4. **Confirm there is RDMA / RoCE traffic on the attached
    port** to observe. If the port is idle, the algorithm
    will run but have no visible effect; route to
@@ -292,8 +312,34 @@ skill.
 
 Iteration shape:
 
+**Where smoke algorithms come from.** Every algorithm deployed in
+the steps below must be either the algorithm shipped in the installed
+reference application (`/opt/mellanox/doca/applications/pcc/device/`,
+its `rp/` / `np/` subtrees) or one the user supplies. The agent does
+not invent algorithm bodies (see `## modify` slot 2). If no shipped
+or user-supplied algorithm fits a step (for example no fixed-rate-cap
+variant exists), say so, mark that step *not run*, and route
+algorithm design via `doca-public-knowledge-map/SKILL.md`.
+
+**Approved, isolated test scope (gate for steps 2–5 and for the
+[`## run`](#run) start).** All of
+the following must hold, each confirmed by the user — not inferred
+by the agent: (a) the port and its RDMA / RoCE peers carry only test
+traffic — a dedicated test host pair, or a test VLAN / namespace with
+no production flows; (b) the user explicitly approves running a
+traffic-affecting PCC algorithm on that port; (c) a rollback is
+written down before starting (stop PCC with `doca_pcc_stop()` / tear
+down the context, and confirm the port returns to its baseline
+counters); (d) if the port, switch or BlueField is shared with any
+other workload, a maintenance window is agreed per
+`doca-hardware-safety/SKILL.md`. If any item is missing, do not run
+the traffic-affecting step; record it as *not run — no approved test
+scope*.
+
 1. **Single small-algorithm smoke.** Deploy ONE trivial
-   custom PCC algorithm (a no-op rate-update, or a
+   PCC algorithm taken from the installed shipped reference
+   application or supplied by the user (for example the shipped
+   algorithm unmodified, or a user-supplied no-op rate-update /
    pass-through that emits one report) and confirm: the
    host-side load + start succeed; the cap-query baseline
    matches what was captured at configure; the host observes
@@ -306,44 +352,56 @@ Iteration shape:
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
    DO NOT scale a broken smoke into a complex algorithm
    design.
-2. **Traffic-affecting smoke.** Start the smoke algorithm
-   with active RDMA / RoCE traffic on the attached port and
-   confirm the algorithm's intended effect (even if trivial
-   — e.g. a fixed rate cap) is visible in the PCC counters
+2. **Traffic-affecting smoke.** A no-op from step 1 cannot show
+   modulation, so for this step switch to a minimal *modulating*
+   algorithm (e.g. a fixed rate cap — shipped or user-supplied, per
+   *Where smoke algorithms come from*), rebuild both sides, then start
+   it with active RDMA / RoCE traffic on the attached port and
+   confirm the algorithm's intended effect is visible in the PCC counters
    exposed by the `pcc_counters` CLI. Catches the *“the
    algorithm loaded but is not actually modulating
    traffic”* case; if it fails, the algorithm body has no
    effect path, or it is not actually attached to the
    traffic-carrying port — re-verify the `doca_dev`
-   selection at configure time. Before starting, confirm the
-   selected port and workload are an approved, isolated test
-   scope; otherwise do not run a traffic-affecting algorithm.
+   selection at configure time. Before starting, confirm every
+   item of the *Approved, isolated test scope* gate above;
+   otherwise do not run a traffic-affecting algorithm.
    Afterward, stop PCC and verify that the port returned to
    its intended baseline behavior.
-3. **Sustained-run loop.** Let the smoke algorithm run for a
+3. **Sustained-run loop.** Restart the smoke algorithm under the
+   same approved scope and let it run for a
    sustained period (minutes, not seconds) under RDMA /
    RoCE load and confirm the host continues to observe
    reports without loss and the counter tool shows
    continuous modulation. Catches observability-queue-sizing
    bugs and DPA-side algorithm slow leaks.
-4. **Two-side-program parameter negative test.**
+4. **Two-side-program parameter negative test.** Stop PCC
+   (`doca_pcc_stop()`), or use a fresh created-but-not-started
+   instance, so the setter is legal (a setter after start is the
+   `DOCA_ERROR_BAD_STATE` lifecycle row, not parameter validation).
    Intentionally pass a host-side parameter outside the
    range the DPA-side algorithm advertises and confirm the
    host gets `DOCA_ERROR_INVALID_VALUE` cleanly — validates
    that the agent's earlier two-side-program parameter
-   check is real, not just notional. Then restore the
-   in-range parameter. Run this only on the approved,
-   isolated test scope; after restoring the parameter,
-   verify the PCC context remains healthy.
-5. **Cap-query negative test.** Intentionally call a
-   `doca_pcc_cap_*` axis the agent expects to be *not
-   supported* on this BlueField + DOCA + firmware combo and
-   confirm the reported `DOCA_ERROR_NOT_SUPPORTED` matches
+   check is real, not just notional. If the host-side call
+   accepts the value (the installed API may not range-check
+   algorithm-defined parameters), record that, restore the
+   in-range value immediately, and rely on the static range check
+   instead of the DPA side to reject it. Run this only on the
+   approved, isolated test scope; restart with the in-range value
+   and verify the instance is healthy.
+5. **Cap-query negative test (optional).** Only if the
+   configure-step-3 discovery found a `doca_pcc_cap_*` axis that
+   is *not* supported on this BlueField + DOCA + firmware combo,
+   query it and confirm the reported `DOCA_ERROR_NOT_SUPPORTED` matches
    the triple capability discovery from [`## configure`](#configure)
    step 3 — validates the agent's capability-discovery
-   itself is correct. Keep the same approved, isolated test
-   scope and verify the PCC context remains healthy before
-   continuing.
+   itself is correct. If every axis is supported, skip and record
+   *"skipped — nothing unsupported to probe"*. Keep the same
+   approved, isolated test scope; if anything that relied on the
+   "unsupported" axis unexpectedly succeeds, stop PCC on that
+   port, restore the baseline, and re-run the discovery. Verify
+   the PCC context remains healthy before continuing.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -351,17 +409,22 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | --- | --- | --- |
 | `DOCA_ERROR_NOT_PERMITTED` on a BlueField the agent expected to work | `doca_dev` access is fine on other libraries but PCC create / load fails | Firmware-side custom-PCC slot is the most likely culprit; re-run the firmware-side check; the BlueField may need a reset after the slot is flipped before the new state takes effect. Do NOT diagnose this as a host-OS permission problem first |
 | `DOCA_ERROR_NOT_SUPPORTED` on a BlueField the agent expected to work | DOCA cap-query failed against the active `doca_devinfo` | The BlueField generation axis was missed (older BlueField may not expose the DPA at all); re-run the env-side BlueField check; if the BlueField truly does not expose the DPA, the answer is the hardware, not a code or DOCA upgrade |
-| `DOCA_ERROR_DRIVER` on first algorithm load | DOCA + DPACC versions are skewed OR the algorithm image was built against a different DOCA install than the host runtime OR the firmware custom-PCC slot is enabled but in a transitional state | Re-run the version chain per `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`); rebuild BOTH sides via `dpacc` + the host build against the matched versions; cross-check against the DOCA Compatibility Policy; if all that is clean, reset the BlueField to settle the firmware state |
-| Smoke loaded and reports fire; counter tool shows no on-wire change | `doca_pcc_start()` was never called, so the algorithm is loaded but inert, OR the `doca_dev` it was created against is not the traffic-carrying port, OR there is no RDMA / RoCE traffic on that port to modulate. Reports firing does not distinguish these — the body runs either way | Confirm `doca_pcc_start()` ran and returned success; re-verify the `doca_dev` selected at configure time is the port under test; confirm RDMA / RoCE traffic is actually flowing on it (route to `doca-rdma/SKILL.md` if not). Only when all three are established does the algorithm-body effect path come into question, and that is `doca-dpa/SKILL.md`'s surface — route it rather than auditing the body here |
+| `DOCA_ERROR_DRIVER` on first algorithm load | DOCA + DPACC versions are skewed OR the algorithm image was built against a different DOCA install than the host runtime OR the firmware custom-PCC slot is enabled but in a transitional state | Re-run the version chain per `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`); rebuild BOTH sides via `dpacc` + the host build against the matched versions; cross-check against the DOCA Compatibility Policy; if all that is clean, a BlueField reset may be needed to settle the firmware state — route it through `doca-hardware-safety`, do not reset from this skill |
+| Smoke loaded and reports fire; counter tool shows no on-wire change | `doca_pcc_start()` was never called, so the algorithm is loaded but inert, OR the `doca_dev` it was created against is not the traffic-carrying port, OR there is no RDMA / RoCE traffic on that port to modulate. Reports alone do not distinguish these | Confirm `doca_pcc_start()` ran and returned success; re-verify the `doca_dev` selected at configure time is the port under test; confirm RDMA / RoCE traffic is actually flowing on it (route to `doca-rdma/SKILL.md` if not). Only when all three are established does the algorithm-body effect path come into question, and that is `doca-dpa/SKILL.md`'s surface — route it rather than auditing the body here |
+| `DOCA_ERROR_INVALID_VALUE` on algorithm load or a parameter set | Load or a host-side parameter call is rejected | The image was built for a different BlueField generation / DOCA install, or a parameter is outside the advertised range. Re-check the image's build provenance and the DPA-side parameter shape; rebuild BOTH sides if provenance differs; never widen the value blindly |
+| `DOCA_ERROR_BAD_STATE` on a `doca_pcc_*` call | A call landed at the wrong lifecycle stage | A configure / load / parameter setter after `doca_pcc_start()`, a running-instance call before start or after stop, or teardown out of order. Re-walk the configure-step-4 lifecycle and fix the call order |
 | Host observed N reports; report stream then stops mid-run | The host is not draining the report queue fast enough OR the DPA-side algorithm has hung in its main loop | Restructure the host loop to drain reports per batch; consult the DPA-side tooling named in [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability) for stuck-DPA cases |
 | `doca_pcc_stop` blocks on teardown | The algorithm body has an unbounded loop with no termination signal | The agent must surface that custom PCC algorithms, like generic DPA kernels, need a termination signal — see the `doca-dpa TASKS.md ## modify` (`doca-dpa/TASKS.md#modify`) DPA-kernel termination rule; the host cannot force-kill the DPA-side algorithm from the `doca-pcc` API |
 
 Loop identity is the same trigger or `DOCA_ERROR_*` on the
 same port, algorithm image, parameter set, and traffic
 profile, with unchanged host logs, PCC counters, algorithm
-reports, and traffic evidence. Stop after two consecutive
-iterations with that identity produce no evidence change —
-that means the cause is below PCC (BlueField firmware slot,
+reports, and traffic evidence (timestamps and absolute counter
+values that naturally vary are excluded; the counter *trend* —
+modulated vs not — is included). Cap the loop at five iterations;
+stop earlier after two consecutive iterations with that identity
+produce no evidence change. Either limit points to (does not
+prove) a cause below PCC (BlueField firmware slot,
 algorithm design bug, DPACC bug, NIC firmware). Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured layer-1-through-5 evidence including BOTH
@@ -415,8 +478,7 @@ and 7 (driver):
   Use the `pcc_counters` CLI (route via
   `doca-public-knowledge-map ## DOCA tools` (`doca-public-knowledge-map/SKILL.md#doca-tools`))
   to inspect the port-level counters and confirm which case
-  applies. Do not open the algorithm body first: reports firing
-  proves the body runs, not that it is bound and live.
+  applies. Do not open the algorithm body first.
 - A *“DPA-side PCC algorithm hung; cannot stop the program”*
   pattern is almost always a missing termination signal in
   the DPA-side algorithm body, per the
@@ -462,7 +524,8 @@ and 7 (driver):
   `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`)
   layer 5 (driver) for the firmware-side enable; the
   BlueField typically needs a reset after the slot is
-  flipped before the new state takes effect.
+  flipped before the new state takes effect — route the slot
+  change and the reset through `doca-hardware-safety`.
 - A BlueField in the wrong mode that does NOT expose the
   DPA surfaces as `DOCA_ERROR_NOT_SUPPORTED` at `doca_pcc`
   create time. Route to

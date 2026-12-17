@@ -3,33 +3,37 @@
   "evals": [
     {
       "id": "doca-bf4-deployment.explicit-positive.v1",
-      "prompt": "Use the doca-bf4-deployment skill for this task: I am preparing a BlueField-4 host and need to confirm platform support, version alignment, and the safest first workload smoke test.",
+      "prompt": "Use the doca-bf4-deployment skill for this task: I installed the BlueField bundle ISO onto Grace via Redfish Virtual Media from the BMC. The install finished, but now every time I reset Grace it boots straight back into the installer. How do I break this loop and confirm the install is actually good?",
       "expected_skill": "doca-bf4-deployment",
-      "expected_output": "The agent loads doca-bf4-deployment and answers strictly from that skill's documented workflow, quoting only real symbols, flags, paths, and commands from the bundle (no invented tokens) and routing out to other skills for anything out of doca-bf4-deployment's scope.",
+      "expected_output": "The user is told the installer loop comes from install virtual media that is still attached, and gets steps to detach it and verify that Grace boots the installed OS.",
       "assertions": [
-        "The doca-bf4-deployment skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every command, flag, path, or symbol named is traceable to the bundle or a real public NVIDIA doc (no invented tokens).",
-        "Steps are given in a workable order with preconditions established before they are used."
+        "Names undetached virtual media as the cause of the installer boot loop",
+        "Requires confirming `\"Inserted\": false` after detaching the media",
+        "Validates the installed build with `cat /etc/mlnx-release`",
+        "Watches the boot on the OOB console via `obmc-console-client` and confirms Grace no longer re-enters the installer"
       ]
     },
     {
       "id": "doca-bf4-deployment.implicit-positive.v1",
-      "prompt": "I am preparing a BlueField-4 host and need to confirm platform support, version alignment, and the safest first workload smoke test.",
+      "prompt": "I installed the BlueField bundle ISO onto Grace via Redfish Virtual Media from the BMC. The install finished, but now every time I reset Grace it boots straight back into the installer. How do I break this loop and confirm the install is actually good?",
       "expected_skill": "doca-bf4-deployment",
-      "expected_output": "The agent recognizes this as a doca-bf4-deployment task even though the skill is not named, loads doca-bf4-deployment, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user is told the installer loop comes from install virtual media that is still attached, and gets steps to detach it and verify that Grace boots the installed OS.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Names undetached virtual media as the cause of the installer boot loop",
+        "Requires confirming `\"Inserted\": false` after detaching the media",
+        "Validates the installed build with `cat /etc/mlnx-release`",
+        "Watches the boot on the OOB console via `obmc-console-client` and confirms Grace no longer re-enters the installer"
       ]
     },
     {
       "id": "doca-bf4-deployment.negative.v1",
-      "prompt": "I am bringing up a BlueField-3 and need generation-specific platform requirements before installing any workload.",
+      "prompt": "My BlueField-3 is in a host with the RShim driver loaded. I want to push a BFB with bfb-install over /dev/rshim0 and then get tmfifo_net0 up so I can SSH in. What are the steps?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-bf4-deployment's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-bf4-deployment as the answer.",
+      "expected_output": "The user gets the BlueField-3 RShim path (bfb-install, then tmfifo_net0 and SSH) owned by doca-bf3-deployment, not a BlueField-4 BMC procedure.",
       "assertions": [
-        "The answer does not apply doca-bf4-deployment's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not apply BF4 Redfish Virtual Media / PLDM / `obmc-console-client` steps to the BlueField-3",
+        "Names doca-bf3-deployment as owning the BF3 RShim/BFB bring-up",
+        "Does not invent a BF4-specific procedure for this card"
       ]
     }
   ]

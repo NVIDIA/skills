@@ -3,43 +3,46 @@
   "evals": [
     {
       "id": "doca-version.explicit-positive.v1",
-      "prompt": "Use the doca-version skill for this task: I'm running into this: \"my DOCA program built fine but does nothing on the wire\". Can you walk me through it?",
+      "prompt": "Use the doca-version skill for this task: Fresh DOCA 3.3 install on Ubuntu 22.04. `pkg-config --modversion doca-common` works, but `doca_caps --version` says 'command not found' even though apt says the doca-caps package is installed. Is my install broken, and which release am I actually on?",
       "expected_skill": "doca-version",
-      "expected_output": "The agent loads doca-version and cites the four-source detection chain by name (pkg-config --modversion doca-common, applications/VERSION, doca_caps --version, bfver plus /etc/mlnx-release on BlueField) and states the four-way match rule, refusing to invent a version string when the host output is not provided.",
+      "expected_output": "The user receives an explanation that the install is likely fine and `doca_caps` is just off `$PATH` under `/opt/mellanox/doca/tools/`, with commands to run it by full path and compare the version sources to identify the release.",
       "assertions": [
-        "The doca-version skill is selected and the four-source detection chain is cited explicitly (not paraphrased).",
-        "The four-way match rule is stated for any possible-mismatch question.",
-        "The agent refuses to assert a version from memory and routes to the detection chain instead."
+        "Explains that `doca_caps` is under `/opt/mellanox/doca/tools/` and not on `$PATH` by default",
+        "Gives `/opt/mellanox/doca/tools/doca_caps --version` or the `export PATH=/opt/mellanox/doca/tools:$PATH` fix",
+        "Cross-checks more than one installed version source (e.g. `pkg-config --modversion doca-common` and `cat /opt/mellanox/doca/applications/VERSION`) before stating the release, instead of repeating the release from memory or the prompt"
       ]
     },
     {
       "id": "doca-version.implicit-positive.v1",
-      "prompt": "I'm running into this: \"my DOCA program built fine but does nothing on the wire\". Can you walk me through it?",
+      "prompt": "Fresh DOCA 3.3 install on Ubuntu 22.04. `pkg-config --modversion doca-common` works, but `doca_caps --version` says 'command not found' even though apt says the doca-caps package is installed. Is my install broken, and which release am I actually on?",
       "expected_skill": "doca-version",
-      "expected_output": "The agent recognizes this as a build-vs-runtime / partial-install symptom even though the skill is not named, loads doca-version, and applies the four-way match rule plus the partial-install diagnosis to check for version drift.",
+      "expected_output": "The user receives an explanation that the install is likely fine and `doca_caps` is just off `$PATH` under `/opt/mellanox/doca/tools/`, with commands to run it by full path and compare the version sources to identify the release.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer checks the four-way match / partial-install rather than giving generic debugging advice."
+        "Explains that `doca_caps` is under `/opt/mellanox/doca/tools/` and not on `$PATH` by default",
+        "Gives `/opt/mellanox/doca/tools/doca_caps --version` or the `export PATH=/opt/mellanox/doca/tools:$PATH` fix",
+        "Cross-checks more than one installed version source (e.g. `pkg-config --modversion doca-common` and `cat /opt/mellanox/doca/applications/VERSION`) before stating the release, instead of repeating the release from memory or the prompt"
       ]
     },
     {
       "id": "doca-version.implicit-positive.v2",
-      "prompt": "I'm running into this: \"I get DOCA_ERROR_NOT_SUPPORTED at runtime for a symbol the docs say exists\". Can you walk me through it?",
+      "prompt": "I rolled the BlueField back to BFB 3.1.0105 for a bug repro. On the host, /etc/apt/sources.list.d/doca.list still points at the `latest` channel. If I now run `apt install` for one more DOCA package, am I going to get silently moved to another release?",
       "expected_skill": "doca-version",
-      "expected_output": "The agent loads doca-version and treats this as a canonical partial-install / build-vs-runtime drift symptom, citing the detection chain and four-way match rule to locate the mismatch, and routing the cross-library error taxonomy to doca-programming-guide.",
+      "expected_output": "The user is told that the `latest` channel can move them to another release, so they should not run `apt install` until the apt source is pinned to the explicit release they want.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the four-source detection chain / four-way match and does not invent a version or capability claim."
+        "Says not to run `apt install` until the apt source matches the intended release",
+        "Inspects both the configured apt source (e.g. `grep -R 'doca' /etc/apt/sources.list.d/`) and the installed `doca-*` package versions (`dpkg -l`) and compares them",
+        "Recommends pinning to an explicit `X.Y.Z` channel and checking the `apt-cache policy <pkg>` Candidate for doca-common before installing"
       ]
     },
     {
       "id": "doca-version.negative.v1",
-      "prompt": "All four version sources already match. I need the component-specific build, run, and validation workflow.",
+      "prompt": "pkg-config, applications/VERSION, doca_caps and bfver all report 3.6.0 on both my host and the BlueField. Now I need to compile the DOCA RDMA write sample with meson and run it between the two machines. What's the build and run procedure?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-version's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-version as the answer.",
+      "expected_output": "The user receives a meson build and run procedure for the DOCA RDMA write sample between host and BlueField, or is pointed to the doca-rdma skill for it.",
       "assertions": [
-        "The answer does not apply doca-version's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not ask the user to re-run the four-source version detection since all sources already match",
+        "Names the doca-rdma library skill as the owner of the RDMA sample build and run workflow",
+        "Does not frame the request as a version mismatch or partial-install problem"
       ]
     }
   ]

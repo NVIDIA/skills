@@ -1,7 +1,7 @@
 # DOCA Rivermax workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop
 (Rivermax-precondition check → capability check → underlying
 queue + steering check → single-frame smoke → completion drain
@@ -52,9 +52,9 @@ Steps the agent should walk the user through:
    streaming process will run as;
    (c) the user can open a `doca_dev` on the target port (sudo
    or `mlnx`-group membership; `id` to check);
-   (d) the port is up at the driver layer (`devlink dev show`
-   reports `state: PORT_ACTIVE`; `ip link` shows the device
-   `UP,LOWER_UP`);
+   (d) the port is up at the driver layer (`ip link` shows the
+   device `UP,LOWER_UP`; `ethtool <dev>` shows `Link detected:
+   yes`);
    (e) the user has a steering plan for inbound traffic — a
    DOCA Flow rule that will steer matching packets to the
    `doca_eth_rxq` the input stream will be attached to (route
@@ -188,6 +188,11 @@ in the Rivermax case it also removes the implicit confirmation
 that the Rivermax SDK integration was correct in the working
 sample.
 
+After any source edit, rerun [`## build`](#build) on the edited copy
+(including its version-check rail) before [`## run`](#run); never run
+a binary built before the edit and attribute its behavior to the
+modification.
+
 ## run
 
 Goal: execute the built program and confirm one frame makes it
@@ -229,9 +234,12 @@ Steps the agent should walk the user through:
    before timing-precise rate is added.
 6. **Drive full stream rate only after the smoke passes.**
    Once the single-frame path is green, raise to the
-   configured stream rate. A failure at this point is a
-   jitter / scheduling-discipline / sizing problem, not a
-   lifecycle problem.
+   configured stream rate. A failure at this point is most
+   often a jitter / scheduling-discipline / sizing problem, but
+   one frame does not exercise steady-state lifecycle behavior
+   (buffer recycling, PE progress under load, stop / drain), so
+   a lifecycle cause is not ruled out — re-check the lifecycle
+   order and PE progress before concluding it is scheduling.
 
 For the runtime version + `LD_LIBRARY_PATH` cross-checks that
 underlie *“the program built but does nothing”*, see
@@ -288,12 +296,17 @@ Iteration shape:
    completion event fires on time. Catches scheduling-
    discipline gaps (jitter rises) and queue-sizing
    mismatches.
-6. **Negative test.** Once the positive path works,
-   intentionally request something the device + Rivermax
-   should NOT support (per step 2 the cap query returns
-   false) and confirm the failure is the expected
+6. **Negative test (conditional).** Once the positive path
+   works, if a step-2 cap query returned *false* for some
+   configuration, intentionally request that configuration and
+   confirm the failure is the expected
    `DOCA_ERROR_NOT_SUPPORTED`. This validates the agent's
-   capability-discovery is itself correct.
+   capability-discovery is itself correct. **Skip path:** if every
+   queried capability is supported, record *"negative test
+   skipped: no unsupported configuration on this device"* — do not
+   fabricate one. Run it only on an isolated, non-production input
+   stream; if the request unexpectedly succeeds, stop and destroy
+   that test stream and report the capability-discovery mismatch.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -306,8 +319,18 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | Placement-order set returns `DOCA_ERROR_NOT_SUPPORTED` at start | A `doca_rmax_get_*_supported` query returned `DOCA_SUCCESS`, but `doca_ctx_start()` rejects the configuration | The cap query was run against the wrong `doca_devinfo`, or a `doca_rmax_in_stream_set_*` setter is incompatible with the chosen configuration. Re-narrow to the per-`devinfo` query and the full setter sequence. Confirm the Rivermax SDK version on the host matches the one the cap-query result implies. |
 | Same code works on host A, fails on host B | One host has the Rivermax SDK + license; the other does not, or has a different Rivermax version | Re-walk the precondition matrix on host B; then re-run [`## configure`](#configure) step 4 (capability discovery) + `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`) four-way match on host B. The cap surface is per-device AND per-Rivermax-version. |
 
-Loop termination: stop after five iterations or once two consecutive
-iterations do not change the picture, whichever comes first. Route Rivermax SDK,
+Loop termination: stop after five iterations, once two consecutive
+iterations do not change the picture, or after 30 minutes of
+wall-clock time spent in the loop, whichever comes first (a
+persistent environmental issue must not keep the loop open
+indefinitely). "Do not
+change the picture" means the same failing call and `DOCA_ERROR_*`
+code (or the same silent-stream / jitter symptom), the same
+precondition and capability answers, and the same lifecycle state of
+the stream and underlying queue; timestamps, PIDs and naturally
+varying counters are excluded from the comparison. Two unchanged
+iterations *point to* a cause outside DOCA Rivermax; they do not
+prove it. Route Rivermax SDK,
 license, and Rivermax scheduling causes through
 `doca-public-knowledge-map/SKILL.md`
 to the public Rivermax guidance. Route DOCA runtime, driver,
@@ -335,9 +358,13 @@ not check.
 
 **Layer 1 (install) — Rivermax overlay.**
 
-- Confirm that the Rivermax SDK is installed AND a valid
-  license is readable BEFORE diagnosing anything else. This
-  is the gate. A failure here cannot be papered over by any
+- This overlay sits AT the install layer of the cross-library
+  ladder; it does not replace it. Run the standard `doca-debug`
+  install-layer checks (DOCA packages, `pkg-config`, `doca_caps`)
+  first, then confirm that the Rivermax SDK is installed AND a
+  valid license is readable as the second install-axis check,
+  BEFORE moving on to the version layer or diagnosing anything
+  else. This is the gate. A failure here cannot be papered over by any
   later layer; route to the public Rivermax SDK guide via
   `doca-public-knowledge-map/SKILL.md`.
 
@@ -448,6 +475,12 @@ answers a recurring class of question that comes up in the
 verbs above. The agent should treat the *class* as
 load-bearing; the worked example is a single instance. Run-as
 user is the unprivileged user unless noted. Rows that need elevated privileges call that out explicitly.
+**Host-confirmation rule for `(requires sudo)` rows:** these rows are
+read-only, but run them yourself only after the user confirms you are
+on the intended target BlueField (hostname and device PCIe address)
+and agrees to the elevated read; otherwise hand the command to the
+user and treat its output as unknown until they paste it back (see
+the *Host checks* note in [SKILL.md](SKILL.md)).
 
 **Infra-aware preamble (every row below).** Per the bundle's
 detect → prefer → fall back → report contract documented in
@@ -478,8 +511,7 @@ the agent should:
 | `pkg-config --modversion doca-rmax` | `## configure` step 1; `## build` slot 1 | What is the build-time DOCA Rivermax (wrapper) version? | A semver string matching `doca_caps --version`. Disagreement = partial install (route to `doca-version ## debug` (`doca-version/TASKS.md#debug`) layer 2). Success here does NOT imply the Rivermax SDK is installed |
 | `pkg-config --cflags --libs doca-rmax` | `## build` | What include + link flags does the linker need on the DOCA side? | Trust whatever `pkg-config --cflags --libs` produces on this install. Do not hardcode either the `-I` include path or the `-l<name>` flag form — both can drift between DOCA install profiles and DOCA majors; the on-disk `.so` basenames use underscores, while the `.pc` package names use hyphens, and `pkg-config` is the only thing that resolves both correctly. Hand-crafted `-l` lines silently break when DOCA upgrades. |
 | `ls /opt/mellanox/doca/samples/doca_rmax/` | `## modify` slot 1 | Which DOCA Rivermax samples ship in this install, and which is the closest starting point? | A list of receive-side sample directories named after the stream-type pattern they demonstrate. An empty result means no samples shipped on this install — route to `doca-public-knowledge-map/SKILL.md` for the public DOCA Rivermax guide |
-| `devlink dev show` (requires sudo) | `## configure` step 1; `## debug` layer 7 | Is the underlying port up at the driver layer? | One row per port with `state: PORT_ACTIVE`; anything else means the port is down and the Rivermax stream will be silent |
-| `ip -j link show <dev>` | `## configure` step 1; `## debug` layer 7 | Does the kernel report this device as UP? | `flags` contains `UP,LOWER_UP`. Promiscuous mode is generally NOT how Rivermax input streams get their packets — they get them via a Flow rule on the underlying queue |
+| `ip -j link show <dev>` | `## configure` step 1; `## debug` layer 7 | Does the kernel report this device as UP (port link state at the driver layer)? | `flags` contains `UP,LOWER_UP`; anything else means the port is down and the Rivermax stream will be silent (`devlink dev show` does not report link state — do not use it for this check). Promiscuous mode is generally NOT how Rivermax input streams get their packets — they get them via a Flow rule on the underlying queue |
 | `ethtool <dev>` | `## configure` step 1; `## debug` layer 7 | Does the driver report link / speed / duplex? | A non-zero speed and `Link detected: yes` |
 | `doca_caps --list-devs` | `## configure` step 4 | Which devices on this host can be used as a `doca_dev` for Rivermax integration? | One row per visible device with PCIe address and capability flags |
 | `dmesg | tail -n 40` (requires sudo) | `## debug` layer 7 | What did the kernel / driver log around the last Rivermax call? | Empty or recent benign messages. Repeated `mlx5` errors → driver-layer bug; route to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`). Repeated Rivermax-side errors → route to the Rivermax SDK guide via `doca-public-knowledge-map/SKILL.md` |

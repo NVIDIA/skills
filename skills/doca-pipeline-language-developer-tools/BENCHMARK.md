@@ -10,15 +10,18 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-pipeline-language-developer-tools`
 - Validation status: `passed`
-- Evaluation date: 2026-11-26
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 5 evaluation tasks (3 positive, 2 negative)
-- Dataset digest: `sha256:b8bbbcc052479714d9ea60279e534806882df2d3c9535b6b49a539ae925b6c5d` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:59ad94286a64ed27c7524d638960edcabb6d5117f43d094ba93f37e63a51cfe2` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261208_103143_8338_9e58e757db08`
+- Source digest: `sha256:a53843391581e3c228bdca364515eade8139a4fe440bb35e903463cff95f92e0` (skill-evaluator-source-tree/2)
+- To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
 
@@ -28,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-pipeline-language-developer-tools | nv_inference | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-pipeline-language-developer-tools | nv_inference | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-pipeline-language-developer-tools | nv_inference | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-pipeline-language-developer-tools | nv_inference | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-pipeline-language-developer-tools | nv_inference | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pipeline-language-developer-tools | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pipeline-language-developer-tools | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pipeline-language-developer-tools | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pipeline-language-developer-tools | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-pipeline-language-developer-tools | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-pipeline-language-developer-tools`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -48,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 92.6% — baseline ran, but no comparable score was available; uplift unavailable | 92.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 90.0% → 100.0% (+10.0 points) |
-| Correctness | 36.0% → 92.0% (+56.0 points) | 76.0% → 96.0% (+20.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 93.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 25.0% → 85.0% (+60.0 points) | 70.0% → 100.0% (+30.0 points) |
-| Efficiency | 85.8% — baseline ran, but no comparable score was available; uplift unavailable | 72.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 91.4% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 100.0% → 100.0% (±0.0 points) |
+| Correctness | 88.0% → 100.0% (+12.0 points) |
+| Discoverability | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 51.7% → 80.0% (+28.3 points) |
+| Efficiency | 81.8% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.1% → 96.0% (-2.1 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 85.9% → 88.4% (+2.5 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 82.7% → 89.7% (+7.0 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -80,19 +81,13 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 767,697 | 505,055 | +262,642 | +52.00% | skill 5/5; base 5/5 |
-| claude-code | doca-pipeline-language-developer-tools.explicit-positive.v1 | 202,615 | 108,951 | +93,664 | +85.97% | skill 1/1; base 1/1 |
-| claude-code | doca-pipeline-language-developer-tools.implicit-positive.v1 | 202,484 | 72,627 | +129,857 | +178.80% | skill 1/1; base 1/1 |
-| claude-code | doca-pipeline-language-developer-tools.implicit-positive.v2 | 289,198 | 107,073 | +182,125 | +170.09% | skill 1/1; base 1/1 |
-| claude-code | doca-pipeline-language-developer-tools.negative.v1 | 36,548 | 108,334 | -71,786 | -66.26% | skill 1/1; base 1/1 |
-| claude-code | doca-pipeline-language-developer-tools.negative.v2 | 36,852 | 108,070 | -71,218 | -65.90% | skill 1/1; base 1/1 |
-| codex | All cases | 322,517 | 242,239 | +80,278 | +33.14% | skill 5/5; base 5/5 |
-| codex | doca-pipeline-language-developer-tools.explicit-positive.v1 | 82,762 | 96,358 | -13,596 | -14.11% | skill 1/1; base 1/1 |
-| codex | doca-pipeline-language-developer-tools.implicit-positive.v1 | 80,672 | 26,237 | +54,435 | +207.47% | skill 1/1; base 1/1 |
-| codex | doca-pipeline-language-developer-tools.implicit-positive.v2 | 98,926 | 23,968 | +74,958 | +312.74% | skill 1/1; base 1/1 |
-| codex | doca-pipeline-language-developer-tools.negative.v1 | 30,147 | 52,141 | -21,994 | -42.18% | skill 1/1; base 1/1 |
-| codex | doca-pipeline-language-developer-tools.negative.v2 | 30,010 | 43,535 | -13,525 | -31.07% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,090,214 | 747,294 | +342,920 | +45.89% | skill 10/10; base 10/10 |
+| codex | All cases | 326,478 | 243,108 | +83,370 | +34.29% | skill 5/5; base 5/5 |
+| codex | doca-pipeline-language-developer-tools.explicit-positive.v1 | 91,857 | 49,768 | +42,089 | +84.57% | skill 1/1; base 1/1 |
+| codex | doca-pipeline-language-developer-tools.implicit-positive.v1 | 70,700 | 30,368 | +40,332 | +132.81% | skill 1/1; base 1/1 |
+| codex | doca-pipeline-language-developer-tools.implicit-positive.v2 | 103,501 | 38,728 | +64,773 | +167.25% | skill 1/1; base 1/1 |
+| codex | doca-pipeline-language-developer-tools.negative.v1 | 30,211 | 76,462 | -46,251 | -60.49% | skill 1/1; base 1/1 |
+| codex | doca-pipeline-language-developer-tools.negative.v2 | 30,209 | 47,782 | -17,573 | -36.78% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 326,478 | 243,108 | +83,370 | +34.29% | skill 5/5; base 5/5 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -100,9 +95,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 16 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 2 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 5 task(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 23 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 5 task(s) |
 
 ## Findings and Observations
 
@@ -111,30 +106,28 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 - **HIGH** DUPLICATE/duplicate: Duplicate content found across CAPABILITIES.md and SKILL.md and TASKS.md:
   "# DOCA Pipeline Language Developer Tools — Capabilities" in CAPABILITIES.md (lines 1-19)
-  vs "## Pattern overview" in CAPABILITIES.md (lines 24-31)
-  vs "## Capabilities and modes" in CAPABILITIES.md (lines 56-66)
-  vs "## Capabilities and modes" in CAPABILITIES.md (lines 67-74)
-  vs "## Capabilities and modes" in CAPABILITIES.md (lines 79-86)
-  vs "## Version compatibility" in CAPABILITIES.md (lines 112-121)
-  vs "## Observability" in CAPABILITIES.md (lines 135-146)
-  vs "## Scope boundaries" in SKILL.md (lines 3-15)
-  vs "## Examples" in SKILL.md (lines 16-31)
-  vs "## Quick facts" in SKILL.md (lines 32-71)
-  vs "## Instructions" in SKILL.md (lines 72-102)
-  vs "## Example questions this skill answers well" in SKILL.md (lines 103-133)
-  vs "## When to load this skill" in SKILL.md (lines 134-160)
-  vs "## What this skill provides" in SKILL.md (lines 161-189)
-  vs "## Loading order" in SKILL.md (lines 213-224)
-  vs "## Related skills" in SKILL.md (lines 225-248)
-  vs "## debug" in TASKS.md (lines 77-129)
-  vs "## Cross-cutting" in TASKS.md (lines 289-308) (`CAPABILITIES.md:1`)
-- **HIGH** DUPLICATE/duplicate: Duplicate content found within CAPABILITIES.md:
-  "## Pattern overview" in CAPABILITIES.md (lines 33-49)
-  vs "## Safety policy" in CAPABILITIES.md (lines 147-163) (`CAPABILITIES.md:33`)
+  vs "## Pattern overview" in CAPABILITIES.md (lines 20-50)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 52-62)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 63-70)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 75-82)
+  vs "## Version compatibility" in CAPABILITIES.md (lines 108-118)
+  vs "## Scope boundaries" in SKILL.md (lines 5-17)
+  vs "## Examples" in SKILL.md (lines 18-33)
+  vs "## Quick facts" in SKILL.md (lines 34-73)
+  vs "## Instructions" in SKILL.md (lines 74-104)
+  vs "## Example questions this skill answers well" in SKILL.md (lines 105-135)
+  vs "## When to load this skill" in SKILL.md (lines 136-162)
+  vs "## What this skill provides" in SKILL.md (lines 163-191)
+  vs "## Loading order" in SKILL.md (lines 215-226)
+  vs "## Related skills" in SKILL.md (lines 227-250)
+  vs "## debug" in TASKS.md (lines 79-132)
+  vs "## Command appendix" in TASKS.md (lines 264-298)
+  vs "## Cross-cutting" in TASKS.md (lines 299-318) (`CAPABILITIES.md:1`)
 - **MEDIUM** QUALITY/quality_discoverability: Description uses first/second person (`skills/tools/doca-pipeline-language-developer-tools/SKILL.md`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/tools/doca-pipeline-language-developer-tools/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/tools/doca-pipeline-language-developer-tools`)
-- 13 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Trigger guidance includes an overly broad/ambiguous activation condition: 'Trigger even when the user does not explicitly mention "DPL Developer Tools"' with examples but no clear constraints or negative examples, increasing risk of unintended invocation for generic 'inspect/debug/visualize' phrasings. (SQP-1): Trigger Abuse: Trigger guidance includes an overly broad/ambiguous activation condition: 'Trigger even when the user does not explicitly mention "DPL Developer Tools"' with examples but no clear constraints or negative examples, increasing risk of unintended invocation for generic 'inspect/debug/visualize' phrasings. (`SKILL.md:12`)
+- 19 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

@@ -10,17 +10,17 @@ Recommended for publication based on the completed evaluation evidence in this r
 
 - Skill: `doca-telemetry-utils`
 - Validation status: `passed`
-- Evaluation date: 2026-11-29
-- Evaluator version: `1.6.10`
-- Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
+- Evaluation date: 2026-12-08
+- Evaluator version: `1.6.15`
+- Agents: Codex (`openai/openai/gpt-6.1-sol`)
 - Tasks: 4 evaluation tasks (3 positive, 1 negative)
-- Dataset digest: `sha256:ef327ce957c8da4909cf567b4eda8fafaeaad3a86ec256da673d9215cecba117` (skill-evaluator-dataset-snapshot/1)
+- Dataset digest: `sha256:83bef11ac3a294446a0f49905274d97f517e85032bc8b636c92ead22a090061a` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
-- Tier 3 run ID: `20261129_200000_10653_20ea55f7ec20`
-- Source digest: `sha256:207daff617837fd07c5da8fd28aea45f677684d4bc4b8863b87bb010335f68e2` (skill-evaluator-source-tree/2)
+- Tier 3 run ID: `20261208_104459_9246_b8ec15926849`
+- Source digest: `sha256:1576f1ef487e5385fbe4f283ed1614784024f328337890d4ac38633f840e9c10` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -31,11 +31,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| doca-telemetry-utils | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-utils | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-utils | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-utils | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| doca-telemetry-utils | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-utils | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-utils | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-utils | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-utils | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
+| doca-telemetry-utils | not recorded | openai | meta_analyzer | `openai/openai/gpt-5.2` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `doca-telemetry-utils`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -51,14 +51,14 @@ The three-tier evaluation checks whether the skill:
 
 ## Results at a Glance
 
-| Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
-|---|---:|---:|
-| Overall | 97.9% — baseline ran, but no comparable score was available; uplift unavailable | 93.1% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 100.0% → 100.0% (±0.0 points) | 100.0% → 100.0% (±0.0 points) |
-| Correctness | 55.0% → 100.0% (+45.0 points) | 40.0% → 100.0% (+60.0 points) |
-| Discoverability | 100.0% — baseline ran, but no comparable score was available; uplift unavailable | 95.0% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 43.8% → 100.0% (+56.2 points) | 68.8% → 93.8% (+25.0 points) |
-| Efficiency | 89.4% — baseline ran, but no comparable score was available; uplift unavailable | 76.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Measure | Codex (Baseline → Skill Uplift) |
+|---|---:|
+| Overall | 91.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 87.5% → 100.0% (+12.5 points) |
+| Correctness | 100.0% → 100.0% (±0.0 points) |
+| Discoverability | 90.0% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 76.1% → 91.7% (+15.6 points) |
+| Efficiency | 74.6% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -72,10 +72,8 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
-| claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 98.2% → 95.5% (-2.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 88.9% → 85.2% (-3.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 80.3% → 82.2% (+1.9 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -83,17 +81,12 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 677,060 | 360,493 | +316,567 | +87.82% | skill 4/4; base 4/4 |
-| claude-code | doca-telemetry-utils.explicit-positive.v1 | 201,023 | 107,860 | +93,163 | +86.37% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-utils.implicit-positive.v1 | 164,071 | 72,316 | +91,755 | +126.88% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-utils.implicit-positive.v2 | 203,414 | 108,452 | +94,962 | +87.56% | skill 1/1; base 1/1 |
-| claude-code | doca-telemetry-utils.negative.v1 | 108,552 | 71,865 | +36,687 | +51.05% | skill 1/1; base 1/1 |
-| codex | All cases | 350,233 | 196,336 | +153,897 | +78.38% | skill 4/4; base 4/4 |
-| codex | doca-telemetry-utils.explicit-positive.v1 | 93,619 | 66,948 | +26,671 | +39.84% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-utils.implicit-positive.v1 | 95,494 | 13,445 | +82,049 | +610.26% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-utils.implicit-positive.v2 | 99,698 | 75,549 | +24,149 | +31.96% | skill 1/1; base 1/1 |
-| codex | doca-telemetry-utils.negative.v1 | 61,422 | 40,394 | +21,028 | +52.06% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 1,027,293 | 556,829 | +470,464 | +84.49% | skill 8/8; base 8/8 |
+| codex | All cases | 429,454 | 259,234 | +170,220 | +65.66% | skill 4/4; base 4/4 |
+| codex | doca-telemetry-utils.explicit-positive.v1 | 112,567 | 113,701 | -1,134 | -1.00% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-utils.implicit-positive.v1 | 101,923 | 33,345 | +68,578 | +205.66% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-utils.implicit-positive.v2 | 127,733 | 38,991 | +88,742 | +227.60% | skill 1/1; base 1/1 |
+| codex | doca-telemetry-utils.negative.v1 | 87,231 | 73,197 | +14,034 | +19.17% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 429,454 | 259,234 | +170,220 | +65.66% | skill 4/4; base 4/4 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -101,9 +94,9 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
-| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 12 finding(s) |
+| Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 16 finding(s) |
 | Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 4 task(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 1 agent(s); 4 task(s) |
 
 ## Findings and Observations
 
@@ -116,38 +109,35 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
   vs "## Pattern overview" in CAPABILITIES.md (lines 41-55)
   vs "## Capabilities and modes" in CAPABILITIES.md (lines 62-69)
   vs "## Capabilities and modes" in CAPABILITIES.md (lines 72-76)
-  vs "## Capabilities and modes" in CAPABILITIES.md (lines 94-95)
-  vs "## Capabilities and modes" in CAPABILITIES.md (lines 136-141)
-  vs "## Capabilities and modes" in CAPABILITIES.md (lines 142-151)
-  vs "## Version compatibility" in CAPABILITIES.md (lines 168-209)
-  vs "## Error taxonomy" in CAPABILITIES.md (lines 211-221)
-  vs "## Error taxonomy" in CAPABILITIES.md (lines 222-292)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 144-149)
+  vs "## Capabilities and modes" in CAPABILITIES.md (lines 150-159)
+  vs "## Error taxonomy" in CAPABILITIES.md (lines 235-309)
   vs "## Examples" in SKILL.md (lines 5-13)
   vs "## Quick triage: the exporter ships, the collector sees nothing" in SKILL.md (lines 14-28)
-  vs "## Instructions" in SKILL.md (lines 29-72)
-  vs "## Example questions this skill answers well" in SKILL.md (lines 73-142)
-  vs "## When to load this skill" in SKILL.md (lines 143-176)
-  vs "## What this skill provides" in SKILL.md (lines 177-227)
-  vs "## Related skills" in SKILL.md (lines 277-328)
-  vs "# DOCA Telemetry Utils — Tasks" in TASKS.md (lines 1-27)
-  vs "## install" in TASKS.md (lines 28-78)
-  vs "## configure" in TASKS.md (lines 79-138)
-  vs "## build" in TASKS.md (lines 139-170)
-  vs "## run" in TASKS.md (lines 214-278)
-  vs "## test" in TASKS.md (lines 280-286)
-  vs "## test" in TASKS.md (lines 289-321)
-  vs "## test" in TASKS.md (lines 324-330)
-  vs "## debug" in TASKS.md (lines 355-414)
-  vs "## use" in TASKS.md (lines 415-452)
-  vs "## Deferred task verbs" in TASKS.md (lines 453-479)
-  vs "## Command appendix" in TASKS.md (lines 508-514)
-  vs "## Command appendix" in TASKS.md (lines 516-534)
-  vs "## Cross-cutting" in TASKS.md (lines 542-574) (`CAPABILITIES.md:1`)
+  vs "## Instructions" in SKILL.md (lines 29-79)
+  vs "## Example questions this skill answers well" in SKILL.md (lines 80-149)
+  vs "## When to load this skill" in SKILL.md (lines 150-183)
+  vs "## What this skill provides" in SKILL.md (lines 184-234)
+  vs "## Related skills" in SKILL.md (lines 282-333)
+  vs "# DOCA Telemetry Utils — Tasks" in TASKS.md (lines 1-29)
+  vs "## install" in TASKS.md (lines 30-80)
+  vs "## configure" in TASKS.md (lines 81-140)
+  vs "## build" in TASKS.md (lines 141-172)
+  vs "## run" in TASKS.md (lines 216-280)
+  vs "## test" in TASKS.md (lines 282-288)
+  vs "## test" in TASKS.md (lines 291-320)
+  vs "## test" in TASKS.md (lines 323-329)
+  vs "## debug" in TASKS.md (lines 364-371)
+  vs "## debug" in TASKS.md (lines 372-434)
+  vs "## use" in TASKS.md (lines 443-476)
+  vs "## Deferred task verbs" in TASKS.md (lines 477-503)
+  vs "## Command appendix" in TASKS.md (lines 533-539)
+  vs "## Command appendix" in TASKS.md (lines 541-559) (`CAPABILITIES.md:1`)
 - **MEDIUM** QUALITY/quality_discoverability: Description uses first/second person (`skills/tools/doca-telemetry-utils/SKILL.md`)
 - **MEDIUM** SCHEMA/metadata_key_style: Metadata key 'doca_version' is not kebab-case (`skills/tools/doca-telemetry-utils/SKILL.md`)
 - **MEDIUM** SCHEMA/folder_hierarchy: Unexpected nesting depth for general skill (`skills/tools/doca-telemetry-utils`)
-- **LOW** QUALITY/quality_discoverability: Description very long (779 chars, recommend 50-150) (`skills/tools/doca-telemetry-utils/SKILL.md`)
-- 8 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Vague invocation trigger: skill says to use/load it for broad user complaints like "my exporter ships but the collector sees nothing" or "this metric silently drops downstream" and even "even without naming the tool", which may overlap with general telemetry debugging requests and cause unintended activation. (SQP-1): Trigger Abuse: Vague invocation trigger: skill says to use/load it for broad user complaints like "my exporter ships but the collector sees nothing" or "this metric silently drops downstream" and even "even without naming the tool", which may overlap with general telemetry debugging requests and cause unintended activation. (`SKILL.md:8`)
+- 12 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 

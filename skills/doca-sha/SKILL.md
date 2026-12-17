@@ -18,10 +18,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - sha
-    - hash
+  tags: "doca, sha, hash"
 compatibility: >
   Requires DOCA SDK (a local install at /opt/mellanox/doca, the NGC DOCA
   container, or a remote DOCA host) on Linux (Ubuntu 22.04/24.04 or
@@ -58,8 +55,11 @@ compatibility: >
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for configure /
-build / run. Open the capabilities companion for one-shot vs
-partial hash and algorithm support. Do not open every companion file.
+build / modify / run / test / debug. Open the capabilities companion for one-shot vs
+partial hash and algorithm support. Open only the companion the
+question needs; open both when the question spans both (for example
+a configure step that depends on an algorithm or task-support
+decision) — that is expected, not a violation.
 
 **Where to start:** This skill assumes DOCA is already installed and
 the user is doing **hands-on SHA-acceleration work** on a BlueField-2
@@ -70,14 +70,14 @@ is *what can DOCA SHA express* on this version. If the user has not
 installed DOCA yet, route to
 `doca-setup/SKILL.md` first. If the user is
 asking *"should I even use the accelerator for this hash?"*, the
-path-selection rule in
-## Capabilities and modes
+path-selection rule in ## Capabilities and modes
 is the first stop.
 
 **How to use this skill.** Read this file, then search the companion file
 for the `## <name>` heading the question needs and read that whole section.
 Answer completely from it, quoting only its symbols and commands. Do not
-browse docs; use the entry points in `doca-public-knowledge-map`. Give
+search the web for docs; open guide pages only through the entry points in
+`doca-public-knowledge-map`. Give
 environment checks as commands for the user's DOCA host. For out-of-scope
 requests, name the skill that owns them and stop.
 
@@ -90,10 +90,8 @@ the load-bearing piece — the worked example is a single instance.
 - **"Should I offload this hash to DOCA SHA, or just compute it on
   the CPU?"** — worked example: *"I am verifying file integrity on
   a 4 GiB image; is doca-sha worth the setup vs OpenSSL on the
-  CPU?"*. Answered by the path-selection table in
-  ## Capabilities and modes
-  + the *"when NOT to use doca-sha"* bullets in
-  ## Safety policy.
+  CPU?"*. Answered by the path-selection table in ## Capabilities and modes
+  + the *"when NOT to use doca-sha"* bullets in ## Safety policy.
 - **"Does my device support the SHA algorithm I want?"** — worked
   example: *"is SHA-256 in the accelerator on this BlueField, and
   what is the minimum destination buffer size for it?"*. Answered
@@ -101,38 +99,30 @@ the load-bearing piece — the worked example is a single instance.
   (`doca_sha_cap_task_hash_get_supported(devinfo, algorithm)`
   for the one-shot path; `_task_partial_hash_get_supported(devinfo, algorithm)`
   for the partial-hash path; `doca_sha_cap_get_min_dst_buf_size`,
-  `doca_sha_cap_get_max_src_buf_size`) in
-  ## Capabilities and modes
-  + the discovery step in
-  ## configure.
+  `doca_sha_cap_get_max_src_buf_size`) in ## Capabilities and modes
+  + the discovery step in ## configure.
 - **"How do I pick between the one-shot and the partial / incremental
   hash task?"** — worked example: *"my input is 1 GiB and the device
   cap says max source buffer is 64 MiB"*. Answered by the
-  one-shot-vs-partial table in
-  ## Capabilities and modes
-  + the task-config workflow in
-  ## modify.
+  one-shot-vs-partial table in ## Capabilities and modes
+  + the task-config workflow in ## modify.
 - **"What permissions does the source / destination mmap need?"** —
   worked example: *"my `doca_sha_task_hash` returns
   `DOCA_ERROR_NOT_PERMITTED`"*. Answered by the permission matrix
   in ## Safety policy
-  + the mmap-set-permissions checklist in
-  ## test.
+  + the mmap-set-permissions checklist in ## test.
 - **"Is this DOCA SHA API available on my installed DOCA version?"**
   — worked example: *"is `doca_sha_task_partial_hash` in the DOCA
   I have installed?"*. Answered by the version-compatibility
-  overlay in
-  ## Version compatibility,
+  overlay in ## Version compatibility,
   which cross-links the canonical detection chain in
   `doca-version/SKILL.md` and adds the
   SHA-specific *"discover, do not assume"* bullets.
 - **"What does this `DOCA_ERROR_*` from a SHA call mean and which
   layer caused it?"** — worked example: *"`DOCA_ERROR_INVALID_VALUE`
   on `doca_sha_task_hash_alloc_init`"*. Answered by the SHA overlay
-  on the cross-library taxonomy in
-  ## Error taxonomy
-  + the layered ladder in
-  ## debug that escalates to
+  on the cross-library taxonomy in ## Error taxonomy
+  + the layered ladder in ## debug that escalates to
   `doca-debug/SKILL.md`.
 
 ## Audience
@@ -237,8 +227,7 @@ contain — and pull requests should not add:
   minimum-diff modification on them via the universal
   modify-a-sample workflow in
   `doca-programming-guide/SKILL.md`,
-  layered with the SHA-specific overrides in
-  ## modify.
+  layered with the SHA-specific overrides in ## modify.
 - **Pre-computed digest tables for arbitrary inputs.** The skill
   tells the agent to use a *published* test vector (e.g. the NIST
   SHA test vectors for the empty string, "abc", and the
