@@ -2,7 +2,7 @@
 
 **Where to start:** The verbs run `configure → build → modify → run
 → test → debug`. Skip ahead only when the user is already past a
-verb. The `## test` verb is an iterative loop (cap check →
+verb. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is an iterative loop (cap check →
 known-vector round-trip → small-bulk → full-bulk → loop back if the
 key size or buffer sizing changed), not a one-shot pass — see the
 eval-loop overlay in `## test` below.
@@ -84,7 +84,8 @@ Steps the agent should walk the user through:
 7. **Sanity check before any task submission.** Confirm with the
    user: which task type(s), which key size, source-buffer size,
    destination-buffer size, where the key + IV + AAD come from.
-   Plan the known-vector round-trip (a published AES-GCM test vector
+   Plan the known-vector check — a full round-trip, or only the
+   enabled direction for a one-direction context (a published AES-GCM test vector
    from NIST GCMVS or RFC 5288): pick the vector and confirm the
    shipped sample (or the user's binary) can take its key, IV and AAD.
    It runs once, as `## run` step 2 / `## test` step 3, after
@@ -168,11 +169,15 @@ Steps the agent should walk the user through:
    accelerator the user expects. Mismatched `doca_dev` selection
    (opening a NIC without AES-GCM accelerator support) returns
    `DOCA_ERROR_NOT_SUPPORTED` at task submit, not at open.
-2. **Run the known-vector round-trip first.** A binary that encrypts
-   + decrypts one short fixed input with a published key + IV + AAD
-   and compares both directions against the published expected
-   output is the cheapest correctness signal. Do not bulk-encrypt
-   or bulk-decrypt before this passes.
+2. **Run the known-vector check first, for the direction(s) the
+   context enables.** A binary that processes one short fixed input
+   with a published key + IV + AAD and compares against the published
+   expected output is the cheapest correctness signal. For an
+   encrypt+decrypt context run the full round-trip; for an
+   encrypt-only context compare ciphertext + tag only; for a
+   decrypt-only context decrypt the published ciphertext + tag and
+   compare the recovered plaintext only. Do not bulk-encrypt or
+   bulk-decrypt before the enabled direction(s) pass.
 3. **Capture the structured log.** Set `DOCA_LOG_LEVEL=trace` for
    the first run (see
    `doca-debug CAPABILITIES.md ## Observability` (`doca-debug/CAPABILITIES.md#observability`)).
@@ -184,8 +189,10 @@ Steps the agent should walk the user through:
    no completion events but doesn't error is almost always a missed
    `doca_pe_progress()` call. Confirm the progress engine is being
    driven on the main thread. For decrypt completions specifically,
-   inspect the per-completion result for the tag-verification
-   status before reading the plaintext.
+   inspect the per-completion `doca_error_t` status (error
+   callback + `DOCA_ERROR_IO_FAILED` or equivalent = tag failed; see
+   [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability)
+   signal 2) before reading the plaintext.
 
 ## test
 
@@ -231,17 +238,20 @@ Iteration shape:
    [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy).
    Mismatches surface as `DOCA_ERROR_NOT_PERMITTED` on the first
    task submission, not at configure time.
-3. **Known-vector round-trip.** Encrypt one short fixed plaintext
-   with a published key + IV + AAD and compare the accelerator's
-   ciphertext + tag against the published expected ciphertext + tag
-   byte-for-byte. Then decrypt the published ciphertext + tag with
+3. **Known-vector check (direction-aware).** For each direction the
+   context enables: encrypt one short fixed plaintext with a
+   published key + IV + AAD and compare the accelerator's ciphertext
+   + tag against the published expected ciphertext + tag
+   byte-for-byte; and/or decrypt the published ciphertext + tag with
    the same key + IV + AAD and verify the plaintext recovers
-   byte-for-byte. If either direction differs, the configuration is
-   wrong — do not proceed to bulk input.
+   byte-for-byte. A context configured for only one task type runs
+   only that direction's half (the other half is reported as *not
+   applicable*, not skipped silently). If a run direction differs,
+   the configuration is wrong — do not proceed to bulk input.
 4. **Completion drain.** Confirm completion events arrive on the PE
    for every submitted task. *Submitted but no completion* is the
    most expensive class of bug to discover late; confirm it on the
-   known-vector round-trip before bulk submissions.
+   step-3 known-vector check before bulk submissions.
 5. **Bulk encrypt test.** If the user intends bulk encryption,
    submit a series of encrypt tasks (small inputs first, then sizes
    approaching `_task_encrypt_get_max_buf_size`) and verify the
@@ -252,7 +262,13 @@ Iteration shape:
    intends bulk decryption, submit the matching ciphertexts + tags
    and verify the plaintexts recover. Then submit ONE deliberately
    tampered ciphertext (flip a single bit) and verify the
-   completion reports a tag-verification failure. This validates
+   completion reports a tag-verification failure — i.e. the task
+   arrives in the decrypt *error* completion callback with a
+   `doca_error_t` status of `DOCA_ERROR_IO_FAILED` or an equivalent
+   device-reported error (read via `doca_task_get_status()`; confirm
+   in the installed `doca_pe.h`), per
+   [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability)
+   signal 2. This validates
    that the agent's tag-check observability is wired up correctly —
    silently accepting a tampered ciphertext is the worst failure
    mode this library exposes.
@@ -279,10 +295,16 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 Loop termination: an iteration kind is one row of the table above:
 capability re-check, permission fix, sizing fix, known-vector/AAD
 fix, completion drain, or queue-pressure fix. After each
-single-variable fix, re-capture that row's observable result. Stop
-after two consecutive iterations of the same kind leave both the
-relevant configuration or capability output and the observed symptom
-unchanged — that means the cause is below DOCA AES-GCM. Escalate to
+single-variable fix, re-capture that row's observable result.
+*Unchanged* means the same cap-query values, the same returned
+`DOCA_ERROR_*` (or the same mismatching output bytes / missing
+completion count) for the same input; timestamps and throughput
+numbers are excluded. Stop after two consecutive iterations of the
+same kind leave both the relevant configuration or capability output
+and the observed symptom unchanged, and in any case after six
+iterations total. A repeated unchanged result *points to* a cause
+below DOCA AES-GCM (driver / firmware / device) but does not prove
+it — say so when escalating. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured cap-query snapshot + known-vector diff as
 evidence.

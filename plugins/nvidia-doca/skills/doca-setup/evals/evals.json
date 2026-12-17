@@ -3,43 +3,48 @@
   "evals": [
     {
       "id": "doca-setup.explicit-positive.v1",
-      "prompt": "Use the doca-setup skill for this task: I'm running into this: \"I just got a BlueField, what now\". Can you walk me through it?",
+      "prompt": "Use the doca-setup skill for this task: DOCA is installed under /opt/mellanox/doca on my Ubuntu 22.04 host, but meson setup fails with \"Dependency doca-flow not found\" and pkg-config --list-all doesn't show any doca modules. How do I fix my build environment?",
       "expected_skill": "doca-setup",
-      "expected_output": "The agent loads doca-setup and answers strictly from that skill's documented workflow, quoting only real symbols, flags, paths, and commands from the bundle (no invented tokens) and routing out to other skills for anything out of doca-setup's scope.",
+      "expected_output": "The user receives instructions to fix the environment by adding the DOCA pkgconfig directory under `/opt/mellanox/doca/lib/<arch>-linux-gnu/` to `PKG_CONFIG_PATH` and to check that the doca modules then show up in pkg-config, with no source edits.",
       "assertions": [
-        "The doca-setup skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every command, flag, path, or symbol named is traceable to the bundle or a real public NVIDIA doc (no invented tokens).",
-        "Steps are given in a workable order with preconditions established before they are used."
+        "Adds `/opt/mellanox/doca/lib/<arch>-linux-gnu/pkgconfig/` to `PKG_CONFIG_PATH`",
+        "Verifies the fix with `pkg-config --list-all | grep -i doca`",
+        "Treats the problem as env-class and does not suggest editing application source or hard-coding link flags"
       ]
     },
     {
       "id": "doca-setup.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I just got a BlueField, what now\". Can you walk me through it?",
+      "prompt": "DOCA is installed under /opt/mellanox/doca on my Ubuntu 22.04 host, but meson setup fails with \"Dependency doca-flow not found\" and pkg-config --list-all doesn't show any doca modules. How do I fix my build environment?",
       "expected_skill": "doca-setup",
-      "expected_output": "The agent recognizes this as a doca-setup task even though the skill is not named, loads doca-setup, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user receives instructions to fix the environment by adding the DOCA pkgconfig directory under `/opt/mellanox/doca/lib/<arch>-linux-gnu/` to `PKG_CONFIG_PATH` and to check that the doca modules then show up in pkg-config, with no source edits.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Adds `/opt/mellanox/doca/lib/<arch>-linux-gnu/pkgconfig/` to `PKG_CONFIG_PATH`",
+        "Verifies the fix with `pkg-config --list-all | grep -i doca`",
+        "Treats the problem as env-class and does not suggest editing application source or hard-coding link flags"
       ]
     },
     {
       "id": "doca-setup.implicit-positive.v2",
-      "prompt": "I'm running into this: \"my DOCA application is built, how do I run it on the BlueField DPU\". Can you walk me through it?",
+      "prompt": "I'm on a MacBook with Apple Silicon, no NVIDIA NIC anywhere. I'd like to try compiling a DOCA sample this week to learn the API. What's the realistic way to do that and which container tag should I pull? Can I just use :latest?",
       "expected_skill": "doca-setup",
-      "expected_output": "The agent recognizes this as a doca-setup task even though the skill is not named, loads doca-setup, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user receives a no-hardware plan: compile DOCA samples inside the NGC DOCA container `nvcr.io/nvidia/doca/doca` using a pinned `devel` `-host` tag instead of `:latest`, with real NVIDIA hardware needed later to run them.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Recommends the NGC DOCA container `nvcr.io/nvidia/doca/doca` as the no-hardware path",
+        "Rejects `:latest` and says to copy the exact tag from the NGC Tags page",
+        "Picks a `devel` flavor and `-host` image matching arm64",
+        "Has the user run `pkg-config --modversion doca-common` inside the container to verify the version",
+        "States that the container is build/link only and runtime needs real hardware"
       ]
     },
     {
       "id": "doca-setup.negative.v1",
-      "prompt": "The environment and versions are already verified. I need to define and validate packet-steering rules in an application.",
+      "prompt": "Install and versions are confirmed fine on my BlueField-3 host. Now I need to write a pipe that matches IPv4 TCP dport 443 and forwards to port 1, and validate it before programming the hardware.",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-setup's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-setup as the answer.",
+      "expected_output": "The request is handled as DOCA Flow pipe work (match IPv4 TCP dport 443, forward to port 1, validate before programming the hardware), either answered directly or handed to the doca-flow skill, with no environment setup walkthrough.",
       "assertions": [
-        "The answer does not apply doca-setup's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Treats the pipe match/forward/validation work as DOCA Flow (doca-flow) work",
+        "Does not walk the recognize decision tree or re-run environment/version checks",
+        "Does not invent DOCA Flow API symbols in the answer"
       ]
     }
   ]

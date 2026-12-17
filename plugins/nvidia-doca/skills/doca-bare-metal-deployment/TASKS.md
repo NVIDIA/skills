@@ -1,7 +1,7 @@
 # DOCA bare-metal deployment — Tasks
 
 **Where to start:** The verb order is `configure → build → modify →
-run → test → debug`. For bare-metal deployment, `build` and `modify`
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. For bare-metal deployment, `build` and `modify`
 are *routing stubs* — building the binary and modifying its source
 both live in
 `doca-programming-guide/SKILL.md`; this
@@ -96,8 +96,9 @@ later verb assumes the operator has read it here.
    capture (do NOT invent):
     - The PCI BDF the binary should attach to, derived from
       `lspci -d 15b3:` on the target host.
-    - The NUMA node owning that BDF's PCIe root complex, derived
-      from `numactl --hardware` / `lscpu`.
+    - The NUMA node owning that BDF, read from
+      `/sys/bus/pci/devices/<BDF>/numa_node` (`-1` = none reported);
+      `numactl --hardware` / `lscpu` then give that node's CPUs.
     - The CPU set the binary's polling threads should pin to,
       chosen to be NUMA-local to the BDF.
     - The IRQ affinity mask that mirrors the CPU set on the
@@ -116,7 +117,11 @@ later verb assumes the operator has read it here.
    previous-known-good launch invocation (or a no-binary baseline)
    ready to re-apply; (c) an out-of-band way to reach the target
    if the launch disrupts host connectivity (BlueField console,
-   redundant management path, IPMI to the host); (d) a maintenance
+   redundant management path, IPMI to the host) — without an OOB
+   path on a live target, the agent MUST stop and escalate to the
+   operator with the captured pre-launch state; do not proceed
+   (add an OOB path, or use a non-production target);
+   (d) a maintenance
    window agreed with whoever uses the host. For interactive
    first-launch on a non-production target, the rollback bar is
    lower but the *"be able to revert"* rule still applies. When
@@ -329,9 +334,10 @@ named at class level in
 4. **Confirm hugepage accounting per tenant.** Hugepages
    reserved per
    `doca-setup ## configure` (`doca-setup/TASKS.md#configure`)
-   step 4 are a global pool; each tenant's allocation is
-   accounted against its cgroup's `memory.max` per the kernel
-   cgroup-v2 hugepage accounting rules. A `memory.max` value
+   step 4 are a global pool; cap each tenant with the cgroup-v2
+   `hugetlb.<size>.max` controller (hugepages count against
+   `memory.max` only when the `memory_hugetlb_accounting` mount
+   option is set; check which applies). A `memory.max` value
    that fits the binary's resident set but starves the
    hugepage pool surfaces as layer-2 *"process starts but
    exits immediately"* with an `EAL: Cannot get hugepage
@@ -342,9 +348,10 @@ named at class level in
    `systemd-cgls` (or `cat /sys/fs/cgroup/<path>/cpu.max`
    etc.) confirms the cgroup limits are in effect;
    `ip netns exec <name> ip link show` confirms the
-   per-tenant representor is in the right netns; `taskset -p
-   <pid>` / `numactl --show -p <pid>` confirms the running
-   binary is pinned to the planned CPU set / NUMA node. Adding
+   per-tenant representor is in the right netns; `taskset -cp
+   <pid>` confirms the running binary's CPU affinity, and
+   `numastat -p <pid>` (or `cat /proc/<pid>/numa_maps`) confirms
+   its memory sits on the planned NUMA node. Adding
    the verification after a co-tenant complains is the wrong
    order.
 
@@ -366,7 +373,7 @@ on the bare-metal path, not just one library):
 | 1 → 3 → 1 | Step 3 (per-library liveness probe) often reveals an as-launched gap in the binding (wrong representor, wrong NUMA node) that masquerades as a binary problem; loop back to step 1 | [`## test`](#test) step 3 |
 | 1 → ## debug | When trivial-arg invocation fails, the binary cannot reach DOCA at all — escalate to [`## debug`](#debug) immediately, do not run later steps | [`## debug`](#debug) |
 | 2 → ## configure → 2 | When the liveness-equivalent invocation shows a precondition was not closed (hugepages, devlink mode, representor visibility), loop back to [`## configure`](#configure) step 3 and re-walk the preconditions | [`## configure`](#configure) |
-| 1..5 → ## run | Each loop iteration ends with a documented smoke; if all five pass, hand off to live [`## run`](#run) traffic | [`## run`](#run) |
+| 1..5 → ## run | Each loop iteration ends with a documented smoke; if all five pass, hand off to live [`## run`](#run) traffic. The hand-off does not re-enter this loop: keep the smoke-validated launch if it is already in the final launch mode, or relaunch once in the final mode and repeat only step 3 against it | [`## run`](#run) |
 
 The five steps of the smoke:
 
@@ -382,7 +389,7 @@ The five steps of the smoke:
    [`## configure`](#configure) step 5 but with NO real
    workload offered. Confirm the binary reaches the documented
    bring-up lines, opens the device, and exits cleanly on
-   `SIGTERM`. A failure here is layer 2 or layer 3 of
+   `SIGTERM`. Step 3 relaunches with these same bindings. A failure here is layer 2 or layer 3 of
    [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy).
 3. **Trivial-workload smoke.** Drive ONE operation through the
    binary — one packet for doca-flow, one queue-pair operation
@@ -399,9 +406,10 @@ The five steps of the smoke:
    PCI BDF / NUMA node / CPU set the binary attached to, the
    chosen launch mode, the `Restart=` policy if systemd-
    supervised, the captured stdout / journald lines from the
-   bring-up. This snapshot is the artifact that lets future
-   debug sessions skip rediscovery — and on a HIGH-STAKES
-   deploy it is the rollback baseline.
+   bring-up (redact tokens, keys and credentials from the captured
+   lines and env before saving or sharing). This snapshot is the
+   artifact that lets future debug sessions skip rediscovery — and
+   on a HIGH-STAKES deploy it is the rollback baseline.
 5. **Multi-tenant smoke (only when co-tenants are planned).**
    Bring up each additional tenant AFTER this binary, one at a
    time, and re-run step 3 (trivial-workload smoke) against
@@ -413,20 +421,27 @@ The five steps of the smoke:
    tenants.
 
 Loop termination: all applicable smoke steps passing ends the loop
-successfully and hands off to live traffic in [`## run`](#run).
-Otherwise stop and escalate when either (a) the **same smoke step**
-has failed twice with the same pass/fail outcome and unchanged saved
-capability + launch evidence from step 4, or (b) ten total smoke-loop
-iterations have completed without a green result. Neither stop
-condition proves which lower layer is at fault. Escalate to the
+successfully and hands off to live traffic in [`## run`](#run) (see
+the `1..5 → ## run` row; success is not a retry). On a failure, the
+next iteration is allowed only after one named mutation (a binding,
+env or invocation fix). Stop and escalate — do not retry again — as
+soon as either (a) the **same smoke step** fails a second time with
+the same failure signature (step number, exit code / signal, first
+error line) and an unchanged pre-attempt fingerprint, recorded
+before every attempt (`sha256sum <binary>`, linked DOCA version,
+firmware version, BDF / NUMA node / CPU set, launch mode), or (b) ten
+total smoke-loop iterations have completed without a green result,
+whichever comes first. Neither proves which lower layer is at
+fault. Escalate to the
 per-library skill's debug ladder plus
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured layer evidence.
 
 ## debug
 
-Layered diagnosis. Walk the seven deployment layers in this order;
-do not skip down without clearing the layer above. After those
+Layered diagnosis. If a supervisor restart loop is active, stop
+the supervisor FIRST (layer 6 containment), then walk the seven
+deployment layers in this order; do not skip down without clearing the layer above. After those
 seven, run the cross-cutting host check. The seven layers match
 [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy).
 
@@ -486,8 +501,7 @@ seven, run the cross-cutting host check. The seven layers match
    re-check the cgroup-v2 budget per
    [`### isolation`](#isolation) step 1; confirm the binary's
    documented signal-handling contract from the public DOCA
-   Programming Guide. A `memory.max` that fits the resident
-   set but starves the hugepage pool is the canonical trap.
+   Programming Guide.
 6. **Restart-loop layer (layer 6, HIGH-STAKES).** Supervisor
    keeps re-launching the binary; each launch exits with the
    same exit signature; the device the binary touches may be
@@ -498,7 +512,8 @@ seven, run the cross-cutting host check. The seven layers match
    supervised launches; manual termination for tmux); read
    the binary's LAST full log surface; walk layers 1-5 above
    against the captured evidence; only re-enable the supervisor
-   once the root cause is identified. Letting the supervisor
+   once the root cause is identified AND cleared (verified fixed
+   per the relevant layer's resolution). Letting the supervisor
    loop a known-broken binary is delayed diagnosis, not
    resilience.
 7. **Co-tenant-noise layer (layer 7).** This binary behaves
@@ -607,6 +622,12 @@ public BlueField Platform Software Manual.
    provisioning workflow and approved secret-management process,
    verify OOB access before closing the maintenance window, and never
    assume credentials from the previous image survive a reimage.
+   **No documented provisioning process?** If the operator has no
+   identity-provisioning / secret-management process for the
+   BlueField, STOP before the BFB push: a reimage would leave the Arm
+   side unreachable. Escalate to the site owner to establish one from
+   the BSP manual (or to NVIDIA support via the knowledge-map entry);
+   do not improvise credentials or skip the step.
    BlueField mode selection is routed to the same owner; this skill
    does not synthesize installer configuration fields or mode-changing
    commands.
@@ -768,7 +789,8 @@ the "did the install actually take?" gate.
 4. **Log copy-back to host workspace.** All install / readiness /
    recovery evidence collected on the Arm side (the RShim console
    buffer, the cloud-init log, the documented BSP install log,
-   the readiness probe output) should be copied BACK to the host
+   the readiness probe output), with secrets redacted and saved
+   owner-readable only, should be copied BACK to the host
    workspace before the operator re-attempts the workload. Two
    rules: (a) use `scp ubuntu@<bf-mgmt-addr>:<path> .` (or the
    documented BSP log-export path) from the host side — pulling
@@ -942,10 +964,10 @@ the agent should:
 | Binary executability | `ls -l <binary>` ; `chmod +x <binary>` if needed | [`## run`](#run) step 1; [`## debug`](#debug) layer 1 | The execute bit is set for the user that will launch the binary. |
 | PCI function enumeration | `lspci -d 15b3:` (Mellanox vendor ID); the documented form lives in the public BlueField / DPU User Manual | [`## configure`](#configure) step 5; [`## debug`](#debug) layer 3 | Lists the BlueField PF (and any VFs / SFs the operator expects); BDFs match what the binary's launch invocation will quote. |
 | Device + representor enumeration | `devlink dev show` ; `ip link show` ; `cat /sys/class/net/*/phys_port_name` | [`## configure`](#configure) step 3 + step 5; [`## debug`](#debug) layer 3 | Lists the expected BlueField devices, netdevs, and representors; representor naming matches the BlueField OS image's documented convention. |
-| NUMA topology | `numactl --hardware` ; `lscpu` | [`## configure`](#configure) step 5; [`### isolation`](#isolation) step 3 | Identifies the NUMA node owning the BlueField's PCIe root complex; CPU IDs per NUMA node match what the launch invocation will pin to. |
-| CPU / NUMA pinning at launch | `numactl --cpunodebind=<node> --membind=<node> -- <binary> [args]` ; OR `taskset -c <cpu-list> <binary> [args]` (per `numactl(8)` / `taskset(1)`) | [`## run`](#run) step 2 + step 3; [`### isolation`](#isolation) step 3 | The launched process's `numactl --show -p <pid>` / `taskset -p <pid>` matches the planned set. |
+| NUMA topology | `cat /sys/bus/pci/devices/<BDF>/numa_node` ; `numactl --hardware` ; `lscpu` | [`## configure`](#configure) step 5; [`### isolation`](#isolation) step 3 | Identifies the NUMA node owning the BlueField's PCIe root complex; CPU IDs per NUMA node match what the launch invocation will pin to. |
+| CPU / NUMA pinning at launch | `numactl --cpunodebind=<node> --membind=<node> -- <binary> [args]` ; OR `taskset -c <cpu-list> <binary> [args]` (per `numactl(8)` / `taskset(1)`) | [`## run`](#run) step 2 + step 3; [`### isolation`](#isolation) step 3 | The launched process's `taskset -cp <pid>` matches the planned CPU set and `numastat -p <pid>` (or `/proc/<pid>/numa_maps`) shows memory on the planned node. |
 | IRQ affinity inspection | `cat /proc/irq/<n>/smp_affinity` for the IRQ(s) the BlueField NIC owns (per the public BlueField / DPU User Manual) | [`## configure`](#configure) step 5; [`## debug`](#debug) layer 7 | IRQ mask matches the planned CPU set on the same NUMA node. |
-| Hugepage state | `mount \| grep huge` ; `cat /proc/meminfo \| grep -i huge` | [`## configure`](#configure) step 3; [`## debug`](#debug) layer 2 + layer 5 | hugetlbfs is mounted; `HugePages_Total` > 0; `HugePages_Free` > 0 even after the binary attaches. |
+| Hugepage state | `mount \| grep huge` ; `grep -i huge /proc/meminfo` | [`## configure`](#configure) step 3; [`## debug`](#debug) layer 2 + layer 5 | hugetlbfs is mounted; `HugePages_Total` > 0; `HugePages_Free` > 0 even after the binary attaches. |
 | Process output (direct launch) | The terminal the operator launched from | [`## run`](#run) step 4; [`## debug`](#debug) layers 2-5 | Documented bring-up lines from the public DOCA Programming Guide appear; no documented error lines repeat. |
 | Process output (tmux / screen) | `tmux attach -t <session>` ; `screen -r <session>` (per the operator's session name) | [`## run`](#run) step 4; [`## debug`](#debug) layers 2-5 | Same as direct, read from the reattached pane buffer. |
 | Process output (systemd-supervised) | `systemctl status <unit>` ; `journalctl -u <unit> -f` (per the operator's unit name) | [`## run`](#run) step 4; [`## debug`](#debug) layers 2-6 | Unit is `active (running)`; journald tail shows the documented bring-up lines; restart count is stable. |
@@ -971,7 +993,7 @@ Three cross-cutting rules for this appendix:
   parse its args and reach DOCA?); only then read the
   device-state surface (`devlink` / `ip link` / `mlxconfig
   query`); only then read the per-tenant resource surface
-  (cgroup-v2 / `numactl --show`). Reading the per-tenant
+  (cgroup-v2 / `numastat -p <pid>`). Reading the per-tenant
   resource picture against a binary that never reached its
   device-open call is meaningless.
 - **Cross-link instead of duplicate.** Cross-cutting env

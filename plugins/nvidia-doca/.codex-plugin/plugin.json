@@ -41,5 +41,5 @@
   "name": "nvidia-doca",
   "repository": "https://github.com/NVIDIA-DOCA/doca-skills",
   "skills": "./skills/",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

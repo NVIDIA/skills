@@ -3,42 +3,48 @@
   "evals": [
     {
       "id": "doca-firefly.explicit-positive.v1",
-      "prompt": "Use the doca-firefly skill for this task: I'm running into this: \"container green but PTP never advances past LISTENING\". Can you walk me through it?",
+      "prompt": "Use the doca-firefly skill for this task: The PTP service on our BlueField DPU reports it is locked and the PHC offset is a few nanoseconds, yet the x86 host's system clock keeps drifting by milliseconds over an hour. The host runs chrony against our corporate NTP pool. What do I check?",
       "expected_skill": "doca-firefly",
-      "expected_output": "The agent selects the doca-firefly skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives a host-side checklist that treats Firefly as working and the host chrony follower as the problem, using `chronyc tracking` and `chronyc sources` to find a competing NTP source or a follower not tied to the PHC.",
       "assertions": [
-        "The doca-firefly skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Classifies the problem as the host-follower layer and says Firefly itself is working",
+        "Has the user run `chronyc tracking` and `chronyc sources` to see which source the host follows",
+        "Names a competing NTP / chrony source or a host follower that is not configured for the PHC as the cause",
+        "Does not change Firefly configuration and leaves the chrony / `phc2sys` config body to upstream documentation"
       ]
     },
     {
       "id": "doca-firefly.implicit-positive.v1",
-      "prompt": "I'm running into this: \"container green but PTP never advances past LISTENING\". Can you walk me through it?",
+      "prompt": "The PTP service on our BlueField DPU reports it is locked and the PHC offset is a few nanoseconds, yet the x86 host's system clock keeps drifting by milliseconds over an hour. The host runs chrony against our corporate NTP pool. What do I check?",
       "expected_skill": "doca-firefly",
-      "expected_output": "The agent recognizes this as a doca-firefly issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives a host-side checklist that treats Firefly as working and the host chrony follower as the problem, using `chronyc tracking` and `chronyc sources` to find a competing NTP source or a follower not tied to the PHC.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Classifies the problem as the host-follower layer and says Firefly itself is working",
+        "Has the user run `chronyc tracking` and `chronyc sources` to see which source the host follows",
+        "Names a competing NTP / chrony source or a host follower that is not configured for the PHC as the cause",
+        "Does not change Firefly configuration and leaves the chrony / `phc2sys` config body to upstream documentation"
       ]
     },
     {
       "id": "doca-firefly.implicit-positive.v2",
-      "prompt": "I'm running into this: \"Firefly says synced but the host clock still drifts\". Can you walk me through it?",
+      "prompt": "We need SMPTE 2110 timing for a Rivermax workload on BlueField-3. Before I deploy the NVIDIA PTP container, what BlueField prerequisites do I need to check? The logs from a trial run show it stuck in a fault loop waiting for TX timestamps.",
       "expected_skill": "doca-firefly",
-      "expected_output": "The agent recognizes this as a doca-firefly issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives a BlueField prerequisite checklist covering versions and the real-time clock firmware setting, and learns the TX-timestamp fault loop points to OVS hardware offload.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Checks `REAL_TIME_CLOCK_ENABLE` via `mlxconfig` query and says enabling it is a hardware-state change that needs a BlueField power cycle",
+        "Points to OVS `hw-offload` (and/or `tx_port_ts`) as the cause of the TX-timestamp fault loop",
+        "States the firmware (24.34.1002+) / BlueField image (3.9.0+) minimums or says to compare them against the version-matched guide"
       ]
     },
     {
       "id": "doca-firefly.negative.v1",
-      "prompt": "I need to install DOCA on this BlueField before I can configure any service running on it. How should I approach this?",
+      "prompt": "We are redesigning our data-center timing network: where should we place boundary clocks, which of our leaf switches must be PTP-aware, and how should we configure BMCA priorities for redundant grandmasters?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-firefly's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-firefly as the answer.",
+      "expected_output": "The user receives no boundary-clock or BMCA design; PTP topology is left to the operator and network team, with the BlueField PTP service consuming that decision.",
       "assertions": [
-        "The answer does not apply doca-firefly's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Declines to produce a boundary-clock / BMCA topology design",
+        "Assigns PTP topology design to the operator / network team",
+        "Does not offer container config changes as a substitute for network topology design"
       ]
     }
   ]

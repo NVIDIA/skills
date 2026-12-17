@@ -1,7 +1,7 @@
 # DOCA GPUNetIO workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (single-packet
 smoke → persistent-kernel burst loop → multi-GPU scale-out → loop
 back if a precondition changes), not a one-shot pass — see the
@@ -118,7 +118,8 @@ Steps the agent should walk the user through:
    `doca_eth_rxq.h` (and the matching
    `doca_eth_txq_cap_is_type_supported` / `doca_eth_*_cap_get_*`
    sizing family) against the active `doca_devinfo` for the NIC —
-   GPUNetIO exposes no `cap_is_supported` symbol of its own; on the CUDA
+   before DOCA 3.6 GPUNetIO has no cap query of its own (3.6+: also the
+   `doca_gpu_nic_cap_is_*` checks in [`## modify`](#modify)); on the CUDA
    side, run `cudaGetDeviceProperties(devOrdinal)` against the
    candidate CUDA device. Quote BOTH results back to the user.
    If either says *not supported*, that axis is the answer — do
@@ -134,15 +135,23 @@ Steps the agent should walk the user through:
    a missing or out-of-order registration surfaces as
    `DOCA_ERROR_BAD_STATE` from the first device-side submit, not
    at create time.
-5. **Create the `doca_gpu` context and the GPU-visible queue
-   handles.** Create one `doca_gpu` for the target GPU —
-   `doca_gpu_create(const char *gpu_bus_id, ...)` takes the GPU's
-   PCIe bus-id STRING (e.g. from `nvidia-smi -L` / `cudaDeviceGetPCIBusId`),
-   not an integer device ordinal; then create the GPU-visible RX handle
-   (`doca_gpu_eth_rxq`) on top of the existing `doca_eth_rxq`
-   (and, if TX is in scope, the matching `doca_gpu_eth_txq`).
-   Start the doca-eth context if it has not been started already.
-   Per the lifecycle ordering in
+5. **Create the `doca_gpu` context, start the doca-eth context, then
+   obtain the GPU-visible queue handles.** Create one `doca_gpu` for the
+   target GPU — `doca_gpu_create(const char *gpu_bus_id, ...)` takes the
+   GPU's PCIe bus-id STRING (e.g. from
+   `nvidia-smi --query-gpu=pci.bus_id --format=csv` or
+   `cudaDeviceGetPCIBusId`; plain `nvidia-smi -L` shows names / UUIDs, not
+   the bus id), not an integer device ordinal. Next, start the doca-eth
+   context (`doca_ctx_start()`) if it has not been started already.
+   Only then obtain the GPU-visible RX handle (`doca_gpu_eth_rxq`, via
+   `doca_eth_rxq_get_gpu_handle`) on top of the started `doca_eth_rxq`
+   (and, if TX is in scope, the matching `doca_gpu_eth_txq`). The
+   doca-eth context must be started before the GPU handle is requested —
+   requesting it from an unstarted context is the `DOCA_ERROR_BAD_STATE`
+   lifecycle violation in
+   [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy).
+   Confirm the order against a shipped sample under
+   `/opt/mellanox/doca/samples/doca_gpunetio/` for your release. Per the lifecycle ordering in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
    record the order so teardown happens in reverse: GPU-visible
    handle → `doca_gpu` → CUDA context → doca-eth queue.
@@ -203,14 +212,14 @@ The universal modify-a-shipped-sample workflow is in
 `doca-programming-guide TASKS.md ## modify` (`doca-programming-guide/TASKS.md#modify`);
 this skill provides the GPUNetIO-specific slot fill.
 
-DOCA 3.6 changed the GPUNetIO public API. Before configuring memory or signaling, the agent must call the new capability-query functions `doca_gpu_nic_cap_is_gpu_mem_umem_supported`, `doca_gpu_nic_cap_is_host_mem_umem_supported`, and `doca_gpu_nic_cap_is_nic_handler_gpu_sm_db_supported`; do not assume UMEM support or GPU-side doorbell availability. To obtain the device-side channel handle, use `doca_gpu_gpi_export_channel` instead of any prior mechanism. For WQE control/data segment construction, use the `DOCA_GPUNETIO_GPI_WQE_*` family declared in the GPUNetIO header rather than ad-hoc offsets.
+DOCA 3.6 changed the GPUNetIO public API. Before configuring memory or signaling, the agent must call the new capability-query functions `doca_gpu_nic_cap_is_gpu_mem_umem_supported`, `doca_gpu_nic_cap_is_host_mem_umem_supported`, and `doca_gpu_nic_cap_is_nic_handler_gpu_sm_db_supported`; do not assume UMEM support or GPU-side doorbell availability. For a raw GPI device-side channel handle, use `doca_gpu_gpi_export_channel`; doca-eth queue handles still come from configure step 5. For WQE control/data segment construction, use the `DOCA_GPUNETIO_GPI_WQE_*` family declared in the GPUNetIO header rather than ad-hoc offsets.
 
 | Slot | What the agent asks the user | GPUNetIO-specific consideration |
 | --- | --- | --- |
 | 1. Starting sample | Which sample under `/opt/mellanox/doca/samples/doca_gpunetio/`? Or the GPU Packet Processing reference application? | Match the user's intent (RX-only / TX-only / both; single-flow / multi-flow) to a sample whose code shape already matches. Do NOT bridge across the persistent-kernel boundary — a sample that uses a persistent kernel is the right base for any persistent-kernel app |
 | 2. Persistent kernel body | Which packet-processing logic goes inside the persistent kernel? | The persistent-kernel body is the in-place edit point. The agent's anti-pattern alert: do NOT propose launching one CUDA kernel per packet — that defeats GPUNetIO entirely per [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes) |
 | 3. CUDA device ordinal | Which GPU is the persistent kernel pinned to? Single-GPU or multi-GPU? | Per the per-GPU rule in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes), multi-GPU means one `doca_gpu` per device AND one persistent kernel per device — that is a re-architecture, not a tweak |
-| 4. RX-only vs TX-only vs both | Which directions does the persistent kernel need? | Each direction needs its own GPU-visible queue handle obtained via `doca_gpu_gpi_export_channel` and its own underlying doca-eth queue; adding TX after RX is up means re-running the DOCA 3.6 capability queries for the TX side, including the GPU-side doorbell query |
+| 4. RX-only vs TX-only vs both | Which directions does the persistent kernel need? | Each direction needs its own doca-eth queue and its GPU handle (`doca_eth_rxq_get_gpu_handle` / TX equivalent, per configure step 5); GPI channel export is a separate raw-GPI path; adding TX after RX is up means re-running the DOCA 3.6 capability queries for the TX side, including the GPU-side doorbell query |
 | 5. Buffer pool sizing | How big is the GPU payload pool that backs the RX queue? | Per the env-precondition matrix in [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy), the pool is allocated via `cudaMalloc` and registered with DOCA via `doca_buf_arr_create` + `doca_buf_arr_set_target_gpu` BEFORE `doca_ctx_start()`; resizing means re-running the registration sequence. Before choosing the backing memory, query the GPU-memory UMEM capability with `doca_gpu_nic_cap_is_gpu_mem_umem_supported`; if host memory is intended, query `doca_gpu_nic_cap_is_host_mem_umem_supported` |
 | 6. Termination signal | How does the persistent kernel know when to exit? | A host-side flag read from device memory is the canonical signal; without it the kernel runs forever and `doca_ctx_stop` blocks. The agent must surface this on every modify pass |
 
@@ -255,7 +264,8 @@ Steps the agent should walk the user through:
    `doca-debug CAPABILITIES.md ## Observability` (`doca-debug/CAPABILITIES.md#observability`));
    pair it with `nvidia-smi -q -d UTILIZATION` while the kernel
    runs to confirm the GPU is actually busy. A persistent kernel
-   that reports 0% util is stuck on a queue drain.
+   that reports 0% util is idle: rule out absent traffic, a wrong
+   queue handle and missing PE progress before a drain bug.
 
 For the runtime version + `LD_LIBRARY_PATH` cross-checks that
 underlie *"the program built but does nothing"*, see
@@ -273,7 +283,9 @@ persistent-kernel design, or the buffer sizing. Termination and
 the iteration-identity tuple are defined once under *Loop
 termination* below.
 
-Iteration shape:
+Iteration shape (for a TX-only kernel, skip steps 1-2 and use step
+3 as the smoke, then scale it to a 1000-packet TX burst counted at
+the peer; for RX-only, skip step 3):
 
 1. **Single-packet smoke from the GPU side.** Send ONE packet
    from a peer; confirm the persistent kernel observes one RX
@@ -301,18 +313,24 @@ Iteration shape:
    chassis does not). Per
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes)
    the per-GPU rule, each card is its own configuration.
-5. **Negative test.** Intentionally point the persistent kernel
-   at a CUDA device that should NOT support GPUNetIO (e.g. a
-   pre-Ampere card) and confirm the dual capability discovery
-   from [`## configure`](#configure) step 3 reports the
-   `DOCA_ERROR_NOT_SUPPORTED` cleanly — validates the agent's
-   capability-discovery itself is correct.
+5. **Negative test (optional).** Only if the host has a CUDA
+   device that should NOT support GPUNetIO (e.g. a pre-Ampere
+   card), run the dual capability discovery from
+   [`## configure`](#configure) step 3 against it and confirm it
+   reports `DOCA_ERROR_NOT_SUPPORTED` cleanly — validates the
+   agent's capability-discovery itself is correct. Run only the
+   discovery against that device (no persistent kernel, no
+   production queue). If no such device exists, skip and record
+   *"skipped — no unsupported GPU on this host"*; do not borrow
+   another host's GPU for it. If discovery unexpectedly reports
+   support, do not launch on it; treat the support assumption as
+   wrong and re-check the CUDA-side properties.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
 | Iteration trigger | What it looks like | What changes next iteration |
 | --- | --- | --- |
-| `DOCA_ERROR_NOT_SUPPORTED` on a GPU we expected to work | DOCA cap-query succeeded but the device fails | The CUDA-side axis was missed; re-run `cudaGetDeviceProperties` against the device ordinal and check `nvidia_peermem` is loaded |
+| `DOCA_ERROR_NOT_SUPPORTED` on a GPU we expected to work | DOCA cap-query succeeded but the device fails | The CUDA-side axis was missed; re-run `cudaGetDeviceProperties` against the device ordinal and check GPU memory registration (dmabuf first; `nvidia_peermem` only when dmabuf is unavailable) |
 | `DOCA_ERROR_DRIVER` on `doca_gpu_create` | DOCA + CUDA versions are skewed | Re-run the version chain per `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`); cross-check against the DOCA Compatibility Policy |
 | Single-packet smoke passed; burst loop hangs | The persistent kernel is not draining the queue fast enough OR the buffer pool is too small | Raise the buffer pool size in [`## modify`](#modify) slot 5; or restructure the persistent kernel to drain in larger batches |
 | Persistent kernel runs but reports 0% GPU util | The kernel is stuck on a queue drain or the doca-eth queue is not receiving | Confirm the peer is generating traffic per [`## run`](#run) step 1; then re-run the dual capability discovery |
@@ -320,14 +338,16 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 
 Loop termination: the loop ends when either (a) the persistent
 kernel processes packets at the user's intended rate with the
-expected accuracy — success — or (b) two consecutive iterations
+expected accuracy — success — or (b) five iterations have run
+without success, or (c) two consecutive iterations
 produce the same iteration-identity tuple (trigger-table row,
 `doca-gpunetio` / `doca-common` / CUDA version results, DOCA and
 CUDA capability results, parent doca-eth queue identity and counter
 outcome, persistent-kernel state, and packet / drain outcome).
 Matching evidence across both iterations requires escalation, never
-success; the cause is below GPUNetIO (CUDA driver, NIC firmware,
-network). Escalate to
+success; the evidence points below GPUNetIO (CUDA driver, NIC firmware,
+network) but does not prove it. Timestamps and absolute counter
+values are not part of the tuple. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured layer-1-through-5 evidence including BOTH the
 DOCA log and the `nvidia-smi` output.
@@ -388,8 +408,10 @@ GPUNetIO-specific manifestation at layers 5 (runtime), 6
   driver layer reporting failure to DOCA. Capture
   `nvidia-smi -q` and `dmesg | tail`; cross-check the CUDA
   driver version against the DOCA Compatibility Policy.
-- `nvidia_peermem` not loaded silently degrades GPUDirect RDMA
-  and surfaces as `DOCA_ERROR_NOT_SUPPORTED` at create time.
+- When dmabuf is unavailable (see *Usage notes*), `nvidia_peermem`
+  not loaded silently degrades GPUDirect RDMA and can surface as
+  `DOCA_ERROR_NOT_SUPPORTED` at create time. With dmabuf working, a
+  missing `nvidia_peermem` is not the cause.
   Route to
   `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`)
   layer 5 (driver) for the kernel-module fix.
@@ -431,8 +453,8 @@ debug answer before declaring done:
    specific counter / log line / GPU state the bug was
    negating. Examples: `ethtool -S` `rx_packets` increments AND
    GPU buffer holds the bytes; no `compute-sanitizer` errors;
-   stop-flag termination clean. If two consecutive iterations
-   don't change anything, the cause is below GPUNetIO — escalate
+   stop-flag termination clean. After five iterations without green,
+   or two consecutive unchanged ones, escalate
    to `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
    with the captured triple.
 
@@ -458,7 +480,8 @@ rollback target.
 1. **Signal the persistent kernel to drain and stop FIRST.**
    Flip the host-side termination flag from
    [`## modify`](#modify) slot 6 *before* any context destroy.
-   Before flipping it, record a fixed drain deadline. Poll
+   Before flipping it, record a fixed drain deadline (e.g. a few
+   seconds). Poll
    `cudaStreamQuery` on the kernel's stream until it reports
    completion or that predeclared deadline expires; do not call
    `cudaDeviceSynchronize` for this drain. If the deadline expires, the kernel
@@ -476,7 +499,13 @@ rollback target.
    `doca_buf_arr_create` + `doca_buf_arr_set_target_gpu`. Buffers MUST be unregistered before
    `cudaFree`; the reverse order is non-negotiable per
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
-3. **Stop and destroy the GPUNetIO context.** `doca_ctx_stop`
+3. **Release the GPU-visible handles, then stop and destroy the
+   GPUNetIO context.** First release every GPU-visible queue handle
+   and exported GPI channel (`doca_gpu_gpi_export_channel`) with the
+   release / destroy call the installed GPUNetIO header pairs with
+   it — if the header documents the handle as owned by its doca-eth
+   queue, it goes away with that queue and must not be freed
+   separately. Then `doca_ctx_stop`
    on the `doca_gpu` context, then `doca_gpu_destroy`. The
    parent doca-eth RXQ remains valid and must not be torn down
    by this step.
@@ -573,7 +602,7 @@ the agent should:
 | `pkg-config --cflags --libs doca-gpunetio` | `## build` | What include + link flags does the linker need? | Trust whatever `pkg-config --cflags --libs` produces on this install. Do not hardcode either the `-I` include path or the `-l<name>` flag form — both can drift between DOCA install profiles and DOCA majors; the on-disk `.so` basenames use underscores, while the `.pc` package names use hyphens, and `pkg-config` is the only thing that resolves both correctly. Hand-crafted `-l` lines silently break when DOCA upgrades. |
 | `nvcc --version` | `## configure` step 1; `## build` minimum-CUDA slot | What is the installed CUDA toolkit version? | A release string the agent compares against the DOCA Compatibility Policy linked from [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility) |
 | `nvidia-smi -L` | `## configure` step 1; `## test` step 4 | Which CUDA devices are enumerable on this host? | One row per GPU with device ordinal, name, and UUID. Empty = NVIDIA driver not loaded; route to `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`) |
-| `lsmod \| grep nvidia_peermem` | `## configure` step 1; `## debug` layer 7 | Is the `nvidia_peermem` module loaded for GPUDirect RDMA? | One line showing the module loaded. Empty = `sudo modprobe nvidia_peermem` (env-side fix, not a code change) |
+| `lsmod \| grep nvidia_peermem` | `## configure` step 1; `## debug` layer 7 | Is the `nvidia_peermem` fallback module loaded for GPUDirect RDMA? (Only relevant when dmabuf registration is unavailable.) | One line showing the module loaded. Empty matters only without dmabuf; then `sudo modprobe nvidia_peermem` (env-side fix, not a code change) |
 | `ls /opt/mellanox/doca/samples/doca_gpunetio/` | `## modify` slot 1 | Which GPUNetIO samples ship in this install, and which is the closest starting point? | A list of sample directories named after the RX / TX / persistent-kernel pattern they demonstrate |
 | `nvidia-smi -q -d UTILIZATION` | `## run` step 4; `## debug` layer 5 | Is the persistent kernel actually busy on the GPU? | Non-zero GPU util while the kernel runs. 0% = stuck on a queue drain or the doca-eth queue is not receiving |
 | `dmesg \| tail -n 40` (sudo) | `## debug` layer 7 | What did the kernel / driver log around the last GPUNetIO call? | Empty or recent benign messages. Repeated mlx5 / nvidia errors → driver-layer bug; route to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`) |

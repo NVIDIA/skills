@@ -3,43 +3,49 @@
   "evals": [
     {
       "id": "doca-dpa.explicit-positive.v1",
-      "prompt": "Use the doca-dpa skill for this task: I'm running into this: \"I want to run compute on the DPA from my host but my DPA kernel hangs and I never get a completion\". Can you walk me through it?",
+      "prompt": "Use the doca-dpa skill for this task: We upgraded the DOCA packages on our BlueField-3 hosts, and now the first kernel launch on the data-path accelerator fails with DOCA_ERROR_DRIVER. The dpacc-compiled image is the one we built last quarter. What should I check?",
       "expected_skill": "doca-dpa",
-      "expected_output": "The agent loads doca-dpa and answers from the documented host-side workflow — doca_dpa context creation, loading the DPACC-compiled doca_dpa_app, DPA thread creation, doca_dpa_kernel_launch_update_* launches, doca_dpa_completion draining, and doca_dpa_cap_* discovery — quoting only real symbols.",
+      "expected_output": "The user receives instructions to treat `DOCA_ERROR_DRIVER` as DOCA/DPACC version skew from the stale DPA image, compare the DOCA and `dpacc` versions, and rebuild the DPA image with the matching `dpacc`.",
       "assertions": [
-        "The doca-dpa skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "The DPACC image load and doca_dpa_kernel_launch_update_* / doca_dpa_completion flow are used correctly.",
-        "Every symbol named is traceable to the bundle (no invented tokens)."
+        "Identifies DOCA vs DPACC version skew (or a stale DPA image) as the main cause of `DOCA_ERROR_DRIVER`.",
+        "Asks for both `pkg-config --modversion doca-dpa` and the installed `dpacc` version.",
+        "References the DOCA Compatibility Policy for the version check.",
+        "Requires rebuilding the DPA-side image with a `dpacc` that matches the upgraded DOCA instead of reusing the old image"
       ]
     },
     {
       "id": "doca-dpa.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I want to run compute on the DPA from my host but my DPA kernel hangs and I never get a completion\". Can you walk me through it?",
+      "prompt": "We upgraded the DOCA packages on our BlueField-3 hosts, and now the first kernel launch on the data-path accelerator fails with DOCA_ERROR_DRIVER. The dpacc-compiled image is the one we built last quarter. What should I check?",
       "expected_skill": "doca-dpa",
-      "expected_output": "The agent recognizes this as a doca-dpa task even though the skill is not named, loads it, and walks the host-side launch + doca_dpa_completion draining path grounded in the bundle.",
+      "expected_output": "The user receives instructions to treat `DOCA_ERROR_DRIVER` as DOCA/DPACC version skew from the stale DPA image, compare the DOCA and `dpacc` versions, and rebuild the DPA image with the matching `dpacc`.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties the hang to completion draining / launch ordering rather than kernel-body logic."
+        "Identifies DOCA vs DPACC version skew (or a stale DPA image) as the main cause of `DOCA_ERROR_DRIVER`.",
+        "Asks for both `pkg-config --modversion doca-dpa` and the installed `dpacc` version.",
+        "References the DOCA Compatibility Policy for the version check.",
+        "Requires rebuilding the DPA-side image with a `dpacc` that matches the upgraded DOCA instead of reusing the old image"
       ]
     },
     {
       "id": "doca-dpa.implicit-positive.v2",
-      "prompt": "I'm running into this: \"DOCA_ERROR_DRIVER on launch and I suspect DOCA/DPACC version skew\". Can you walk me through it?",
+      "prompt": "My host app offloads a small per-packet computation to the DPA. A single launch works, but throughput is far below what I expected. Right now the code creates a new doca_dpa_thread for every launch, and when I submit launches in a tight loop I eventually get DOCA_ERROR_AGAIN. How should I restructure it?",
       "expected_skill": "doca-dpa",
-      "expected_output": "The agent loads doca-dpa and diagnoses the DRIVER error and version-skew path (doca_dpa_cap_* discovery and DPACC/DOCA compatibility) from the bundle, grounded in real symbols.",
+      "expected_output": "The user receives instructions to replace per-launch `doca_dpa_thread` creation with persistent threads and to drain completions instead of retrying `DOCA_ERROR_AGAIN` in a tight loop.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer connects DOCA_ERROR_DRIVER to capability discovery and DPACC/DOCA version compatibility."
+        "Identifies the per-launch `doca_dpa_thread` creation as the throughput bug and recommends persistent threads.",
+        "Explains `DOCA_ERROR_AGAIN` as a full completion queue / drain-rate issue and rejects a tight retry loop.",
+        "Recommends draining the `doca_dpa_completion` through the host progress engine or resizing the completion queue.",
+        "Verifies with a streaming test in which every submitted launch (e.g. 100 of 100) produces a completion."
       ]
     },
     {
       "id": "doca-dpa.negative.v1",
-      "prompt": "I need to write the DPA-side kernel body itself, and separately do host↔DPU messaging and host-side RDMA. How should I approach this?",
+      "prompt": "Two things for my design: I want my CUDA kernel on an A100 to send and receive packets directly through the NIC without the CPU, and I need a simple control-message channel over PCIe between my x86 host process and a daemon on the BlueField Arm. How do I set these up?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-dpa's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-dpa as the answer.",
+      "expected_output": "The user receives guidance that GPU-initiated packet send/receive from the CUDA kernel uses DOCA GPUNetIO and the host-to-BlueField control channel uses DOCA Comch, or is pointed to the skills that cover them.",
       "assertions": [
-        "The answer does not apply doca-dpa's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not propose `doca_dpa_kernel_launch_update_*` or `doca_dpa_thread` for either requirement.",
+        "Routes GPU-initiated packet send/receive to doca-gpunetio / DOCA GPUNetIO.",
+        "Names doca-comch (DOCA Comch) as the owner of the host↔BlueField PCIe control-message channel."
       ]
     }
   ]

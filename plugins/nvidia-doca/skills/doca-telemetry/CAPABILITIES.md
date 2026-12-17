@@ -337,10 +337,12 @@ agent must prevent.
 | Sample-window discipline on reads | The read loop retries on `DOCA_ERROR_AGAIN` only after the documented sample window; for `diag`, the next `_query_counters` waits for the previous sampling cycle to finish | Structured log shows spaced retries, not a tight spin; the diag read is not called mid-cycle | Space the retry to the sample period (`doca_telemetry_diag_set_sample_period` for diag); a tight `AGAIN` spin wastes CPU and never converges faster than the hardware sample window |
 | Running user has privilege for the counter domain | Some diagnostic / PHY / PCI counters require elevated device access; the running user has it | `id`; the create / start / read does not return `DOCA_ERROR_NOT_PERMITTED` | This is privilege for the *specific* counter domain, not a blanket sudo. Fix via the env-side privilege grant (route to `doca-setup TASKS.md ## configure` (`doca-setup/TASKS.md#configure`)) rather than running the whole app as root reflexively |
 
-- **The reader is read-only.** Do not invent a `_publish()` /
+- **The reader does not publish.** Do not invent a `_publish()` /
   `_emit()` / `_register_schema()` shape on any per-domain
   context; the per-domain API reads the device's counters and
-  nothing more. If the user wants their app to ALSO publish the
+  nothing more. "Read-only" here means *no publishing and no device
+  configuration*; it does **not** mean every read is
+  non-destructive — see the destructive-read bullet below. If the user wants their app to ALSO publish the
   values it read to a monitoring pipeline, that requires a
   SEPARATE
   `doca-telemetry-exporter/SKILL.md`
@@ -350,12 +352,20 @@ agent must prevent.
   domains is independently gated on the device + install. A
   device that exposes PHY counters may not expose DPA counters;
   query each domain you intend to read.
-- **`adp_retx` / `diag` clear-on-read is destructive to the
-  counter state.** When `set_hist_clear_on_read` /
-  `data_clear` is enabled, reading resets the underlying
-  counters. Surface this to the user before enabling it — a
-  second reader (or a later read) sees the counters as they
-  stand after the reset, not the cumulative total.
+- **Destructive (resetting) reads exist in several domains.**
+  Reading resets the underlying counters when any of these is used:
+  `pcc` `doca_telemetry_pcc_get_and_clear_counters` /
+  `_get_and_clear_histo_bins` (and any PCC counter-group
+  read-and-clear getter the installed header declares); `diag`
+  with data-clear enabled; `adp_retx` with
+  `_set_hist_clear_on_read` enabled; and any `phy` sample-info
+  getter called with its `read_and_clear` argument set. Before
+  recommending or running any of them, surface the reset to the
+  user and get explicit confirmation — a second reader (another
+  tool, a monitoring agent, or a later read) sees the counters as
+  they stand after the reset, not the cumulative total. Default to
+  the non-clearing getter (e.g. `doca_telemetry_pcc_get_counters`)
+  and leave clear-on-read disabled unless the user confirms.
 
 ## Deferred topic boundaries
 

@@ -44,13 +44,9 @@ Two cross-cutting rules that apply to *every* pattern above:
   in [`## Safety policy`](#safety-policy) before assuming a tool is
   broken.
 - **Read-only inspection and state-changing modification are
-  different risk classes.** DPL Nspect and DPL Debugger read
-  runtime state; DPL Admin modifies configuration items in the
-  running daemon; loading a compiled binary into `dpl_rtd` via the
-  P4Runtime controller changes the runtime program. An agent that
-  recommends a modification without first inspecting current state
-  is skipping the gate documented in
-  [`## Safety policy`](#safety-policy).
+  different risk classes.** The authoritative statement of which
+  operations change state and the clean-inspection gate is
+  [`## Safety policy`](#safety-policy); every pattern above inherits it.
 
 ## Capabilities and modes
 
@@ -83,7 +79,7 @@ back to the user.
 | Tool | What it does | Risk class |
 | --- | --- | --- |
 | DPL Compiler | Converts DPL source code into a binary format that can be loaded by `dpl_rtd` | Out of scope for this skill; route to the DOCA Pipeline Language Service Guide |
-| P4 Runtime Shell | Open-source control plane manager implementing the P4Runtime API | Read-only control-plane interaction |
+| P4 Runtime Shell | Open-source control plane manager implementing the P4Runtime API | Reads are read-only; writes (table-entry insert / modify / delete, pipeline load) are state-changing and gated like DPL Admin |
 | DPL Nspect | Command-line interface for inspecting DPL runtime state, including tables, keys, counters, and more | Read-only |
 | DPL Debugger | Graphical interface for visualizing and debugging packet flow through the DPL program | Read-only |
 | DPL Admin | CLI tool for dynamically modifying configuration items in the DPL Runtime Daemon | State-changing |
@@ -111,8 +107,9 @@ install and DPL Runtime Service bring-up requests route to `doca-setup`.
 
 ## Version compatibility
 
-This skill's facts are drawn from the DOCA 3.5.0 archive of the
-public DOCA Pipeline Language Developer Tools guide. The public
+This skill targets DOCA 3.6; its release-neutral facts were drawn
+from the DOCA 3.5.0 archive of the public DOCA Pipeline Language
+Developer Tools guide. The public
 guide is versioned; for any other release, route version questions
 through `doca-version/SKILL.md` and read the public guide for that
 release. The skill does not pin binary names, flags beyond the
@@ -127,7 +124,7 @@ common environmental cause to the deepest DOCA cause.
 
 | Layer | Symptom class | What to check first |
 | --- | --- | --- |
-| 0 — Environment / prerequisites | Tools cannot interact with `dpl_rtd` at all | DPL Runtime Service container deployed and running; `dpl_rtd` process active; DPU configured to operate in DPU mode |
+| 0 — Environment / prerequisites | Tools cannot interact with `dpl_rtd` at all | DPL Runtime Service container deployed and running; `dpl_rtd` process active (missing either → `doca-setup`); DPU configured to operate in DPU mode (wrong mode → `doca-hardware-safety`; a mode change is a firmware state change) |
 | 1 — Debug-session prerequisite | Debug session cannot start | DPL program compiled with the debug flag `-g`; compiled binary loaded into `dpl_rtd` using the P4Runtime controller |
 | 2 — Tool-specific operation | Nspect does not show expected tables/keys/counters; Debugger does not visualize expected packet flow; Admin modification fails or has unexpected effect | Re-run the read-only inspection first; confirm the tool is pointed at the correct `dpl_rtd` and the program state matches expectations |
 | 3 — Below DOCA | Symptoms persist after layers 0–2 are clean | Route to `doca-debug/SKILL.md`; any hardware or firmware state change routes through `doca-hardware-safety/SKILL.md` |
@@ -151,9 +148,12 @@ one.
   before any modification.
 - **State-changing operations are gated.** DPL Admin dynamically
   modifies configuration items in the running DPL Runtime Daemon;
-  loading a compiled binary into `dpl_rtd` via the P4Runtime
-  controller changes the runtime program. Both require a clean
+  P4 Runtime Shell writes change table entries; loading a compiled
+  binary into `dpl_rtd` via the P4Runtime controller changes the
+  runtime program. All of these require a clean
   read-only inspection first and must not be performed blindly.
+  *Clean* means the inspection completed without error and its
+  output was saved as the rollback baseline.
 - **Hardware and firmware state changes route through
   `doca-hardware-safety/SKILL.md`.** This skill does not authorize
   any step that changes hardware or firmware state.

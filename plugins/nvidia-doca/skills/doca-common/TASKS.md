@@ -3,7 +3,7 @@
 **Where to start:** The verbs run `configure → build → modify → run
 → test → debug`, with `## use` and `## log` as supplementary
 foundation verbs (the `use` verb walks the universal foundation
-skeleton; the `log` verb is the verb-side of the two-tier log model). The `## test` verb
+skeleton; the `log` verb is the verb-side of the two-tier log model). After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb
 is an iterative loop (cap-query cross-check → lifecycle smoke →
 PE-drive verification → loop back if any of the three findings
 mutate the configure step), not a one-shot pass.
@@ -200,8 +200,12 @@ Steps the agent should walk the user through:
    `doca_log_level_set_global_lower_limit` on the app-tier registry
    (or the per-source setter for fine-grained control). For first
    runs the agent should default the app tier to DEBUG so the user
-   can see their own DEBUG-shaped lines; drop to INFO for
-   steady-state operation.
+   can see their own DEBUG-shaped lines. This is a temporary
+   override of the steady-state default in
+   [`CAPABILITIES.md ## log`](CAPABILITIES.md#log) (the authoritative
+   default — quote the observed one): restore the app tier to that
+   default (typically INFO) once the first `## test` loop pass is
+   green, and before any long-running or production run.
 4. **Drive the PE on every loop iteration.** The minimal run loop
    is `while (running) doca_pe_progress(pe);` — for a control-plane
    thread, prefer the notification handle (`doca_pe_get_notification_handle`
@@ -249,6 +253,12 @@ just one):
 | 1 → 3 → 1 | Lifecycle smoke (step 3) may reveal a missing `doca_pe_connect_ctx` or a misordered `ctx_start`; loop back to step 1 with the order fixed | [`CAPABILITIES.md ## ctx`](CAPABILITIES.md#ctx) lifecycle |
 | 1 → 4 → 1 | PE-drive verification (step 4) may reveal `doca_pe_progress` is never called or is called on the wrong PE; loop back to step 1 with the loop fixed | [`CAPABILITIES.md ## progress engine`](CAPABILITIES.md#progress-engine) |
 | 4 → ## debug | Tasks submit, PE is driven, completions still do not arrive — escalate to the Common debug overlay | [`## debug`](#debug) |
+
+An **evidence-backed mutation** is a single code or configuration
+change that a specific failing step's captured output justifies (for
+example step 3 showing `doca_ctx_start` called before
+`doca_pe_connect_ctx`, so the call is moved) — not a speculative
+change, and never more than one change at a time.
 
 The agent's rule: the first evidence-backed mutation between steps
 re-opens the four steps for one complete rerun (bounded by *Loop
@@ -347,13 +357,18 @@ Walk in this order — do not skip steps:
    easy-to-miss cause.
 7. **Escalation criteria.** If the lifecycle is correct, the
    cap-queries hold, the PE is driven, permissions are right, and
-   the version is unchanged AND the symptom persists — the bug is
-   below the Common API surface (driver or firmware). Stop
-   attempting Common-spec changes; capture state per
+   the version is unchanged AND the symptom persists — that *points
+   to* a cause outside the Common call sequence the user controls
+   (driver, firmware, device state, or a library defect); it does not
+   prove which one. Stop attempting Common-spec changes; capture state per
    `doca-debug ## test` (`doca-debug/TASKS.md#test`) (the
    read-only triple) and escalate via
    `doca-debug ## debug` *Where to ask for help* (`doca-debug/TASKS.md#debug`)
-   to the public DOCA Developer Forum.
+   to the public DOCA Developer Forum. Before posting, redact
+   secrets, tokens, credentials, hostnames, and payload contents
+   from the captured logs; keep only the identifiers (PCIe address,
+   DOCA version, error strings) needed to reproduce, and share
+   anything sensitive only through a private support channel.
 
 ## use
 
@@ -407,6 +422,11 @@ The universal skeleton, in order:
     `doca_pe_progress`. Skipping this is the canonical "tasks
     submit but nothing completes" failure mode.
 11. **`doca_ctx_start(ctx)`** — transition the context to RUNNING.
+    Treat `DOCA_ERROR_IN_PROGRESS` as an asynchronous start, not a
+    failure: call `doca_pe_progress(pe)` until `doca_ctx_get_state`
+    (or the state-changed callback) reports RUNNING, within an
+    application deadline; if the deadline passes, go to
+    [`## debug`](#debug) step 2.
 12. **Submit the initial tasks via the per-library task API**, then
     resubmit from each task's completion callback as needed.
 13. **Drive the run loop** — `while (running) doca_pe_progress(pe);`
@@ -417,10 +437,23 @@ The universal skeleton, in order:
     (`doca_ctx_flush_tasks(ctx)` or
     `doca_pe_progress(pe)` until
     `doca_pe_get_num_inflight_tasks(pe) == 0`) → `doca_ctx_stop(ctx)`
-    → per-library `doca_<library>_destroy(...)` → buffer-stack
-    teardown (`doca_buf_inventory_stop` → `_destroy` →
+    and keep progressing until `doca_ctx_get_state` reports IDLE
+    → per-library `doca_<library>_destroy(...)` → release every
+    remaining `doca_buf` (`doca_buf_dec_refcount` on each handle the
+    program still holds, including those from completed tasks) →
+    buffer-stack teardown (`doca_buf_inventory_stop` → `_destroy` →
     `doca_mmap_stop` → `_destroy`) → `doca_pe_destroy(pe)` →
     `doca_dev_close(dev)` → `doca_devinfo_destroy_list(devinfos)`.
+    **Bound the drain and the stop wait** with an application
+    deadline (a wall-clock limit or a maximum number of
+    `doca_pe_progress` iterations, chosen by the user). If the
+    inflight count is still non-zero, or the context has not reached
+    IDLE, when the deadline expires: log the remaining count and the
+    context state, do **not** destroy the mmap, inventory, or buffers
+    those tasks reference (that is a use-after-free), and escalate via
+    [`## debug`](#debug) step 4 with that evidence. Exiting the
+    process at that point is the user's call; say that kernel/driver
+    cleanup then happens at process exit, not in the program.
 
 The agent's rule: **this sequence is the same regardless of which
 higher-level library is layered on top.** When the user asks
@@ -468,10 +501,14 @@ Steps the agent should walk the user through:
    component), call `doca_log_register_source(<name>, &source_id)`
    at component init time. Per
    [`CAPABILITIES.md ## log`](CAPABILITIES.md#log) objects table,
-   an unregistered source ID passed to a `DOCA_LOG_*` macro
-   returns `DOCA_ERROR_INVALID_VALUE`. The register call sits
-   BEFORE any `DOCA_LOG_*` from that source; do not invert the
-   order.
+   emitting under a source that was never registered is invalid
+   (calls that take an explicit source ID report
+   `DOCA_ERROR_INVALID_VALUE`; the `DOCA_LOG_*` macros themselves do
+   not return an error code, so the symptom there is missing or
+   mis-attributed lines). Shipped samples register the file's source
+   with a file-scope registration line — copy it from a sample `.c`
+   rather than inventing one. The registration sits BEFORE any
+   `DOCA_LOG_*` from that source; do not invert the order.
 4. **Optionally install a custom backend / sink.** The default sink
    is `stderr` (created implicitly via `doca_log_backend_create_standard`
    on most app init paths). If the user wants log lines to land in

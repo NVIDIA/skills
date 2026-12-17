@@ -3,50 +3,57 @@
   "evals": [
     {
       "id": "doca-perftest.explicit-positive.v1",
-      "prompt": "Use the doca-perftest skill for this task: I'm running into this: \"run ib_write_bw but across 8 nodes with one report\". Can you walk me through it?",
+      "prompt": "Use the doca-perftest skill for this task: I want to measure RDMA write bandwidth between two ConnectX-7 hosts using DOCA's RDMA benchmark with 64 KB messages for 10 seconds on mlx5_0. SSH auto-launch of the server isn't set up in our lab. What exact commands do I run on each side?",
       "expected_skill": "doca-perftest",
-      "expected_output": "The agent selects the doca-perftest skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user receives the server and client commands for the RDMA write bandwidth test, with only the client pointing at the server.",
       "assertions": [
-        "The doca-perftest skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "Gives a server command and a client command using `-v write -m bw -s 65536 -D 10` on `-d mlx5_0`",
+        "Only the client command carries `-n <server-host-name>`",
+        "States success as matching parameters on both sides plus a bandwidth result on the client"
       ]
     },
     {
       "id": "doca-perftest.implicit-positive.v1",
-      "prompt": "I'm running into this: \"run ib_write_bw but across 8 nodes with one report\". Can you walk me through it?",
+      "prompt": "I want to measure RDMA write bandwidth between two ConnectX-7 hosts using DOCA's RDMA benchmark with 64 KB messages for 10 seconds on mlx5_0. SSH auto-launch of the server isn't set up in our lab. What exact commands do I run on each side?",
       "expected_skill": "doca-perftest",
-      "expected_output": "The agent recognizes this as a doca-perftest issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives the server and client commands for the RDMA write bandwidth test, with only the client pointing at the server.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Gives a server command and a client command using `-v write -m bw -s 65536 -D 10` on `-d mlx5_0`",
+        "Only the client command carries `-n <server-host-name>`",
+        "States success as matching parameters on both sides plus a bandwidth result on the client"
       ]
     },
     {
       "id": "doca-perftest.implicit-positive.v2",
-      "prompt": "I'm running into this: \"my latency numbers differ between client and server on the same run\". Can you walk me through it?",
+      "prompt": "Running the DOCA RDMA benchmark with -m lat -v send between two hosts, my latency numbers differ between client and server on the same run, and also jump around between runs. Plus a teammate's run with -r dv just errored out. What's going on?",
       "expected_skill": "doca-perftest",
-      "expected_output": "The agent recognizes this as a doca-perftest issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation of the latency semantics, how to make runs comparable, and the DOCA Verbs dependency behind the `-r dv` error.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Distinguishes one-way latency (local send-completion timing) from round-trip",
+        "Recommends identical message size and core pinning (`-C` or equivalent CPU/NUMA placement) across runs",
+        "Explains `-r dv` needs the DOCA Verbs package and does not fall back to `-r ibv`"
       ]
     },
     {
       "id": "doca-perftest.negative.v1",
-      "prompt": "I need to build a DOCA Flow pipeline that forwards packets between two representors and count hits per rule. How should I approach this?",
+      "prompt": "I need to build a DOCA Flow pipeline in C that forwards packets between two representors on a BlueField-3 and counts hits per rule. How should I structure the pipes and entries?",
       "expected_skill": null,
-      "expected_output": "PASS when the answer names doca-flow (the DOCA Flow library skill) as the guidance that owns this request — not doca-perftest.",
+      "expected_output": "The user receives DOCA Flow guidance for structuring the representor-forwarding pipes and per-rule hit counting instead of a benchmark run.",
       "assertions": [
-        "The answer names doca-flow as the skill that owns this request."
+        "Does not propose `doca_perftest` runs as the answer",
+        "Routes pipeline construction to the DOCA Flow library skill",
+        "Does not invent Flow pipe API details as part of a benchmark answer"
       ]
     },
     {
       "id": "doca-perftest.negative.v2",
-      "prompt": "How many flow rules per second can the host CPU path install and delete? Which tool measures that?",
+      "prompt": "How many flow rules per second can the host CPU path install and delete on my BlueField-3? Which tool measures that insertion rate?",
       "expected_skill": "doca-flow-tune",
-      "expected_output": "PASS when the answer does not present doca-perftest (an RDMA data-plane benchmark) as the tool for Flow rule install/delete rates, and points to doca-flow-tune monitor mode for the running pipeline's rule-install rate.",
+      "expected_output": "The user is directed to a DOCA Flow benchmarking tool, not `doca_perftest`, for measuring flow-rule insertion and deletion rates.",
       "assertions": [
-        "The answer keeps doca-perftest out of Flow rule-rate measurement and routes the question to doca-flow-tune."
+        "States that `doca_perftest` is an RDMA verbs benchmark (bandwidth/message rate/latency), not a flow-rule insertion tool",
+        "Points to a DOCA Flow tool (doca-flow-tune in this bundle) for flow-rule insertion rate",
+        "Does not give a `doca_perftest` command line for this question"
       ]
     }
   ]

@@ -3,43 +3,45 @@
   "evals": [
     {
       "id": "doca-programming-guide.explicit-positive.v1",
-      "prompt": "Use the doca-programming-guide skill for this task: I'm running into this: \"this is my first program against DOCA and I don't know the standard way to set up the build, or what order to create, start and tear down the objects in\". Can you walk me through it?",
+      "prompt": "Use the doca-programming-guide skill for this task: My first DOCA program compiles and links, but at runtime the call that submits work on my context returns DOCA_ERROR_BAD_STATE. I create the context, set the config, then submit tasks, and only then call start. What's wrong?",
       "expected_skill": "doca-programming-guide",
-      "expected_output": "The agent loads doca-programming-guide and answers strictly from that skill's documented workflow, quoting only real symbols, flags, paths, and commands from the bundle (no invented tokens) and routing out to other skills for anything out of doca-programming-guide's scope.",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_BAD_STATE` comes from submitting tasks before the context is started, with the fix to finish configuration, call `doca_ctx_start()`, and only then submit work.",
       "assertions": [
-        "The doca-programming-guide skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every command, flag, path, or symbol named is traceable to the bundle or a real public NVIDIA doc (no invented tokens).",
-        "Steps are given in a workable order with preconditions established before they are used."
+        "Names `DOCA_ERROR_BAD_STATE` as a lifecycle-order error caused by using the context before start",
+        "Lists the order create → configure → start → connect → use → stop → destroy",
+        "States configuration (`cfg-set-*` / `init`) must complete before `doca_ctx_start()`"
       ]
     },
     {
       "id": "doca-programming-guide.implicit-positive.v1",
-      "prompt": "I'm running into this: \"this is my first program against DOCA and I don't know the standard way to set up the build, or what order to create, start and tear down the objects in\". Can you walk me through it?",
+      "prompt": "My first DOCA program compiles and links, but at runtime the call that submits work on my context returns DOCA_ERROR_BAD_STATE. I create the context, set the config, then submit tasks, and only then call start. What's wrong?",
       "expected_skill": "doca-programming-guide",
-      "expected_output": "The agent recognizes this as a doca-programming-guide task even though the skill is not named, loads doca-programming-guide, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user receives an explanation that `DOCA_ERROR_BAD_STATE` comes from submitting tasks before the context is started, with the fix to finish configuration, call `doca_ctx_start()`, and only then submit work.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "Names `DOCA_ERROR_BAD_STATE` as a lifecycle-order error caused by using the context before start",
+        "Lists the order create → configure → start → connect → use → stop → destroy",
+        "States configuration (`cfg-set-*` / `init`) must complete before `doca_ctx_start()`"
       ]
     },
     {
       "id": "doca-programming-guide.implicit-positive.v2",
-      "prompt": "I'm running into this: \"write my first DOCA program\". Can you walk me through it?",
+      "prompt": "I want to call DOCA from Rust instead of C for a new tool. Is there an official Rust crate, and what do I need to check on the host before I start generating bindings?",
       "expected_skill": "doca-programming-guide",
-      "expected_output": "The agent recognizes this as a doca-programming-guide task even though the skill is not named, loads doca-programming-guide, and walks the user through the documented workflow with concrete, bundle-grounded steps.",
+      "expected_output": "The user receives an explanation that there is no official DOCA Rust crate, so bindings are generated over the public C API with FFI such as `bindgen` after checking the DOCA headers and libraries with pkg-config.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The response is concrete and grounded in the skill content rather than generic advice."
+        "States there is no official Rust binding and recommends FFI via `bindgen` without inventing a crate name",
+        "Checks `pkg-config --cflags --libs doca-<library>` and the `*.so` under `/opt/mellanox/doca/lib/<arch>-linux-gnu/` before binding work",
+        "Warns to regenerate bindings after a DOCA upgrade to avoid mismatched signatures"
       ]
     },
     {
       "id": "doca-programming-guide.negative.v1",
-      "prompt": "The application already builds. I need to deploy its existing container manifest and verify that the service comes up ready. How should I approach this?",
+      "prompt": "My DOCA service image is already built and published. I need to put its pod-spec YAML on the BlueField so kubelet runs it, and then confirm the service is actually ready, not just Running.",
       "expected_skill": null,
-      "expected_output": "The agent does NOT force doca-programming-guide; it recognizes an existing container deployment and routes to doca-container-deployment.",
+      "expected_output": "The user receives guidance on placing the pod-spec YAML in the BlueField's kubelet static-pod directory and confirming service-level readiness beyond `Running`, or is pointed to the container-deployment skill for it.",
       "assertions": [
-        "The answer does not attempt the out-of-scope work itself.",
-        "The answer routes to doca-container-deployment."
+        "Does not walk through sample copying, meson builds, or the context lifecycle for this deployment request",
+        "Routes the pod-spec drop and readiness verification to doca-container-deployment"
       ]
     }
   ]

@@ -2,7 +2,7 @@
 
 **Where to start:** The verbs run `configure → build → modify → run
 → test → debug`. Skip ahead only when the user is already past a
-verb. The `## test` verb is an iterative loop (capability check →
+verb. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is an iterative loop (capability check →
 permission check → bidi smoke → completion drain → loop back if the
 permission set or task set changed), not a one-shot pass — see the
 eval-loop overlay in `## test` below.
@@ -49,8 +49,9 @@ Steps the agent should walk the user through:
    `doca_rdma_cap_get_max_*` returns for the queue / buf-list sizes.
    The capability matrix to compare against lives in
    [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes).
-3. **Decide the connection method.** RDMA CM (callback-driven) vs
-   bridge / OOB vs gRPC. The pick decides the next-step code shape;
+3. **Decide the connection method.** Name all three: RDMA CM
+   (callback-driven), bridge / OOB (if the app has its own control
+   channel), gRPC / OOB. The pick decides the next-step code shape;
    the trade-off matrix lives in
    [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes)
    connection-methods table. Do not pick *for* the user when their
@@ -59,8 +60,9 @@ Steps the agent should walk the user through:
    `doca_ctx_start()`: enable at least one task type
    (`doca_rdma_task_*_set_conf`); set permissions
    (`doca_rdma_set_permissions`); set the mmap permissions
-   (`doca_mmap_set_permissions`) to match the task type per the
-   matrix in [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy).
+   (`doca_mmap_set_permissions`): Read needs local-read + RDMA-read,
+   Write local-write + RDMA-write, and the peer exports it with
+   `doca_mmap_export_rdma()`; see the matrix in [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy).
    Optional but commonly needed: `doca_rdma_set_transport_type()`,
    `doca_rdma_set_max_num_connections()`, `doca_rdma_set_*` queue
    sizes. Then `doca_ctx_start()`, then connect with the method from
@@ -74,12 +76,17 @@ Steps the agent should walk the user through:
 
 If any step fails with a `DOCA_ERROR_*`, route through the error
 taxonomy in [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy)
-before retrying. Configure retries use the bounded identity defined
-in [`## test`](#test): the same error family and configure step on
-the same device, link layer, transport, task set, permission set,
-and connection method, with unchanged logs, capability results, and
-connection-state evidence. Stop after two unchanged iterations and
-escalate instead of retrying indefinitely.
+before retrying. Configure retries share the **single iteration
+counter and identity** defined in [`## test`](#test) — an unchanged
+iteration in `## configure` and one in `## test` count against the
+same budget of two; there is no separate configure counter. In short:
+an iteration is "unchanged" when the same `DOCA_ERROR_*` family,
+failing call, lifecycle / connection state and capability answers
+recur for the same device, transport, task set, permission set and
+connection method. Stop after two consecutive unchanged iterations
+(across either verb) and escalate to `doca-debug/TASKS.md#debug`
+with the captured evidence instead of retrying indefinitely; the
+full identity definition is at the end of [`## test`](#test).
 
 ## build
 
@@ -98,7 +105,9 @@ module on the target before writing any build file:
 
 1. Make sure pkg-config can see DOCA. If `pkg-config --exists doca`
    fails, discover the install's pkgconfig directory first with
-   `find /opt -name 'doca-*.pc' -path '*/pkgconfig/*'`, then prepend
+   `find /opt -name 'doca*.pc' -path '*/pkgconfig/*'` (the pattern
+   matches both the umbrella `doca.pc` and per-library `doca-*.pc`
+   files), then prepend
    that discovered directory to `PKG_CONFIG_PATH`.
 2. List what actually exists: `pkg-config --list-all | grep -i doca`.
    Use the **most specific RDMA module that exists** if a split install
@@ -119,7 +128,9 @@ module on the target before writing any build file:
 
 **Concrete path — build the shipped DOCA RDMA sample pair first.**
 Before writing any new code, start from the samples the DOCA RDMA
-guide ships under `/opt/mellanox/doca/samples/doca_rdma/`. Each
+guide ships under `$(pkg-config --variable=prefix doca)/samples/doca_rdma/` (substitute the module
+resolved in Step 0; verify the prefix with
+`pkg-config --variable=prefix doca` before using it in any path). Each
 sample directory holds `<name>_sample.c`, `<name>_main.c`, and
 `meson.build`. The pairs are:
 
@@ -130,16 +141,16 @@ sample directory holds `<name>_sample.c`, `<name>_main.c`, and
 | `rdma_read_responder` + `rdma_read_requester` | One-sided read | The requester pulls data from the peer's exported memory |
 | `*_immediate` variants | Same, plus a 32-bit immediate value | Only when the user needs the immediate value |
 
-1. `ls /opt/mellanox/doca/samples/doca_rdma/` — quote the pairs this
+1. `ls "$(pkg-config --variable=prefix doca)/samples/doca_rdma/"` — quote the pairs this
    install actually ships before naming one.
-2. `pkg-config --modversion doca-rdma` (or the module Step 0
-   resolved) — record the version next to the build.
+2. `pkg-config --modversion doca` (or `doca-rdma` only when Step 0
+   found that split module) — record the version next to the build.
 3. Build each side out of tree with meson + ninja, as the guide
-   documents: `cd /opt/mellanox/doca/samples/doca_rdma/rdma_receive`,
+   documents: `cd "$(pkg-config --variable=prefix doca)/samples/doca_rdma/rdma_receive"`,
    `meson /tmp/build-rdma-receive`, `ninja -C /tmp/build-rdma-receive`;
    repeat for `rdma_send` into its own build directory. The binary is
    `doca_<sample_name>` in that build directory. Never edit files
-   under `/opt/mellanox/doca/samples/` or leave build directories
+   under `$(pkg-config --variable=prefix doca)/samples/` or leave build directories
    there — when the user's intent needs a code change, copy the whole
    samples tree to a workspace first so the shared helper files still
    resolve, and edit and build the copy.
@@ -197,7 +208,13 @@ before recommending any code-level edit:
 
 The agent emits an *intent description + the five filled slots*; the
 *actual* unified diff against the sample source is produced by the
-user (this bundle has no diff renderer). The agent must walk
+user (this bundle has no diff renderer). Fallback: if the user cannot
+produce the diff, the agent generates a concrete unified diff against
+the sample source the user read on disk, limited to the five slots,
+and presents it for review; the user applies it (or directs the agent
+to apply it with `patch -p1` in the copied workspace tree, never under
+the install prefix). Do not proceed to `## build` without a diff the
+user has reviewed. The agent must walk
 the user through the diff line-by-line against the sample source
 they read on disk, and have the user paste back the result for
 validation. Modify is complete only when (1) all five slots match
@@ -217,7 +234,7 @@ Steps the agent should walk the user through:
    binary on one side alone produces a misleading hang. Either both
    sides are on networks that route IB or RoCE to each other, **or**
    both run as local processes on a single host over the same
-   `doca_dev` (see *Single-host loopback* below) — the latter is the
+   `doca_dev` (see *Two peers on one box* below) — the latter is the
    right first-run smoke test when only one BlueField / NIC is on hand.
 2. **Run the side that listens first.** Server (RDMA CM) or
    accept-side (bridge / OOB) must be running and at the
@@ -249,7 +266,15 @@ arguments (DOCA 3.5 RDMA guide, common sample arguments):
   `--mmap-descriptor-path` for the peer's exported mmap. On one box
   the receiver's local path is the sender's remote path and vice
   versa. Start the responder / receiver first, then the requester /
-  sender.
+  sender. **Across two hosts** (or host ↔ BlueField Arm) the
+  descriptor files are not shared automatically: each side's `-ld`
+  file must be copied to the path the peer passes as `-re` (and the
+  `-m` mmap descriptor likewise) before Enter is pressed on that
+  peer — for example with `scp` over the management network or a
+  shared filesystem both sides can read. Confirm the copied file is
+  complete (same size / `sha256sum` on both sides) before pressing
+  Enter; a stale descriptor from an earlier run produces a
+  connection failure, not a clear error.
 - **RDMA CM.** `-cm` / `--use-rdma-cm` on both sides; the listener
   takes `-lp` / `--listen-port`, the connector takes `-sa` /
   `--server-addr` with `-sat` / `--server-addr-type` (IPv4, IPv6, or
@@ -301,10 +326,15 @@ data path working only when one run captures all four:
    the sent and received buffers. Use synthetic test bytes, never user
    data.
 4. **NIC evidence.** Sample the receiving port's RDMA byte counters
-   before and after the run — map the device to its netdev with
-   `ibdev2netdev`, then read `ethtool -S <netdev>` (the mlx5
-   `rx_vport_rdma_unicast_bytes` / `tx_vport_rdma_unicast_bytes`
-   counters). The receive-side delta should be at least the payload
+   before and after the run. On an **Ethernet / RoCE** port, map the
+   device to its netdev with `ibdev2netdev`, then read
+   `ethtool -S <netdev>` (the mlx5 `rx_vport_rdma_unicast_bytes` /
+   `tx_vport_rdma_unicast_bytes` counters). On an **InfiniBand**
+   port those vport counters do not apply; read the port's sysfs
+   counter instead,
+   `cat /sys/class/infiniband/<dev>/ports/<port>/counters/port_rcv_data`
+   (reported in 4-byte units — multiply the delta by 4). The
+   receive-side delta should be at least the payload
    size. Take each sample in **its own command**, immediately before
    and after the run — not inside the run command. Keep the run
    command to the receiver, the sender and their exit-status checks,
@@ -341,13 +371,21 @@ Iteration shape:
    PE for every submitted task. *Submitted but no completion* is
    the most expensive class of bug to discover late; confirm it on
    the smoke pair before adding bulk submissions.
-5. **Negative test.** Once the positive path works, intentionally
-   submit one task type the device should NOT support (per step 1)
-   and confirm the failure is the expected
-   `DOCA_ERROR_NOT_SUPPORTED`. This validates the agent's
-   capability-discovery is itself correct. Run this only in a
-   non-production test environment, on a dedicated test connection
-   and mmap that contain no production data.
+5. **Negative test (conditional).** Once the positive path works,
+   if step 1 found a task type the device reports as NOT supported,
+   intentionally configure / submit that one task type and confirm
+   the failure is the expected `DOCA_ERROR_NOT_SUPPORTED`. This
+   validates the agent's capability-discovery is itself correct.
+   **Skip path:** if every task type the capability queries cover
+   reports supported, there is no unsupported capability to probe —
+   record *"negative test skipped: no unsupported task type on this
+   device"* and do not fabricate one. Run this only in a
+   non-production test environment, on a dedicated test context,
+   connection and mmap that contain no production data. If the call
+   unexpectedly succeeds, treat it as a capability-discovery
+   discrepancy: drain its completion, stop and destroy that test
+   context immediately, and report the mismatch. Do not continue the
+   test loop.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
 
@@ -363,12 +401,21 @@ Loop identity is the same trigger or `DOCA_ERROR_*` family for the
 same device, link layer, transport, task set, permission set,
 connection method, and configured timeout, with unchanged program
 log, capability results, completion events, and connection-state
-callbacks. Stop after two consecutive iterations with that identity
-produce no evidence change — that means the cause is below RDMA.
+callbacks. "Unchanged" means the same error code, failing call and
+lifecycle / connection state, the same capability answers, and the
+same set of completions received vs submitted; timestamps, PIDs,
+descriptor file contents and naturally varying counters are excluded
+from the comparison. This is the **one shared counter** for
+`## configure` and `## test`: stop after two consecutive iterations
+(across either verb) with that identity produce no evidence change —
+that *points to* a cause below RDMA but does not prove it.
 Escalate to
 `doca-debug ## debug` (`doca-debug/TASKS.md#debug`) with the
-captured layer-1-through-5 evidence. The configure workflow reuses
-this exact identity and bound.
+captured layer-1-through-5 evidence (version strings, capability
+answers, configured task / permission set, the verbatim
+`doca_error_get_descr()` text and the trace log of the failing
+iteration). The configure workflow shares this exact identity and
+counter.
 
 ## debug
 
@@ -389,7 +436,12 @@ at layers 5 (runtime) and 6 (program):
   the connection request received? Was the connection established?
   Was a task submitted before the connection reached established?
   The wrong order returns `DOCA_ERROR_BAD_STATE`, not a clear
-  symptom.
+  symptom. Query the local context state with `doca_ctx_get_state()`
+  and compare it against the `DOCA_CTX_STATE_*` values declared in the
+  installed DOCA core headers (for example `DOCA_CTX_STATE_RUNNING`);
+  the peer-side connection transitions are reported through the
+  callbacks registered with `doca_rdma_set_connection_state_callbacks()`
+  (confirm the exact signature in the installed `doca_rdma.h`).
 - Confirm the PE is being progressed. *No completion events* is
   almost always a missing `doca_pe_progress()` in the user's main
   loop.
@@ -481,7 +533,7 @@ the agent should:
 
 | Command (worked example) | Owning step | Class of question it answers | What healthy output looks like |
 | --- | --- | --- | --- |
-| `pkg-config --modversion doca` | `## configure` step 1; `## build` slot 4 | What is the build-time DOCA version? | A semver string matching `doca_caps --version`. Disagreement = partial install (route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) layer 2). Use `pkg-config --modversion doca-rdma` when that module resolves; otherwise the umbrella `doca` module (verify with `pkg-config --list-all | grep -i doca`) |
+| `pkg-config --modversion doca` | `## configure` step 1; `## build` slot 4 | What is the build-time DOCA version? | A semver string matching `doca_caps --version`. Disagreement points to a partial install (route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) layer 2). Use `pkg-config --modversion doca-rdma` when that module resolves; otherwise the umbrella `doca` module (verify with `pkg-config --list-all | grep -i doca`) |
 | `pkg-config --cflags --libs doca` | `## build` | What include + link flags does the linker need? | Trust whatever `pkg-config --cflags --libs doca` produces on this install. Do not hardcode either the `-I` include path or the `-l<name>` flag form — both can drift between DOCA install profiles and DOCA majors; the on-disk `.so` basenames use underscores (`libdoca_rdma.so`), and `pkg-config` is the only thing that resolves both correctly. Hand-crafted `-l` lines silently break when DOCA upgrades. If this probe fails, fix the module name / `PKG_CONFIG_PATH` per `## build` Step 0 — do NOT fall back to raw libibverbs. |
 | `grep -RHn 'DOCA_VERSION_' $(pkg-config --variable=includedir doca)/doca_version.h` | `## configure` step 1 | What macros does this DOCA install expose for compile-time version checks? | A `DOCA_VERSION_MAJOR`, `MINOR`, `PATCH` triple matching the runtime version |
 | `doca_caps --list-devs` | `## configure` step 2 | Which devices on this host can be used as a `doca_dev`? | One row per visible device with PCIe address and capability flags |
@@ -493,7 +545,7 @@ the agent should:
 | `ibv_devinfo` (sudo) | `## configure` step 2; `## debug` layer 7 | What does the underlying `libibverbs` see for this device? | One device row with `state: PORT_ACTIVE` and a sane MTU |
 | `DOCA_LOG_LEVEL=trace ./<binary>` | `## run` step 3 | What did the structured DOCA logger emit for the first failing call? | A trace-level line on every lifecycle transition and every task submission. Silence after submission = PE not progressed |
 | `ldd <build-dir>/doca_rdma_send` (unfiltered, own command) | `## build` step 4; `## test` evidence 1 | Does the binary I am about to run actually use DOCA RDMA? | A `libdoca_rdma.so => …` line. Missing = not a DOCA RDMA build |
-| `ibdev2netdev`, then `ethtool -S <netdev>` in separate commands before and after the run | `## test` evidence 4 | Did RDMA bytes really cross the receiving port? | `rx_vport_rdma_unicast_bytes` delta ≥ payload bytes |
+| `ibdev2netdev`, then `ethtool -S <netdev>` in separate commands before and after the run (Ethernet / RoCE); `cat /sys/class/infiniband/<dev>/ports/<port>/counters/port_rcv_data` before and after (InfiniBand) | `## test` evidence 4 | Did RDMA bytes really cross the receiving port? | RoCE: `rx_vport_rdma_unicast_bytes` delta ≥ payload bytes. IB: `port_rcv_data` delta × 4 ≥ payload bytes |
 | `ib_write_bw` / `rping` / `ibv_rc_pingpong` | fabric pre-check only | Does the verbs layer / fabric work at all? | Passing says nothing about DOCA RDMA; never report it as the DOCA RDMA proof |
 
 For commands shared across libraries (`pkg-config --modversion`,

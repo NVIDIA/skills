@@ -204,9 +204,7 @@ bypass it.
 
 The source code for this application is located at:
 
-```
-/opt/mellanox/doca/applications/telemetry/traceback/
-```
+- `/opt/mellanox/doca/applications/telemetry/traceback/`
 
 The authoritative public guide is the public DOCA Telemetry Traceback Application guide,
 reachable through `doca-public-knowledge-map ## DOCA tools` (`doca-public-knowledge-map/SKILL.md#doca-tools`).

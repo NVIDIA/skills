@@ -68,7 +68,7 @@ ambiguous answer the agent must flag back to the user.
 | --- | --- | --- |
 | Device | The PCIe address of the NIC to probe, for example `device: "0000:03:00.0"` | Without a device, ngauge has no target; the address must be the operator's actual device, not a placeholder |
 | Output | The output directory path and file prefix, both mandatory; the file is saved as `/path/to/output/directory/<prefix>_<DATE>_<TIME>.h5` | The exact file name is printed after each run; omitting path or prefix makes the run invalid |
-| Runtime parameters | `mode` (`repetitive` or `single`) and `period_us` (sampling period in microseconds; decimal or scientific notation accepted, e.g. `1e2` = 100 μs) | These control how long and how often ngauge samples; the agent must state them explicitly |
+| Runtime parameters | `mode` (`repetitive` or `single`) and `period_us` (sampling period in microseconds; decimal or scientific notation accepted, e.g. `1e2` = 100 microseconds) | These control how long and how often ngauge samples; the agent must state them explicitly |
 | Counters | A list of counter definitions; `id` (data ID) is mandatory, while `desc`, `unit`, `accumulating`, `normalizer`, `cutoff_min`, and `cutoff_max` are optional | The counter IDs determine what is measured; all supported performance counters are listed in the public guide's "Supported Data IDs" section |
 
 **Counter field semantics.** Each counter entry requires an `id`
@@ -93,7 +93,7 @@ values of the same counter: blue for low values, red for high values,
 intermediate gradient colors for values between low and high, and
 solid gray bars for counters whose values did not change during the
 run. Data is updated once per second, showing the mean, standard
-deviation (σ), minimum, and maximum values observed during the last
+deviation (sigma), minimum, and maximum values observed during the last
 second.
 
 **Sample plugins.** A sample plugin named `simple-plot` is provided
@@ -116,16 +116,23 @@ redirects there for the body.
 
 - Supported hardware: NVIDIA BlueField-3, NVIDIA ConnectX-7, and
   above.
-- Required firmware version: xx.43.1000 or higher.
+- Required firmware version: xx.43.1000 or higher (`xx` is the
+  device-family prefix as the public guide writes it; resolve the exact
+  threshold for the device via `doca-version/SKILL.md` or the installed
+  documentation before claiming compatibility).
 - fwctl driver must be installed on the host. On hosts running Linux
   kernel version 6.15 and above, fwctl is available by default unless
   it was explicitly disabled during kernel configuration.
-- ngauge is installed with `sudo apt-get install ngauge` or
-  `sudo dnf install ngauge` on x86 or Arm 64 hosts. On the DPU, the
-  ngauge package is pre-installed, so the above step is not necessary.
-- This skill documents the DOCA 3.5.0 ngauge guide. For questions
-  about other DOCA versions or version-specific behavior, route to
-  `doca-version/SKILL.md`.
+- ngauge ships as the `ngauge` package for x86 and Arm 64 hosts and is
+  pre-installed on the DPU. Installing it (and the fwctl driver) is out
+  of scope here: route to `doca-setup/SKILL.md`.
+- This skill's content is sourced from the DOCA 3.5.0 ngauge guide
+  (the version the `doca-public-knowledge-map` entry point pins). The
+  `doca_version: "3.6"` in `SKILL.md` frontmatter is the bundle
+  release target, not a claim that the 3.6 guide was diffed. On a
+  3.6 (or any non-3.5.0) install, treat the installed `ngauge --help`
+  and sample files as authoritative and report any discrepancy. For
+  other version-specific behavior, route to `doca-version/SKILL.md`.
 
 ## Error taxonomy
 
@@ -134,20 +141,21 @@ intervention.
 
 | Symptom | Layer | Route |
 | --- | --- | --- |
-| ngauge cannot start because fwctl is in use | fwctl driver conflict | Check for other tools or services that also use fwctl; route driver conflict resolution to `doca-setup/SKILL.md` |
-| fwctl driver is missing | Prerequisite gap | Install fwctl via the OS package manager; on Linux kernel 6.15+ it is available by default unless explicitly disabled |
+| ngauge cannot start because fwctl is in use | fwctl driver conflict | Identify the holders read-only (e.g. `lsof` / `fuser -v` on `/dev/fwctl/*`, see [TASKS.md ## debug](TASKS.md#debug)); route driver conflict resolution to `doca-setup/SKILL.md` |
+| fwctl driver is missing | Prerequisite gap | Route the driver install to `doca-setup/SKILL.md` (no package-manager commands in this skill); on Linux kernel 6.15+ it is available by default unless explicitly disabled |
 | Unsupported hardware or firmware below xx.43.1000 | Version / hardware gap | Confirm BlueField-3 or ConnectX-7 or above and firmware xx.43.1000 or higher; route version questions to `doca-version/SKILL.md` |
 | Output path or prefix missing | Configuration error | Both output path and file prefix are mandatory in the YAML file |
 | Invalid counter ID or normalizer | Configuration error | Counter `id` is mandatory; `normalizer`, if present, must be `time`, a non-zero number, or a configured Data ID with an `id/` prefix |
 | Plugin fails to plot | Missing plugin dependencies | Dependencies such as NumPy, H5py, Matplotlib, plotext, and others may need to be installed separately |
 | Run ended before full dataset collected | Normal operation | Ctrl+C (SIGINT) is a normal and supported way to end the run; all results collected up to that point are saved as usual |
+| Run killed by SIGKILL, OOM killer, or crash; `.h5` missing or unreadable | Abnormal termination (not a supported stop) | Check `dmesg` / journal for an OOM record, confirm the file opens with a sample plugin, then follow [TASKS.md ## debug](TASKS.md#debug) |
 
 ## Observability
 
 ngauge exposes the following observability surfaces:
 
 - **CLI progress bars** for each counter, updated once per second,
-  showing mean, standard deviation (σ), minimum, and maximum values
+  showing mean, standard deviation (sigma), minimum, and maximum values
   observed during the last second.
 - **Color coding** on progress bars: blue for low values, red for high
   values, gradient for intermediate values, solid gray for no changes.
@@ -164,11 +172,7 @@ ngauge exposes the following observability surfaces:
   indications when set to `true`.
 
 To reference the most recent results when the output directory is
-`/tmp` (the default), use the expression shown below:
-
-```bash
-$(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
-```
+`/tmp` (the default), use the expression in `TASKS.md ## run`.
 
 ## Safety policy
 
@@ -182,6 +186,7 @@ $(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
 - **Ctrl+C is a supported stop path.** Ending a run early with SIGINT
   is normal and supported; all results collected up to that point are
   saved as usual. The agent must not treat an early stop as a failure.
+  SIGKILL, OOM-kill, or a crash is not covered by this guarantee.
 - **Install and version questions route elsewhere.** Installs route to
   `doca-setup/SKILL.md`; version questions route to
   `doca-version/SKILL.md`. This skill assumes ngauge and fwctl are
@@ -190,7 +195,8 @@ $(ls -1 /tmp/ngauge_data_*.h5 | tail -n1)
 
 ## Public-source pointer
 
-The authoritative source for the binary name, flags, paths, and
+Following the URL below (the `doca-public-knowledge-map` entry point)
+is allowed; free web browsing for other pages is not. The authoritative source for the binary name, flags, paths, and
 configuration schema is the public DOCA ngauge guide at
 https://docs.nvidia.com/doca/archive/3-5-0/doca-ngauge/index.html.
 Confirm details with the installed tool's `--help` and the sample

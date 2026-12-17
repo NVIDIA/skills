@@ -1,7 +1,7 @@
 # DOCA Management Service — Tasks
 
 **Where to start:** The order is `configure → build → modify → run →
-test → debug`. The `## test` verb is an iterative loop, not a
+test → debug`. After `## modify` changes source, rerun `## build` before `## run`. The `## test` verb is an iterative loop, not a
 one-shot pass — see the eval-loop overlay in `## test` below. For DMS,
 `build` and `modify` are about *daemon configuration* (SystemD unit,
 flags, YANG-instance fragments), not about compiling source.
@@ -12,8 +12,10 @@ operator has consulted the live public DMS guide on `docs.nvidia.com`
 and is using it as the authoritative reference; this file prescribes
 the *order* and *what to look up where*, not a copy-paste runbook.
 If the version-matched live guide is unavailable, inspect the
-installed `dmsd --help`, SystemD unit, and installed documentation.
-If none is available for the installed release, stop and report the
+installed `dmsd --help`, SystemD unit, and installed documentation,
+and confirm each one belongs to the installed DOCA release (same
+version as `doca-version` detection reports). If none is available
+for the installed release, or the installed sources do not match it, stop and report the
 version/source gap; do not fall back to remembered flags or paths.
 
 ## configure
@@ -93,7 +95,8 @@ deployment recipe to the user's environment**:
    mode. Quote it; do not author a new one.
 2. **Diff against the user's environment.** Note the specific
    substitutions the user must make: hostnames, certificate paths,
-   `allowed_users` lists for PAM mode, port assignments,
+   `-allowed_users` lists (the gRPC caller allow-list applies to
+   every authentication mode, not only PAM), port assignments,
    network-exposure decisions.
 3. **Apply minimum-change.** Change only what the user's environment
    forces. Every additional deviation from the documented recipe
@@ -102,13 +105,28 @@ deployment recipe to the user's environment**:
    Each substitution is a chance to accidentally weaken the documented
    posture. Re-check the five recorded controls from configure step 4:
    bind scope, secret/certificate source, server trust, client auth,
-   and `-allowed_users`. Any unapproved widening (for example binding
+   and `-allowed_users` (re-check it for every auth mode). Any unapproved widening (for example binding
    localhost-only mode to `0.0.0.0`) is a stop condition.
 
 ## run
 
 Bringing up `dmsd` and exercising it.
 
+0. **Local single-device work on DOCA 3.5+: use `dms-cli` first.**
+   When the operator is on the host or BlueField Arm and only needs to
+   read or change this device, no daemon is needed (see
+   [`SKILL.md`](SKILL.md) *DOCA 3.5 and later*). Workflow: confirm the
+   binary at `/opt/mellanox/doca/services/dms/dms-cli`; explore with
+   `dms-cli --tree /nvidia` and `list-xpaths <path>` (and
+   `--describe <path>`); read with
+   `dms-cli -t pci/<BDF> /nvidia/mode/operating-mode` (or the path the
+   tree shows); for a change, run the same path plus value with
+   `--dry-run` first, then without it only after the operator confirms;
+   read the path back to verify. Paths that install firmware / BFB
+   (`/nvidia/provisioning/install`), reset, or change modes are
+   hardware-state changes — follow `doca-hardware-safety` before
+   running them. If `dms-cli` is absent (pre-3.5 install) or the work
+   is remote / fleet, continue with step 1.
 1. **Decide SystemD vs manual launch.** SystemD is the documented
    recommended path for production. Manual launch is appropriate for
    bring-up, debugging, and walking the documented advanced
@@ -116,11 +134,14 @@ Bringing up `dmsd` and exercising it.
 2. **Apply the documented launch flags.** Flag inventory lives under
    "DMS Server Flags (`dmsd`)" in the public guide, partitioned into
    General & Provisioning / Authentication & Security / Authentication
-   Method / Security flag families. Quote flags from the live guide;
-   do not infer flags from generic gRPC knowledge.
-3. **Verify the daemon is reachable.** Use a documented gNMI `Get`
-   against a known-supported State path as a connectivity probe, and
-   give the operator that command. "Documented" matters: a `Get`
+   Method / Security flag families. Quote flags from the live guide
+   (opened through the `doca-public-knowledge-map` DMS entry; that is
+   the only browsing this step permits) or from `dmsd --help`; do not
+   infer flags from generic gRPC knowledge.
+3. **Verify the daemon is reachable.** Give the operator the literal
+   commands: `systemctl status dmsd`, then a documented gNMI `Get` such as
+   `dmsc -a <host>:9339 <auth flags> get --path /state/system/platform`
+   (`dms-cli --tree /nvidia` for local work). "Documented" matters: a `Get`
    against an unsupported path returns an error from `dmsd`
    regardless of whether the daemon is healthy.
 
@@ -132,10 +153,17 @@ Bringing up `dmsd` and exercising it.
    `-allowed_users` list can issue gRPC commands and a user outside it
    cannot. If the test fails, the failure is at the authorization
    layer, not the protocol layer — see `## debug` step 2.
-5. **Issue the user's first real `Set` against a documented path.**
-   Then `Get` the corresponding State path to confirm the change
-   landed. The `Set` / `Get` pattern across Configuration vs State
-   branches is the documented validation idiom.
+5. **If — and only if — the user has a configuration change to
+   make, issue it as a `Set` against a documented path.** This step
+   is conditional: bring-up is complete after steps 3-4, and the
+   agent must not invent a `Set` just to exercise the daemon. Before
+   the `Set`, confirm with the operator the exact path, value, and
+   target; `Get` the current value first so it can be restored; if
+   the path changes hardware state (firmware, mode, reset), route
+   through `doca-hardware-safety` first. Then `Get` the corresponding
+   State path to confirm the change landed. The `Set` / `Get` pattern
+   across Configuration vs State branches is the documented
+   validation idiom.
 
 For gNOI operations: read the operation's documented sub-operation
 list first, then issue. Operations like `OS install`, `Reboot`, and
@@ -160,11 +188,21 @@ DMS has no "compile and unit-test" workflow — testing is operational.
 **`## test` is a bounded iterative loop, not a one-shot pass.** Every
 configuration mutation (auth mode, listener, `-allowed_users`
 membership, persistency setting) re-opens the smoke sweep. Skipping the re-run
-after a mutation is the failure mode this loop replaces. Permit one
-mutation-and-rerun cycle total per test invocation, regardless of which
-back-edge or failure class consumes it. If the second sweep reveals any
-failure, including a different failure class, do not take another
-back-edge. Return a diagnostic bundle to the operator containing all
+after a mutation is the failure mode this loop replaces. Concretely,
+one test invocation is **at most two sweeps**: the initial sweep
+(steps 1-4), then — only if that sweep failed — **one** back-edge
+(one mutation via `## modify` / `## run` step 2, or one `## debug`
+pass) followed by **one** full re-sweep from step 1. The back-edge
+budget is shared: whichever row of the overlay below consumes it,
+it is spent. The `1..4 → ## run` row is the success exit, not a
+back-edge. When the first sweep shows more than one failure, spend
+the single back-edge on the highest-priority row only, in this order:
+`2 → ## debug` (auth safety) before `3 → ## run step 2` (persistency)
+before `4 → ## modify` (capability drift); record the lower-priority
+failures in the diagnostic bundle instead of taking a second
+back-edge. If the second sweep reveals any failure, including a
+different failure class, do not take another back-edge. Return a diagnostic bundle (redacted per [`## debug`](#debug)
+layer 4 — no passwords, tokens, keys, or certificate bodies) to the operator containing all
 smoke results, collected debug-layer outputs, and the capability
 snapshot when step 4 completed; otherwise state that the snapshot was
 not reached. Mark the result `requires_human_decision` instead of
@@ -200,13 +238,25 @@ obtaining confirmation for that specific operation.
 1. **Smoke-test the daemon.** After launch (`## run` step 3), confirm
    the daemon answers a documented gNMI `Get` and returns expected
    shape.
-2. **Smoke-test the auth mode.** For credentialed modes, confirm the
-   chosen mode rejects unauthenticated/unauthorized requests as documented.
-   For mTLS, this means an explicit "request without cert is
-   rejected" check. For PAM, this means an "user not in `allowed_users`
-   is rejected" check. Localhost-only has no authentication: its
-   negative test is that `dmsd` is bound only to loopback and cannot be
-   reached through a non-loopback interface.
+2. **Smoke-test the auth mode — authentication and authorization
+   separately.** For credentialed modes run two distinct negatives,
+   because they exercise different layers:
+   - *Authentication negative* — a request with no or invalid
+     credentials is rejected (for mTLS: no client certificate, or one
+     from an untrusted issuer; for PAM / credentials: missing or wrong
+     password). Expect an authentication-class rejection
+     (e.g. `UNAUTHENTICATED` or a TLS handshake failure).
+   - *Authorization negative* — a user who **does** authenticate
+     successfully but is **not** in `-allowed_users` is rejected.
+     Expect an authorization-class rejection (e.g. `PERMISSION_DENIED`
+     / "user not authorized"). If no such test identity exists, mark
+     this check `not_tested` rather than weakening `-allowed_users`
+     to create one.
+   A rejection in the authorization negative does not prove
+   authentication works, and vice versa; both must pass for green.
+   Localhost-only has no authentication: its negative test is that
+   `dmsd` is bound only to loopback and cannot be reached through a
+   non-loopback interface.
 3. **Smoke-test persistency only on an isolated test path.** If the
    deployment relies on persistency, have the operator select a
    documented, reversible path on a test-only interface/instance,
@@ -220,7 +270,17 @@ obtaining confirmation for that specific operation.
    gNMI paths your environment supports, which gNOI operations your
    environment supports, which auth mode is active, who is in the
    `-allowed_users` list. This snapshot is the artifact that lets
-   future debug sessions skip rediscovery.
+   future debug sessions skip rediscovery. If the installed release
+   documents no single enumerating `Get`, fall back to: the
+   supported-paths and gNOI lists in the guide for this release, plus
+   a read-only `Get` of each path the deployment actually uses (on
+   DOCA 3.5+ hosts, `dms-cli list-xpaths <path>` / `--tree` on the
+   device itself), and mark every entry `documented` vs `probed`.
+   Never fill gaps from generic OpenConfig knowledge. Redact secrets
+   (passwords, tokens, private keys, certificate bodies) before saving
+   or sharing the snapshot; user names in `-allowed_users` are
+   identifiers — keep them only if the debug needs them and share via
+   a private channel.
 
 ## debug
 
@@ -255,9 +315,14 @@ without clearing the layer above.
    installer, file system) returned an error. Resolution: extract
    the underlying-tool error from the response and consult that
    tool's own documentation. Preserve the raw gRPC status code,
-   message, and documented details fields verbatim. If the selected
+   message, and documented details fields verbatim, **after
+   redaction**: replace passwords, tokens, session cookies, private
+   keys, and certificate bodies with `<redacted>` (keep their field
+   names so the structure stays intact); keep host / device
+   identifiers only if needed, and share the unredacted original only
+   over a private channel the operator controls. If the selected
    release documents no nested error field, capture the complete
-   sanitized response and stop rather than guessing which substring
+   sanitized (redacted as above) response and stop rather than guessing which substring
    belongs to the backend. Return that response as the diagnostic
    artifact and mark the diagnosis blocked pending the underlying
    tool's documentation. DMS is the conduit, not the source of truth
@@ -285,6 +350,8 @@ SystemD unit file, not prose recall.
 
 | Purpose | Command (class shape) | Owning step | Reads as healthy when … |
 | --- | --- | --- | --- |
+| Local device read / explore (DOCA 3.5+) | `/opt/mellanox/doca/services/dms/dms-cli --tree /nvidia`; `dms-cli -t pci/<BDF> <path>` | [`## run`](#run) step 0 | The tree lists the model; the read returns a value. |
+| Local device change (DOCA 3.5+) | `dms-cli -t pci/<BDF> <path> <value>` with `--dry-run` first (flag placement per `dms-cli --help`), then without `--dry-run` after confirmation | [`## run`](#run) step 0 | Dry-run validates; the read-back shows the new value. Hardware-state paths follow `doca-hardware-safety` first. |
 | Daemon lifecycle (SystemD) | `systemctl status dmsd` / `start` / `stop` / `restart` | [`## run`](#run) | `active (running)` with no recent restart loops. |
 | Daemon launch (manual) | `dmsd --help` first, then the documented flag set | [`## run`](#run) | Daemon binds the documented listener and emits the expected startup banner. |
 | Daemon logs (frontend) | `journalctl -u dmsd --since "5 min ago"` or the documented log file | [`## debug`](#debug) layer Transport/Auth | Lines present for the request window; no auth-rejection storm. |
@@ -292,7 +359,7 @@ SystemD unit file, not prose recall.
 | Sanity gNMI Get | A gNMI `Get` on a path copied verbatim from the installed/public DMS guide for this release; do not substitute a generic OpenConfig example | [`## test`](#test) step 1 | Returns the expected typed value. |
 | Sanity gNMI Set | A gNMI `Set` on a documented, reversible path selected by the operator on a test-only interface/instance; snapshot first, then restore and verify as in test step 3 | [`## test`](#test) step 3 | Returns success; subsequent `Get` reflects the test value, then the restored snapshot. |
 | gNOI sanity (read-only) | A gNOI `System.Time` (or equivalent read-only op the guide lists) | [`## test`](#test) step 1 | Returns the expected time / status. |
-| Auth-mode negative test | Credentialed mode: request without credentials. Localhost-only: connection attempt through a non-loopback interface | [`## test`](#test) step 2 | Credentialed mode rejects as documented; localhost-only is unreachable off loopback. |
+| Auth-mode negative test | Credentialed mode: (a) authentication negative — request without / with invalid credentials; (b) authorization negative — authenticated user not in `-allowed_users`. Localhost-only: connection attempt through a non-loopback interface | [`## test`](#test) step 2 | (a) rejected with an authentication-class error and (b) rejected with an authorization-class error, as documented; localhost-only is unreachable off loopback. |
 | Persistency check | Set a value, restart `dmsd`, re-`Get` | [`## test`](#test) step 3 | The previously set value survives the restart. |
 | Capability snapshot | A documented gNMI `Get` enumerating supported paths / ops | [`## test`](#test) step 4 | Output matches the deployment-shape capability matrix. |
 | Cross-cutting health | `ss -tlnp \| grep dmsd` (port listener), `ps -ef \| grep dmsd` | [`## debug`](#debug) layer Transport | Daemon listens on the documented port; one `dmsd` process. |

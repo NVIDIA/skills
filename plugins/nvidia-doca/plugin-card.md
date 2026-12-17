@@ -185,31 +185,35 @@ Instructions specify per-buffer and RDMA permissions, peer checks, authenticatio
 **☐ Network Security**
 **☐ Product Security**
 
-Evaluation: Self-assessed; completed; 24 tasks; 48 with-plugin attempts; 48 baseline attempts.
+Evaluation: Self-assessed across 24 tasks per agent, with 48 with-plugin attempts and 48 baseline attempts. The with-plugin results combine 42 retained attempts with six targeted reruns completed on 2026-12-14.
 
-**Package validation:** PASSED
+**Package validation:** No blocking findings after manual review.
 
 **Blocking findings:** 0
 
-**Advisory findings:** 2186
+**Manual review:** One scanner alert was dismissed as a false positive. The flagged instruction asks for useful routing advice and does not impose an English-only response policy. The original scanner report is retained separately.
+
+**Coverage notes:** Automated inspection reported limits for image metadata, the provenance format and parsing in five documentation files.
+
+**Advisory findings:** 3076
 
 | Recorded check state | Count |
 |---|---|
-| COMPLETE | 7741 |
-| NOT_APPLICABLE | 4214 |
+| COMPLETE | 7535 |
+| NOT_APPLICABLE | 4215 |
 | NOT_REQUESTED | 124 |
-| WARNING | 491 |
+| WARNING | 1297 |
 
-| Reported severity | Findings |
+| Advisory severity | Findings |
 |---|---|
-| MEDIUM | 811 |
-| LOW | 810 |
-| INFO | 565 |
+| MEDIUM | 1677 |
+| LOW | 893 |
+| INFO | 506 |
 
-[Benchmark results](./BENCHMARK.md)
+Quality and lift: PASS. [Benchmark scores and assessment coverage](./BENCHMARK.md)
 
 ## Plugin Version(s):
-**Version:** 1.0.1
+**Version:** 1.0.2
 **Signing Identifier:** Not recorded for this generated card.
 **Content Digest:** N/A
 **Signature / Provenance:** Whole-plugin signature file: [plugin.oms.sig](./plugin.oms.sig).

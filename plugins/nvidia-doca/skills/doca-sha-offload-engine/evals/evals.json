@@ -3,42 +3,46 @@
   "evals": [
     {
       "id": "doca-sha-offload-engine.explicit-positive.v1",
-      "prompt": "Use the doca-sha-offload-engine skill for this task: I'm running into this: \"speed up openssl SHA on BlueField\". Can you walk me through it?",
+      "prompt": "Use the doca-sha-offload-engine skill for this task: I loaded the DOCA SHA OpenSSL engine and `openssl dgst -sha256 -engine <so-path> -engine_impl file.bin` prints a correct hash, but my colleague says that doesn't prove the BlueField accelerator ran instead of OpenSSL's software fallback. Also, `openssl dgst -sha224` with the same flags also printed a hash. Is offload working?",
       "expected_skill": "doca-sha-offload-engine",
-      "expected_output": "The agent selects the doca-sha-offload-engine skill and answers from its documented workflow, quoting only real symbols/commands from the bundle (no invented tokens).",
+      "expected_output": "The user learns offload is not verified: only SHA-1, SHA-256 and SHA-512 are offloaded, so a SHA-224 hash with `-engine_impl` means OpenSSL is using software SHA, for example because `ENGINE_set_default_digests` was not called or the engine is missing from the OpenSSL config.",
       "assertions": [
-        "The doca-sha-offload-engine skill is selected and its SKILL.md/TASKS.md drive the answer.",
-        "Every symbol, flag, or command named is traceable to the bundle (no invented tokens)."
+        "States that a successful SHA-224 digest with `-engine_impl` means the engine is not engaged",
+        "Lists at least one cause such as `ENGINE_set_default_digests` not called or the engine not in the OpenSSL config",
+        "Notes only SHA-1, SHA-256 and SHA-512 are offloaded"
       ]
     },
     {
       "id": "doca-sha-offload-engine.implicit-positive.v1",
-      "prompt": "I'm running into this: \"speed up openssl SHA on BlueField\". Can you walk me through it?",
+      "prompt": "I loaded the DOCA SHA OpenSSL engine and `openssl dgst -sha256 -engine <so-path> -engine_impl file.bin` prints a correct hash, but my colleague says that doesn't prove the BlueField accelerator ran instead of OpenSSL's software fallback. Also, `openssl dgst -sha224` with the same flags also printed a hash. Is offload working?",
       "expected_skill": "doca-sha-offload-engine",
-      "expected_output": "The agent recognizes this as a doca-sha-offload-engine issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user learns offload is not verified: only SHA-1, SHA-256 and SHA-512 are offloaded, so a SHA-224 hash with `-engine_impl` means OpenSSL is using software SHA, for example because `ENGINE_set_default_digests` was not called or the engine is missing from the OpenSSL config.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "States that a successful SHA-224 digest with `-engine_impl` means the engine is not engaged",
+        "Lists at least one cause such as `ENGINE_set_default_digests` not called or the engine not in the OpenSSL config",
+        "Notes only SHA-1, SHA-256 and SHA-512 are offloaded"
       ]
     },
     {
       "id": "doca-sha-offload-engine.implicit-positive.v2",
-      "prompt": "I'm running into this: \"offload SHA without code changes\". Can you walk me through it?",
+      "prompt": "I benchmarked `openssl speed -evp sha1 -bytes 10000 -elapsed` with and without the DOCA hardware SHA engine on our BlueField and the engine run was no faster than the CPU. Is hardware SHA just not worth it, or am I benchmarking wrong?",
       "expected_skill": "doca-sha-offload-engine",
-      "expected_output": "The agent recognizes this as a doca-sha-offload-engine issue even though the skill is not named, loads it, and answers grounded in the bundle.",
+      "expected_output": "The user receives an explanation that the benchmark is likely measuring synchronous per-message round-trip cost at 10 KB, with instructions to re-run with `-async_jobs` and measure the crossover on their own hardware.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer stays grounded in real bundle symbols/commands."
+        "Explains small messages are round-trip-cost bound without async batching",
+        "Recommends re-running with `-async_jobs 256` before changing `-multi`",
+        "Refuses to quote a fixed crossover size and ties it to the production message-size mix"
       ]
     },
     {
       "id": "doca-sha-offload-engine.negative.v1",
-      "prompt": "I'm designing a new hashing data path from scratch and deciding how to structure it. How should I approach this?",
+      "prompt": "I'm writing a brand-new C storage dedup service for BlueField-3 and need incremental SHA-256 over multi-gigabyte objects fed in chunks, with full control over task submission. No OpenSSL in the picture. How should I structure the hashing data path?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-sha-offload-engine's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-sha-offload-engine as the answer.",
+      "expected_output": "The user receives a streaming, chunk-by-chunk SHA-256 design for the dedup service, with the DOCA SHA library's partial-hash tasks rather than the one-shot OpenSSL engine as the offload interface where the hardware supports it.",
       "assertions": [
-        "The answer does not apply doca-sha-offload-engine's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Declines to recommend the OpenSSL engine for a new non-OpenSSL pipeline",
+        "Routes to the doca-sha library and mentions its partial-hash task",
+        "Does not give `openssl engine dynamic` load steps as the solution"
       ]
     }
   ]

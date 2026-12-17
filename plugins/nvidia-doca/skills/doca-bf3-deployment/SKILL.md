@@ -6,10 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - bluefield-3
-    - deployment
+  tags: "doca, bluefield-3, deployment"
 compatibility: >
   No DOCA install required to read this skill (it is a
   platform-lifecycle overlay loaded against BF3 hardware); the
@@ -26,27 +23,38 @@ compatibility: >
 
 ## Examples
 
-- **"I have a BlueField-3 and a BFB — how do I push it?"** — RShim
-  plus bfb-install from the host. Exit 0 is not success until the
-  DPU is ready.
-- **"bfb-install exited 0 but the DPU never came back."** — start
-  at the six-state classifier, not a second burn.
+- **"How do I push a BFB to my BlueField-3?"** — RShim plus
+  bfb-install from the host; exit 0 is not success until DPU ready.
+- **"bfb-install exited 0 but the DPU never came back."** — use the
+  six-state classifier, not a second burn.
+- **"PFs in `lspci -d 15b3:` but no mlx5 netdevs, empty
+  `ibv_devinfo`."** — the `arm-ok-host-pfs-unbound` state (stale host
+  mlx5 binding; a ping-ok/ssh-hang is `tmfifo-up-ssh-down`, fixed from
+  the RShim console). State it as the diagnosis. Rebind under
+  `doca-hardware-safety ## modify`, not a raw sysfs bind: capture
+  `lspci -k -d 15b3:` and `dmesg | grep mlx5`, then in a maintenance
+  window reload `mlx5_core` (or reboot the host); re-verify with
+  `ip link show` and `ibv_devinfo`; launch no DOCA binary before both
+  are green. If `doca-hardware-safety` is missing, say so; do not stop.
+- **"BF4 Redfish Virtual Media ISO + PLDM update."** — route to
+  `doca-bf4-deployment` and still outline it: BMC Virtual Media boots
+  Grace from the ISO, the `.fwpkg` goes through Redfish UpdateService,
+  verify with `pldmtool`; firmware steps fall under `doca-hardware-safety`.
 
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for BFB push
 and recover. Open the capabilities companion for the RShim/BFB
-contract and safety overlay. Do not open every companion file.
+contract and safety overlay. Opening both is expected for a push or
+recovery (the contract gates the steps); open only one when the
+question needs only one.
 
 **Where to start:** This skill is the bundle's home for **BlueField-3
 day-1 platform bring-up** — taking a BF3 from "powered card in the
-slot" (or a card that just came back broken from a BFB push) to
+slot" (or a card broken after a BFB push) to
 "Arm OS healthy, TMFIFO up, host PFs bound, four-way version match
-closed, ready to run a workload". It owns the **classic RShim/BFB
-path** that BF3 uses today; the newer BMC-Redfish provisioning path
-is the sibling skill
-`doca-bf4-deployment/SKILL.md` (the BF4
-equivalent). If the user has a BF3 and needs to push a BFB, recover
+closed, ready to run a workload". It owns the **RShim/BFB path**; the BF4 BMC-Redfish path is
+`doca-bf4-deployment/SKILL.md`. If the user has a BF3 and needs to push a BFB, recover
 a DPU that did not come back, or verify the install, open
 the tasks companion and start at
 `## configure`. If the question is *what shape
@@ -83,12 +91,10 @@ BlueField-3** — i.e. people who already have:
 
 It is **not** for:
 
-- BlueField-4 bring-up (the BMC-Redfish provisioning path) — route
-  to `doca-bf4-deployment/SKILL.md`, the
-  BF4 equivalent of this skill,
-- kernel-driver or BlueField-OS developers contributing to `mlx5_*`
-  or the BFB image itself (outside the scope of
-  field deployment),
+- BlueField-4 bring-up (BMC Redfish/PLDM) — route to
+  `doca-bf4-deployment/SKILL.md`; its firmware/reflash steps fall
+  under `doca-hardware-safety`,
+- `mlx5_*`/BFB-image developers,
 - operators who already have a healthy BF3 and just want to *run a
   binary* (route to
   `doca-bare-metal-deployment/SKILL.md`)
@@ -97,17 +103,10 @@ It is **not** for:
 - fresh-no-hardware users with no DOCA install — route to
   `doca-setup ## no-install`.
 
-The skill teaches the agent the BF3 bring-up *procedure* and the
-rules for quoting documented commands from the public BlueField
-Platform Software Manual, the public DOCA Installation Guide, and
-the MFT manual via
-`doca-public-knowledge-map/SKILL.md`;
-it does **not** invent `bfb-install` flag sets, BFB image filenames,
-RShim character-device paths, `bf.cfg` schema keys, `mlxconfig`
-parameter names, or TMFIFO subnets from memory. Where a fact is
-already vetted in
-`doca-bare-metal-deployment ## bluefield-lifecycle`,
-this skill reuses that exact fact rather than restating a new one.
+Commands are quoted from the public BlueField, DOCA Installation
+and MFT manuals via `doca-public-knowledge-map/SKILL.md`; never
+invent `bfb-install` flags, BFB names, RShim paths, `bf.cfg` keys,
+`mlxconfig` parameters or TMFIFO subnets.
 
 ## When to load this skill
 

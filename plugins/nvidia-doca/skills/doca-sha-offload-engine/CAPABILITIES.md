@@ -23,7 +23,7 @@ skill teaches resolves into one of six patterns.
 | 2. Configure the PCIe address | The engine defaults to PCIe address `03:00.0` (shipped `engine_readme.md` example); on systems where DOCA SHA lives at a different PCIe address, the operator sets the run-time `set_pci_addr` ctrl-cmd. | [`## Capabilities and modes`](#capabilities-and-modes) PCIe-address configuration + [TASKS.md ## configure](TASKS.md#configure) |
 | 3. Load and register the engine | The engine is loaded through OpenSSL's standard ENGINE API — either via `openssl engine dynamic -pre LOAD ...` for CLI usage or via `ENGINE_load_dynamic` / `ENGINE_by_id` / `ENGINE_ctrl_cmd_string` / `ENGINE_init` / `ENGINE_set_default_digests` for programmatic usage. The verified load pattern is in the shipped `engine_readme.md`. | [`## Capabilities and modes`](#capabilities-and-modes) engine-load pattern + [TASKS.md ## run](TASKS.md#run) |
 | 4. Prove offload actually engaged | A successful `openssl dgst` does NOT prove the engine ran — OpenSSL falls back to software SHA when the engine is missing or fails to register. The *“SHA-224 negative test”* + the `-engine_impl` flag are the verified proofs that the engine was actually called. | [`## Observability`](#observability) prove-offload pattern + [TASKS.md ## test](TASKS.md#test) |
-| 5. Characterize the message-size win | The engine offload adds round-trip cost to each digest; for small messages CPU SHA wins, for large messages (especially with `-async_jobs`) the engine wins. The crossover point is workload- and platform-specific. | [`## Capabilities and modes`](#capabilities-and-modes) message-size-window rule + [TASKS.md ## test](TASKS.md#test) |
+| 5. Characterize the message-size win | The engine offload adds round-trip cost to each digest; for small messages CPU SHA usually wins, and for large messages (especially with `-async_jobs`) the engine is expected to win — but that is a hypothesis to measure on the user's platform, not a result to quote. The crossover point is workload- and platform-specific. | [`## Capabilities and modes`](#capabilities-and-modes) message-size-window rule + [TASKS.md ## test](TASKS.md#test) |
 | 6. Diagnose a load / digest failure | Walk the layered error taxonomy — load-layer (engine `.so` not found, OpenSSL version mismatch) / register-layer (engine loaded but digests not registered, PCIe address rejected) / runtime-layer (engine engaged but a specific digest call failed) / version / cross-cutting (driver, firmware, NUMA). | [`## Error taxonomy`](#error-taxonomy) + [TASKS.md ## debug](TASKS.md#debug) |
 
 Two cross-cutting rules that apply to *every* pattern
@@ -69,7 +69,7 @@ Per the shipped `engine_readme.md`:
 | `EVP_sha256()` | Offloads to DOCA SHA (one-shot). |
 | `EVP_sha512()` | Offloads to DOCA SHA (one-shot). |
 | `EVP_sha224()`, `EVP_sha384()`, `EVP_sha3_*`, `EVP_md5()` | NOT offloaded. Without `-engine_impl`, OpenSSL falls back to its built-in software SHA. With `-engine_impl`, the digest call fails (this is the basis of the "prove offload actually engaged" pattern). |
-| Streaming / chained `EVP_DigestInit_ex` → `EVP_DigestUpdate` → `EVP_DigestFinal_ex` | Per the shipped `engine_readme.md`, the engine is built on the one-shot `EVP_Digest` API. Chained-update workflows that OpenSSL's library code paths convert to one-shot may still be offloaded; workflows that genuinely require incremental hashing are outside the engine's surface — route to `../../libs/doca-sha/CAPABILITIES.md` (`doca-sha/CAPABILITIES.md`) and the partial-hash task there. |
+| Streaming / chained `EVP_DigestInit_ex` → `EVP_DigestUpdate` → `EVP_DigestFinal_ex` | Not part of the documented surface. Per the shipped `engine_readme.md`, the engine is built on the one-shot `EVP_Digest` API; the readme does not state how (or whether) a chained Init → Update → Final sequence is offloaded, so treat it as **unverified**, not as supported. If an existing application uses this pattern, do not claim it is offloaded without evidence that the engine computed those digests (see [`## Observability`](#observability)), and expect the full message to have to fit one DOCA SHA call. Workflows that genuinely require incremental hashing are outside the engine's surface — route to `../../libs/doca-sha/CAPABILITIES.md` (`doca-sha/CAPABILITIES.md`) and the partial-hash task there. This row is authoritative; other files point here. |
 
 ### Engine vs library: selection rule
 
@@ -100,6 +100,41 @@ example). To use a different device:
    `ENGINE_ctrl_cmd_string(e, "set_pci_addr", "<bdf>", 0)`
    per the shipped `engine_readme.md`.
 
+   **The override is per process.** A `-pre "set_pci_addr:<bdf>"`
+   on an `openssl engine` command applies only to that `openssl`
+   process. A later, separate `openssl dgst -engine <path>` or
+   `openssl speed -engine <path>` loads the engine again with the
+   `03:00.0` default unless it gets the address too. To make the
+   address apply to every `openssl` process (and to applications that
+   load OpenSSL's configuration), put it in an engine section of the
+   OpenSSL configuration file and point `OPENSSL_CONF` at that file.
+   With OpenSSL's standard engine-configuration module, keys other
+   than `engine_id`, `dynamic_path`, `init` and `default_algorithms`
+   are passed to the engine as ctrl-cmds in file order, so
+   `set_pci_addr` must come before `init`:
+
+   ```ini
+   openssl_conf = openssl_init
+   [openssl_init]
+   engines = engine_section
+   [engine_section]
+   doca_sha = doca_sha_section
+   [doca_sha_section]
+   engine_id = doca_sha_offload_engine
+   dynamic_path = /opt/mellanox/doca/tools/doca_sha_offload_engine/libdoca_sha_offload_engine.so
+   set_pci_addr = <bdf>
+   init = 1
+   ```
+
+   Confirm the key names against the `config(5)` man page of the
+   installed OpenSSL version; if your probe needs `-pre NO_VCHECK:1`,
+   the configuration-file load may be rejected by the version
+   check — then separate `openssl dgst` / `speed` processes cannot
+   select a non-default device: use the programmatic load below, or
+   stop and report rather than measure the default device. After
+   switching to the file, re-run the verification loop in
+   `TASKS.md ## test` with `-engine doca_sha_offload_engine`.
+
 The agent's rule: surface the `03:00.0` default and the
 `set_pci_addr` override to the user. On
 stock installs `03:00.0` may or may not be the right
@@ -127,19 +162,33 @@ Two load patterns, both verified in the shipped
 2. **Programmatic:** per the shipped readme,
    ```
    ENGINE *e;
-   const char *doca_engine_path = "${DOCA_DIR}/tools/doca_sha_offload_engine/libdoca_sha_offload_engine.so";
+   /* C does not expand ${DOCA_DIR} inside a string literal: build the path
+      at run time (needs <stdio.h>, <stdlib.h>, <limits.h>), or use the
+      literal absolute path that `ls` printed in TASKS.md ## configure. */
+   const char *doca_dir = getenv("DOCA_DIR");
+   char doca_engine_path[PATH_MAX];
+   const char *doca_engine_pci_addr = "<bdf>"; /* operator-selected DOCA SHA device */
+   snprintf(doca_engine_path, sizeof(doca_engine_path),
+            "%s/tools/doca_sha_offload_engine/libdoca_sha_offload_engine.so",
+            doca_dir ? doca_dir : "/opt/mellanox/doca");
    ENGINE_load_dynamic();
    e = ENGINE_by_id(doca_engine_path);
-   ENGINE_ctrl_cmd_string(e, "set_pci_addr", doca_engine_pci_addr, 0);
-   ENGINE_init(e);
-   ENGINE_set_default_digests(e);
+   if (e == NULL) goto no_engine;
+   if (!ENGINE_ctrl_cmd_string(e, "set_pci_addr", doca_engine_pci_addr, 0) ||
+       !ENGINE_init(e)) { ENGINE_free(e); goto no_engine; }
+   if (!ENGINE_set_default_digests(e)) {
+       ENGINE_finish(e); ENGINE_free(e); goto no_engine; }
    ```
    Unload mirrors it: `ENGINE_unregister_digests(e)` →
    `ENGINE_finish(e)` → `ENGINE_free(e)`.
 
 The agent quotes the shipped path verbatim
 (`${DOCA_DIR}/tools/doca_sha_offload_engine/libdoca_sha_offload_engine.so`)
-rather than inventing one.
+rather than inventing one. `${DOCA_DIR}` is shell notation: in a
+shell command it expands, but in C source it must be resolved at
+run time (as above) or replaced with the absolute install path
+(`/opt/mellanox/doca/...` on a standard install). Check the
+`snprintf` return value against the buffer size in real code.
 
 ### Message-size window: when offload is a perf win
 
@@ -152,8 +201,8 @@ large messages it amortizes. Three sub-classes:
 | Message size class | Typical engine vs CPU result | Tuning that matters |
 | --- | --- | --- |
 | Small (e.g. ~10 KB) | CPU SHA may match or beat the engine without `-async_jobs`; `-async_jobs` enables asynchronous engine batching and changes the picture per the shipped `engine_readme.md` `openssl speed` examples. | `-async_jobs 256` (or workload-appropriate value); `-multi <N>` for multi-threaded scaling. |
-| Medium (e.g. ~100 KB) | Engine + `-async_jobs` typically wins. | `-async_jobs`. |
-| Large (e.g. ≥1 MB) | Engine wins comfortably, even synchronous. | The shipped `engine_readme.md` examples use 10 000-byte messages with and without `-async_jobs 256` and `-multi 8`. |
+| Medium (e.g. ~100 KB) | Engine + `-async_jobs` is expected to win; confirm by measurement. | `-async_jobs`. |
+| Large (e.g. ≥1 MB) | Expected to favor the engine, even synchronous, because the round-trip cost amortizes — but this is not a documented measurement; the shipped examples cover only 10 000-byte messages. Measure with `openssl speed -bytes <size>` before claiming a win. | The shipped `engine_readme.md` examples use 10 000-byte messages with and without `-async_jobs 256` and `-multi 8`. |
 
 The exact crossover point depends on the DOCA SHA device,
 the CPU's SHA-instruction-set support (SHA-NI), the
@@ -190,8 +239,12 @@ lives there; this skill does not duplicate it.
   still supports ENGINEs via the legacy code path
   (per the OpenSSL upstream documentation on
   `openssl.org/docs/manmaster/man7/migration_guide.html`).
-  The engine will continue to load on OpenSSL 3.x; the
-  load pattern is unchanged.
+  The engine loads on OpenSSL 3.x via the legacy ENGINE code
+  path (tested on 3.0.2 per `engine_readme.md`) with an unchanged
+  load pattern; later 3.x releases are untested here and may
+  remove legacy ENGINE support, so plan a migration to the
+  `doca-sha` library (or a PROVIDER, if NVIDIA ships one) for
+  long-lived deployments.
 - **The ENGINE-vs-PROVIDER question.** This skill does
   not ship a PROVIDER version of the offload (the
   shipped artifact is an ENGINE, not a PROVIDER). On a
@@ -262,7 +315,7 @@ in escalating order:
    `doca-version CAPABILITIES.md ## Version compatibility` (`doca-version/CAPABILITIES.md#version-compatibility`).
    OpenSSL 1.1.1 vs 3.x; DOCA versions across host vs
    container.
-6. **Cross-cutting.** Cause is below DOCA — mlx5
+6. **Cross-cutting.** The earlier layers are clean, which points to (but does not prove) a cause below DOCA — mlx5
    driver, firmware on the SHA-capable device,
    hugepages, NUMA. Route to
    `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
@@ -301,9 +354,21 @@ output) with DOCA-side logging. Specifically:
     NOT in the engine's covered set, and the
     `-engine_impl` flag prevents OpenSSL from falling
     back to software SHA. The expected output is an
-    error; the error PROVES OpenSSL
-    actually consulted the engine and the engine did
-    not implement SHA-224. Without this test, the
+    error, and the error proves OpenSSL consulted the
+    engine and the engine did not implement SHA-224 only
+    when it passes a two-step check: (1) the engine load
+    probe (`openssl engine dynamic ... -vvv -t -c`) succeeded
+    in the same session and printed the engine name,
+    `[SHA1, SHA256, SHA512]` and `set_pci_addr`; (2) the
+    SHA-224 run then fails with a digest-rejection error
+    from the engine (`Error setting digest` per the shipped
+    readme; other OpenSSL builds may phrase it differently,
+    e.g. "not supported") with no engine-load error
+    (`SO_PATH` not found, `LOAD` failed, `ldd` dependency
+    missing) before it. Do not decide on the string alone:
+    a load-time failure can print similar text. Any other
+    error, or a failed step 1, is NOT a pass: it means the engine never loaded, so route to
+    `TASKS.md ## debug` layer 1 or 2. Without this test, the
     operator cannot distinguish *“the engine works”*
     from *“OpenSSL is silently using software SHA”*.
 - **`openssl speed` for performance characterization.**

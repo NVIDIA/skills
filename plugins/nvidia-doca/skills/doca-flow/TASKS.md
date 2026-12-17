@@ -4,7 +4,9 @@
 doca-skills bundle (`doca-setup`, `doca-programming-guide`,
 `doca-flow`, `doca-public-knowledge-map`). Open with Stage 1 (NGC
 container, compile only) vs Stage 2 (real BlueField / ConnectX)
-before any command. Do not start with host `pkg-config`. Path 0:
+before any command. The container builds and links, but pipe creation
+and packets need a real BlueField or ConnectX. Do not start with host
+`pkg-config`. Path 0:
 copy a tag from
 https://catalog.ngc.nvidia.com/orgs/nvidia/teams/doca/containers/doca/tags
 (*How to pick an NGC tag without guessing*; never invent), then
@@ -18,21 +20,19 @@ After `docker run`, MUST say: paste back the output of
 `doca-programming-guide` ## modify step 1 with the real install in
 hand. Copy a listed directory. Never emit `main.c` / `Makefile` /
 `Dockerfile` or hand-typed `-l` / `-L` (paste
-`pkg-config --libs doca-flow`). Then `configure → build → modify`.
+`pkg-config --libs doca-flow`). Then `configure → build → modify`. After `## modify` changes source, rerun `## build` before `## run`.
 
 **Where to start:** The verbs run `configure → build → modify → test →
 run → debug`; skip ahead only when the user is already past a verb.
 `## test` is an iterative loop (validate → cross-check → counter wiring →
 negative test → loop back if the spec changed), not a one-shot pass.
 
-For the capability matrix, version compatibility, error taxonomy,
-observability, and safety policy these workflows assume, see
-[CAPABILITIES.md](CAPABILITIES.md). For docs, installed-DOCA layout, or
+For the capability matrix, versions, errors, observability and
+safety these workflows assume, see [CAPABILITIES.md](CAPABILITIES.md). For docs, installed-DOCA layout, or
 release notes, route through
 `doca-public-knowledge-map/SKILL.md`.
-Each verb describes the **shape of the workflow**, not a copy-paste
-recipe: walk the user through the steps in order, verifying preconditions
-before recommending the next call.
+Each verb is a workflow shape, not a recipe: walk the steps in order,
+checking preconditions first.
 
 ## Key samples to read first
 
@@ -63,9 +63,19 @@ end-to-end apps (`doca_flow_ct`, `doca_simple_fwd_vnf`, …) see
 Goal: bring up a DOCA Flow port on a supported NVIDIA NIC/DPU and confirm
 the environment is ready for pipe construction.
 
-1. **Confirm the installed DOCA version.** Use the procedure in
-   `doca-public-knowledge-map`; quote the version observed, do not assume
-   "latest".
+1. **Confirm the installed DOCA version and the hardware.** Use the
+   procedure in `doca-public-knowledge-map`; quote the version observed,
+   do not assume "latest". If no DOCA install is reachable (host,
+   container, or remote host), stop and route to `doca-setup/SKILL.md`.
+   For Stage 2 runtime, verify a supported NVIDIA NIC/DPU is physically
+   present: `lspci -d 15b3:` lists a ConnectX or BlueField function. If
+   it lists none, STOP — pipe creation requires real hardware; Stage 1
+   (container) can only compile. Verify the sample tree too:
+   `ls /opt/mellanox/doca/samples/doca_flow/` must list sample
+   directories (if it is empty, stop — do not scaffold), and the tree
+   must belong to the same install as the library (`cat
+   /opt/mellanox/doca/applications/VERSION` agrees with `pkg-config
+   --modversion doca-flow`).
 2. **Check device placement BEFORE anything else — host-side vs DPU
    Arm.** On a BlueField the hardware-steering plane is owned by only one
    side of the card. Read `INTERNAL_CPU_MODEL` from `mlxconfig -d <pcie> q`
@@ -193,6 +203,16 @@ the environment is ready for pipe construction.
      `doca_flow_port_cfg_set_dev()`. Copy that path from the installed
      sample and verify its setter against the installed header.
 
+   **Size counters / meters before init and port start.** The
+   per-port resource counts that [`## build`](#build) step 4 explains
+   are configure-time inputs: `doca_flow_cfg_set_resource_mode()` must
+   be set before `doca_flow_init()`, and
+   `doca_flow_port_cfg_set_nr_resources()` on the port cfg before
+   `doca_flow_port_start()`. Decide the counter / meter totals (sum of
+   observed entries across every planned pipe, plus headroom) here,
+   before any port starts; changing them later means stopping and
+   restarting the port.
+
    The required VNF-mode sequence is:
 
 ```c
@@ -200,6 +220,7 @@ struct doca_flow_port_cfg *port_cfg;
 doca_flow_port_cfg_create(&port_cfg);
 doca_flow_port_cfg_set_port_id(port_cfg, port_id);   /* MANDATORY: else "port ID is mandatory" */
 doca_flow_port_cfg_set_dev(port_cfg, dpdk_dev);      /* MANDATORY: else "doca_dev or doca_dev_rep must be provided" */
+doca_flow_port_cfg_set_nr_resources(port_cfg, DOCA_FLOW_RESOURCE_COUNTER, N); /* per-port mode: before start */
 struct doca_flow_port *port;
 doca_flow_port_start(port_cfg, &port);               /* takes 2 args */
 doca_flow_port_cfg_destroy(port_cfg);
@@ -225,8 +246,9 @@ doca_flow_port_cfg_destroy(port_cfg);
    Found`.
 
    Do this for **every** DPDK port the app uses, in the order the DPDK port
-   IDs come out (`rte_eth_dev_count_avail()` / `RTE_ETH_FOREACH_DEV()`; IDs
-   are 0..N-1 in `-a <BDF>` attach order). The lifecycle is *cfg created →
+   IDs come out (`RTE_ETH_FOREACH_DEV()`; IDs are not guaranteed to be
+   contiguous, 0-based, or in `-a <BDF>` order — map each id to its
+   `doca_dev` with `doca_dpdk_port_as_dev` rather than assuming 0..N-1). The lifecycle is *cfg created →
    `port_id` set → mode-appropriate device source set → port started → cfg
    destroyed*; do not create
    pipes before the port reports started, and any `DOCA_FLOW_FWD_PORT`
@@ -262,7 +284,9 @@ without committing to hardware yet.
    [`CAPABILITIES.md ## Observability`](CAPABILITIES.md#observability)
    counters are a **two-step setup**: BOTH the per-entry monitor
    attachment AND a global pool reservation are required, or the
-   counter silently produces no telemetry. Reserve the pool **once**,
+   counter silently produces no telemetry. The reservation setters run
+   in [`## configure`](#configure) step 6 (before `doca_flow_init()` /
+   `doca_flow_port_start()`); this step decides the count. Reserve the pool **once**,
    sized to the sum of `NON_SHARED` monitor entries across every pipe
    plus ~10% headroom. Preferred in DOCA 3.5 (experimental; build with
    `-DDOCA_ALLOW_EXPERIMENTAL_API`): per-port mode —
@@ -479,7 +503,17 @@ without taking the steering plane offline.
    and re-validating against the *new* shape — see item 3 in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy).
 3. Construct a delta spec, not a full re-spec — removing and re-adding a
-   pipe is much heavier than adding/removing entries.
+   pipe is much heavier than adding/removing entries. A delta only works
+   for entry *values* inside the pipe's existing shape: a pipe's match
+   fields / masks and action set are fixed at `doca_flow_pipe_create()`,
+   so changing them needs a **replacement pipe**. Snapshot first per
+   [`## rollback`](#rollback); create the new pipe beside the old one
+   (non-root), add and validate its entries, re-point the upstream entry
+   or `fwd_miss` that forwards to the old pipe (`DOCA_FLOW_FWD_PIPE`) at
+   the new one, confirm counters on the new pipe, then remove the old
+   pipe's entries and `doca_flow_pipe_destroy()` it. Replacing the root
+   pipe cannot be done beside the old one — treat it as an approved
+   interruption. Rebuild the application before running the change.
 4. Validate the modified spec via the same path as [`## test`](#test).
 5. Commit in the smallest unit (one entry at a time for live pipes
    carrying production traffic).
@@ -565,9 +599,12 @@ Goal: validate a pipe spec — and the system context around it — before
 hardware programming.
 
 **`## test` is a bounded validation loop, not a one-shot pass.** Run the
-4 steps in order and, when a cross-check or counter-wiring finding mutates
-the spec, loop back to step 1 once — every mutation re-opens validate.
-If that second pass finds another required mutation, stop and surface the
+4 steps in order. Mutation counting is per pass: any change to the pipe
+spec in step 2 (cross-check) OR step 3 (counter wiring) marks the pass as
+mutated — two changes in the same pass still count as one mutated pass.
+Finish steps 2-3 of the pass, apply all its changes together, then loop
+back to step 1 exactly once (the re-validation pass) — every mutation
+re-opens validate. If the re-validation pass is also mutated, stop and surface the
 unresolved spec/capability mismatch using the loader's `REFUSED` shape:
 name the conflicting capability, the fields changed on each pass, and
 the closest legal spec. Do not iterate again. Skipping the
@@ -594,7 +631,19 @@ validate-before-commit exists to prevent.
 4. **Negative test.** Construct one deliberately failing pipe spec (wrong
    match kind, unsupported action) and confirm `doca_flow_pipe_create`
    rejects it — the cheapest way to detect a wrong-version Flow library
-   before going live. If it does *not* reject, escalate to `## debug`.
+   before going live. Pick the invalid element from the capability
+   discovery (an action the device reported unsupported, or a
+   self-inconsistent mask); if every action is supported, use only an
+   internally inconsistent spec. Build it as a non-root pipe on a test
+   port with no production traffic, and never add entries to it. If no
+   isolated test port exists, either (a) with the user's explicit
+   approval, build it as a non-root pipe on the production port that no
+   root or forwarding pipe references (so no traffic can reach it), with
+   no entries, and destroy it immediately after the result, or (b) skip
+   the negative test and report it as *not run* — do not claim the
+   wrong-version check passed. If it
+   does *not* reject, immediately `doca_flow_pipe_destroy()` it so it
+   cannot steer traffic, then escalate to `## debug`.
 
 ## debug
 
@@ -665,8 +714,8 @@ Walk in this order — do not skip steps:
    A library upgrade between sessions is a common and easy-to-miss cause.
 6. **Escalation criteria.** If counters move correctly but observed
    behavior is still wrong AND what's programmed (step 3) matches the spec
-   AND the version is unchanged, the bug is below the Flow API surface
-   (driver or firmware). Stop attempting Flow-spec changes; capture state per
+   AND the version is unchanged, the evidence points below the Flow API
+   surface (driver or firmware) — it does not prove it. Stop attempting Flow-spec changes; capture state per
    `doca-debug ## test` (`doca-debug/TASKS.md#test`) (the read-only
    triple) and escalate via
    `doca-debug ## debug` *Where to ask for help* (`doca-debug/TASKS.md#debug`)

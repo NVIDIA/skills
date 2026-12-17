@@ -54,7 +54,7 @@ the relevant capability-query.
 
 | Object | Lifetime | What it owns | Key calls |
 | --- | --- | --- | --- |
-| `doca_gpu` | One per GPU; created for a specific GPU on the host | The DOCA-side bookkeeping for that GPU, the registration of CUDA buffers into DOCA, the GPU-visible queue handles built on top of doca-eth queues for that GPU | `doca_gpu_create(const char *gpu_bus_id, ...)` — takes the GPU's PCIe bus-id string (e.g. from `cudaDeviceGetPCIBusId`), not an int ordinal; plus the destroy / re-create flow on rebind |
+| `doca_gpu` | One per GPU; created for a specific GPU on the host | The DOCA-side bookkeeping for that GPU, the registration of CUDA buffers into DOCA, the GPU-visible queue handles built on top of doca-eth queues for that GPU | `doca_gpu_create(const char *gpu_bus_id, ...)` — takes the GPU's PCIe bus-id string (e.g. from `nvidia-smi --query-gpu=pci.bus_id --format=csv` or `cudaDeviceGetPCIBusId`), not an int ordinal; plus the destroy / re-create flow on rebind |
 
 A multi-GPU host needs one `doca_gpu` per device the user wants
 to drive — there is no *"global GPU context"*. The agent must
@@ -101,7 +101,7 @@ check. Either axis missing the support fails the feature.
 
 | Axis | What to call | Why the agent must ask |
 | --- | --- | --- |
-| DOCA side | `doca_eth_rxq_cap_is_type_supported(devinfo, ...)` against the active `doca_devinfo` (the doca-eth cap function in `doca_eth_rxq.h`, plus the `doca_eth_rxq_cap_get_*` sizing family and the matching `doca_eth_txq_cap_is_type_supported` / `doca_eth_txq_cap_get_*` in `doca_eth_txq.h`) — GPUNetIO itself exposes no `cap_is_supported` symbol; the queue capability is a doca-eth query | DOCA-side compatibility of the underlying RX/TX queue type with GPU exposure is device-conditional; do not assume the feature is on every NIC + DOCA combo |
+| DOCA side | `doca_eth_rxq_cap_is_type_supported(devinfo, ...)` against the active `doca_devinfo` (the doca-eth cap function in `doca_eth_rxq.h`, plus the `doca_eth_rxq_cap_get_*` sizing family and the matching `doca_eth_txq_cap_is_type_supported` / `doca_eth_txq_cap_get_*` in `doca_eth_txq.h`) — the queue capability is a doca-eth query; DOCA 3.6+ adds the GPUNetIO `doca_gpu_nic_cap_is_*` memory / doorbell checks | DOCA-side compatibility of the underlying RX/TX queue type with GPU exposure is device-conditional; do not assume the feature is on every NIC + DOCA combo |
 | CUDA side | `cudaGetDeviceProperties(props, devOrdinal)` against the candidate CUDA device | GPU-initiated networking depends on per-device CUDA capabilities; older non-Ampere GPUs may not support the GPU-side primitives even if DOCA is happy |
 
 **DOCA 3.5 public API surface.** The GPUNetIO public header is
@@ -148,7 +148,7 @@ For the canonical DOCA version-detection chain, the four-way match rule, NGC con
 **The GPUNetIO-specific overlay** is:
 
 - **DOCA must match CUDA per the DOCA Compatibility Policy.** The public DOCA Compatibility Policy at <https://docs.nvidia.com/doca/sdk/doca-compatibility-policy/index.html> defines which CUDA toolkit version a given DOCA release supports. Mismatched CUDA + DOCA combos fail at link time (missing CUDA-side symbols) or at runtime (`DOCA_ERROR_DRIVER` from `doca_gpu_create`) in confusing ways. The agent must compare `pkg-config --modversion doca-gpunetio` with `pkg-config --modversion doca-common`, require those DOCA versions to agree, then compare `nvcc --version` (and `cat /usr/local/cuda/version.txt` when present) against the DOCA Compatibility Policy before any GPUNetIO bring-up.
-- **DOCA 3.5 changed the GPUNetIO public API.** The supported constant families are `DOCA_GPUNETIO_ETH_READY_MODE_*`, `DOCA_GPUNETIO_MLX5_WQE_CTRL_*`, `DOCA_GPUNETIO_VERBS_ATOMIC_EXT_*`, `DOCA_GPUNETIO_VERBS_CQ_*`, `DOCA_GPUNETIO_VERBS_GPU_CODE_OPT_*`, `DOCA_GPUNETIO_VERBS_NIC_HANDLER_*`, `DOCA_GPUNETIO_VERBS_READY_MODE_*`, and `DOCA_GPUNETIO_VERBS_SYNC_SCOPE_*`. The agent must treat a constant from outside these families as a DOCA 3.5 API mismatch and route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) before GPUNetIO-layer diagnosis. The authoritative list is in the installed GPUNetIO public header that declares `doca_gpu_verbs_bridge_export_qp`; do not copy constant values or prototypes from memory.
+- **DOCA 3.5 changed the GPUNetIO public API.** The supported constant families are `DOCA_GPUNETIO_ETH_READY_MODE_*`, `DOCA_GPUNETIO_MLX5_WQE_CTRL_*`, `DOCA_GPUNETIO_VERBS_ATOMIC_EXT_*`, `DOCA_GPUNETIO_VERBS_CQ_*`, `DOCA_GPUNETIO_VERBS_GPU_CODE_OPT_*`, `DOCA_GPUNETIO_VERBS_NIC_HANDLER_*`, `DOCA_GPUNETIO_VERBS_READY_MODE_*`, and `DOCA_GPUNETIO_VERBS_SYNC_SCOPE_*`. On a DOCA 3.5 install, the agent must treat a constant from outside these families as a DOCA 3.5 API mismatch and route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) before GPUNetIO-layer diagnosis. The authoritative list is in the installed GPUNetIO public header that declares `doca_gpu_verbs_bridge_export_qp`; do not copy constant values or prototypes from memory. On DOCA 3.6+ the allowlist is the installed header itself: 3.6 adds families such as `DOCA_GPUNETIO_GPI_WQE_*` (see TASKS.md *DOCA 3.6 public API changes*), so a constant outside the 3.5 list is not by itself a mismatch there.
 - **The DOCA cap-query AND `cudaGetDeviceProperties` are both runtime authorities.** Per the cross-cutting cap-query rule in `doca-version CAPABILITIES.md ## Observability` (`doca-version/CAPABILITIES.md#observability`), the DOCA-side cap query is the runtime authority for *"is this GPUNetIO feature on this DOCA install"*. The CUDA-side device-properties query is the runtime authority for *"is this GPU capable of GPU-initiated networking at all"*. Either being false fails the feature; the agent must report both.
 - **`doca-gpunetio.pc`, `doca-common.pc`, and the matching CUDA toolkit must all line up at the four-way-match check** (per `doca-version CAPABILITIES.md ## Version compatibility` (`doca-version/CAPABILITIES.md#version-compatibility`)). A common partial-install pattern is that DOCA was upgraded but the CUDA toolkit on the host was not, or vice versa; the agent must surface that as a four-way-match failure and route to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) before any GPUNetIO-layer diagnosis.
 
@@ -164,7 +164,7 @@ response.
 | Error | GPUNetIO context where it shows up | GPUNetIO-specific cause |
 | --- | --- | --- |
 | `DOCA_ERROR_NOT_SUPPORTED` | `doca_gpu_create`; `doca_eth_rxq_create` / `doca_eth_txq_create` with a GPU datapath (`doca_ctx_set_datapath_on_gpu`); the GPUNetIO capability-query family (`doca_gpu_nic_cap_is_*_supported`) | The GPU does not support GPUNetIO (e.g. older non-Ampere GPU per `cudaGetDeviceProperties`), or `nvidia_peermem` is not loaded so GPUDirect RDMA is unavailable, or the underlying doca-eth queue type is not exposable to the GPU on this NIC + DOCA combo, or the queried GPU/NIC capability is not present on this pair. For the capability-query family, `DOCA_ERROR_NOT_SUPPORTED` is the normal negative result: the GPU/NIC pair lacks that feature; do not treat it as an environmental failure (see the GPUNetIO public header for the exact query names). For the other contexts, run BOTH `doca_eth_rxq_cap_is_type_supported(devinfo, ...)` (the doca-eth query in `doca_eth_rxq.h`) AND `cudaGetDeviceProperties(devOrdinal)`; surface which axis is false. |
-| `DOCA_ERROR_INVALID_VALUE` | `doca_gpu_create` with a GPU PCIe bus-id string; buffer registration via `doca_buf_arr_create` + `doca_buf_arr_set_target_gpu` | The PCIe bus-id string does not match a GPU present on the host (mismatched between `nvidia-smi -L` / `cudaDeviceGetPCIBusId` and the string passed to DOCA), or the CUDA-allocated buffer has alignment / size that does not match the doca-eth queue expectations. Re-resolve the bus-id and the queue's required alignment; do not paper over with a retry. |
+| `DOCA_ERROR_INVALID_VALUE` | `doca_gpu_create` with a GPU PCIe bus-id string; buffer registration via `doca_buf_arr_create` + `doca_buf_arr_set_target_gpu` | The PCIe bus-id string does not match a GPU present on the host (mismatched between `nvidia-smi --query-gpu=pci.bus_id --format=csv` / `cudaDeviceGetPCIBusId` and the string passed to DOCA), or the CUDA-allocated buffer has alignment / size that does not match the doca-eth queue expectations. Re-resolve the bus-id and the queue's required alignment; do not paper over with a retry. |
 | `DOCA_ERROR_BAD_STATE` | Any GPUNetIO call against a doca-eth context that is at the wrong lifecycle stage; teardown ordering between the GPU-visible handle and the underlying doca-eth queue; `doca_gpu_gpi_export_channel` on a channel that is not in a valid state for export | Lifecycle violation. The most common case is calling `doca_eth_rxq_get_gpu_handle` against a doca-eth context that has not been started, or destroying the underlying `doca_eth_rxq` before destroying the GPU-visible handle, or exporting a GPI channel before it has reached the state that permits export (or after it has been closed). Walk the layering rule in [`## Capabilities and modes`](#capabilities-and-modes). |
 | `DOCA_ERROR_AGAIN` | TX submit from inside the CUDA kernel (device-side); RX drain from the persistent kernel | The GPU-visible queue is full from the GPU side. This is *not* a hardware error; the persistent kernel must drain completions before re-submitting (the device-side equivalent of the host-side *"would-block, retry after progress"* pattern). |
 | `DOCA_ERROR_DRIVER` | `doca_gpu_create`; any GPUNetIO call when CUDA + DOCA versions are skewed | The CUDA driver layer reported failure to DOCA. Most common cause is a CUDA + DOCA version mismatch per the DOCA Compatibility Policy. Route to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`) layer 5 (driver) AND to `doca-version TASKS.md ## debug` (`doca-version/TASKS.md#debug`) for the version-skew side. |
@@ -191,9 +191,12 @@ Three primary signals the agent should reach for:
 1. **DOCA-side per-task completions.** Every queue submit
    produces a completion (success or failure) that the persistent
    kernel can read from the device side. Absence of a completion
-   for submitted packets is *always* a queue-not-drained bug;
-   the persistent kernel needs an explicit drain step in its
-   loop.
+   for submitted packets is *most often* a queue-not-drained bug
+   (the persistent kernel needs an explicit drain step in its
+   loop), but not definitively: also rule out the kernel not
+   running (`nvidia-smi`), no traffic or steering reaching the
+   parent doca-eth queue, and a lifecycle-stage problem on that
+   queue before concluding it is the drain.
 2. **Capability snapshot at configure time.** The output of
    `doca_eth_rxq_cap_is_type_supported(devinfo, ...)` (the
    doca-eth query in `doca_eth_rxq.h`) AND
@@ -204,8 +207,8 @@ Three primary signals the agent should reach for:
    baseline is the bug.
 3. **CUDA-side health.** `nvidia-smi -q -d UTILIZATION` while
    the persistent kernel runs shows whether the GPU is actually
-   busy with work; a persistent kernel that reports 0% util is
-   stuck on a queue drain. `cuda-gdb` attached to the host
+   busy with work; 0% util means idle (no traffic, wrong
+   handle, no PE progress, or a drain bug). `cuda-gdb` attached to the host
    process can step into the device-side kernel when DOCA-side
    completions stop arriving without an explicit error.
 
@@ -246,7 +249,7 @@ GPUNetIO setup:
 | Precondition | What must be true | How the agent verifies | Where to fix |
 | --- | --- | --- | --- |
 | CUDA toolkit installed and matched to DOCA | The CUDA toolkit on the host is installed at a version listed as compatible with both installed DOCA package surfaces per the DOCA Compatibility Policy | `nvcc --version`; `cat /usr/local/cuda/version.txt`; compare both `pkg-config --modversion doca-gpunetio` and `pkg-config --modversion doca-common`, require those DOCA versions to agree, then cross-check CUDA against the [DOCA Compatibility Policy](https://docs.nvidia.com/doca/sdk/doca-compatibility-policy/index.html) | `doca-setup/SKILL.md` for the install-side; route to `doca-version/SKILL.md` for the four-way-match check |
-| `nvidia_peermem` loaded for GPUDirect RDMA | The `nvidia_peermem` kernel module is loaded so GPUDirect RDMA between the NIC and the GPU works; without it GPU-initiated networking falls back or fails entirely | `lsmod \| grep nvidia_peermem`; missing → `sudo modprobe nvidia_peermem`; persistent via system config | `doca-setup/SKILL.md` for the env-side; do not modify the program |
+| GPU memory registration for GPUDirect RDMA (dmabuf first, `nvidia_peermem` fallback) | dmabuf registration works (`doca_gpu_dmabuf_fd()` succeeds; see TASKS.md *Usage notes*), OR — only when dmabuf is unavailable — the `nvidia_peermem` kernel module is loaded; with neither, GPU-initiated networking falls back or fails entirely | dmabuf path first; only if it is unavailable, `lsmod \| grep nvidia_peermem` (missing → load it per `doca-setup`) | `doca-setup/SKILL.md` for the env-side; do not modify the program |
 | CUDA device enumerable | `cudaGetDeviceCount` returns at least 1 and `cudaGetDeviceProperties(devOrdinal)` succeeds for the device the user intends to drive | `nvidia-smi -L`; programmatic via the CUDA runtime; `cudaSetDevice(devOrdinal)` must succeed | `doca-setup/SKILL.md` for the env-side; verify the NVIDIA driver is loaded |
 | doca-eth side already up | The underlying `doca_eth_rxq` / `doca_eth_txq` exists and the doca-eth context is at the right lifecycle stage to expose the queue to the GPU | The `doca-eth/SKILL.md` bring-up workflow is the upstream verb | Configure doca-eth first; do NOT skip ahead to `doca_gpu_*` calls |
 | CUDA buffers registered with DOCA | The GPU-side payload pool allocated via `cudaMalloc` is registered with DOCA via `doca_buf_arr_create` + `doca_buf_arr_set_*` (e.g. `doca_buf_arr_set_target_gpu`) before `doca_ctx_start()` | Walk the registration sequence in [TASKS.md ## configure](TASKS.md#configure) step 4; a missing registration surfaces as `DOCA_ERROR_BAD_STATE` from the first device-side submit | Program-layer fix — the registration call goes in the host-side bring-up code, before the persistent kernel is launched |

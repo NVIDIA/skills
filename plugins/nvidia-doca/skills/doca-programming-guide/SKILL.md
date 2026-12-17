@@ -6,10 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - programming
-    - first-app
+  tags: "doca, programming, first-app"
 compatibility: >
   No DOCA install required to read this skill (it is an overlay
   loaded against any DOCA artifact skill); the validation steps
@@ -33,8 +30,9 @@ compatibility: >
 ## Instructions
 
 Follow Loading order below. Open the tasks companion for how-to and
-the capabilities companion for coverage. Do not open every companion
-file.
+the capabilities companion for coverage. Opening both is fine when a
+how-to depends on a rule (lifecycle, error taxonomy, safety); otherwise
+open only the one the question needs.
 
 **Where to start:** Read [`## Audience`](#audience) to confirm the user
 is *consuming* DOCA, not *contributing* to it. Then jump to the H2
@@ -55,14 +53,12 @@ skill answers the library-agnostic shape.
 
 - **"How do I write my first DOCA program for &lt;any library&gt;?"** —
   worked example: *"I have docker; help me build my first DOCA Flow
-  app."* Answered by the modify-a-shipped-sample workflow in
-  ## modify plus the canonical build
+  app."* Answered by the modify-a-shipped-sample workflow in ## modify plus the canonical build
   pattern in ## build. Say that docker
   / NGC builds and links, but runtime needs a real NIC or DPU.
 - **"What's the right build line for any DOCA library?"** — worked
   example: *"How do I compile a program that calls `doca_rdma_*`?"*
-  Answered by the `pkg-config doca-<library>` pattern in
-  ## build (C/C++ Track 1) and the
+  Answered by the `pkg-config doca-<library>` pattern in ## build (C/C++ Track 1) and the
   FFI/bindings pattern in Track 2.
 - **"What's the lifecycle every DOCA object follows?"** — worked
   example: *"What's the right order of `doca_flow_pipe_*` calls in my
@@ -71,29 +67,22 @@ skill answers the library-agnostic shape.
   (`cfg-create` / `init` implement configure and finish before start).
 - **"`DOCA_ERROR_*` came back — what does it mean and what do I do?"**
   — worked example: *"My code got `DOCA_ERROR_BAD_STATE`."* Answered
-  by the cross-library `doca_error_get_descr()` rule in
-  ## Error taxonomy
-  + the program-class debug order in
-  ## debug.
+  by the cross-library `doca_error_get_descr()` rule in ## Error taxonomy
+  + the program-class debug order in ## debug.
 - **"My program built and started, but does nothing on the wire."** —
   worked example: *"My Flow program runs cleanly but no traffic is
-  matched."* Answered by the validate-before-commit rule in
-  ## Safety policy
-  and the layered program-class debug ladder in
-  ## debug.
+  matched."* Answered by the validate-before-commit rule in ## Safety policy
+  and the layered program-class debug ladder in ## debug.
 - **"What does &lt;language&gt; consumer of DOCA look like (FFI /
   bindings)?"** — worked example: *"How do I call DOCA Comch from Rust
-  without writing C?"* Answered by Track 2 of
-  ## build (FFI against the public C
-  ABI) and the language-neutral lifecycle in
-  ## Capabilities and modes.
+  without writing C?"* Answered by Track 2 of ## build (FFI against the public C
+  ABI) and the language-neutral lifecycle in ## Capabilities and modes.
 - **"How should I classify and build all the shipped DOCA samples and
   applications? What's the difference between a sample and an
   application?"** — worked example: *"I tried to build all DOCA apps
   and some failed — which ones are real regressions vs missing
   optional stacks?"* Answered by the sample-vs-application model and
-  the category / dependency / skip-vs-fail taxonomy in
-  ## sample-and-app-categorization,
+  the category / dependency / skip-vs-fail taxonomy in ## sample-and-app-categorization,
   which separates *"the SDK is broken"* from *"the optional GPU /
   RMAX / MPI stack is not on this BlueField"*.
 

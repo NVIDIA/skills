@@ -404,6 +404,18 @@ cross-cutting rules below apply across every service.
   scheduling once the root cause is identified. Letting kubelet
   loop a known-broken pod is not resilience; it is delayed
   diagnosis.
+  **How to stop the loop (static pods have no controller to scale
+  down):** with operator confirmation, move the pod's manifest out
+  of the watched static-pod manifests directory into the staging
+  location (keep it as the restore copy); kubelet then tears the
+  pod down. Confirm with `crictl pods` / `crictl ps -a` that the
+  pod and its containers are gone; only if a container is left
+  behind, `crictl stop <container-id>` then `crictl rm
+  <container-id>`. Do not use `crictl stop` while the manifest is
+  still in the watched directory — kubelet restarts the container.
+  Read the last logs (`crictl logs <container-id>`) before removal.
+  After the root cause is fixed in the staged copy, move the
+  manifest back and re-walk [`TASKS.md ## test`](TASKS.md#test).
 - **Do not invent image strings, tags, kubelet flag names,
   pod-spec field names, or the static-pod manifests directory
   path.** Quote each from the public DOCA Container Deployment

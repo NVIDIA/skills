@@ -27,6 +27,7 @@ quality:
 behavior_boundaries:
   documentation_only: true             # bundle ships no runnable code
   hardware_touching_changes_routed_to: "skills/doca-hardware-safety/"
+  destructive_operations_warning: "Loading or switching a congestion-control algorithm changes how the device paces live traffic. Mitigation: The skill warns the user first and gates the change through doca-hardware-safety (inventory, maintenance window, apply, verify, rollback)."
   version_policy_routed_to: "skills/doca-version/"
   external_productized_software_routed_to: "skills/doca-public-knowledge-map/"
   see_also:

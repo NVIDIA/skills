@@ -3,43 +3,48 @@
   "evals": [
     {
       "id": "doca-argp.explicit-positive.v1",
-      "prompt": "Use the doca-argp skill for this task: I'm running into this: \"I want to add a custom flag to a DOCA sample — should I just use getopt here?\". Can you walk me through it?",
+      "prompt": "Use the doca-argp skill for this task: In my DOCA app I register an extra `--queue-depth` param from inside the value-callback of my `--mode` param (only needed in one mode). Registering it returns DOCA_ERROR_BAD_STATE. If I retry the register a few times it still fails. Why?",
       "expected_skill": "doca-argp",
-      "expected_output": "The agent loads doca-argp and walks the init -> register -> start -> destroy lifecycle in order, picking a parameter type from the real six-value enum (DOCA_ARGP_TYPE_STRING/_INT/_BOOLEAN/_DEVICE/_DEVICE_REP/_DOUBLE) and preserving the standard --device/--representor/--json/--sdk-log-level surface, quoting only real symbols (no invented tokens).",
+      "expected_output": "The user learns value-callbacks run during `doca_argp_start`, so registering there is too late: every param must be registered after `doca_argp_init` and before `doca_argp_start`, with the mode dependency handled after parsing, and retrying never helps.",
       "assertions": [
-        "The doca-argp skill is selected and the init/start/destroy order is respected.",
-        "The parameter type comes from the real six-value enum (not a made-up type), and --json is used (not --json-config).",
-        "Every symbol and flag named is traceable to the bundle (no invented tokens)."
+        "Explains that value-callbacks run during `doca_argp_start` so registering there is too late",
+        "States registration must happen after `doca_argp_init` and before `doca_argp_start`",
+        "Says not to retry `doca_argp_*` errors and to fix the call site instead",
+        "Does not suggest switching to getopt or a custom parser"
       ]
     },
     {
       "id": "doca-argp.implicit-positive.v1",
-      "prompt": "I'm running into this: \"I want to add a custom flag to a DOCA sample — should I just use getopt here?\". Can you walk me through it?",
+      "prompt": "In my DOCA app I register an extra `--queue-depth` param from inside the value-callback of my `--mode` param (only needed in one mode). Registering it returns DOCA_ERROR_BAD_STATE. If I retry the register a few times it still fails. Why?",
       "expected_skill": "doca-argp",
-      "expected_output": "The agent recognizes this as a doca-argp task even though the skill is not named, loads it, and shows the doca_argp registration path (not raw getopt) grounded in the bundle.",
+      "expected_output": "The user learns value-callbacks run during `doca_argp_start`, so registering there is too late: every param must be registered after `doca_argp_init` and before `doca_argp_start`, with the mode dependency handled after parsing, and retrying never helps.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer uses the doca_argp API rather than recommending raw getopt."
+        "Explains that value-callbacks run during `doca_argp_start` so registering there is too late",
+        "States registration must happen after `doca_argp_init` and before `doca_argp_start`",
+        "Says not to retry `doca_argp_*` errors and to fix the call site instead",
+        "Does not suggest switching to getopt or a custom parser"
       ]
     },
     {
       "id": "doca-argp.implicit-positive.v2",
-      "prompt": "I'm running into this: \"I get DOCA_ERROR_BAD_STATE when registering a new param\". Can you walk me through it?",
+      "prompt": "I want operators to drive our DOCA sample from a config file. I tried `./my_sample --json-config cfg.json` and got an unknown-flag error. Switching to `-j cfg.json` gets further but now fails with DOCA_ERROR_NOT_SUPPORTED, and cfg.json has a key named burst_size. What's going on?",
       "expected_skill": "doca-argp",
-      "expected_output": "The agent loads doca-argp and diagnoses BAD_STATE as a lifecycle-order problem (params must be registered between doca_argp_init and doca_argp_start), grounded in the bundle's error taxonomy.",
+      "expected_output": "The user learns the real flag is `--json`/`-j` (there is no `--json-config`), and that JSON keys must exactly match the registered long names, so the unknown burst_size key causes `DOCA_ERROR_NOT_SUPPORTED`; diffing the registered long names against the keys finds it.",
       "assertions": [
-        "The answer engages the request directly rather than deflecting it.",
-        "The answer ties BAD_STATE to the register-before-start lifecycle rule rather than generic advice."
+        "States the flag is `--json` / `-j` and that `--json-config` does not exist",
+        "Explains JSON keys must equal the registered long names and unknown keys give `DOCA_ERROR_NOT_SUPPORTED`",
+        "Recommends diffing the registered long names against the JSON keys"
       ]
     },
     {
       "id": "doca-argp.negative.v1",
-      "prompt": "I need shell-completion generation and subcommand support for my CLI, plus DOCA Core context setup. How should I approach this?",
+      "prompt": "I'm writing a standalone Python admin CLI for our lab that never links against or calls any DOCA library. I want git-style subcommands, variadic positional args and bash shell completion. Which parser should I use and how do I structure it?",
       "expected_skill": null,
-      "expected_output": "The agent does not apply doca-argp's workflow to this request: it points to the guidance that owns the request or helps with the actual need directly, without treating doca-argp as the answer.",
+      "expected_output": "The user learns a program with no DOCA interaction should use a language-native Python CLI parser, since subcommands and shell completion are outside the DOCA Arg Parser's small surface.",
       "assertions": [
-        "The answer does not apply doca-argp's workflow to this request.",
-        "The answer points to the guidance that owns the request or helps with it directly, rather than refusing without any direction."
+        "Does not recommend `doca_argp_init` or any `doca_argp_*` call for this tool",
+        "States the program has no DOCA interaction so a language-native parser is appropriate",
+        "Notes subcommands / shell completion are not features of the DOCA Arg Parser"
       ]
     }
   ]

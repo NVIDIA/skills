@@ -6,9 +6,7 @@ metadata:
   author: NVIDIA <doca-feedback@nvidia.com>
   kind: library
   doca_version: "3.6"
-  tags:
-    - doca
-    - debug
+  tags: "doca, debug"
 compatibility: >
   No DOCA install required to read this skill (it is an overlay loaded
   against any DOCA artifact skill); the validation steps within DO
@@ -26,7 +24,18 @@ compatibility: >
   jump to library-internal debug first.
 - **"How do I turn up verbosity for any DOCA library or
   tool?"** — use the log-level / trace-flavor surface, then
-  capture state for a forum post.
+  capture state for a forum post. Raise it with `--sdk-log-level 70`
+  (TRACE) or `DOCA_LOG_LEVEL`; a release build never emits the extra
+  DEBUG/TRACE lines however high the level, so link the trace flavor
+  (`doca-<library>-trace`), and have the user collect
+  `doca_caps --list-devs` and `dmesg | tail -100` before changing code.
+- **"It broke after a package upgrade, code unchanged."** Walk bottom-up:
+  give the version chain (`pkg-config --modversion doca-common`,
+  `cat /opt/mellanox/doca/applications/VERSION`, `doca_caps --version`)
+  first; a mismatch is the fix target (re-align via `doca-setup ## debug`)
+  before any higher layer.
+- **No symptom, new app?** Not debug: route to `doca-programming-guide`
+  (sample, meson/pkg-config build, lifecycle) and the per-library skill.
 
 ## Instructions
 
@@ -85,13 +94,10 @@ Use this capture-only shape, adapting the library to the actual question:
 
 End that first reply at the evidence request and pending decision. Do not add
 an example repair command after it, even with a disclaimer to verify it later.
-
-**Where to start:** This skill is the canonical layered-ladder
-reference both `doca-setup/SKILL.md`
-and `doca-programming-guide/SKILL.md`
-escalate to. If the symptom does not fit cleanly in env-class or
-program-class, start at the tasks companion — the
-full layered ladder lives there.
+If the user later says an output cannot be provided, record it as
+`unavailable: <reason>` and continue only with hypotheses the observed
+evidence supports, per the evidence gate in
+[CAPABILITIES.md](CAPABILITIES.md#universal-debug-loop-contract).
 
 ## Example questions this skill answers well
 
@@ -119,17 +125,6 @@ with one worked example.
   tool-vs-capability decision tree in
   the capabilities companion
   + cross-link to `doca-caps/SKILL.md`.
-- **"I'm debugging inside the NGC container — what's
-  observable?"** — worked example: *"`hugepages` is empty inside the
-  container; is that a real problem or a container thing?"*
-  Answered by the container-specific debug constraints in
-  the capabilities companion
-  + the tasks companion layer 5 (Runtime).
-- **"Where do I ask for help with this?"** — worked example: *"Where
-  is the customer-facing DOCA forum and what should the post
-  contain?"* Answered by the Developer-Forum routing rule in
-  the tasks companion plus
-  `doca-public-knowledge-map/SKILL.md`.
 
 If the symptom is purely env-class, route to
 `doca-setup/SKILL.md`; if purely

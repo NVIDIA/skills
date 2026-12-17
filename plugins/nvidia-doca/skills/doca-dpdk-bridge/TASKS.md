@@ -76,9 +76,8 @@ Steps the agent should walk the user through, in order:
    host.** Per the precondition matrix in
    [`CAPABILITIES.md ## Safety policy`](CAPABILITIES.md#safety-policy),
    four DPDK-side conditions must already be true before the
-   first bridge call: hugepages are mounted
-   (`cat /proc/meminfo | grep Huge` reports non-zero free
-   pages); the target PCIe port is bound under DPDK
+   first bridge call: hugepages are reserved and a hugetlbfs
+   mount exists (`/proc/meminfo`, `mount`); the target PCIe port is bound under DPDK
    (`dpdk-devbind.py --status`); `rte_eal_init` is called by
    the user's app; and `rte_eth_dev_start` succeeded on the
    target port id. The agent does NOT walk DPDK setup itself —
@@ -106,7 +105,7 @@ Steps the agent should walk the user through, in order:
    signatures on this DOCA release rather than quote them from
    memory.
 5. **Run capability discovery against the active `doca_devinfo`
-   BEFORE requesting representors.** Per the capability-query
+   BEFORE any step-4 probe whose devargs request representors.** Per the capability-query
    rule in
    [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes),
    the bridge exposes a single device-capability query:
@@ -122,13 +121,11 @@ Steps the agent should walk the user through, in order:
    Pass the `doca_dev` to the DOCA library that needs it
    (DOCA Flow is the canonical adopter; see
    `doca-flow TASKS.md ## configure` (`doca-flow/TASKS.md#configure`)),
-   then call `doca_ctx_start()` on the DOCA side and progress
-   the PE (`doca_pe_progress`). The DPDK side stays running
-   throughout — the bridge does not stop the DPDK port. For
-   the canonical DOCA universal lifecycle that underlies the
-   DOCA-side calls, see
-   `doca-programming-guide TASKS.md ## configure` (`doca-programming-guide/TASKS.md#configure`);
-   this skill adds only the bridge overlay (steps 2-5 above).
+   then follow that library's own start sequence (DOCA Flow:
+   its `doca_flow_*` init / port-start APIs; context-based
+   libraries: `doca_ctx_start()` + `doca_pe_progress`). The DPDK
+   side stays running throughout — the bridge does not stop the
+   DPDK port.
 
 ## build
 
@@ -164,11 +161,11 @@ apply per the runtime version rule in
 
 ## modify
 
-Goal: take the closest-fitting shipped DOCA Flow sample that
-already uses the bridge (or the closest reference application
-that pairs DPDK + DOCA Flow) and apply a **minimum diff** to make
-it match the user's intent, without rewriting from scratch and
-without inventing a build manifest of your own.
+Goal: apply a **minimum diff** in place to the user's existing
+DPDK app and its existing build (add `doca-dpdk-bridge` plus the
+consumer library via pkg-config), using the closest shipped DOCA
+Flow sample that uses the bridge as the reference for the calls.
+Start from that sample only when there is no app yet.
 
 The universal modify-a-shipped-sample workflow is in
 `doca-programming-guide TASKS.md ## modify` (`doca-programming-guide/TASKS.md#modify`);
@@ -178,19 +175,14 @@ code-level edit:
 
 | Slot | What the agent asks the user | Bridge-specific consideration |
 | --- | --- | --- |
-| 1. Starting sample | Which DOCA Flow sample under `/opt/mellanox/doca/samples/doca_flow/` that already drives the bridge (e.g. ones using `flow_common.c`, which calls `doca_dpdk_port_probe()` / `doca_dpdk_port_as_dev()`)? Or which reference application that already pairs DPDK + DOCA Flow (per the reference-applications index in `doca-public-knowledge-map/SKILL.md`)? | Pick the closest *adopter shape* — bridge + DOCA Flow vs bridge + DOCA accelerator — to the user's intent. The sample tree is C; a *“clean rewrite”* in another language is almost always slower to first green |
+| 1. Reference sample | Which DOCA Flow sample under `/opt/mellanox/doca/samples/doca_flow/` that already drives the bridge (e.g. ones using `flow_common.c`, which calls `doca_dpdk_port_probe()` / `doca_dpdk_port_as_dev()`)? Or which reference application that already pairs DPDK + DOCA Flow (per the reference-applications index in `doca-public-knowledge-map/SKILL.md`)? | Pick the closest *adopter shape* — bridge + DOCA Flow vs bridge + DOCA accelerator — to the user's intent |
 | 2. Port-handover code | Are you wiring a new DPDK port id into the bridge, or reusing the sample's port-handover code as-is? | The `doca_dpdk_port_probe()` / `doca_dpdk_port_as_dev()` binding and the `doca_dev` open are the load-bearing edits. Do NOT change the DPDK port's start / stop / queue-config calls — those stay owned by the DPDK side. The bridge associates a port id with a `doca_dev`; it does not transfer ownership of the port |
 | 3. Conversion sites | Where in the data plane are `rte_mbuf` ↔ `doca_buf` conversions actually needed? | Per the mbuf-conversion rule in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes), convert at the boundary, NOT in the inner loop. If the diff puts a conversion call on every packet of a high-rate path, surface the cost before recommending the edit — the user often actually wants DOCA Flow steering installed once and DPDK to keep delivering already-steered packets, with no per-packet conversion |
 | 4. Capability re-validation | Did the diff start requesting representors on the probe that the program did not assume before? | Re-run `doca_dpdk_cap_is_rep_port_supported()` from [`## configure`](#configure) step 5 against the active `doca_devinfo`; the device cap is the authority, not the prior install's |
-| 5. Build manifest | Are you keeping the sample's existing `meson.build`, or hand-rolling a Makefile? | Keep the sample's manifest. It already wires `pkg-config doca-dpdk-bridge libdpdk` and pins both versions; switching to a hand-rolled build removes the version-check rail per [`## build`](#build) and re-opens the DPDK ↔ DOCA mismatch failure mode |
+| 5. Build manifest | Does the existing build resolve `doca-dpdk-bridge` and `libdpdk` via pkg-config? | Keep the app's build (or the sample's `meson.build`) and add both via pkg-config; hand-pinned paths drop the version-check rail per [`## build`](#build) |
 
-The agent's anti-pattern alert: a *“clean rewrite”* from
-scratch is almost always slower to first green than a minimum-
-diff modify on a shipped sample, and removes the user's ability
-to bisect against a known-good baseline. On this stack the
-bisection has to cross TWO version surfaces (DOCA AND DPDK),
-which makes guessing especially expensive — the known-good
-sample anchors both.
+Anti-pattern: a *“clean rewrite”* loses the known-good baseline
+needed to bisect across TWO version surfaces (DOCA AND DPDK).
 
 ## run
 
@@ -222,9 +214,9 @@ Steps the agent should walk the user through:
    the agent must not paraphrase DPDK log knobs.
 3. **Send one trivial DOCA-library operation through the
    bridge handle.** For the canonical adopter (DOCA Flow): one
-   trivial flow rule that matches a wide pattern (prefer a
-   count-only rule; a drop rule only on an isolated test port the
-   user has approved, never on a port carrying production traffic)
+   trivial flow rule that matches a wide pattern (count-only; a
+   drop rule only if the user confirms the port is an isolated
+   test port AND its DPDK rx counters show only test traffic)
    installed on the
    `doca_dev` bound to the DPDK port, with verification that the rule is
    programmed (a Flow-side validate / counter read per
@@ -312,12 +304,12 @@ Eval-loop overlay — why this is a loop, not a one-shot pass:
 | pkg-config probes pass but every bridge call returns confusing errors | Bridge loads; first DOCA Flow / accelerator call returns `DOCA_ERROR_NOT_SUPPORTED` or `DOCA_ERROR_BAD_STATE` with no obvious code-side cause | The DPDK ↔ DOCA matched-pair window per [`CAPABILITIES.md ## Version compatibility`](CAPABILITIES.md#version-compatibility) is the prime suspect. Re-check `pkg-config --modversion libdpdk` against the bridge headers; do not patch around with retries |
 | Single-rule smoke passes; multi-rule run drops completions | Rule installs succeed; under load completions stop firing | The PE is not being progressed at the rate of submits, OR the bridge's per-port queue sizing is at its default. Drive `doca_pe_progress()` between submits; do not assume slow-path patterns transfer to scale-up |
 | Bridge binding is in place but no packets ever reach the DOCA library | No `DOCA_ERROR_*`, no completions, DPDK-side counters increment normally | A steering / port-attachment gap — the DOCA Flow rule has not actually been programmed on the `doca_dev` bound to this DPDK port. Route to `doca-flow TASKS.md ## debug` (`doca-flow/TASKS.md#debug`); this is NOT a bridge error |
-| `DOCA_ERROR_INVALID_VALUE` on every conversion call | Mbuf ↔ DOCA-buf conversion always fails | The mbuf points outside any registered `doca_mmap`, or the conversion target buffer is too small. Walk the conversion preconditions in [`CAPABILITIES.md ## Capabilities and modes`](CAPABILITIES.md#capabilities-and-modes); the fix is at the buffer-management layer, not the inner-loop call |
+| `DOCA_ERROR_INVALID_VALUE` on every conversion call | Mbuf ↔ DOCA-buf conversion always fails | Per the conversion row in [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy): mbuf not from the originating mempool, or inventory exhausted |
 | Same code passes on host A, fails on host B | One host has a different DPDK version, a different DOCA version, or a different `doca_dev` permission | Re-run steps 1-2 on host B + four-way match per `doca-version TASKS.md ## test` (`doca-version/TASKS.md#test`); the bridge's failure shape is per-host because the matched pair is per-host |
 
-Loop termination: stop iterating once two consecutive iterations
-do not change the picture — the cause is below the bridge (DPDK
-app code, kernel driver, firmware, env). Escalate to
+Loop termination: stop once two consecutive iterations capture
+identical versions, counters and error codes — the cause is then
+unisolated, not proven below the bridge. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured trace + version state (BOTH DOCA and DPDK
 sides) as evidence.
@@ -491,11 +483,11 @@ the agent should:
 | `pkg-config --modversion libdpdk` | `## configure` step 1; `## build` slot 6; `## debug` layer 2 | What DPDK version is installed on this host, and does it fall within the bridge's matched-pair window? | A semver string; the agent quotes it against the bridge's installed headers / docs declared window. Disagreement = the canonical *“the bridge loads but every operation returns confusing errors”* failure; do not assume *“latest DPDK works”* |
 | `pkg-config --cflags --libs doca-dpdk-bridge libdpdk` | `## build` | What include + link flags does the linker need for a bridge consumer? | DOCA-side includes resolve under $(pkg-config --variable=includedir doca-common); libs include whatever `pkg-config --libs doca-dpdk-bridge` resolves (do not predict the `-l<name>` form by hand); DPDK-side includes resolve under the user's DPDK install; libs include the `-lrte_*` set |
 | `ls /opt/mellanox/doca/samples/doca_flow/` | `## modify` slot 1 | Which DOCA Flow samples ship in this install (the bridge API has no samples dir of its own — it is used inside the DOCA Flow samples, e.g. `flow_common.c`), and which is the closest starting point? | A list of DOCA Flow sample directories; pick one whose adopter shape (bridge + Flow steering) is closest. Empty = the user's install does not ship DOCA Flow samples; route to the reference-applications index in `doca-public-knowledge-map/SKILL.md` |
-| `dpdk-devbind.py --status` | `## configure` step 3; `## debug` layer 5 | Is the target PCIe port bound under DPDK? | The target port appears under the `Network devices using DPDK-compatible driver` section. Anything else means the port is not on the DPDK side and the bridge cannot see it |
-| `cat /proc/meminfo | grep Huge` | `## configure` step 3; `## debug` layer 5 | Are hugepages mounted on this host (DPDK precondition)? | `HugePages_Total` non-zero, `HugePages_Free` non-zero before the DPDK app starts |
+| `dpdk-devbind.py --status` | `## configure` step 3; `## debug` layer 5 | Is the target PCIe port bound under DPDK? | The port is under `DPDK-compatible driver`, or (mlx5 bifurcated) stays on its `mlx5_core` kernel driver; any other state means DPDK cannot see it |
+| `grep Huge /proc/meminfo` | `## configure` step 3; `## debug` layer 5 | Are hugepages mounted on this host (DPDK precondition)? | `HugePages_Total` non-zero, `HugePages_Free` non-zero before the DPDK app starts |
 | `doca_caps --list-devs` | `## configure` step 4; `## debug` layer 5 | Which devices on this host can be opened as a `doca_dev` and used as the DOCA side of the bridge binding? | One row per visible device with PCIe address; the device the DPDK port is bound to must appear here |
 | `dmesg | tail -n 40` (requires sudo) | `## debug` layer 7 | What did the kernel / driver log around the last bridge call? | Empty or recent benign messages. Repeated `mlx5` / IB errors → driver-layer bug; route to `doca-setup TASKS.md ## debug` (`doca-setup/TASKS.md#debug`) |
-| `DOCA_LOG_LEVEL=trace ./<binary>` | `## run` step 2 | What did the structured DOCA logger emit for the first failing bridge call? | A trace-level line on every DOCA Core lifecycle transition and every bridge call. Silence after a bridge call = the DOCA-side PE is not progressed; DPDK-side silence in addition = the DPDK app is not running |
+| `DOCA_LOG_LEVEL=trace ./<binary>` | `## run` step 2 | What did the structured DOCA logger emit for the first failing bridge call? | A trace-level line on every DOCA Core lifecycle transition and every bridge call. Silence after a bridge call suggests an unprogressed PE; confirm with the log level actually set and the PE call site |
 
 For commands shared across libraries (`pkg-config --modversion`,
 `doca_caps`, `cat /opt/mellanox/doca/applications/VERSION`,

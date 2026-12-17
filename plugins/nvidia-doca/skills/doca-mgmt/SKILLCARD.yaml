@@ -27,6 +27,7 @@ quality:
 behavior_boundaries:
   documentation_only: true             # bundle ships no runnable code
   hardware_touching_changes_routed_to: "skills/doca-hardware-safety/"
+  destructive_operations_warning: "Some operations this skill covers change live device state: raw firmware commands (doca_mgmt_raw_cmd), diagnostics-data modification, ICM quota changes and the congestion-control global status toggle. Mitigation: The skill warns the user before any state-changing call, starts from read-only queries, and gates the change through doca-hardware-safety; it refuses when no rollback path exists."
   version_policy_routed_to: "skills/doca-version/"
   external_productized_software_routed_to: "skills/doca-public-knowledge-map/"
   see_also:

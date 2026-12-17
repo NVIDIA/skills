@@ -1,7 +1,7 @@
 # DOCA Compress workflows
 
 **Where to start:** The verbs run `configure → build → modify →
-run → test → debug`. Skip ahead only when the user is already
+run → test → debug`. After `## modify` changes source, rerun `## build` before `## run`. Skip ahead only when the user is already
 past a verb. The `## test` verb is an iterative loop (cap check →
 permission cross-check → round-trip smoke → small-bulk → full-bulk
 → loop back if a task-type or buffer-sizing assumption changed),
@@ -18,6 +18,12 @@ patterns layered under everything below (the universal lifecycle,
 the cross-library `DOCA_ERROR_*` taxonomy, the
 modify-a-shipped-sample workflow), see
 `doca-programming-guide/SKILL.md`.
+
+**Precondition for every verb below:** the companion
+[CAPABILITIES.md](CAPABILITIES.md) is present next to this file and
+the anchors linked from each verb resolve; if it is missing, say so
+and stop rather than reconstructing capability or safety rules from
+memory.
 
 Each verb below describes the **shape of the workflow**, not a
 copy-paste recipe. The agent's job is to walk the user through
@@ -112,12 +118,15 @@ Steps the agent should walk the user through:
    user: which task type(s), source-buffer size, destination-buffer
    size, and whether the intended source size is within the
    per-task `_get_max_buf_size` (and, for LZ4, the matching maximum
-   buffer-list length). Run a round-trip smoke for DEFLATE encode
-   plus decode, or for a decode-only consumer use a known matching
-   CPU-produced fixture in the exact requested format (DEFLATE,
-   LZ4 stream, or LZ4 block) together with its retained original.
-   Verify the decoded result matches that original byte-for-byte
-   before any user data flows. If any step fails
+   buffer-list length). **Plan** (do not yet execute) the
+   correctness smoke: a round-trip for DEFLATE encode plus decode,
+   or for a decode-only consumer a known matching CPU-produced
+   fixture in the exact requested format (DEFLATE, LZ4 stream, or
+   LZ4 block) together with its retained original. No Compress
+   task submission is executable at configure time — the smoke runs as `## run` step 2
+   / `## test` step 3, after `## build` produces the binary, and its
+   decoded result must match the original byte-for-byte before any
+   user data flows. If any step fails
    with a `DOCA_ERROR_*`, route through the error taxonomy in
    [`CAPABILITIES.md ## Error taxonomy`](CAPABILITIES.md#error-taxonomy)
    before retrying.
@@ -179,6 +188,12 @@ the user (this bundle has no diff renderer; see `doca-programming-guide TASKS.md
 the diff line-by-line against the sample source they read on
 disk, and have the user paste back the result for validation.
 
+**Rebuild before running.** After the user applies the accepted
+diff, rebuild per [`## build`](#build) and confirm the build
+succeeded before any [`## run`](#run) or [`## test`](#test) step.
+Running the binary from before the change does not exercise the
+modification, so its result says nothing about the diff.
+
 ## run
 
 Goal: actually execute the built binary against the user's
@@ -197,11 +212,13 @@ Steps the agent should walk the user through:
    and confirm the device the binary opens is the same one the
    cap-query ran against.
 2. **Run the round-trip (or decompress-known-fixture) smoke
-   first.** A binary that compresses one short input and
-   decompresses the output, comparing to the original — or, for
-   a decompress-only consumer, decompresses one small DEFLATE
-   fixture produced by `zlib` and compares to the original — is
-   the cheapest correctness signal. Do not bulk-encode or
+   first.** Use the binary just built by [`## build`](#build)
+   (rebuilt after any `## modify`). A binary that compresses one
+   short input and decompresses the output, comparing to the
+   original — or, for a decompress-only consumer, decompresses one
+   small CPU-produced fixture in the configured format (DEFLATE via
+   `zlib`, or the matching LZ4 stream / block fixture) and compares
+   to its retained original — is the cheapest correctness signal. Do not bulk-encode or
    bulk-decode before this passes.
 3. **Capture the structured log.** Set `DOCA_LOG_LEVEL=trace`
    for the first run (see
@@ -211,7 +228,12 @@ Steps the agent should walk the user through:
 4. **Capture the completion events on the PE.** A run that
    produces no completion events but doesn't error is almost
    always a missed `doca_pe_progress()` call. Confirm the
-   progress engine is being driven on the main thread.
+   progress engine is being driven on the main thread. If no
+   completion arrives within 10 seconds of continuous
+   `doca_pe_progress()` polling, stop waiting: treat it as a stalled
+   PE, capture the `## debug` triple, and walk [`## debug`](#debug)
+   (use the drain procedure in [`## rollback`](#rollback) step 1 if
+   the context must be torn down).
 
 ## test
 
@@ -239,8 +261,13 @@ itself (driver / firmware / device) and escalated to the
 matching skill.
 
 **Iteration identity:** compare the tuple of requested task /
-algorithm mode, support and max-size query results, mmap permission
-map, submitted/completed counts, and byte-comparison outcome. Two
+algorithm mode, the full capability-query snapshot on the active
+`doca_devinfo` (support, `_get_max_buf_size`, and for LZ4
+`_get_max_buf_list_len` results — any change in the device's
+capability surface breaks identity), mmap permission
+map, the `DOCA_ERROR_*` returned and the call that returned it, and the
+byte-comparison outcome (submitted/completed counts vary between runs
+and are not part of it). Two
 consecutive iterations with the same tuple are unchanged and trigger
 escalation; unchanged is never a green result.
 
@@ -270,7 +297,10 @@ Iteration shape:
 4. **Completion drain.** Confirm completion events arrive on the
    PE for every submitted task. *Submitted but no completion* is
    the most expensive class of bug to discover late; confirm it
-   on the round-trip smoke before bulk submissions.
+   on the round-trip smoke before bulk submissions. Use the same
+   10-second no-completion threshold as `## run` step 4: past it,
+   the iteration is a stalled-PE failure — route to
+   [`## debug`](#debug) rather than waiting indefinitely.
 5. **Small-bulk test.** Submit a small series of tasks at sizes
    approaching the per-task `_get_max_buf_size` but staying
    under it; verify the outputs decompress back to the inputs
@@ -283,11 +313,17 @@ Iteration shape:
    destination-size boundary was crossed — re-narrow to the
    cap-query axis or to the worst-case-output-sizing axis).
 7. **Negative test.** Once the positive path works, intentionally
-   request a task type the device should NOT support (per step
-   1), or submit a source buffer larger than `_get_max_buf_size`
-   for the configured task, and confirm the failure is the
-   expected `DOCA_ERROR_NOT_SUPPORTED` / `DOCA_ERROR_INVALID_VALUE`.
-   This validates the agent's capability-discovery is itself
+   request a task type the step-1 capability query explicitly
+   reported unsupported, or submit a source buffer larger than
+   `_get_max_buf_size` for the configured task, and confirm the
+   failure is the expected `DOCA_ERROR_NOT_SUPPORTED` /
+   `DOCA_ERROR_INVALID_VALUE`. If the device supports every task
+   type, skip the unsupported-task half and record why; use only the
+   oversized-buffer half. Run negative tests only on an isolated,
+   non-production context with test data; if a call that should fail
+   unexpectedly succeeds, drain and discard its output, record it as
+   a capability-discovery finding, and stop rather than continuing to
+   bulk. This validates the agent's capability-discovery is itself
    correct.
 
 Eval-loop overlay — why this is a loop, not a one-shot pass:
@@ -305,9 +341,10 @@ Loop termination: stop iterating once two consecutive iterations
 have the same task / algorithm mode, cap results, permission map,
 the same `DOCA_ERROR_*` at the same call, and the same
 byte-comparison outcome (the submitted/completed counts naturally
-differ between runs and are not part of the identity). That
-unchanged identity means the cause is below DOCA Compress and is
-never success. Escalate to
+differ between runs and are not part of the identity). An unchanged
+identity means the fixes tried at this layer did not move the
+failure; it is never success, and it does not by itself prove the
+cause is below DOCA Compress. Escalate to
 `doca-debug TASKS.md ## debug` (`doca-debug/TASKS.md#debug`)
 with the captured cap-query snapshot + round-trip diff as
 evidence.
@@ -394,7 +431,10 @@ debug answer before declaring done:
    from `doca_pe_progress` callback log, (c) DOCA log at
    `DOCA_LOG_LEVEL=DEBUG` for the offending task with the
    request / response buffer addresses. The triple is the
-   rollback target.
+   rollback target. Buffer addresses expose process memory layout:
+   redact or hash them in any log shared outside the user's trusted
+   environment (keep them only in the local capture used for the
+   compare step).
 3. **Single-variable mutation SMALLER than the original
    change.** Examples: shrink the input buffer to a single
    compressible payload (not the production batch); switch
@@ -405,9 +445,14 @@ debug answer before declaring done:
    request/response counter diff IS the evidence.
 5. **Exit with named green signal OR escalate.** Green = one
    round-trip (compress → decompress) returns bytes-equal at
-   the source. If two consecutive iterations don't change
-   anything, escalate via the layer route table above with the
-   captured triple.
+   the source, or — for a decode-only context — decoding the
+   matching known fixture returns bytes-equal to its retained
+   original. If two consecutive iterations produce the same
+   iteration identity (as defined in [`## test`](#test)), or after
+   at most three mutations in total, escalate via the layer route
+   table above with the captured triple. An unchanged result
+   *points to* the next layer; it does not prove the cause is
+   there.
 
 ## rollback
 
@@ -436,6 +481,12 @@ list. The triple IS the rollback target.
    fire the
    deploy-loop bridge (`doca-setup/CAPABILITIES.md#deploy-loop-bridge--step-5-not-green-is-the-debug-loop-trigger`)
    on the stalled-drain symptom before continuing the rollback.
+   If the bridge does not restore drain progress (the counter is
+   still not decreasing after its debug loop), stop the rollback
+   here: do not call `doca_ctx_stop` or destroy mmaps under live
+   tasks; terminate the owning process to release the context,
+   record the snapshot and stalled-drain captures, report the
+   rollback as incomplete, and escalate via `doca-debug`.
 2. **`doca_ctx_stop` on the Compress context.** Returns
    `DOCA_ERROR_BAD_STATE` if step 1 was skipped — that is
    diagnostic, not a retry trigger; re-walk step 1 with a
@@ -449,12 +500,20 @@ list. The triple IS the rollback target.
    `doca_mmap_create_*`; the underlying host buffers may be
    freed after this step.
 5. **Re-verify with the shipped round-trip smoke.** Re-run
-   the round-trip from [`## test`](#test) step 1 against a
+   the correctness smoke from [`## test`](#test) step 3 against a
    fresh context to confirm the device + driver path is
-   intact post-rollback. Green is exactly a byte-equal result.
+   intact post-rollback: the round-trip for a context that enables
+   both directions, or — for a decode-only context — decoding the
+   same matching known fixture (format-identical to the configured
+   decode task) and comparing to its retained original. Green is
+   exactly a byte-equal result.
    If the first fresh-context smoke is not byte-equal, permit one
    bounded debug-loop single-variable mutation and then one
-   fresh-context recheck. If that recheck is still not byte-equal,
+   fresh-context recheck. The mutation must be one of the
+   [`## debug`](#debug) phase-3 examples: shrink the input to one
+   compressible payload (or the single known fixture), switch to a
+   fresh pinned `doca_mmap` region, or reduce parallelism to one
+   outstanding task — nothing else. If that recheck is still not byte-equal,
    surface the unresolved residual gap and do not retry.
 6. **Document the rollback verb in the verification contract
    preconditions block.** The step 1 line for a Compress add
@@ -543,7 +602,7 @@ the agent should:
 | `ls /opt/mellanox/doca/samples/doca_compress/` | `## modify` slot 1 | Which Compress samples ship in this install, and which is the closest starting point? | A list of sample directories named after the task direction they demonstrate (compress, decompress, or both) |
 | `ls /opt/mellanox/doca/applications/` (then locate the File Compression reference app) | `## modify` slot 1 | Is the File Compression reference application present as a fuller worked example? | A directory whose contents include a DEFLATE-based file-compression flow |
 | `cat /opt/mellanox/doca/applications/VERSION` | `## configure` step 1; `## debug` layer 1 | What does the install tree itself claim its version is? | A semver string matching the other two version sources |
-| `printf 'abcabcabcabcabcabc' \| python3 -c 'import sys, zlib; sys.stdout.buffer.write(zlib.compress(sys.stdin.buffer.read()))' \| xxd` | `## test` step 3 | What is the CPU-reference DEFLATE encoding for the round-trip smoke fixture? | A short DEFLATE-encoded byte sequence the agent can compare against the doca-compress compress output, or feed into doca-compress decompress for a decompress-only smoke |
+| `printf 'abcabcabcabcabcabc' \| python3 -c 'import sys, zlib; c = zlib.compressobj(wbits=-15); sys.stdout.buffer.write(c.compress(sys.stdin.buffer.read()) + c.flush())' \| xxd` | `## test` step 3 | What is the CPU-reference DEFLATE encoding for the round-trip smoke fixture? | A short raw-DEFLATE byte sequence (no zlib header) to feed into doca-compress decompress for a decompress-only smoke. Do not compare it byte-for-byte with doca-compress compress output: valid encoders emit different bytes. Check compress output by decompressing it and comparing with the original input |
 | `dmesg \| tail -n 40` (sudo) | `## debug` layer 7 | What did the kernel / driver log around the last Compress call? | Empty or recent benign messages. Repeated mlx5 / accelerator errors → driver-layer bug; route to `doca-setup ## debug` (`doca-setup/TASKS.md#debug`) |
 | `DOCA_LOG_LEVEL=trace ./<binary>` | `## run` step 3 | What did the structured DOCA logger emit for the first failing call? | A trace-level line on every lifecycle transition and every task submission. Silence after submission = PE not progressed |
 

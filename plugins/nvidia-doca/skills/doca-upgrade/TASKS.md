@@ -1,7 +1,7 @@
 # DOCA upgrade workflows
 
 **Where to start:** The verbs run `configure → build → modify → run
-→ test → debug`. The load-bearing flow is `configure` (detect +
+→ test → debug`. After `## modify` changes source, rerun `## build` before `## run`. The load-bearing flow is `configure` (detect +
 report the gap), then `run` (the confirmation-gated guided upgrade),
 then `test` (prove it landed), with `debug` for a move that went
 wrong. `build` and `modify` are routing stubs — the version-pin
@@ -24,6 +24,8 @@ command runs.
 
 ## configure
 
+> **Prerequisite:** read [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes) and [## Version compatibility](CAPABILITIES.md#version-compatibility) before walking this verb.
+
 Goal: detect what DOCA is installed, discover what newer release is
 available, run the apt-source consistency precheck, and report the
 gap — all WITHOUT issuing any upgrade.
@@ -32,7 +34,8 @@ Steps the agent should walk the user through:
 
 1. **Confirm this is an upgrade, not a first install.** The target
    must have an existing DOCA state that `doca-version` can detect.
-   If no live install is present, STOP and route to
+   For a container-tag bump the existing state is the running
+   image tag/digest, not a host install. If neither is present, STOP and route to
    `doca-setup/SKILL.md`; do not turn a first install
    into an upgrade workflow.
 2. **Detect the installed version.** Route to
@@ -113,6 +116,8 @@ or confirmation prompt from an incoherent baseline.
 
 ## run
 
+> **Prerequisite:** read [CAPABILITIES.md ## Capabilities and modes](CAPABILITIES.md#capabilities-and-modes) and [## Safety policy](CAPABILITIES.md#safety-policy) before walking this verb.
+
 Goal: walk the guided upgrade — but ONLY after the gap has been
 reported in [`## configure`](#configure) AND the user has explicitly
 confirmed. This verb is where the never-auto rule is enforced.
@@ -129,8 +134,10 @@ Steps the agent should walk the user through (in order):
    stop awaiting further instructions.
 2. **Confirm a rollback path first.** Before the move, confirm the
    prior version anchors are captured and a rollback exists for the
-   chosen mode (reinstall the prior release, reflash the prior BFB,
-   redeploy the prior container tag) per the rollback-first rule.
+   chosen mode (reinstall the captured prior package set, reflash the
+   prior BFB, redeploy the prior base image / container tag, then
+   re-verify the four-way match against the captured baseline) per the
+   rollback-first rule.
    Apply the viability criteria in
    [CAPABILITIES.md ## Safety policy](CAPABILITIES.md#safety-policy);
    record the immutable rollback artifact and its verification
@@ -165,13 +172,30 @@ Steps the agent should walk the user through (in order):
 
 ## test
 
+> **Prerequisite:** read [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability) before walking this verb.
+
 Goal: prove the upgrade landed — the install converged on the target
 release and is internally consistent — before any workload depends
 on it.
 
+**Target for a rollback / downgrade.** For a rollback, the *target*
+is the historical known-good release the user names (from the
+pre-upgrade record or change log), not the pre-move snapshot that
+[`## configure`](#configure) took of the current, already-upgraded
+install; if no known-good release is recorded, ask before acting.
+Success means every source matches that known-good release (normalized per
+`doca-version CAPABILITIES.md ## Version compatibility`), the BFB /
+container tag equals the recorded rollback artifact, and the workload
+that motivated the rollback passes the same check that failed before
+(or the `doca-hardware-safety ## run` workload gate when hardware state
+was touched).
+
 This is **a loop, not a one-shot pass.** Each iteration re-reads the
 version state and compares against the target; the loop terminates
-when the four-way match holds on the target release.
+when the four-way match holds on the target release (or the
+accepted supported BFB pairing of step 1), or after at most
+two corrective iterations (then exit to [`## debug`](#debug) step 4
+with all captures).
 
 Iteration shape:
 
@@ -180,14 +204,23 @@ Iteration shape:
    confirm `pkg-config --modversion doca-common`,
    `cat /opt/mellanox/doca/applications/VERSION`, `doca_caps
    --version`, and (on BlueField) the BFB version all agree on the
-   *target* release. A partial result is a failed upgrade.
+   *target* release. A partial result is a failed upgrade — except a
+   BFB that the plan deliberately left on an older release. Decision
+   branch for an older BFB:
+   - **Accept** only when the Compatibility Policy lists that exact
+     host/BFB pair as supported AND the user accepted that pairing in
+     the [`## configure`](#configure) gap report; record it as the
+     accepted pairing (not four-way coherent, but supported).
+   - **Otherwise** treat it as the host/BFB-skew failure and route to
+     [`## debug`](#debug).
 2. **Compare against the captured baseline.** Per
    [CAPABILITIES.md ## Observability](CAPABILITIES.md#observability),
    the pre-upgrade state was captured in [`## configure`](#configure);
    the post-upgrade state must show the target release, not the old
-   one, on every source.
+   one, on every source except an accepted BFB pairing from step 1.
 3. **Confirm host/BFB are in step.** On BlueField hosts, confirm the
-   BFB moved with the host packages; a skew is the host/BFB row in
+   BFB moved with the host packages (or is the accepted supported
+   pairing from step 1); an unplanned skew is the host/BFB row in
    [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy)
    and routes back to [`## debug`](#debug).
 4. **Confirm the consumer still builds / runs.** If the user has an
@@ -195,10 +228,14 @@ Iteration shape:
    per `doca-version ## test` (`doca-version/TASKS.md#test`); a
    build/runtime skew after the move is a failed upgrade.
 5. **Loop back if any source still reads the old release.** Re-run
-   from step 1 after any corrective action until the four-way match
-   holds on the target.
+   from step 1 after a corrective action from [`## debug`](#debug),
+   at most twice. If a source still reads the old release after the
+   second corrective iteration, stop looping and apply
+   [`## debug`](#debug) step 4 (rollback / escalate).
 
 ## debug
+
+> **Prerequisite:** read [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy) before walking this verb.
 
 Goal: when an upgrade fails or lands partially, diagnose it before
 any other layer is considered. The upgrade-level failure modes are
@@ -216,26 +253,42 @@ this verb is the recovery ladder.
    [CAPABILITIES.md ## Error taxonomy](CAPABILITIES.md#error-taxonomy):
    - **Apt-source drift** → reconcile the source first per
      `doca-version ## apt-source consistency` (`doca-version/TASKS.md#apt-source-consistency`),
-     then re-converge.
+     then re-converge. The recovery target for an accidental drift is
+     the captured pre-drift baseline by default. Moving forward to the
+     drifted release instead is a planned move: it needs the
+     `## configure` gap report and explicit confirmation in
+     [`## run`](#run). If no pre-drift baseline was captured, ask the
+     operator which release the host should be on before converging.
    - **Aborted transaction / `dpkg` interrupted** → recover the
-     package database first: show the user `sudo dpkg --configure -a`,
-     then `sudo apt-get -f install` (Debian/Ubuntu), say that both change
-     system package state, and run them only after the user's explicit
-     confirmation; do not re-run the upgrade as the first action, and
-     re-detect via `doca-version` afterwards.
-   - **Partial upgrade** → converge the package set on one release
+     package database first: in the same reply give the user the
+     commands to run (they change package state) — `sudo dpkg
+     --configure -a`, then `sudo apt-get -f install` (Debian/Ubuntu).
+     The agent does not run them itself; do not re-run the upgrade as the first action, and
+     re-detect via `doca-version` afterwards. If either command
+     exits non-zero, do not repeat it or force-remove packages;
+     capture its full error output (redact credentials and repo
+     tokens), and route to `doca-setup ## debug`
+     (`doca-setup/TASKS.md#debug`). If the package database still
+     cannot be repaired, treat the host as having no package-level
+     rollback and escalate to the operator's platform owner.
+   - **Partial upgrade** → after explicit confirmation and a
+     confirmed rollback path, converge the package set on one release
      via the install path in
      `doca-setup ## debug` (`doca-setup/TASKS.md#debug`).
-   - **Host/BFB skew** → route the proposed BFB corrective change to
-     `doca-hardware-safety ## modify` (`doca-hardware-safety/TASKS.md#modify`);
-     that skill decides whether the documented rollback/OOB gates
-     permit it. Do not prescribe the reflash here.
+   - **Host/BFB skew** → the BFB did not move with the host packages;
+     the corrective action is bringing the BFB to the matching release,
+     routed to `doca-hardware-safety ## modify`
+     (`doca-hardware-safety/TASKS.md#modify`), which owns the reflash
+     gates.
 3. **Re-verify against the target.** After the corrective action,
-   re-run [`## test`](#test) step 1; the four-way match must hold on
-   the target release before any other layer is reconsidered.
+   re-run [`## test`](#test) step 1; the four-way match (or accepted
+   BFB pairing) must hold on the target release before any other layer is reconsidered.
 4. **Bound identical failures.** If the exact same four-source state
    and error recur after one documented corrective action, stop
-   repeating it. Preserve both identical captures, invoke the
+   repeating it. *Same* means the normalized four source strings (or
+   *absent*), the installed `doca-*` package versions, the configured
+   apt channel, and the error text with timestamps / PIDs removed are
+   identical. Preserve both identical captures, invoke the
    rollback/escalation path, and do not recommend an unbounded retry.
 5. **Hand off a residual software-layer symptom.** Once the version
    state is known-good and a symptom remains, route to
