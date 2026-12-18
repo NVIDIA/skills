@@ -33,6 +33,123 @@ FIXTURES = Path(__file__).parent / "fixtures"
 V2 = FIXTURES / "v2_cuopt_developer.md"
 V3 = FIXTURES / "v3_nemotron_speech.md"
 SELF_ASSESSED = FIXTURES / "self_assessed_daqiri.md"
+NATIVE = FIXTURES / "native_afx_sdk_dev.md"
+
+
+class TestPermittedNativeReports(unittest.TestCase):
+    """Current Skill Evaluator reports state permission and overall verdict.
+
+    The fixture excerpts the unchanged public AFX report from:
+    https://github.com/NVIDIA-Maxine/AFX-SDK-Samples/blob/
+    ba8c6464c394bc9b08b5d21855ce3fae81c84b69/skills/ai4m-afx-sdk-dev/BENCHMARK.md
+    """
+
+    def setUp(self):
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.path = self.root / "skills" / "ai4m-afx-sdk-dev" / "BENCHMARK.md"
+        self.path.parent.mkdir(parents=True)
+        self.report = NATIVE.read_text(encoding="utf-8")
+
+    def parse(self, report):
+        self.path.write_text(report, encoding="utf-8")
+        return agg.parse_benchmark(self.path)
+
+    def test_permitted_native_report_retains_measurements_and_unknown_source(self):
+        entry = self.parse(self.report)
+        self.assertEqual(entry["verdict"], "PASS")
+        self.assertEqual(entry["skill"], "ai4m-afx-sdk-dev")
+        self.assertEqual(entry["validation_status"], "passed")
+        self.assertEqual(entry["evaluator_version"], "1.6.17")
+        self.assertIsNone(entry["evaluation_source"])
+        self.assertEqual(len(entry["results"]), 5)
+        self.assertEqual(entry["results"][0]["agents"]["codex"],
+                         {"score_pct": 94.1, "uplift_pct": 0.0})
+        self.assertEqual(self.path.read_text(encoding="utf-8"), self.report)
+
+    def test_aggregation_uses_the_same_native_verdict(self):
+        self.parse(self.report)
+        data = json.loads(agg.generate(self.root))
+        self.assertEqual(data["skills"][0]["verdict"], "PASS")
+        self.assertIsNone(data["skills"][0]["evaluation_source"])
+        self.assertTrue(data["skills"][0]["has_results"])
+        self.assertEqual(data["result_row_count"], 10)
+
+    def test_explicit_ci_source_is_preserved(self):
+        for source in ("ci", "`ci`"):
+            with self.subTest(source=source):
+                entry = self.parse(self.report.replace(
+                    "## Evaluation Metadata", f"## Evaluation Metadata\n\n- Evaluation source: {source}"))
+                self.assertEqual(entry["verdict"], "PASS")
+                self.assertEqual(entry["evaluation_source"], "ci")
+
+    def test_non_passing_overall_verdicts_are_preserved(self):
+        for verdict in ("FAIL", "INCOMPLETE", "NEUTRAL"):
+            with self.subTest(verdict=verdict):
+                entry = self.parse(self.report.replace("Overall verdict: PASS", f"Overall verdict: {verdict}"))
+                self.assertEqual(entry["verdict"], verdict)
+
+    def test_blocked_unknown_duplicate_and_conflicting_publication_do_not_pass(self):
+        banner = "> **Publication permitted**"
+        replacements = [
+            banner.replace("permitted", state) for state in ("blocked", "not assessed", "unknown", "eligible")
+        ] + [
+            banner + "\n" + banner,
+            banner + "\n> **Publication blocked**",
+            banner + "\n> Publication blocked",
+            "    " + banner,
+        ]
+        for replacement in replacements:
+            with self.subTest(replacement=replacement):
+                self.assertNotEqual(self.parse(self.report.replace(banner, replacement))["verdict"], "PASS")
+
+    def test_incomplete_or_conflicting_native_metadata_does_not_pass(self):
+        digest = next(line for line in self.report.splitlines() if line.startswith("- Source digest:"))
+        replacements = [
+            ("- Validation status: `passed`", "- Validation status: `failed`"),
+            ("- Validation status: `passed`", ""),
+            ("- Validation status: `passed`", "- Validation status: `passed`\n- Validation status: `failed`"),
+            (digest, ""),
+            (digest, digest.replace("sha256:", "unknown:")),
+            (digest, digest + "\n" + digest),
+            ("## Evaluation Metadata", "## Missing Metadata"),
+            ("# Skill Benchmark: ai4m-afx-sdk-dev", "# Skill Benchmark: another-skill"),
+            ("Recommended for publication based on the completed evaluation evidence in this report.", ""),
+        ]
+        for old, new in replacements:
+            with self.subTest(old=old, new=new):
+                self.assertNotEqual(self.parse(self.report.replace(old, new))["verdict"], "PASS")
+
+    def test_self_assessed_disabled_and_failed_execution_do_not_enter_native_path(self):
+        fields = [
+            "- Evaluation source: self-assessed", "- Evaluation source: unknown",
+            "- Evaluation source: ci\n- Evaluation source: self-assessed",
+            "- Quality assessment: SELF-ASSESSED", "- Reported evaluation verdict: FAIL",
+            "- Reported execution: failed", "- Reported execution: completed",
+            "**Reported execution errors:**\n\n- timed out",
+            "Evaluation is disabled for this pipeline.",
+        ]
+        for field in fields:
+            with self.subTest(field=field):
+                report = self.report.replace("## Evaluation Metadata", "## Evaluation Metadata\n\n" + field)
+                self.assertNotEqual(self.parse(report)["verdict"], "PASS")
+
+    def test_a_later_or_duplicate_verdict_does_not_pass(self):
+        for verdict in ("FAIL", "INCOMPLETE", "NEUTRAL", "PASS"):
+            with self.subTest(verdict=verdict):
+                self.assertNotEqual(self.parse(self.report + f"\n- Overall verdict: {verdict}\n")["verdict"], "PASS")
+
+    def test_fenced_commented_or_indented_header_does_not_pass(self):
+        for wrapper in ("```markdown\n{}\n```", "~~~markdown\n{}\n~~~", "<!--\n{}\n-->"):
+            with self.subTest(wrapper=wrapper):
+                self.assertNotEqual(self.parse(wrapper.format(self.report))["verdict"], "PASS")
+        indented = "\n".join("    " + line if line else line for line in self.report.splitlines())
+        self.assertNotEqual(self.parse(indented)["verdict"], "PASS")
+
+    def test_a_verdict_without_measurements_does_not_pass(self):
+        report = self.report.split("## Results at a Glance", 1)[0]
+        self.assertNotEqual(self.parse(report)["verdict"], "PASS")
 
 
 class TestSelfAssessedReports(unittest.TestCase):
