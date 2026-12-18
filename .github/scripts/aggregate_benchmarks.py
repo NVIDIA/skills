@@ -214,6 +214,54 @@ def evaluation_source(markdown: str):
     return (match.group(1) or match.group(2)) if match else None
 
 
+def permitted_native_summary(markdown: str, intro: str, entry: dict) -> bool:
+    """Recognize the measured native layout without inferring its provenance.
+
+    Signed-resource verification remains the onboarding caller's responsibility.
+    Self-assessed and ambiguous reports must not enter this compatibility path.
+    """
+    header, boundary, recommendation = intro.partition("## Publication Recommendation\n")
+    expected_header = [
+        "# Skill Benchmark: " + str(entry.get("skill")),
+        "> **Publication permitted**",
+        "> ✅ **Overall verdict: PASS — Recommended for publication**",
+    ]
+    expected_recommendation = (
+        "Recommended for publication based on the completed evaluation evidence "
+        "in this report."
+    )
+    if not boundary or [line for line in header.splitlines() if line.strip()] != expected_header:
+        return False
+    if recommendation.strip() != expected_recommendation:
+        return False
+    if entry.get("validation_status") != "passed" or not entry.get("results"):
+        return False
+
+    lines = [line.strip() for line in markdown.splitlines()]
+    publications = [line for line in lines if re.match(r">\s*(?:\*\*)?Publication\b", line)]
+    if publications != [expected_header[1]]:
+        return False
+    verdicts = [match.group(1) for line in lines for pattern in SUMMARY_FIELDS["verdict"]
+                if (match := pattern.match(line))]
+    if verdicts != ["PASS"]:
+        return False
+    statuses = [line for line in lines if line.startswith("- Validation status:")]
+    if statuses != ["- Validation status: `passed`"]:
+        return False
+    digests = [line for line in lines if line.startswith("- Source digest:")]
+    if len(digests) != 1 or not re.fullmatch(
+            r"- Source digest: `sha256:[0-9a-f]{64}` \(skill-evaluator-source-tree/2\)", digests[0]):
+        return False
+    sources = [line for line in lines if line.startswith("- Evaluation source:")]
+    if sources not in ([], ["- Evaluation source: ci"], ["- Evaluation source: `ci`"]):
+        return False
+    if any(line.startswith(("- Reported execution:", "- Reported evaluation verdict:",
+                            "- Quality assessment:", "**Reported execution errors:**"))
+           or "Evaluation is disabled" in line for line in lines):
+        return False
+    return True
+
+
 def parse_benchmark(path: Path) -> dict:
     entry = {k: None for k in SUMMARY_FIELDS}
     entry["agents"] = []
@@ -303,10 +351,12 @@ def parse_benchmark(path: Path) -> dict:
     intro, metadata_boundary, _ = markdown.partition("## Evaluation Metadata\n")
     if entry["verdict"] is None:
         entry["verdict"] = self_assessed_verdict(intro) if metadata_boundary else None
-    elif entry["verdict"] == "PASS" and re.search(r"^> \*\*Publication ", intro, re.MULTILINE):
-        # Mixed verdict layouts are ambiguous: an overall PASS must not hide
-        # a blocked publication or another verdict. Explicit failures stay.
-        entry["verdict"] = None
+    elif entry["verdict"] == "PASS" and re.search(r"^[ \t]*> \*\*Publication ", intro, re.MULTILINE):
+        # Current Skill Evaluator reports carry publication permission and an
+        # overall verdict. Accept only their consistent measured PASS layout;
+        # retain rejection of blocked, self-assessed, or ambiguous mixed layouts.
+        if not metadata_boundary or not permitted_native_summary(markdown, intro, entry):
+            entry["verdict"] = None
     return entry
 
 
