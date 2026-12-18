@@ -5,15 +5,15 @@ description: "Use SkillSpector to detect vulnerabilities, malicious patterns, an
 
 Agent skills can look harmless while still containing risky instructions, hidden metadata, overbroad permissions, or executable code that does more than the description says. SkillSpector is a security scanner for AI agent skills that helps answer: should this skill be installed?
 
-SkillSpector is also the security tier inside SkillEvaluator. If you are preparing a skill for publication, running SkillEvaluator runs these checks as Tier 1 — see [Evaluate Agent Skills and Plugins Before Publication](/skills/evaluating-agent-skills). This page covers running the scanner directly, which is what you want when reviewing a skill before installing it.
+SkillEvaluator uses SkillSpector for its Tier 1 security check. If you are preparing a skill for publication, see [Evaluate Agent Skills and Plugins Before Publication](/skills/evaluating-agent-skills). This page covers running the scanner directly when reviewing a skill before installation.
 
 To scan the skills inside a plugin, see [Scan a Plugin](#scan-a-plugin).
 
-SkillSpector accepts Git repositories, URLs, zip files, directories, and single files. It runs fast static checks by default and can add optional LLM semantic analysis for issues that require intent comparison.
+SkillSpector accepts Git repositories, URLs, ZIP files, local directories, and individual files such as `SKILL.md`. By default, it runs static checks and requests LLM-backed semantic analysis. Where applicable, semantic analysis helps check whether a skill's behavior matches its description.
 
 ## What SkillSpector Checks
 
-SkillSpector covers 68 vulnerability patterns across 17 categories, including:
+The checks that run depend on the input and scan mode. The [SkillSpector reference](https://github.com/NVIDIA/SkillSpector#vulnerability-patterns) describes detection coverage. Areas covered include the following.
 
 - Prompt injection
 - Data exfiltration
@@ -32,34 +32,51 @@ SkillSpector covers 68 vulnerability patterns across 17 categories, including:
 - MCP least privilege
 - MCP tool poisoning
 
-It also supports live vulnerability lookup through OSV.dev for known vulnerable dependencies, with an offline fallback when network access is unavailable.
+For recognized dependencies, SkillSpector can query OSV.dev for known vulnerabilities. See the [offline OSV guidance](https://github.com/NVIDIA/SkillSpector#offline-osv-snapshots) for local snapshots and fallback coverage.
 
 ## Install
 
-Create a virtual environment, install the package, and run the scanner from the repository:
-
-```bash
-git clone https://github.com/NVIDIA/SkillSpector.git
-cd SkillSpector
-
-uv venv .venv && source .venv/bin/activate
-make install
-```
-
-If `uv` is unavailable, use Python's built-in virtual environment support:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-make install
-```
+Use the [stable release from PyPI](https://github.com/NVIDIA/SkillSpector#stable-release-from-pypi). For development, see the [source checkout instructions](https://github.com/NVIDIA/SkillSpector#install-a-git-revision-for-development).
 
 ## Run a Scan
 
-```bash
-# Scan a local skill directory
-skillspector scan ./my-skill/
+Create this harmless checklist skill in a new scratch directory.
 
+```bash
+mkdir my-skill && cat > my-skill/SKILL.md <<'EOF'
+---
+name: my-skill
+description: Format a short checklist.
+---
+# Format a checklist
+
+Turn a list of tasks into a Markdown checklist.
+EOF
+```
+
+### Recommended first scan with semantic analysis
+
+[Configure a supported model provider](https://github.com/NVIDIA/SkillSpector#llm-analysis) with a model you can access and any credentials it requires. Choose a provider that is allowed to receive the skill's contents. Semantic analysis can send eligible file contents to your configured provider. Both scan modes can send dependency names and versions to OSV. See the [trust model](https://github.com/NVIDIA/SkillSpector#trust-model-and-data-egress) before scanning sensitive inputs.
+
+```bash
+skillspector scan ./my-skill/
+```
+
+### Static-only option
+
+Use `--no-llm` to run static checks without model credentials.
+
+```bash
+skillspector scan ./my-skill/ --no-llm
+```
+
+If you need semantic analysis and the provider or model is unavailable, check your credentials and model access, then rerun the recommended scan.
+
+### Other input formats
+
+These commands request semantic analysis through the configured provider. Add `--no-llm` for static-only analysis.
+
+```bash
 # Scan a single SKILL.md file
 skillspector scan ./SKILL.md
 
@@ -72,19 +89,19 @@ skillspector scan ./my-skill.zip
 
 ## Scan a Plugin
 
-Point SkillSpector at the plugin's `skills/` folder to scan every bundled skill:
+Use `--recursive` to scan recognized skills in the immediate child directories of a plugin's `skills/` folder. This command requests semantic analysis through the configured provider. Add `--no-llm` for static-only analysis.
 
 ```bash
 skillspector scan ./plugin-name/skills/ --recursive
 ```
 
-For a large plugin, raise the skill limit with `--max-skills`.
+Use `--max-skills` to raise the skill count limit for a local recursive scan. Check the report for omitted skills and other coverage limits.
 
 This scans the bundled skills only. Review a plugin's MCP server, hooks, commands, and subagents separately before installing. For an NVIDIA Verified Plugin, [verify the plugin signature](/skills/signing-agent-skills#verify-a-signed-plugin) to confirm you have the reviewed bundle.
 
 ## Choose an Output Format
 
-Use terminal output while iterating locally, JSON for automation, Markdown for review packets, and SARIF for CI or code scanning systems.
+Use terminal output while iterating locally, JSON for automation, Markdown for review packets, and SARIF for CI or code scanning systems. These commands request semantic analysis through the configured provider. Add `--no-llm` for static-only analysis.
 
 ```bash
 # Pretty terminal output
@@ -100,29 +117,19 @@ skillspector scan ./my-skill/ --format markdown --output report.md
 skillspector scan ./my-skill/ --format sarif --output report.sarif
 ```
 
+On Windows, omit `--output` to write the report to standard output. Redirect it to a trusted destination if you need a file.
+
 ## Static vs Semantic Analysis
 
-Static analysis is fast and deterministic. It can catch suspicious strings, dependency risk, dangerous APIs, and declared-permission mismatches.
+Static analysis can catch suspicious strings, dependency risks, dangerous APIs, and declared-permission mismatches without calling a model.
 
 Semantic analysis uses an LLM to compare what a skill claims with what its code appears to do. This is useful for description-behavior mismatch, vague triggers, and subtle policy issues.
 
-Configure a provider when you want semantic checks:
-
-```bash
-export SKILLSPECTOR_PROVIDER=openai
-export OPENAI_API_KEY=sk-...
-skillspector scan ./my-skill/
-```
-
-For static-only review:
-
-```bash
-skillspector scan ./my-skill/ --no-llm
-```
+See [Run a Scan](#run-a-scan) for provider setup and both scan modes.
 
 ## Triage Policy
 
-Use scan results as one of the release gates. Scanning determines whether a skill is safe to ship; evaluation determines whether it improves an agent's output. Both apply before publication:
+Use scan results alongside skill evaluation when deciding whether to publish. For automated installation, treat `SAFE` as the scanner's recommendation. Verify that the scan succeeded and produced a fresh, complete report for the requested analysis, then apply your policy to the recommendation and active findings. See the [installation gate](https://github.com/NVIDIA/SkillSpector#recommended-gate-mapping) for an example.
 
 | Finding type | Recommended action |
 |---|---|
