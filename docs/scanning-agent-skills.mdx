@@ -129,7 +129,7 @@ See [Run a Scan](#run-a-scan) for provider setup and both scan modes.
 
 ## Triage Policy
 
-Use scan results alongside skill evaluation when deciding whether to publish. For automated installation, treat `SAFE` as the scanner's recommendation. Verify that the scan succeeded and produced a fresh, complete report for the requested analysis, then apply your policy to the recommendation and active findings. See the [installation gate](https://github.com/NVIDIA/SkillSpector#recommended-gate-mapping) for an example.
+Use scan results alongside skill evaluation when deciding whether to publish.
 
 | Finding type | Recommended action |
 |---|---|
@@ -142,4 +142,8 @@ Use scan results alongside skill evaluation when deciding whether to publish. Fo
 For a plugin, treat a blocking finding in any bundled skill as a finding against the whole plugin.
 
 The goal is not just a clean report. The goal is a skill whose declared purpose, permissions, code, and documented risks all agree.
+
+### Automated installation
+
+Treat `SAFE` as the scanner's recommendation. Verify that the scan succeeded and produced a fresh, complete report for the requested analysis, then apply your policy to the recommendation and active findings. See the [installation gate](https://github.com/NVIDIA/SkillSpector#recommended-gate-mapping) for an example.
 
