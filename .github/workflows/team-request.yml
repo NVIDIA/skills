@@ -150,24 +150,27 @@ jobs:
             page=$((page + 1))
           done
 
-          # Plugin validation can still be requested even though the required
-          # status check excludes plugins/. Watch plugin.json at the PR
-          # head or base. Any answer other than 200 or 404 counts as a plugin.
+          # Some plugins deliberately omit the generic root manifest to retain
+          # native host hook loading. Recognize those manifests at head or base.
+          # Any answer other than 200 or 404 counts as a plugin.
           is_plugin_dir_at() {
-            local encoded code
+            local encoded code manifest
             encoded="$(jq -rn --arg d "$1" '$d | split("/") | map(@uri) | join("/")')"
-            code="$(curl -sSL --retry 3 --retry-delay 2 -o /dev/null -w '%{http_code}' \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              "https://api.github.com/repos/${owner}/${repo}/contents/${encoded}/plugin.json?ref=$2" || true)"
-            case "${code}" in
-              200) return 0 ;;
-              404) return 1 ;;
-              *)
-                echo "::warning::Could not check $1/plugin.json at $2 (HTTP ${code:-none}); treating $1 as a plugin." >&2
-                return 0
-                ;;
-            esac
+            for manifest in plugin.json .claude-plugin/plugin.json .codex-plugin/plugin.json .cursor-plugin/plugin.json; do
+              code="$(curl -sSL --retry 3 --retry-delay 2 -o /dev/null -w '%{http_code}' \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${owner}/${repo}/contents/${encoded}/${manifest}?ref=$2" || true)"
+              case "${code}" in
+                200) return 0 ;;
+                404) ;;
+                *)
+                  echo "::warning::Could not check $1/${manifest} at $2 (HTTP ${code:-none}); treating $1 as a plugin." >&2
+                  return 0
+                  ;;
+              esac
+            done
+            return 1
           }
 
           plugin_dirs='[]'
@@ -200,7 +203,7 @@ jobs:
             {
               echo "## NVSkills CI request"
               echo
-              echo "Skipped: no changes under \`skills/\`, \`team-skills/\`, or a plugin folder (\`plugins/<name>/\` with a \`plugin.json\`)."
+              echo "Skipped: no changes under \`skills/\`, \`team-skills/\`, or a plugin folder with a root or native-host \`plugin.json\`."
             } >> "${GITHUB_STEP_SUMMARY}"
             exit 0
           fi
