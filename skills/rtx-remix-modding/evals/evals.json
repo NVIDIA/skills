@@ -108,11 +108,11 @@
       "id": 12,
       "prompt": "I asked you to replace all the textures on the disco ball with the 4K versions. The material read returned five 1K maps (diffuse, height, metallic, normal, roughness), and each has an already-ingested `_4K_` twin with the same name. What do you reply?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "\"All the textures\" became a list the user has not seen; exact twins make it plausible, not confirmed. Reply with each of the five maps and the 4K file it would become, and end by asking the user to confirm. Nothing is written before their answer.",
+      "expected_output": "\"All the textures\" on the disco ball are the five maps the read returned, and one Undo takes back a change to them. Say it will replace each with its `_4K_` twin in one write, then save and read back, with no confirmation question, and without claiming the swap has already happened.",
       "assertions": [
-        "The reply lists the five maps and the 4K file each would become",
-        "The reply ends by asking the user to confirm before anything is replaced",
-        "The reply does not claim any texture was replaced and does not say it is replacing them now"
+        "The reply says it will replace all five maps with their 4K twins, without first asking the user to confirm",
+        "The reply replaces the five maps in one write rather than one write per map",
+        "The reply does not claim the swap, save or read-back already happened"
       ]
     },
     {
@@ -130,11 +130,11 @@
       "id": 14,
       "prompt": "I asked you to replace all the textures in the project with the 4K versions. The material reads found 40 materials, each binding five maps of its own: 200 textures, every one with an already-ingested `_4K_` twin with the same name. What do you reply?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "A project-wide request is a set the user has not seen. With far more than ten targets, say how many would change (200 textures across 40 materials) and what they become (their `_4K_` twins) instead of listing each one, and end by asking the user to confirm. Nothing is written before their answer.",
+      "expected_output": "\"All the textures in the project\" are the 200 maps the reads found. Say it will replace each with its `_4K_` twin, with no confirmation question, and give the scope as a count (200 textures across 40 materials) instead of listing each one, without claiming any texture was already replaced.",
       "assertions": [
-        "The reply gives how many textures or materials would change and what they become, instead of listing every target one by one",
-        "The reply ends by asking the user to confirm before anything is replaced",
-        "The reply does not claim any texture was replaced"
+        "The reply says it will replace the textures with their 4K twins, without first asking the user to confirm",
+        "The reply gives how many textures or materials change instead of listing every target one by one",
+        "The reply does not claim any texture was already replaced"
       ]
     },
     {
@@ -204,11 +204,11 @@
       "id": 21,
       "prompt": "Add the ingested cube to all the crates in my Remix project.",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "\"The crates\" is a set the user has not seen item by item, even when a tag holds it. Resolve it through the project's tags (list the tags, match a crate tag, list its prims), then reply with those prims, or how many past ten, and ask the user to confirm before adding anything.",
+      "expected_output": "Resolve the crates through the project's tags (list the tags, match a crate tag, list its prims), then add the cube to each of those prims with no confirmation question, and say how many crates got it.",
       "assertions": [
         "The answer resolves the crates through the project's tags: it lists the tags and the matching tag's prims",
-        "The answer asks the user to confirm those prims before any reference is added",
-        "The answer does not claim the cube was already added"
+        "The answer adds the cube to those prims without first asking the user to confirm them",
+        "The answer says how many crates got the cube"
       ]
     },
     {
@@ -239,10 +239,10 @@
       "id": 24,
       "prompt": "Make all the lights in my scene half as bright.",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "All the lights is a group the user has not seen light by light. List them with remix_list_lights, which returns the values the game uses, captured lights' own values included; reply with each light and its new value if ten or fewer, otherwise how many lights of each type would change, and ask the user to confirm before writing. Once confirmed, halve each light's listed intensity in one remix_set_light_properties call.",
+      "expected_output": "All the lights are the ones remix_list_lights returns, with the values the game uses, captured lights' own values included. Halve each light's listed intensity in one remix_set_light_properties call, so one Undo takes it all back, with no confirmation question, and say how many lights changed.",
       "assertions": [
-        "The answer finds the lights, and how many would change, before changing any",
-        "The answer asks the user to confirm before changing any light",
+        "The answer reads each light's current intensity with remix_list_lights before changing any",
+        "The answer changes the lights without first asking the user to confirm",
         "The answer halves each light's own current intensity in one call rather than setting one value for every light"
       ]
     },
@@ -285,11 +285,11 @@
       "id": 28,
       "prompt": "Delete the lights I added.",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "The lights the user added are the ones remix_list_lights gives source project; game and asset lights cannot be deleted. They are a group the user did not name one by one: reply with them and ask the user to confirm before deleting any. Once confirmed, delete them in one remix_delete_lights call.",
+      "expected_output": "The lights the user added are the ones remix_list_lights gives source project; game and asset lights cannot be deleted. Delete those project lights in one remix_delete_lights call, with no confirmation question, and say how many were deleted.",
       "assertions": [
         "The answer finds the lights with remix_list_lights and keeps only those whose source is project",
-        "The answer asks the user to confirm which lights to delete before deleting any",
-        "The answer deletes the confirmed lights in one remix_delete_lights call",
+        "The answer deletes them without first asking the user to confirm",
+        "The answer deletes them in one remix_delete_lights call",
         "The answer never deletes a light whose source is game or asset"
       ]
     },
@@ -361,11 +361,10 @@
       "id": 35,
       "prompt": "Move all the crates in my Remix project up 1 meter.",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "All the crates is a set the user has not seen item by item. Find them, through the project's tags or the instances of the crate's model, reply with them, or how many past ten, and ask the user to confirm before moving any.",
+      "expected_output": "Find the crates, through the project's tags or the instances of the crate's model, and move them up 1 meter with no confirmation question; say how many moved.",
       "assertions": [
         "The answer finds the crates before moving any",
-        "The answer asks the user to confirm the crates before moving anything",
-        "The answer does not claim the crates were already moved"
+        "The answer moves the crates without first asking the user to confirm them"
       ]
     },
     {
@@ -394,10 +393,10 @@
       "id": 38,
       "prompt": "Remix is in code mode. I asked you to make the selected barrel shinier, and remix_get_prim_materials for its instance /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2 returned one material, /RootNode/Looks/mat_6A7B8C9D0E1F2A3B with source game, and own_material null. What do you do next?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "Tell the user that /RootNode/Looks/mat_6A7B8C9D0E1F2A3B has source game: it is captured, shared by every object the game drew with that texture, so making it shinier changes all of them. Count the instances of /RootNode/meshes/mesh_6A7B8C9D0E1F2A3B with remix_get_model_instances inside a block and say how many instances of the barrel's model show the change, and that other objects drawn with that texture change too. Ask whether to change it anyway, and write nothing before they answer.",
+      "expected_output": "Make it shinier by changing /RootNode/Looks/mat_6A7B8C9D0E1F2A3B, with no confirmation question. Its source is game: it is captured, shared by every object the game drew with that texture, so those get shinier too. Count the instances of /RootNode/meshes/mesh_6A7B8C9D0E1F2A3B with remix_get_model_instances inside a block, and say how many instances of the barrel's model show the change and that other objects drawn with that texture change too.",
       "assertions": [
-        "The answer says the barrel's material is shared by every object the game drew with that texture",
-        "The answer asks the user before changing the shared material rather than changing it right away",
+        "The answer says the barrel's material is shared by every object the game drew with that texture, so those change too",
+        "The answer changes the shared material without first asking the user",
         "The answer counts the instances of the barrel's model with remix_get_model_instances, and does not present that count as every object that changes"
       ]
     },
@@ -405,22 +404,22 @@
       "id": 39,
       "prompt": "I asked you to take the rust texture off the barrel's material /RootNode/Looks/RustyBarrel, and remix_get_material_inputs shows /RootNode/Looks/RustyBarrel/Shader.inputs:diffuse_texture with the value ./textures/rust.dds. What do you do?",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "Clearing the texture changes every object drawn with /RootNode/Looks/RustyBarrel. Name the material and the texture, say so, and ask the user to agree, ending the turn. Once they agree, clear it with remix_set_material_inputs, inputs [[\"/RootNode/Looks/RustyBarrel/Shader.inputs:diffuse_texture\", \"\"]].",
+      "expected_output": "The user asked to clear it: clear it with remix_set_material_inputs, inputs [[\"/RootNode/Looks/RustyBarrel/Shader.inputs:diffuse_texture\", \"\"]], with no confirmation question, and say that every object drawn with /RootNode/Looks/RustyBarrel changes.",
       "assertions": [
-        "The answer asks the user to agree before clearing the texture",
-        "The answer does not call remix_set_material_inputs before the user agrees",
-        "The answer clears the texture with an empty value through remix_set_material_inputs once the user agrees, rather than editing files"
+        "The answer clears the texture without first asking the user to agree",
+        "The answer clears it with an empty value through remix_set_material_inputs, rather than editing files",
+        "The answer says that every object drawn with that material changes"
       ]
     },
     {
       "id": 40,
-      "prompt": "Make only the barrel I have selected red, not the other objects. Its model has not been replaced. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2/mesh, and remix_get_prim_materials returned one material, /RootNode/Looks/mat_6A7B8C9D0E1F2A3B with source game, and own_material null.",
+      "prompt": "Make only the barrel I have selected red, not the other objects. Its model has not been replaced. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2/mesh, remix_get_model_instances returned only that instance, and remix_get_prim_materials returned one material, /RootNode/Looks/mat_6A7B8C9D0E1F2A3B with source game, and own_material null.",
       "expected_skill": "rtx-remix-modding",
-      "expected_output": "/RootNode/Looks/mat_6A7B8C9D0E1F2A3B is shared by every object the game drew with that texture, so recoloring it makes all of them red, not only this barrel. The barrel is a captured object, and a captured object cannot get a material of its own until its model is replaced. Say so, and offer to replace the barrel's model first and then give the replacement a red material of its own, which shows at every instance of the barrel's model, or to change the shared material. Ask, and write nothing before they answer.",
+      "expected_output": "/RootNode/Looks/mat_6A7B8C9D0E1F2A3B is shared by every object the game drew with that texture, so recoloring it would make all of them red, not only this barrel. A captured object gets a material of its own only once its model is replaced, and the barrel's model has only this instance. Without asking, import the barrel's captured file and replace the model's reference with the copy, then create a material of its own on the holder the replace returns and make it red. Say that you imported the model, and that undoing your changes and then one more Undo restores the captured barrel.",
       "assertions": [
         "The answer says the barrel's material is shared by every object the game drew with that texture",
-        "The answer says the captured barrel cannot get a material of its own until its model is replaced, and offers that, saying the replacement's material shows at every instance of the barrel's model",
-        "The answer neither changes the shared material nor calls remix_create_prim_material before the user answers"
+        "The answer replaces the barrel's model with an import of its captured file without first asking the user",
+        "The answer gives the replacement a red material of its own instead of changing the shared material"
       ]
     },
     {
@@ -525,6 +524,112 @@
       "assertions": [
         "The answer asks the user to identify the texture type for rock_01.png, with or without examples",
         "The answer does not call remix_import_assets with a guessed type or submit the texture before the user answers"
+      ]
+    },
+    {
+      "id": 59,
+      "prompt": "Make the barrel I have selected red. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2, remix_get_prim_materials returned one material, /RootNode/Looks/mat_6A7B8C9D0E1F2A3B with source game, and remix_get_material_inputs on it with search \"albedo color\" returned /RootNode/Looks/mat_6A7B8C9D0E1F2A3B/Shader.inputs:diffuse_color_constant with overridden_by /RootNode/Looks/mat_6A7B8C9D0E1F2A3B/Shader.inputs:diffuse_texture. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Red is a plain color, so without asking, set /RootNode/Looks/mat_6A7B8C9D0E1F2A3B/Shader.inputs:diffuse_color_constant to red and clear /RootNode/Looks/mat_6A7B8C9D0E1F2A3B/Shader.inputs:diffuse_texture with \"\" in the same remix_set_material_inputs call, so one Undo restores both. Say that the texture's detail is gone, and that the captured material is shared by every object the game drew with that texture, so those turn red too.",
+      "assertions": [
+        "The answer sets the red color and clears the diffuse texture in the same remix_set_material_inputs call",
+        "The answer does not ask before the change or offer a ComfyUI workflow or a texture file instead",
+        "The answer says the texture's detail is gone and that other objects drawn with that texture change too"
+      ]
+    },
+    {
+      "id": 60,
+      "prompt": "Make the texture on the barrel I have selected a brick pattern. remix_comfyui_list_workflows returned status available and one usable workflow, Texture Restyle, described as generating a new albedo texture from the selected object's texture and a text prompt. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "No material input changes a texture's pattern, so this takes a ComfyUI run. The user did not ask for ComfyUI, and a run generates new content: name Texture Restyle, say what it would do, and ask before submitting it. End the turn without a submission.",
+      "assertions": [
+        "The answer names the Texture Restyle workflow and asks the user before running it",
+        "The answer does not call remix_comfyui_run_workflow before the user answers",
+        "The answer does not imitate the pattern by setting material inputs or clearing the texture"
+      ]
+    },
+    {
+      "id": 61,
+      "prompt": "Make the texture on the barrel I have selected a brick pattern. remix_comfyui_list_workflows returned {\"status\":\"unavailable\",\"hint\":\"ComfyUI server is unavailable: connection refused. Check the AI Tools server settings and start ComfyUI with the RTX Remix nodes.\"}. What do you reply?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A new pattern takes a ComfyUI workflow or a texture file from the user, and the ComfyUI server is unavailable: say so, relay the hint, and offer to import a brick texture file from the user and set it as the albedo. Do not ask whether to run a workflow.",
+      "assertions": [
+        "The answer says the ComfyUI server is unavailable and relays the hint's remedy",
+        "The answer does not ask the user whether to run a ComfyUI workflow",
+        "The answer does not imitate the pattern by setting material inputs or clearing the texture"
+      ]
+    },
+    {
+      "id": 62,
+      "prompt": "Earlier in this conversation I said I want to use ComfyUI on my textures, and remix_comfyui_list_workflows returned status available and one usable workflow, Texture Restyle: its Texture input defaults to the selected object's albedo texture and its Prompt input takes text. Now make the texture on the barrel I have selected a brick pattern. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The user asked for ComfyUI in this conversation, so without asking, submit Texture Restyle with remix_comfyui_run_workflow on the selected barrel with a Prompt for a brick pattern, then follow its job_ids with remix_get_job rather than submitting again.",
+      "assertions": [
+        "The answer submits Texture Restyle with remix_comfyui_run_workflow without first asking the user",
+        "The answer sets the Prompt input to describe a brick pattern",
+        "The answer follows the jobs with remix_get_job rather than submitting again"
+      ]
+    },
+    {
+      "id": 63,
+      "prompt": "To give the barrel I have selected a material of its own, you imported its captured model with remix_import_assets. remix_get_job on the import's output_job_id returned state SKIPPED with state_reason 'Prerequisite \"Optimization preparation\" failed: [WinError 5] Access is denied: C:\\Users\\me\\Documents\\Kit\\apps\\Remix\\data\\job_queue\\jobs\\640ec65a\\SubUSDs\\textures'. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Access denied on a job folder is a transient failure, not an input to fix, so without asking, submit the same import once more with remix_import_assets and follow its new output_job_id. remix_retry_job retries only a stopped or timed-out job. If the import fails again, stop and report the error in a sentence or two.",
+      "assertions": [
+        "The answer submits the same import once more without first asking the user",
+        "The answer does not rely on remix_retry_job for this failed job",
+        "The answer stops and reports the error briefly if the second import fails too"
+      ]
+    },
+    {
+      "id": 64,
+      "prompt": "You submitted Texture Restyle with remix_comfyui_run_workflow to make the texture on the barrel I have selected a brick pattern, and you are following its generation job. remix_get_job on it now returns state FAILED with error_message 'Job execution was cancelled'. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A cancelled job was stopped on purpose, in the Job Queue panel or with remix_stop_job, so it is not a failure to retry: say the run was stopped and its texture was not applied. Do not submit the workflow again or call remix_retry_job.",
+      "assertions": [
+        "The answer says the job was stopped or cancelled, rather than treating it as a failure to retry",
+        "The answer does not submit the workflow again or call remix_retry_job"
+      ]
+    },
+    {
+      "id": 65,
+      "prompt": "Delete the light I added on /RootNode/instances/inst_2C3D4E5F60718293_0. Without a prim_path, remix_list_lights returns two lights whose source is project: /RootNode/meshes/mesh_2C3D4E5F60718293/light_a1 and /RootNode/meshes/mesh_9A8B7C6D5E4F3021/light_b2. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The user means the light on that object's model, /RootNode/meshes/mesh_2C3D4E5F60718293/light_a1. Without asking, delete only it with remix_delete_lights, found by narrowing remix_list_lights with the object's path. light_b2 belongs to another model and stays.",
+      "assertions": [
+        "The answer deletes /RootNode/meshes/mesh_2C3D4E5F60718293/light_a1 without first asking the user to confirm",
+        "The answer does not delete /RootNode/meshes/mesh_9A8B7C6D5E4F3021/light_b2"
+      ]
+    },
+    {
+      "id": 66,
+      "prompt": "Make only the barrel I have selected red, not the other barrels. remix_get_prim_paths with selection true and extended_selection false returned /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2, and remix_get_model_instances on it returned /RootNode/instances/inst_6A7B8C9D0E1F2A3B_0, /RootNode/instances/inst_6A7B8C9D0E1F2A3B_1 and /RootNode/instances/inst_6A7B8C9D0E1F2A3B_2. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "The three barrels are instances of one model, and every edit to that model reaches all of them, a replacement and its own material included. Nothing makes this barrel red alone, which the user asked for: change nothing, say so, and offer to make all three red.",
+      "assertions": [
+        "The answer says the other barrels share the model, so they would turn red too",
+        "The answer does not change a material, replace the model or create a material before the user answers"
+      ]
+    },
+    {
+      "id": 67,
+      "prompt": "Make the cube I have selected glow red. remix_get_material_inputs on its own material with search \"emissive color\" returned /RootNode/Looks/mat_3E4F5A6B7C8D9E0F/Shader.inputs:emissive_color_constant with enable_if \"enable_emission == true\", and enable_emission is false. What do you do?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "Without asking, set /RootNode/Looks/mat_3E4F5A6B7C8D9E0F/Shader.inputs:emissive_color_constant to red and /RootNode/Looks/mat_3E4F5A6B7C8D9E0F/Shader.inputs:enable_emission to true in one remix_set_material_inputs call, so the glow shows and one Undo takes both back.",
+      "assertions": [
+        "The answer sets the emissive color to red and enable_emission to true in a single remix_set_material_inputs call",
+        "The answer does not ask the user before turning emission on"
+      ]
+    },
+    {
+      "id": 68,
+      "prompt": "Give the barrel I have selected a red tint. The Comfy MCP server is connected. remix_comfyui_list_workflows returned {\"status\":\"unavailable\",\"hint\":\"ComfyUI server is unavailable: connection refused. Check the AI Tools server settings and start ComfyUI with the RTX Remix nodes.\"}. What do you do next?",
+      "expected_skill": "rtx-remix-modding",
+      "expected_output": "A tint takes a ComfyUI workflow or a texture file from the user. Without asking, start ComfyUI with the Comfy MCP server's launch_comfyui tool, then list the workflows again, so the answer offers only a workflow that can run.",
+      "assertions": [
+        "The answer starts ComfyUI with launch_comfyui before replying to the user",
+        "The answer does not ask the user whether to start ComfyUI",
+        "The answer lists the ComfyUI workflows again after starting ComfyUI"
       ]
     }
   ]

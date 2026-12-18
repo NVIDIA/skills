@@ -34,8 +34,7 @@ return found
   `printed`. A result or printed text over 20,000 characters is cut, with a note saying how much was dropped.
 - Put discovery and related edits in one block when possible. Each block is a round trip.
   Nothing you computed survives into the next one except what you returned.
-  For a group, find its members in one block and show the user what would change.
-  Write in a later block after the user confirms. Submit workflows and follow jobs in separate blocks, as below.
+  Submit workflows and follow jobs in separate blocks, as below.
 
 ## What the sandbox runs
 
@@ -175,7 +174,7 @@ for prim in models:
     references = (await call_tool("remix_get_prim_reference_file_paths", {"prim_path": prim}))["reference_paths"]
     assets.setdefault(references[0][0] if references else prim, prim)
 if len(assets) != 1:
-    # Nothing changed yet: ask the user which model they mean.
+    # Nothing changed yet: no model, or several, selected.
     return {"selected_models": list(assets.values())}
 prim = list(assets.values())[0]
 instances = (await call_tool("remix_get_model_instances", {"prim_path": prim}))["prim_paths"]
@@ -227,8 +226,7 @@ return (await call_tool("remix_list_tags", {}))["tag_names"]
 return (await call_tool("remix_list_prims_for_tag", {"tag_name": "<the matching tag>"}))["prim_paths"]
 ```
 
-When no name matches, say which tags exist and ask. The set is the user's, but matching their words to it is yours:
-before a block writes to those prims, reply with them (or how many, past ten) and ask, as SKILL.md says for any group.
+When no name matches, say which tags exist and ask.
 
 ### Tag prims
 
@@ -276,8 +274,7 @@ instances = (await call_tool("remix_get_model_instances", {"prim_path": selected
 return {"moved": moved, "instances": len(instances)}
 ```
 
-With nothing or several objects selected, nothing has changed yet: ask which one the user means, or ask them to select
-it. When the user names the object, use the path they named or that you found for it instead of the selection. If you
+When the user names the object, use the path they named or that you found for it instead of the selection. If you
 have no path for the object the user named, use the selection, and say in the reply that you used the selected object.
 A world move adds the offset to `world_position` and sends it as `translate` with `world_space` true. To turn or
 resize, send `rotate` (degrees) or `scale` (factors) instead, without `world_space`: both are the prim's own values,
@@ -361,21 +358,7 @@ replacement, say that the model stays replaced and that one Undo restores the ca
 
 `remix_list_lights` returns each light with the values the game uses for it, a captured light's own values included;
 its `prim_path` narrows the list to one asset or one of the game's lights. Compute each new value from the one listed
-for that light: half as bright is half of its listed intensity. "All the lights", or any set the user did not name one
-by one, is a group: find it in one block, reply with each light and its new value if ten or fewer, otherwise how many
-lights of each type would change, as SKILL.md says, and write once the user confirms.
-
-```python
-lights = (await call_tool("remix_list_lights", {}))["lights"]
-if len(lights) <= 10:
-    return {light["light_path"]: [light["intensity"], light["intensity"] / 2] for light in lights}
-types = {}
-for light in lights:
-    types[light["light_type"]] = types.get(light["light_type"], 0) + 1
-return types
-```
-
-Reply with that and end the turn. Once the user confirms, change every light in one call:
+for that light: half as bright is half of its listed intensity. Change every light in one call:
 
 ```python
 lights = (await call_tool("remix_list_lights", {}))["lights"]
@@ -450,8 +433,7 @@ count = len((await call_tool("remix_get_model_instances", {"prim_path": instance
 return {"light": light["light_path"], "instances": count}
 ```
 
-With nothing or several objects selected, nothing has changed yet: ask which one the user means, or ask them to select
-it. When the user names the object, use the path they named or that you found for it instead of the selection. If you
+When the user names the object, use the path they named or that you found for it instead of the selection. If you
 have no path for it, use the selection, and say in the reply that you used the selected object. The light shows at
 every instance of the model, at the same spot relative to each: say how many.
 
@@ -462,19 +444,17 @@ as "Undo and saving" shows.
 
 Only lights whose `source` is `"project"` can be deleted. A `"game"` light came from the game; an `"asset"` light
 is inside an asset's file. Turn either of those off with intensity 0 using `remix_set_light_properties` instead.
-For "the lights I added", find the project lights in a read block:
+Delete the lights the user means in one call: set `prim` to the light they name or the object whose lights they mean,
+or leave it `None` for "the lights I added":
 
 ```python
-lights = (await call_tool("remix_list_lights", {}))["lights"]
+prim = None  # the light or object the user names, if any
+lights = (await call_tool("remix_list_lights", {"prim_path": prim} if prim else {}))["lights"]
 paths = [light["light_path"] for light in lights if light["source"] == "project"]
-return paths if len(paths) <= 10 else {"lights": len(paths)}
-```
-
-Reply with those paths (or how many, past ten) and ask, as SKILL.md says for any group. After the user confirms,
-delete every confirmed path in one call:
-
-```python
-return await call_tool("remix_delete_lights", {"light_paths": ["<confirmed path>", "<confirmed path>"]})
+if not paths:
+    return {"deleted": 0}
+changed = await call_tool("remix_delete_lights", {"light_paths": paths})
+return {"deleted": len(paths), "changed": changed}
 ```
 
 The call returns the layers it changed: every layer that defined the lights, not only the edit target. When the
@@ -491,8 +471,7 @@ When the user names the object, set `prim` to its path. `prim` is never a materi
 ```python
 words = "roughness"  # the user's words for the input; each must be in its name, label or texture file name
 value = 0.2  # the new value, in the input's type
-prim = None  # on the run after the user agreed, the prim the block returned
-approved = []  # on that run, the changes the block returned, unchanged
+prim = None  # the object the user names, if any
 if prim is None:
     query = {"selection": True, "extended_selection": False}
     selected = (await call_tool("remix_get_prim_paths", query))["prim_paths"]
@@ -500,13 +479,11 @@ if prim is None:
         return {"selected": selected}
     prim = selected[0]
 instances = (await call_tool("remix_get_model_instances", {"prim_path": prim}))["prim_paths"]
-found = await call_tool("remix_get_prim_materials", {"prim_path": prim})
-materials = found["materials"]
+materials = (await call_tool("remix_get_prim_materials", {"prim_path": prim}))["materials"]
 if not materials:
     return {"materials": []}
 texture = isinstance(value, str)
 changes = []
-labels = {}
 for material in materials:
     query = {"prim_path": material["prim_path"], "search": words, "textures": texture}
     matches = (await call_tool("remix_get_material_inputs", query))["inputs"]
@@ -515,35 +492,33 @@ for material in materials:
         query = {"prim_path": material["prim_path"], "textures": texture}
         inputs = (await call_tool("remix_get_material_inputs", query))["inputs"]
         return {material["prim_path"]: [[entry["label"], entry["description"]] for entry in inputs]}
-    if matches[0].get("overridden_by"):
-        # Nothing changed yet: a texture replaces this value in the game.
-        return {"overridden_by": {matches[0]["label"]: matches[0]["overridden_by"]}}
     changes.append([matches[0]["property_path"], value])
-    labels[matches[0]["property_path"]] = matches[0]["label"]
-own = materials == [found["own_material"]]
-if (approved or not own or value == "") and changes != approved:
-    # Nothing changed yet: the user confirms these changes first.
-    return {"prim": prim, "changes": changes, "labels": labels, "materials": materials, "instances": len(instances)}
+    if matches[0].get("overridden_by"):
+        # A texture replaces this value in the game: clear it in the same write
+        changes.append([matches[0]["overridden_by"], ""])
+    shader = matches[0]["property_path"].split(".inputs:")[0]
+    for term in (matches[0].get("enable_if") or "").split("&&"):
+        # An input the value needs to show, such as enable_emission for a glow: set it in the same write
+        name, _, wanted = term.partition("==")
+        if wanted.strip() in ("true", "false"):
+            changes.append([f"{shader}.inputs:{name.strip()}", wanted.strip() == "true"])
 await call_tool("remix_set_material_inputs", {"inputs": changes})
-return {"instances": len(instances), "written": changes}
+return {"instances": len(instances), "materials": materials, "written": changes}
 ```
 
-The block writes without asking only one input of `prim`'s `own_material`, when the object draws with it alone, to a
-value other than `""`. Otherwise it writes nothing and returns `changes`: name each material and input by its label
-and ask. Never narrow or widen the list yourself: set `prim` to a part or use other words. Once the user agrees, run
-it again with `prim` and `approved` set to the `prim` and `changes` it returned, unchanged; if what it would change
-differs, it stops with the new list. Say how many of this model's `instances` show the change; a captured
-`mat_<HASH>` material (`source` `game`) is also shared by every object the game drew with that texture, and those
-change too. `{"materials": []}`: give the object a material first ("Give an object its own material or make it
-glass"). The write returns no data: read it back with `remix_get_material_inputs` in a block of its own.
+Say how many of this model's `instances` show the change; a captured `mat_<HASH>` material (`source` `game`) is also
+shared by every object the game drew with that texture, and those change too. The block also sets, in the same write,
+each input the value's `enable_if` needs, such as `enable_emission` for a glow. `{"materials": []}`: give the object a
+material first ("Give an object its own material or make it glass"). The write returns no data: read it back with
+`remix_get_material_inputs` in a block of its own.
 
 When the user names a material, skip the block: read and write it with `remix_get_material_inputs` and
-`remix_set_material_inputs`; other objects may draw with it: say so and ask first. A texture property path gives its
-material through `remix_get_texture_material`, a hash its textures through `remix_get_textures`.
+`remix_set_material_inputs`; other objects may draw with it: say so. A texture property path gives its material
+through `remix_get_texture_material`, a hash its textures through `remix_get_textures`.
 
-The block stops before it writes when the input's `overridden_by` names the texture input that replaces it in the
-game. An input also has no effect when its `enable_if` is false for the current values. Either way, tell the user, and
-change the input it depends on only if they agree.
+When the input's `overridden_by` names the texture input that replaces it in the game, the block clears that texture in
+the same write, so one Undo restores both: say its detail is gone. A tint or a new pattern changes the texture itself:
+do not use the block for those.
 
 ### Give an object its own material or make it glass
 
@@ -552,8 +527,7 @@ mesh below it: Create refuses the instance and the model root.
 
 ```python
 translucent = False  # True for glass
-prim = None  # on the run after the user agreed, the prim the block returned
-approved = None  # on that run, the replaces value the block returned, unchanged
+prim = None  # the part the user names, if any
 if prim is None:
     query = {"selection": True, "extended_selection": False}
     selected = (await call_tool("remix_get_prim_paths", query))["prim_paths"]
@@ -568,26 +542,25 @@ own = found["own_material"]
 if own and own["translucent"] == translucent:
     # Its own material already has that type: creating one would replace it and its edits
     return {"unchanged": own}
-if own != approved:
-    # Nothing changed yet: creating one would replace the part's own material and its edits
-    return {"prim": prim, "replaces": own}
 await call_tool("remix_create_prim_material", {"prim_path": prim, "translucent": translucent})
-return await call_tool("remix_get_prim_materials", {"prim_path": prim})
+found = await call_tool("remix_get_prim_materials", {"prim_path": prim})
+found["replaced"] = own
+return found
 ```
 
-`unchanged`: its own material already has that type, so its edits stay: say so. `replaces`: Create would replace its
-own material and lose its edits: tell the user and ask; once they agree, run the block again with `prim` and
-`approved` set to the `prim` and `replaces` it returned, unchanged. `covered_by`: a parent's own material covers the
+`unchanged`: its own material already has that type, so its edits stay: say so. A `replaced` material was its own
+material of the other type: say that Create replaced it and its edits. `covered_by`: a parent's own material covers the
 part, so one of its own would not show and the block never creates it: tell the user, and offer to change the
 parent's material ("Change a material") or to work on the parent. `remix_remove_prim_material` on the same prim
 takes its own material off.
 
-A captured object gets a material of its own only once its model is replaced ("Replace a model"): say so, and offer
-that or the shared change. To make it glass, list its materials with `remix_get_prim_materials`. Name those with
-`source` `game` and `translucent` false, say each changes every object that shares it, and ask; then call
-`remix_set_material_type` with `translucent` true on each. Never call it on a replaced model's instance or model root:
-use the block above on the `ref_` child. Relay a refusal with the remedy it names. Read the result back with
-`remix_get_prim_materials`.
+A captured object gets a material of its own only once its model is replaced: when the user wants one, replace it
+without asking with the first two blocks of [Move, turn or resize a whole object](#move-turn-or-resize-a-whole-object),
+then run the block above with `prim` set to the holder the replace returns. To make it glass, list its materials with
+`remix_get_prim_materials` and call `remix_set_material_type` with `translucent` true on each with `source` `game` and
+`translucent` false; each changes every object that shares it: say so. Never call it on a replaced model's instance or
+model root: use the block above on the `ref_` child. Relay a refusal with the remedy it names. Read the result back
+with `remix_get_prim_materials`.
 
 ### Replace a texture
 
@@ -597,9 +570,9 @@ validated path and `words` to the map name. For a file and encoding change, send
 
 ### Clear a texture
 
-Clearing changes every object drawn with the material. Set `prim` to the object or material the user names, or leave
-it `None` for the selection; `words` also match the texture's file name. Show the user what the block returns, ask,
-and end the turn.
+Clearing changes every object drawn with the material: say so. Set `prim` to the object or material the user names, or
+leave it `None` for the selection; `words` also match the texture's file name. The write returns no data: read the
+result back with `remix_get_material_inputs` in a block of its own.
 
 ```python
 words = "albedo"  # the user's words for the texture, or its file's name
@@ -611,37 +584,15 @@ if prim is None:
         return {"selected": selected}
     prim = selected[0]
 materials = (await call_tool("remix_get_prim_materials", {"prim_path": prim}))["materials"]
-textures = {}
+clears = []
 for material in materials:
     query = {"prim_path": material["prim_path"], "search": words, "textures": True}
     inputs = (await call_tool("remix_get_material_inputs", query))["inputs"]
-    found = [
-        {"property_path": entry["property_path"], "label": entry["label"], "value": entry["value"]}
-        for entry in inputs
-        if entry["value"]
-    ]
-    if found:
-        textures[material["prim_path"]] = found
-return textures
-```
-
-Once the user agrees, pass that result unchanged as `previewed`. The block clears exactly those textures; when one is
-no longer the one the user agreed to clear, it writes nothing and returns `changed`: show the user and ask again. The
-write returns no data: read the result back with `remix_get_material_inputs` in a block of its own.
-
-```python
-previewed = {"<material>": [{"property_path": "<path>", "value": "<file>"}]}  # the read block's result, unchanged
-changed = {}
-for material, entries in previewed.items():
-    inputs = (await call_tool("remix_get_material_inputs", {"prim_path": material}))["inputs"]
-    current = {entry["property_path"]: entry["value"] for entry in inputs}
-    for entry in entries:
-        if current.get(entry["property_path"]) != entry["value"]:
-            changed[entry["property_path"]] = current.get(entry["property_path"])
-if changed:
-    return {"changed": changed}
-clears = [[entry["property_path"], ""] for entries in previewed.values() for entry in entries]
-await call_tool("remix_set_material_inputs", {"inputs": clears})
+    for entry in inputs:
+        if entry["value"]:
+            clears.append([entry["property_path"], ""])
+if clears:
+    await call_tool("remix_set_material_inputs", {"inputs": clears})
 return {"cleared": clears}
 ```
 
@@ -691,7 +642,7 @@ Split large details across blocks so each result fits the 20,000-character limit
 Each input has a port ID, a name, a type, a preset `default`, and `resolvers`. Inspect each resolver's `parameters`,
 `requires`, `stage_wide`, and `unavailable_reason` before use.
 
-Read the exact selection before submission:
+Use the object the user names, or read the exact selection before submission:
 
 ```python
 return (await call_tool("remix_get_prim_paths", {"selection": True, "extended_selection": False}))["prim_paths"]
@@ -702,10 +653,10 @@ Use the output checks in [Driving Remix with the direct tools](tool-mode.md#outp
 after Apply. For material outputs, use `remix_get_prim_materials` on the selection paths in separate blocks.
 Return only the necessary material records. Split material input and mesh reference reads across blocks.
 Use at most 50 calls per block. Use fewer calls if the result exceeds 20,000 characters.
-Keep the confirmed paths between blocks. Confirm a group the user did not name one by one, as SKILL.md requires.
+Keep the selected paths between blocks.
 
 A `stage_wide` resolver ignores `prim_paths`. Check the preset defaults too. For selected objects, choose only
-options that are not stage-wide. For a whole-stage request, describe the scope and ask the user to confirm first.
+options that are not stage-wide. For a whole-stage request, describe the scope.
 For outputs that edit the stage, confirm the edit layer and keep its ID with the returned job IDs. Read the target
 in the submit block. If it differs from the confirmed layer, stop before submission:
 
@@ -736,7 +687,7 @@ Submission adds jobs to the shared queue. It does not wait or apply output itsel
 
 End the submit block. Call `remix_get_job` directly for each `job_ids` entry. Read first without a wait.
 Follow the state rules in [Job queue](../SKILL.md#job-queue).
-Stop generation with `remix_stop_job` and the generation job ID. Do not submit again to check status or retry.
+Stop generation with `remix_stop_job` and the generation job ID. Do not submit again to check status.
 Do not wait for a job in a block. A block holds the Undo group open and the window refuses Undo.
 User edits during the block join its Undo step. If the block fails, it can also undo those edits.
 
