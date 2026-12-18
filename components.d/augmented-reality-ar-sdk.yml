@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+
+name: Augmented Reality (AR) SDK
+repo: NVIDIA-Maxine/AR-SDK-Samples
+description: Install the NVIDIA Augmented Reality SDK, run sample apps, build C/C++ applications using its APIs, and troubleshoot.
+ref: main
+skills:
+  - path: skills/ai4m-ar-sdk-setup/
+    catalog_dir: ai4m-ar-sdk-setup
+  - path: skills/ai4m-ar-sdk-run/
+    catalog_dir: ai4m-ar-sdk-run
+  - path: skills/ai4m-ar-sdk-dev/
+    catalog_dir: ai4m-ar-sdk-dev
+  - path: skills/ai4m-ar-sdk-troubleshoot/
+    catalog_dir: ai4m-ar-sdk-troubleshoot
+links:
+  discussions: false
