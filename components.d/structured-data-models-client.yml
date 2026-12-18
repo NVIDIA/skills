@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+
+name: Structured Data Models Client
+product_primary: Structured Data Models
+repo: NVIDIA/structured-data-models-client
+description: Ask kumo-tabular and kumo-relational predictive questions about tables through the Structured Data Models client.
+links:
+  discussions: false
+skills:
+  - path: skills/sdm-tabular/
+    catalog_dir: sdm-tabular
+  - path: skills/sdm-relational/
+    catalog_dir: sdm-relational
