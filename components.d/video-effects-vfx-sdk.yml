@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
 # Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
 
-name: Video Effects SDK
+name: Video Effects (VFX) SDK
+product_primary: Video Effects SDK
 repo: NVIDIA-Maxine/VFX-SDK-Samples
-description: Install the NVIDIA Video Effects SDK, run sample apps, build C/C++ applications using its APIs, and troubleshoot SDK issues.
+description: Install the NVIDIA Video Effects SDK, run sample apps, build C/C++ applications using its APIs, and troubleshoot.
 ref: main
 skills:
   - path: skills/ai4m-vfx-sdk-setup/
