@@ -62,7 +62,6 @@ Find the prims a tag holds when the user's words could name one ("the crates", "
 
 1. `remix_list_tags`, and match a name in `tag_names` to the user's words. When none matches, say which tags exist and ask.
 2. `remix_list_prims_for_tag` tag_name="<the matching tag>", reading `prim_paths`.
-3. Before writing to those prims, reply with them (or how many, past ten) and ask, as SKILL.md says for any group.
 
 ## `tag_prims`
 
@@ -82,9 +81,7 @@ Change properties of several lights, such as making them all dimmer.
 1. `remix_list_lights`, with prim_path="<a model, an instance, or one of the game's lights>" to narrow it. An
    instance path lists the lights of its model. Each entry holds the
    values the game uses, a game light's own values included, and `source`: `game`, `asset` or `project`.
-2. More than one light the user did not name one by one is a group: reply with each light and its new value (or how
-   many lights of each type would change, past ten), and ask, as SKILL.md says.
-3. `remix_set_light_properties` lights=[{"light_path": "<path>", "<property>": <new value>}, ...], every light in one
+2. `remix_set_light_properties` lights=[{"light_path": "<path>", "<property>": <new value>}, ...], every light in one
    call. Compute each new value from the one step 1 listed for that light, and give each entry only what changes.
    Confirm the new values in the `lights` it returns.
    A `light_path` inside an instance acts on the same light in its model, and the reply gives the model path.
@@ -107,12 +104,11 @@ Add lights inside models or game lights.
 
 Delete only lights the project added.
 
-1. `remix_list_lights`. Keep only entries whose `source` is `project`; for a `game` or `asset` light, offer to turn
-   it off with intensity 0 using `remix_set_light_properties` instead.
-2. "The lights I added" is a group the user did not name one by one: reply with their `light_path` values (or how
-   many, past ten) and ask the user to confirm before deleting, as SKILL.md says.
-3. `remix_delete_lights` light_paths=["<confirmed path>", ...], every confirmed light in one call. It returns the
-   layers it changed, every layer that defined the lights: save each with `remix_save_layer`.
+1. `remix_list_lights`, with prim_path set to the light or object the user names, and without it for "the lights I
+   added". Keep only entries whose `source` is `project`; for a `game` or `asset` light, offer to turn it off with
+   intensity 0 using `remix_set_light_properties` instead.
+2. `remix_delete_lights` light_paths=["<path>", ...], every one of those lights in one call. It returns the layers it
+   changed, every layer that defined the lights: save each with `remix_save_layer`.
 
 ## `move_prims`
 
@@ -122,9 +118,8 @@ Move, turn or resize an object the game draws.
 2. When the user names the object, use the path they named or that you found for it, and skip the selection. If you
    have no path for the object the user named, use the selection, and say in the reply that you used the selected
    object. Otherwise `remix_get_prim_paths` selection=true, extended_selection=false returns the exact selected paths.
-   Keep a selected child prim's full path, so only that part moves. With nothing or several objects selected, nothing
-   has changed yet: ask which one the user means, or ask them to select it. A path in a model (`/RootNode/meshes/...`),
-   such as the `ref_` prim a replace names or the `light_path` the light tools return, cannot be moved: before step 3,
+   Keep a selected child prim's full path, so only that part moves. A path in a model (`/RootNode/meshes/...`), such
+   as the `ref_` prim a replace names or the `light_path` the light tools return, cannot be moved: before step 3,
    `remix_get_model_instances` prim_path="<that path>" returns the same prim in each instance. Use the one under the
    instance the user picked, so keep that `instance_path` from before a replace. If you do not know it and several are
    returned, ask which one, because each instance can be turned differently.
@@ -159,8 +154,7 @@ Put a new light above an object.
 
 1. `remix_get_stage_units`. When the user names the object, use the path they named or that you found for it. If you
    have no path for it, use the selection, and say in the reply that you used the selected object. Otherwise
-   `remix_get_prim_paths` selection=true, extended_selection=false, and ask when nothing or several objects are
-   selected.
+   `remix_get_prim_paths` selection=true, extended_selection=false.
 2. `remix_get_prim_xform` prim_path="<the object>" gives its `instance_path`. Ask when it is null.
 3. `remix_get_prim_xform` prim_path="<instance_path>": the spot is the center of `world_bounds` on the two other axes,
    and `world_bounds.maximum` plus the height asked for on the up axis.
@@ -177,20 +171,20 @@ Change an input of an object's material, such as its color, its roughness or a t
 selected sub-mesh), use the exact selection: `remix_get_prim_paths` selection=true, extended_selection=false. For the
 whole object, `remix_get_prim_xform` on the part gives its `instance_path`; when it is null, or refused because the
 part has no transform, ask which object the user means, never change the part instead. When the user names a
-material itself, read and write it directly: other objects may draw with it, so say so and ask first; no tool gives
-its instance count.
+material itself, read and write it directly: other objects may draw with it, so say so; no tool gives its instance
+count.
 
 1. `remix_get_prim_materials` on the object or part, and `remix_get_model_instances` on the same path: tell the user
    how many instances of the model show the change. A material with `source` `game` is shared by every object the
    game drew with that texture, and those change too: say so. An object with no material gets one first
    (`own_material_or_glass`).
 2. `remix_get_material_inputs` on each material's `prim_path`, with `search` set to the user's words and `textures`
-   true for a texture: pick the input by its name, `label` and `description`. It has no effect when its `enable_if` is
-   false for the current values, or when its `overridden_by` names the texture input that replaces it: tell the user,
-   and change the input it depends on only if they agree.
-3. Before `remix_set_material_inputs`, name each material and input by its label and ask, unless `materials` is only
-   the object's `own_material` and the value is not `""`, which clears a texture. It returns no data: read the inputs
-   back with `remix_get_material_inputs`.
+   true for a texture: pick the input by its name, `label` and `description`. When its `overridden_by` names the
+   texture input that replaces it, for a plain color or finish, set that input to `""` in the same call and say the
+   texture's detail is gone. When its `enable_if` is false for the current values, such as an emissive color with
+   emission off, set the input it names too.
+3. `remix_set_material_inputs` with every change in one call. It returns no data: read the inputs back with
+   `remix_get_material_inputs`.
 
 ## `own_material_or_glass`
 
@@ -201,16 +195,16 @@ captured object glass.
    parent's own material covers the part, so one of the part's own would not show: do not create one; tell the user,
    and offer to change the parent's material (`change_material`) or to work on the parent.
 2. When its `own_material` already has the wanted `translucent`, create nothing, so its edits stay, and say so.
-   Otherwise creating one replaces it, with its edits: tell the user first and ask.
+   Otherwise creating one replaces it, with its edits: say so.
 3. `remix_create_prim_material` on the same prim, translucent=true for glass and false for opaque; it refuses the
    instance and the model root. Read it back with `remix_get_prim_materials`, and tell the user how many instances of
    the model show it (`remix_get_model_instances` on the same path). `remix_remove_prim_material` on the same prim
    takes its own material off.
-4. A captured object cannot get a material of its own until its model is replaced (`replace_model_asset`): say so,
-   and offer that or the shared change. To make it glass, list its materials with `remix_get_prim_materials`; name
-   those with `source` `game` and `translucent` false, say that each changes every object that shares it, and ask.
-   Then `remix_set_material_type` translucent=true on each of those paths, and read them back with
-   `remix_get_prim_materials`. Do not use it on a replaced model's instance or model root. Relay a refusal with the
+4. A captured object gets a material of its own only once its model is replaced: when the user wants one, replace it
+   without asking, as step 3 of `move_prims` does, then run steps 1-3 on the holder the replace returns. To make it
+   glass, list its materials with `remix_get_prim_materials`, then `remix_set_material_type` translucent=true on each
+   with `source` `game` and `translucent` false, and read them back with `remix_get_prim_materials`; each changes every
+   object that shares it: say so. Do not use it on a replaced model's instance or model root. Relay a refusal with the
    remedy it names.
 
 ## `replace_texture`
@@ -227,12 +221,11 @@ the limit before any edit. After the edit, verify the path and the encoding.
 
 ## `clear_texture`
 
-Take a texture off a material, once the user agrees.
+Take a texture off a material.
 
 1. `remix_get_material_inputs` on the material with `textures` true: the texture input's `property_path` and `value`.
-2. Clearing it changes every object drawn with that material: name the material and texture, ask, and end the turn.
-3. Once the user agrees, `remix_set_material_inputs` with `""` for that input, then read it back. To set another
-   texture instead, use `replace_texture`.
+2. `remix_set_material_inputs` with `""` for that input, then read it back. Clearing it changes every object drawn with
+   that material: say so. To set another texture instead, use `replace_texture`.
 
 ## `focus_in_viewport`
 
@@ -260,14 +253,15 @@ Run an exported ComfyUI workflow on selected objects through the shared job queu
    tool, then list again. Otherwise relay its hint. You cannot build workflows.
    The ComfyUI window's saved workflow is refused. Ask for **Export Workflow for RTX Remix** instead.
 2. Match the user's workflow to that list. If both sources hold its name, ask the user to choose `source_type`.
-3. Read the exact selection with `remix_get_prim_paths`, `selection=true`, and `extended_selection=false`.
+3. Use the object the user names, or read the exact selection with `remix_get_prim_paths`, `selection=true`, and
+   `extended_selection=false`.
    Omit `prim_types`. Keep each full path, including selected child paths.
-   Use the output checks below to determine the scope. Confirm a group the user did not name one by one.
+   Use the output checks below to determine the scope.
    A `stage_wide` resolver ignores `prim_paths`. Check the preset defaults too. For a selection, use only options
-   that are not stage-wide. For a whole-stage request, describe the scope and ask the user to confirm first.
+   that are not stage-wide. For a whole-stage request, describe the scope.
    If Apply will edit the stage, verify the edit target with `remix_get_edit_target_layer` before submission.
    Keep that `layer_id` with the job IDs.
-4. `remix_comfyui_run_workflow` name="<listed name>", prim_paths=[<confirmed paths>],
+4. `remix_comfyui_run_workflow` name="<listed name>", prim_paths=[<the selected paths>],
    inputs={"<port id or unique input name>": {"resolver": "<listed label>", "parameters": {"<name>": <value>}}}
    submits the jobs. Add `source_type` when needed.
    Use only listed labels and parameter names. Use a listed choice if the parameter has choices.
@@ -279,7 +273,8 @@ Run an exported ComfyUI workflow on selected objects through the shared job queu
    `apply_job_ids` contains only jobs with an apply binding.
    Submission does not wait or apply output itself. Never run the workflow again just to follow it.
 6. Call `remix_get_job` directly for each `job_ids` entry. Read first without a wait. Follow [Job queue](../SKILL.md#job-queue).
-   Use the generation job ID with `remix_stop_job` to stop generation. Retry with `remix_retry_job`, not submission.
+   Use the generation job ID with `remix_stop_job` to stop generation. Retry a stopped or timed-out job with
+   `remix_retry_job`.
 7. Check the Apply state of each `apply_job_ids` entry. If the user approves a pending result that needs manual
    Apply, call `remix_apply_job` with its job ID and `apply=true`. Use `apply=false` to decline or revert job output.
 8. If a stage edit needs a manual save, use `remix_save_layer` with the `layer_id` from submission.
@@ -287,17 +282,17 @@ Run an exported ComfyUI workflow on selected objects through the shared job queu
 
 ### Output checks
 
-Use each output's type and `apply_behavior` to plan approval and verification. Apply can start automatically.
+Use each output's type and `apply_behavior` to plan verification. Apply can start automatically.
 
 - **`texture_file_path` with `replace`:** Use `remix_get_prim_materials` to identify the affected materials.
   A material with `source: game` is shared by every object that the game drew with that texture.
-  Tell the user this scope. Ask before submission only if the user ruled out other objects. After Apply, use
+  Tell the user this scope. When the user ruled out other objects, ask before submission. After Apply, use
   `remix_get_material_inputs` to verify the affected texture bindings against the validated publications. If mesh
   Replace removed a source material, verify the material on the generated mesh instead.
 - **`mesh_file_path` with `append` or `replace`:** Identify the affected models and references before submission.
   Use `remix_get_prim_xform` for the model path and `remix_get_model_instances` to find all affected instances.
   Read the relevant references with `remix_get_prim_reference_file_paths`. Explain which references Apply can add
-  or replace. Ask for approval if the scope includes other instances. After Apply, verify the new or updated
+  or replace, and how many instances change. After Apply, verify the new or updated
   reference to the published mesh. Use `remix_get_prim_paths` with `prim_types=["models"]` and `prim_hashes`
   set to the affected model hashes. This finds meshes under each model.
   Read the references on those paths. Resolve each relative reference against the layer that defines it.
