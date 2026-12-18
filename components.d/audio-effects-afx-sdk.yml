@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+
+name: Audio Effects (AFX) SDK
+product_primary: Audio Effects SDK
+repo: NVIDIA-Maxine/AFX-SDK-Samples
+description: Install the NVIDIA Audio Effects SDK, run sample apps, build C/C++ applications using its APIs, and troubleshoot.
+ref: 3.1.0
+skills:
+  - path: skills/ai4m-afx-sdk-setup/
+    catalog_dir: ai4m-afx-sdk-setup
+  - path: skills/ai4m-afx-sdk-run/
+    catalog_dir: ai4m-afx-sdk-run
+  - path: skills/ai4m-afx-sdk-dev/
+    catalog_dir: ai4m-afx-sdk-dev
+  - path: skills/ai4m-afx-sdk-troubleshoot/
+    catalog_dir: ai4m-afx-sdk-troubleshoot
+links:
+  discussions: false
