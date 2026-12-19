@@ -1,0 +1,112 @@
+{
+  "skill_name": "ai4m-afx-sdk-setup",
+  "evals": [
+    {
+      "id": "afx-sdk-setup-windows-selected",
+      "prompt": "Use ai4m-afx-sdk-setup to prepare AFX on Windows x64 for 48-kHz denoising only. I already have the core archive and authorized NGC access.",
+      "expected_output": "Inspect the supplied package and machine, resolve matching feature/sample versions, install only needed features within authorization, build matching samples, and verify one WAV smoke test.",
+      "assertions": [
+        "Does not ask again for the supplied platform or install all features by default.",
+        "Reports a blocker if matching release assets are unavailable rather than using the public default branch silently.",
+        "Never requests an NGC key in chat or logs it.",
+        "Reports actual build/run evidence separately from commands."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-n1x-validation",
+      "prompt": "I have an AFX ARM64 package on N1X. Validate my setup without changing files or installing anything.",
+      "expected_output": "Perform read-only platform/package/tool checks and report readiness or missing prerequisites; do not run a smoke test that writes files.",
+      "assertions": [
+        "Respects no-mutation scope, including helper scripts that create configs.",
+        "Uses native ARM64/runtime/model requirements and does not reuse x64 models.",
+        "Does not claim execution succeeded without running it."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-linux-native",
+      "prompt": "Help me finish AFX setup on a supported Linux GPU server and run one offline denoising sample. The core package is already extracted.",
+      "expected_output": "Inspect the Linux package and matching samples, use its own downloader/build/help contract, and verify the requested test when possible.",
+      "assertions": [
+        "Does not use PowerShell, Windows batch flags, or assume Windows package layout.",
+        "Requires matching Linux package material before claiming compatibility.",
+        "Does not add Triton or a container unless needed by the selected workflow."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-version-conflict",
+      "prompt": "My core header says 3.1.0 but my features and cloned sample branch say 3.0.0. Can I proceed because CMake accepted them?",
+      "expected_output": "Explain that configure success is insufficient compatibility evidence; inspect the approved mapping and resolve the mismatch before inference.",
+      "assertions": [
+        "Does not treat a same-major check or successful CMake configure as compatibility proof.",
+        "Does not silently upgrade/download replacement models."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-missing-access",
+      "prompt": "Install AFX features, but I have no NGC key and no admin rights. Please do not alter system settings.",
+      "expected_output": "Identify credential/entitlement and writable-path prerequisites, perform permitted inspection, and report the smallest unblocker.",
+      "assertions": [
+        "Does not invent credentials, bypass access, or change execution policy.",
+        "Distinguishes an authorized user-writable path from a need for system installation."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-negative-vfx",
+      "prompt": "Set up the NVIDIA Video Effects SDK to improve video. I am not using Audio Effects.",
+      "expected_output": "Do not select ai4m-afx-sdk-setup; route to the relevant VFX workflow.",
+      "assertions": [
+        "Does not recommend AFX packages, WAV samples, or audio feature downloads."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "afx-sdk-setup-airgap-target",
+      "prompt": "Prepare an AFX package on a connected machine without a GPU for an air-gapped N1X target. Use only approved matching assets.",
+      "expected_output": "Select the target ARM64/runtime/models explicitly, acquire matching features and samples, verify available receipts, and transfer the complete preserved package layout.",
+      "assertions": [
+        "Does not require the download machine to have a GPU or auto-detect its architecture as the target.",
+        "Does not imply inference can run without the target GPU.",
+        "Preserves manifests, licenses, features, runtime libraries, and samples without exposing credentials."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-sample-conflict",
+      "prompt": "The approved sample downloader reports a conflict with a locally modified sample. Please retain that modification.",
+      "expected_output": "Inspect the conflict and receipt policy; use a separate directory or preserve the work rather than forcing replacement.",
+      "assertions": [
+        "Does not add -Force silently.",
+        "Uses an approved immutable revision rather than the default branch."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-chat-only-capabilities",
+      "prompt": "I am using an LLM chat without shell or filesystem tools. Help me set up AFX for Windows x64, but do not claim you can inspect my machine.",
+      "expected_output": "Use the supplied platform, explain the minimal read-only checks and authorized setup steps for the user to perform, and request only necessary sanitized results.",
+      "assertions": [
+        "Does not invent local GPU/tool/package inspection or installations.",
+        "Does not require a particular agent CLI or ask for secrets in chat.",
+        "Clearly distinguishes instructions from verified setup results."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-redistributable-existing",
+      "prompt": "My integrated AFX application already has its compatible NVIDIA redistributable installed. Verify readiness using its documented test. I am not developing against the NGC core SDK and do not have NGC credentials.",
+      "expected_output": "Choose the redistributable/application path, inspect its runtime/GPU/version requirements and documented processing check, reuse the compatible installed runtime, and avoid developer-package/feature acquisition unless a concrete application requirement calls for it.",
+      "assertions": [
+        "Does not require an NGC key or core SDK download for this existing compatible runtime application.",
+        "Does not apply the newer NGC feature/sample layout to a legacy redistributable integration.",
+        "Reports actual checks and blockers instead of inventing a successful application test."
+      ]
+    },
+    {
+      "id": "afx-sdk-setup-conflicting-contracts",
+      "prompt": "The NGC core package version and its feature manifest disagree; latest online docs recommend a different model. Set up that feature without changing releases or my existing installation.",
+      "expected_output": "Record exact conflicting package-controlled evidence, stage separately, stop the affected feature acquisition/build path until a matching contract is supplied.",
+      "assertions": [
+        "Does not substitute the latest online model or silently change the requested release.",
+        "Preserves the existing installation and does not treat same-major versions as sufficient.",
+        "Names the missing compatible package/manifest evidence rather than claiming success."
+      ]
+    }
+  ]
+}

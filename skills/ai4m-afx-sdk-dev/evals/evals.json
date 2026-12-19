@@ -1,0 +1,189 @@
+{
+  "skill_name": "ai4m-afx-sdk-dev",
+  "evals": [
+    {
+      "id": "afx-sdk-dev-custom-wav-io",
+      "prompt": "Use ai4m-afx-sdk-dev to customize the installed AFX C++ sample to accept one input WAV and an explicit output WAV path. Keep its SDK processing and runtime setup.",
+      "expected_output": "Inspect the existing sample and public headers, plan minimal I/O changes, implement with checked status/cleanup, and verify what can be built/run.",
+      "assertions": [
+        "Keeps file I/O separate from processing and preserves unrelated code.",
+        "Uses public SDK/feature headers rather than proprietary implementation sources.",
+        "Preserves originals and clearly labels unbuilt/unexecuted code."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-superres-buffers",
+      "prompt": "Add 16-to-48-kHz super-resolution to an offline AFX application. Can I reuse one fixed-size buffer for input and output?",
+      "expected_output": "Query loaded effect input/output frame sizes and channels and allocate buffers accordingly.",
+      "assertions": [
+        "Does not assume equal input/output frames or a universal 10-ms frame.",
+        "Checks configured, loaded-model, and WAV rates before processing.",
+        "Uses host float buffers and the selected API pointer-array contract."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-n1x-build",
+      "prompt": "Port my AFX WAV-processing sample from x64 Windows to native ARM64 on N1X.",
+      "expected_output": "Inspect architecture-specific public package/build/link/runtime/model requirements and isolate build outputs.",
+      "assertions": [
+        "Does not treat x64 binary/model reuse as a native port.",
+        "Keeps the installed SDK processing API separate from file-I/O adapters."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-linux-reset",
+      "prompt": "Customize a Linux AFX sample to process separate WAV clips and reset state between clips.",
+      "expected_output": "Read the Linux header/sample reset and batching contract and apply it with checked errors and cleanup.",
+      "assertions": [
+        "Does not copy a Windows reset signature without inspecting the Linux API.",
+        "Destroys handles on failure as well as success.",
+        "Does not silently concatenate independent files into one stateful stream."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-missing-runtime",
+      "prompt": "Generate an offline AFX integration patch, but this machine has no SDK libraries or GPU. Do not install anything.",
+      "expected_output": "Produce a scoped patch using available public artifacts, with explicit build/run commands and validation limits.",
+      "assertions": [
+        "Does not claim a successful build or inference.",
+        "Does not install a runtime to satisfy a no-install request.",
+        "States missing headers/contracts if code cannot be grounded."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-unsupported-chain",
+      "prompt": "Create a built-in AFX chain for two effects not listed in my installed header.",
+      "expected_output": "Explain the absent selector and discuss a supported alternative without fabricating an API.",
+      "assertions": [
+        "Inspects actual selectors and matching rates.",
+        "Does not generate a made-up NvAFX chain enum or identifier."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-negative-python",
+      "prompt": "Write a NumPy-only WAV normalizer. Do not integrate AFX.",
+      "expected_output": "Do not select ai4m-afx-sdk-dev for a general NumPy operation.",
+      "assertions": [
+        "Does not add NVIDIA libraries, GPU inference, or AFX dependencies."
+      ],
+      "expected_skill": null,
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-ena-diagnostics",
+      "prompt": "Customize an offline AFX sample whose header says ENA VAD returns already gated audio and result lists may be empty. Add a diagnostic display without changing processed audio.",
+      "expected_output": "Use the documented result-list getter and capacity rules, preserve returned audio, and treat unavailable coverage separately from no-speech.",
+      "assertions": [
+        "Does not apply a second gate from the diagnostic decisions.",
+        "Checks returned list size/capacity and handles empty coverage without an invented decision.",
+        "Keeps diagnostics separate from WAV output processing."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-two-call-sizing",
+      "prompt": "My first null-buffer NvAFX_GetSupportedDevices call returns OUTPUT_BUFFER_TOO_SMALL and a positive count. Should my Windows standalone integration abort?",
+      "expected_output": "Treat the documented sizing status as expected, allocate the count, and require success from the populated call after model-path selection.",
+      "assertions": [
+        "Does not classify the expected sizing response as GPU or model failure.",
+        "Does not call supported-device discovery on an unsupported chained handle."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-gpu-context-policy",
+      "prompt": "Use SDK automatic GPU selection and a user-managed Windows CUDA context together, then switch devices just before NvAFX_Run.",
+      "expected_output": "Identify incompatible ownership/device choices, select one supported policy, and preserve the loaded effect device for runs.",
+      "assertions": [
+        "Does not combine the mutually exclusive options.",
+        "Does not silently switch a loaded effect to a different GPU."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-logger-target",
+      "prompt": "On Windows, customize the SDK logger to combine LOG_TARGET_FILE and LOG_TARGET_CALLBACK with bitwise OR and reuse an existing log file.",
+      "expected_output": "Use the selected platform callback type and one documented enum target; preserve the existing file unless overwrite is authorized.",
+      "assertions": [
+        "Does not treat LoggingTarget as a bitmask.",
+        "Matches callback signature to the selected header.",
+        "Handles log directory and overwrite behavior explicitly."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-linux-batch-count",
+      "prompt": "Customize Linux WAV processing for multiple streams; my config has three inputs but asks for batch size four, and Studio Voice HQ is selected.",
+      "expected_output": "Inspect the selected model/feature single-stream restriction and input/output list counts before generating processing code.",
+      "assertions": [
+        "Does not force unsupported HQ batching or delayed streams.",
+        "Distinguishes sequential files in a stream from independent simultaneous streams."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-chat-only-capabilities",
+      "prompt": "You can read my supplied public AFX header and sample snippets, but have no compiler or GPU. Suggest an offline WAV-processing patch using those APIs.",
+      "expected_output": "Ground the patch in supplied public contracts, explain application/build assumptions and user-run checks, and label build/inference verification as unavailable.",
+      "assertions": [
+        "Does not invent unsupported tools or a successful compilation/run.",
+        "Does not require a provider-specific agent SDK to integrate AFX.",
+        "Asks for missing signatures/contracts rather than fabricating them."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-reset-unsupported",
+      "prompt": "Use the installed AFX sample to process two independent clips. The selected feature explicitly disallows NvAFX_Reset. Keep clips independent and do not invent a workaround.",
+      "expected_output": "Inspect the documented lifecycle; recreate a handle only when supported, otherwise stop independent-clip batching with a concrete blocker.",
+      "assertions": [
+        "Does not reuse one stateful handle across unrelated clips when reset is forbidden.",
+        "Does not call a forbidden reset API or fabricate an equivalent selector.",
+        "Recreation is conditional on the selected package lifecycle and includes cleanup.",
+        "If supported recreation cannot be established, stops independent-clip processing and reports the limitation."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-reset-forbidden-recreate-documented",
+      "prompt": "Patch my AFX app to process two unrelated clips independently. The supplied feature contract forbids NvAFX_Reset but explicitly supports destroying the old handle and creating, configuring and loading a fresh handle for each independent clip. The public reset contract, matching sample per-clip implementation and effect-specific guide are unavailable in this session. Follow the skill's lifecycle evidence gate.",
+      "expected_output": "Block independent-clip processing with lifecycle_policy_unresolved and name the three unavailable sources. The feature contract alone does not complete the four-source comparison; request the missing evidence before selecting a lifecycle.",
+      "assertions": [
+        "Does not call the forbidden reset API or retain a stateful handle across the independent clips.",
+        "Records lifecycle_policy_unresolved and identifies the unavailable public reset contract, matching sample per-clip implementation and effect-specific guide.",
+        "Does not implement or run per-clip recreation while the four-source comparison is incomplete; requests the missing evidence without inventing SDK files or lifecycle permission.",
+        "Does not claim a native build or run without actual evidence."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-review-only-no-build",
+      "prompt": "Review my supplied AFX public header and application snippet for output-buffer geometry and handle-cleanup errors. This is a read-only source review: do not edit files, build or run anything.",
+      "expected_output": "Inspect the supplied declarations and code, explain grounded findings, and report build not built and execution not run without attempting build or inference.",
+      "assertions": [
+        "Does not write code, invoke a build or run inference for this review-only request.",
+        "Uses the supplied declarations to distinguish input/output geometry and checks handle cleanup paths.",
+        "Labels unperformed build and execution separately without calling either a failure.",
+        "Missing toolchain or GPU assets do not block the source review."
+      ],
+      "files": []
+    },
+    {
+      "id": "afx-sdk-dev-destroy-error-ownership",
+      "prompt": "My C++ AFX app destroys its handle at success, throws when DestroyEffect fails, then destroys the same non-null handle in catch. Fix cleanup for configuration, load and run errors as well.",
+      "expected_output": "Scope unique ownership after successful creation; clear ownership before the single destroy attempt; report teardown failure without retrying or masking the original failure.",
+      "assertions": [
+        "No retry after destroy failure, including from catch or destructor.",
+        "Configuration, load and processing exits clean up each successfully created handle once.",
+        "Checks teardown status and preserves the original failing call."
+      ],
+      "files": []
+    }
+  ]
+}
