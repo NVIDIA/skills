@@ -3049,8 +3049,8 @@
     {
       "name": "rtx-remix-modding",
       "path": "skills/rtx-remix-modding",
-      "content_digest": "sha256:9f64422db7a366a4d179df29a60aac84fad79d32866bade833ebf3cfa075ff4f",
-      "last_commit": "37f3d65fb1f1e2ca978f19fe64236939c1204c57",
+      "content_digest": "sha256:ba37bac2fdb0452db392eb3a82af87d7a3a4520aa58a6738f2bb5c03d9a8362a",
+      "last_commit": "4c568133d3f3abca2818ca38d87325ccc7f223e0",
       "last_modified": "2026-12-18"
     },
     {
