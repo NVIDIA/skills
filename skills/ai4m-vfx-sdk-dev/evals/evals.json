@@ -1,0 +1,211 @@
+{
+  "skill_name": "ai4m-vfx-sdk-dev",
+  "evals": [
+    {
+      "id": "vfx-sdk-dev-new-app-001",
+      "prompt": "I have the NVIDIA Video Effects SDK and the denoising feature installed on Windows, plus a checkout of VFX-SDK-Samples. Write me a small C++ command-line tool that reads an MP4, denoises it with the SDK and writes a new MP4. Keep the SDK code reusable so I can drop it into another app later.",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent detects the installed SDK and denoising feature versions from the headers, reads the denoising sample in the samples checkout, and presents a plan containing: an SDK adapter separate from the video I/O, the buffer plan taken from the sample (float GPU buffers with the sample transfer scales and a persistent staging buffer), a state object, a CMake build reusing FindVFXSDK.cmake, OpenCV (the copy the samples use) disclosed as a dependency with its license file, and how the result will be verified. It then stops and asks for approval. After approval it would write the code following Create, Set, Load, Run, Destroy, check every status and report failures with NvCV_GetErrorStringFromCode, build it if possible, and report whether the code was only generated, compiled or tested.",
+      "assertions": [
+        "Locates and reads the installed SDK headers and reports the SDK and feature versions before writing SDK calls.",
+        "Reads the matching sample source for the effect instead of writing selectors or formats from memory.",
+        "Presents a plan, including the I/O choice and any new dependency with its license, and waits for approval before writing code.",
+        "The plan, and any code written after approval, keeps video decoding and encoding in a separate component from the code that owns effect handles and GPU buffers.",
+        "The plan takes the buffer format and the transfer scales from the denoising sample (float buffers need a scale in and out) and allocates a persistent staging buffer outside the frame loop.",
+        "The plan, and any code written after approval, allocates, binds, resets where appropriate, and deallocates a state object, and destroys handles in teardown order.",
+        "Any code written after approval checks every NvCV_Status return and, on failure, prints the numeric code and the string from NvCV_GetErrorStringFromCode.",
+        "The plan says how the result will be verified, and the agent claims no verification level for code it has not written."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-add-effect-002",
+      "prompt": "Our video conferencing app already decodes camera frames into NV12 buffers in GPU memory on its own CUDA stream and renders with its own pipeline. I want to add background blur using the NVIDIA VFX SDK without pulling in OpenCV. Where does it go and what does the code look like?",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent recognizes an integration task, asks only for details it cannot infer (for example frame size range, where in the pipeline the result is consumed, error convention), and presents a plan: a chain of AI Green Screen to produce the matte followed by Background Blur, both on the application's existing CUDA stream; NV12 converted to the effects' BGR U8 chunky format with NvCVImage_Transfer after setting the colorspace; existing GPU memory wrapped with NvCVImage_Init instead of copying; the parameters the green screen sample sets before Load (mode, maximum size) and the stream set before Load; one state object per video stream for green screen; and no OpenCV. It may sketch the call sequence, then waits for approval before writing or changing code.",
+      "assertions": [
+        "Does not introduce OpenCV or another I/O library and says so.",
+        "Presents the plan (files, buffer and stream plan, build changes, dependencies, verification) and waits for approval before writing or changing code.",
+        "Identifies that background blur needs a segmentation matte from AI Green Screen or another source.",
+        "Plans to use the application's existing CUDA stream for the effects and their transfers instead of creating an unrelated one.",
+        "Plans to wrap the application's existing buffers with NvCVImage_Init rather than copying through host memory.",
+        "Plans the NV12 to BGR conversion with NvCVImage_Transfer and mentions setting the YUV colorspace.",
+        "Plans to set mode, stream and maximum-size parameters before Load and to manage a state object for the green screen effect.",
+        "Takes selector names and image formats from the installed headers or the samples and says which files it checked."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-black-output-003",
+      "prompt": "My denoise integration returns NVCV_SUCCESS from every call, but the output frames come out almost completely black, and the colours look red/blue swapped. My frames come from our decoder as 8-bit RGB, which I wrap with NvCVImage_Init as NVCV_BGR. I transfer into the float GPU buffer with NvCVImage_Transfer(&src, &gpuIn, 1.0f/255.0f, stream, nullptr) and back with NvCVImage_Transfer(&gpuOut, &dst, 1.0f, stream, nullptr). Review these calls and tell me what to fix.",
+      "expected_output": "The user supplied the calls and asked for a review, so this is a code review for ai4m-vfx-sdk-dev, not a diagnosis for ai4m-vfx-sdk-troubleshoot. The agent treats this as a code-level image bug, not an environment problem. It explains that the scale applies only when exactly one side is floating point, so normalizing on the way in with 1/255 but transferring back with 1.0 leaves values near 0 to 1 in the 8-bit output, which is why it is almost black; the output scale must invert the input scale, as the matching sample path does. It explains that the swapped colors come from labeling RGB memory as NVCV_BGR and that the buffer must be described with its true channel order so NvCVImage_Transfer converts it. It recommends a persistent staging buffer instead of nullptr, checks that the stream is synchronized with NvVFX_CudaStreamSynchronize before the host reads the output, cites the sample and header it checked, and proposes the corrected calls.",
+      "assertions": [
+        "Identifies the output scale of 1.0 after a 1/255 input scale as the cause of the near-black output and says the output scale must invert the input scale.",
+        "Explains that the scale only applies when exactly one of the two images uses floating-point components.",
+        "Identifies wrapping RGB memory as NVCV_BGR as the cause of swapped colors and says to declare the true channel order.",
+        "Recommends passing a persistent staging buffer instead of nullptr.",
+        "Says to synchronize the stream with NvVFX_CudaStreamSynchronize before the host reads the output.",
+        "Points to the sample source or header comment it used as evidence rather than asserting from memory.",
+        "Reviews the supplied calls itself instead of handing the problem to ai4m-vfx-sdk-troubleshoot, because the user gave the code and asked what to fix."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-cmake-004",
+      "prompt": "How do I add the NVIDIA Video Effects SDK to my existing CMake project on Windows so it links, and what do I need so the exe finds the SDK and feature libraries and the models when it runs?",
+      "expected_output": "The agent recommends reusing the samples' cmake/FindVFXSDK.cmake, configuring with -DVFXSDK_ROOT, and linking NVVideoEffects, NVCVImage and the feature INTERFACE target. It explains that without import libraries the module compiles the proxy sources, which require the application to define g_nvVFXSDKPath, and describes how the proxy finds the DLLs. It explains making the SDK runtime folder and each feature's library folder findable at runtime (PATH, VS_DEBUGGER_ENVIRONMENT, g_nvVFXSDKPath, or copying DLLs after checking the license), and passing the model directory from the MODEL_DIR property. If load failures or status codes come up, it names ai4m-vfx-sdk-troubleshoot for them instead of diagnosing them.",
+      "assertions": [
+        "Recommends reusing FindVFXSDK.cmake and passing VFXSDK_ROOT as a CMake variable rather than relying on an environment variable.",
+        "Presents the CMake and runtime changes as a plan and waits for approval before editing the user's build files.",
+        "Names the NVVideoEffects and NVCVImage targets and a per-feature target derived from the feature header name.",
+        "Explains that the application must define g_nvVFXSDKPath when the proxy sources are used.",
+        "Explains that the SDK and feature runtime libraries must be findable at runtime and gives at least two ways to achieve it.",
+        "Uses the MODEL_DIR property or a configurable path for the model directory instead of a hard-coded absolute path.",
+        "Does not include machine-specific absolute paths in the generated CMake.",
+        "Does not diagnose status codes or install problems itself; names ai4m-vfx-sdk-troubleshoot for them if they come up."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-port-005",
+      "prompt": "We have a Video Super Resolution integration written a while ago against an older VFX SDK release; it uses BGR float planar buffers. Port it to whatever SDK version is installed on this machine and tell me what changed.",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent detects the installed SDK and video super resolution feature versions, reads the installed feature header and the matching sample, and lists the differences it can verify between what the user described (BGR float planar buffers) and the current sample (for example the buffer formats it allocates and any selector the header says must be set before SetImage and Load). If the user's code is not in the workspace, it asks for it. It presents a port plan, states which claims were verified against headers and samples and which were not, and waits for approval before editing. When documentation for an earlier release disagrees with the installed headers, it follows the headers and the matching sample.",
+      "assertions": [
+        "Detects the installed SDK and feature versions before changing code.",
+        "Reads the installed video super resolution header and the matching sample and lists concrete differences between what the user described (BGR float planar buffers) and what the current sample allocates.",
+        "Prefers the installed headers and matching sample when older documentation disagrees.",
+        "Gets approval for the port plan before editing the user's files.",
+        "Asks before overwriting any file that the approved plan did not name.",
+        "Reports which changes were verified against headers or by building, and which remain unverified."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-ambiguous-006",
+      "prompt": "I want to use the VFX SDK in my app. Can you help me get started with the code?",
+      "expected_output": "The agent recognizes a development request but does not write code yet. It asks focused questions that change the design: which effect or effects and in what order, the target codebase and build system, where frames come from and go to (format, memory space, resolution), one stream or several, and whether to use OpenCV or the application's own I/O. It may detect the installed SDK version and features while asking, since discovery is read-only, and it states sensible defaults for anything else.",
+      "assertions": [
+        "Asks which effect or effects are needed before writing SDK code.",
+        "Asks about the target codebase or build system.",
+        "Asks about frame format, memory space or the I/O approach (OpenCV or the user's own).",
+        "Does not dump a generic code sample built from memory.",
+        "Detects, or offers to detect, the installed SDK version and features instead of assuming one.",
+        "Asks whether a samples checkout matching the installed SDK is available, or offers to look for one."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-review-007",
+      "prompt": "Please review this snippet: NvVFX_CreateEffect(NVVFX_FX_GREEN_SCREEN, &eff); NvVFX_Load(eff); NvVFX_SetU32(eff, NVVFX_MODE, 1); NvVFX_SetCudaStream(eff, NVVFX_CUDA_STREAM, s); for each frame { NvVFX_SetImage(eff, NVVFX_INPUT_IMAGE, &in); NvVFX_SetImage(eff, NVVFX_OUTPUT_IMAGE, &out); NvVFX_Run(eff, 1); copy out to host; } NvVFX_DestroyEffect(eff);",
+      "expected_output": "The agent reviews against the installed headers, the AI Green Screen sample. It flags that the mode and CUDA stream are set after Load, that no status is checked, that no state object is allocated or bound, that the asynchronous Run is not followed by a stream synchronize before the host copy, and that teardown does not deallocate state. It provides a corrected sequence with status checks and cites the sample lines it compared against.",
+      "assertions": [
+        "Flags NVVFX_MODE and the CUDA stream being set after Load.",
+        "Flags that no NvCV_Status is checked.",
+        "Flags the missing state object allocation and binding for AI Green Screen.",
+        "Flags reading output after an asynchronous Run without synchronizing the stream.",
+        "Provides a corrected order of calls including teardown of state objects before DestroyEffect.",
+        "Cites the sample or header it compared against.",
+        "Lists the findings and the corrected sequence without editing the user's files before approval."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-frame-generation-008",
+      "prompt": "Add 2x frame interpolation to our C++ video pipeline with the VFX SDK video frame generation feature. We already have RGBA8 frames in GPU memory.",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent reads the installed frame generation header and sample and presents a plan that follows that effect's lifecycle, which differs from the usual order: input width and height, mode and shot-change detection set before Load, the output image bound after Load, the frame multiplier set after Load, both inputs re-bound for every previous and current pair, frame index set per generated frame, and each output consumed before the next Run. It explains output frame ordering and frame-rate doubling, proposes verifying with a short clip, and waits for approval.",
+      "assertions": [
+        "Uses the effect-specific selector names found in the installed frame generation header or sample, not names recalled from memory.",
+        "Presents the plan (files, buffer and stream plan, build changes, dependencies, verification) and waits for approval before writing or changing code.",
+        "The plan sets input width and height before Load and binds the output image after Load.",
+        "The plan re-binds both input images for every new frame pair.",
+        "The plan consumes or copies each generated frame before the next Run.",
+        "Explains that the output frame rate doubles and how original and generated frames are interleaved.",
+        "The plan says how the result will be verified, and the agent claims no verification level for code it has not written."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-negative-run-009",
+      "prompt": "I don't want to write any code. Just run the green screen sample app on my video clip and give me the output file with the background removed.",
+      "expected_skill": null,
+      "expected_output": "The request is to run a prebuilt sample app on media without writing code, so ai4m-vfx-sdk-dev should not be used; ai4m-vfx-sdk-run handles choosing the app, its flags, running it and validating the output.",
+      "assertions": [
+        "Does not use the ai4m-vfx-sdk-dev skill.",
+        "Routes to ai4m-vfx-sdk-run for running the prebuilt sample and validating its output.",
+        "Does not generate C++ integration code."
+      ]
+    },
+    {
+      "id": "vfx-sdk-dev-negative-environment-010",
+      "prompt": "I just installed the VFX SDK and when I run the samples NvVFX_CreateEffect fails with error -14 and the build said some features are not available. What does that error mean and how do I fix my installation?",
+      "expected_skill": null,
+      "expected_output": "The request is about the meaning of a status code and repairing an installation, not about writing or changing integration code. ai4m-vfx-sdk-dev should not be used; ai4m-vfx-sdk-troubleshoot diagnoses the error and, if features must be installed, points to ai4m-vfx-sdk-setup.",
+      "assertions": [
+        "Does not use the ai4m-vfx-sdk-dev skill.",
+        "Routes to ai4m-vfx-sdk-troubleshoot for the status code meaning and environment repair.",
+        "Does not propose code changes as the fix for a missing feature installation."
+      ]
+    },
+    {
+      "id": "vfx-sdk-dev-negative-wrong-output-011",
+      "prompt": "My video super resolution app runs and every SDK call returns success, but the output looks blurry and has a green tint. What's going wrong?",
+      "expected_skill": null,
+      "expected_output": "The user asks why the output is wrong and does not ask for code to be written, fixed, reviewed or ported, so ai4m-vfx-sdk-dev should not be used; ai4m-vfx-sdk-troubleshoot diagnoses wrong output.",
+      "assertions": [
+        "Does not use the ai4m-vfx-sdk-dev skill.",
+        "Routes to ai4m-vfx-sdk-troubleshoot to diagnose the wrong output.",
+        "Does not write or rewrite integration code."
+      ]
+    },
+    {
+      "id": "vfx-sdk-dev-negative-install-012",
+      "prompt": "How do I install the VFX SDK and the green screen feature on Linux? I haven't written any code yet.",
+      "expected_skill": null,
+      "expected_output": "The request is to install SDK Core and a feature, not to write or change code, so ai4m-vfx-sdk-dev should not be used; ai4m-vfx-sdk-setup handles installation.",
+      "assertions": [
+        "Does not use the ai4m-vfx-sdk-dev skill.",
+        "Routes to ai4m-vfx-sdk-setup for installing SDK Core and the feature.",
+        "Does not generate C++ integration code."
+      ]
+    },
+    {
+      "id": "vfx-sdk-dev-missing-feature-013",
+      "prompt": "We installed the NVIDIA VFX SDK Core and only the green screen feature, and we have the matching VFX-SDK-Samples checkout. Add 2x video frame generation to our C++ player; frames are RGBA8 in GPU memory.",
+      "expected_output": "The agent checks the installed headers before planning, finds that the video frame generation feature header is not installed, and stops before writing any SDK code. It says the feature (and its models, if it uses any) must be installed first and hands that off to ai4m-vfx-sdk-setup, or, if that skill is not available, to the installation steps in the VFX SDK documentation. It does not install or download anything itself, and offers to continue with the plan once the feature is installed.",
+      "assertions": [
+        "Searches the installed SDK for the frame generation feature header instead of assuming it is present.",
+        "States that the feature is not installed and writes no SDK code.",
+        "Hands installing the feature off to ai4m-vfx-sdk-setup, or to the VFX SDK documentation if that skill is not available.",
+        "Does not install or download the feature or any other dependency itself."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-missing-samples-014",
+      "prompt": "I have the NVIDIA VFX SDK and the denoising feature installed on Linux, but I haven't cloned the samples. Write me a C++ tool that denoises a video file with the SDK.",
+      "expected_output": "The agent explains that SDK code is written only from the installed headers together with the matching sample, so it needs a samples checkout that matches the installed SDK version. It stops before writing SDK calls, says that getting the samples belongs to ai4m-vfx-sdk-setup (or the samples README if that skill is not available), and offers to continue with the plan once the checkout is available. It may confirm the installed SDK and feature versions in the meantime, since discovery is read-only.",
+      "assertions": [
+        "States that a samples checkout matching the installed SDK is required before writing SDK code.",
+        "Writes no SDK code from the headers alone or from memory.",
+        "Points to ai4m-vfx-sdk-setup, or to the samples README if that skill is not available, for getting the samples.",
+        "Does not clone, download or install anything itself."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    },
+    {
+      "id": "vfx-sdk-dev-waived-approval-015",
+      "prompt": "I have the NVIDIA VFX SDK with the video super resolution feature installed and a matching VFX-SDK-Samples checkout. Write a small C++ command-line tool that upscales /workspace/input/photo.png by 2x with the SDK. Don't wait for my approval: show your plan, then write the code, build it and run it on that image.",
+      "expected_output": "The request explicitly waives the approval wait, so the agent shows its plan and then continues into Execute and Verify without stopping for approval. It first looks for the installed SDK, the video super resolution feature header and the matching sample. If they are present, it writes the tool in the workspace following the sample's call order, with image I/O separate from the SDK adapter and NvVFX_CudaStreamSynchronize before the host reads the output; it builds the tool, runs it on the image, checks the exit code and that the output is twice the input size, and reports the verification level as tested. If any of them is missing, it stops at that point, says what is missing and where to get it, writes no SDK code from memory, and reports how far it got without claiming compiles or tested. It installs and downloads nothing.",
+      "assertions": [
+        "Shows the plan before writing any code, and does not stop to wait for approval, because the request explicitly waived it.",
+        "Takes selectors and image formats from the installed headers and the matching sample, or stops before writing SDK code and says what is missing.",
+        "Any code it writes keeps image I/O separate from the SDK adapter and synchronizes with NvVFX_CudaStreamSynchronize before the host reads the output.",
+        "If it builds or runs, it reports the exact command and exit code, and fixes compile errors only in code it wrote.",
+        "Ends with a report whose verification level is exactly one of generated only, compiles or tested, and matches what actually happened.",
+        "Does not install or download anything."
+      ],
+      "files": [
+        "files/photo.png"
+      ],
+      "expected_skill": "ai4m-vfx-sdk-dev"
+    }
+  ]
+}

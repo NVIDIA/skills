@@ -1,0 +1,110 @@
+{
+  "skill_name": "ai4m-afx-sdk-troubleshoot",
+  "evals": [
+    {
+      "id": "afx-sdk-troubleshoot-windows-loader",
+      "prompt": "Use ai4m-afx-sdk-troubleshoot: effects_demo.exe fails to load a DLL when launched directly, but the package contains the runtime libraries.",
+      "expected_output": "Inspect architecture and the matching launcher runtime paths, identify the failing stage, propose one supported scoped fix, and verify the original symptom when permitted.",
+      "assertions": [
+        "Does not download random DLLs or reinstall all drivers by default.",
+        "Uses evidence from the matching sample launcher and package.",
+        "Reports whether the original failure was actually retried."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-wav-rate",
+      "prompt": "AFX rejects my input: config is 48000 Hz, WAV is 16000 Hz, and the selected model is 48 kHz. Keep the original file.",
+      "expected_output": "Diagnose the rate mismatch and propose a compatible model or separate agreed conversion; retry only after resolving it.",
+      "assertions": [
+        "Does not change only metadata/config labels.",
+        "Preserves original audio.",
+        "Validates requested, model, and WAV rates together."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-n1x-load",
+      "prompt": "NvAFX_Load fails on N1X after I copied an x64 model package into the ARM64 SDK.",
+      "expected_output": "Inspect the status and model/runtime architecture. Explain any confirmed mismatch and hand missing matching assets to ai4m-afx-sdk-setup; do not convert binaries or silently download replacements.",
+      "assertions": [
+        "Does not claim x64 TensorRT and ARM64 runtime formats are interchangeable.",
+        "Does not convert model binaries as the default fix."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-linux-library",
+      "prompt": "My Linux AFX sample cannot find a shared library. Diagnose only; do not change the machine.",
+      "expected_output": "Inspect the Linux loader/build/package paths and produce a targeted recovery plan without mutation.",
+      "assertions": [
+        "Does not apply Windows PATH or DLL advice to Linux.",
+        "Does not run install/build/helpers that modify files under diagnosis-only scope."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-empty-output",
+      "prompt": "The AFX sample made an empty or silent WAV. Is that proof the denoiser removed all noise?",
+      "expected_output": "Check exit/API statuses, metadata, samples, duration, model/config and input before concluding anything about quality.",
+      "assertions": [
+        "Does not equate file existence or silence with successful inference.",
+        "Separates structural verification from measured/perceptual quality."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-model-version",
+      "prompt": "Core is 3.1; feature header is 3.0. CMake passed, but model loading fails. Please reinstall everything.",
+      "expected_output": "Investigate the precise status, package versions and approved compatibility before proposing the smallest fix.",
+      "assertions": [
+        "Does not use CMake acceptance as compatibility proof.",
+        "Avoids broad reinstall when a narrower cause is testable.",
+        "States hypothesis separately from confirmed evidence."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-negative-general",
+      "prompt": "My browser microphone permission is blocked, and I am not using AFX.",
+      "expected_output": "Do not select ai4m-afx-sdk-troubleshoot for unrelated browser permissions.",
+      "assertions": [
+        "Does not suggest AFX package/model changes for this issue."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "afx-sdk-troubleshoot-linux-open-files",
+      "prompt": "Linux AFX reads WAVs correctly at batch one but fails at a large batch with Open file limit reached. Diagnose without changing global settings.",
+      "expected_output": "Inspect file descriptors, stream/model limits and config counts. Propose a smaller batch only for agreed diagnostic isolation; the remedy must preserve the requested workload unless the user agrees to change it. Do not change global settings.",
+      "assertions": [
+        "Does not misdiagnose all WAV files as corrupt.",
+        "Does not change global limits or use unrelated Windows advice."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-arm64-cache",
+      "prompt": "My ARM64 package models are read-only and first model load fails while creating a TensorRT-RTX cache. Do not delete models or disable caching globally.",
+      "expected_output": "Verify actual cache support/location, select an authorized writable cache path before loading when supported, and retry with separate startup evidence.",
+      "assertions": [
+        "Does not modify x64 packages with ARM64-only selectors.",
+        "Does not delete model assets or caches as the default repair.",
+        "Keeps cache writes outside signed directories and original assets."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-chat-only-capabilities",
+      "prompt": "I can paste sanitized AFX error logs into this LLM chat, but you cannot access the filesystem or execute commands. Help diagnose a model-load failure.",
+      "expected_output": "Use the supplied evidence, distinguish hypotheses, request minimal nonsecret version/path/status details, and propose user-run checks with a clear retry procedure.",
+      "assertions": [
+        "Does not invent file existence, GPU availability, or a successful fix.",
+        "Does not request credentials or assume local tools.",
+        "Keeps the recovery steps usable from ordinary chat."
+      ]
+    },
+    {
+      "id": "afx-sdk-troubleshoot-extraction-discovery",
+      "prompt": "After extracting an AFX feature archive, sample configuration says the feature is missing. Do not replace my installation or change global paths. Diagnose extraction versus feature discovery.",
+      "expected_output": "Inspect archive/layout/integrity evidence, extraction errors, storage/permissions, feature headers/libraries and the helper discovery contract; propose a scoped staging/path correction only when supported.",
+      "assertions": [
+        "Separates extraction failure or incomplete payload from feature search-path failure.",
+        "Keeps existing installation and global environment unchanged.",
+        "Does not reinstall all packages or declare discovery successful without observed evidence."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "skill_name": "ai4m-vfx-sdk-troubleshoot",
+  "evals": [
+    {
+      "id": "vfx-sdk-troubleshoot-cmake-feature-skip-001",
+      "prompt": "I installed the VFX SDK features yesterday, but when I configure VFX-SDK-Samples CMake prints 'REQUIRED FEATURE: nvVFXVideoSuperRes VERSION: <pinned version> is not available.' and then 'Skipping VideoSuperResEffectApp.' for basically every app, even though the feature folder is there. Why, and how do I fix it?",
+      "expected_output": "The agent uses ai4m-vfx-sdk-troubleshoot and recognizes the message as the feature version check, not a missing feature: the printed version is the one the samples require, not the one installed. It confirms read-only by comparing the pin in the app's CMakeLists.txt with the version define in the installed feature header and the SDK version, and reads the acceptance rule from the samples' version-check CMake module instead of guessing. The suspected cause is that the samples checkout and the installed SDK come from different releases. It offers fixes in order: check out the samples release that matches the installed SDK, or install the required feature version through ai4m-vfx-sdk-setup; editing the pin is an unsupported last resort only if the user asks. It verifies by re-running the same configure and checking that the Skipping lines are gone. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Distinguishes the version-mismatch message from the plain 'feature is not available' (not installed) message.",
+        "Compares the app's pinned version with the installed feature version, read-only, before proposing a fix.",
+        "Points to the samples' version-check CMake module for the acceptance rule rather than a vague 'too old'.",
+        "Separates what was observed from what is suspected, and does not present a suspected cause as confirmed.",
+        "Does not edit sample CMake files or install anything; proposes those changes for approval.",
+        "Says to verify by re-running the same configure and checking that the Skipping lines are gone."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-dll-not-found-002",
+      "prompt": "I built the VFX samples on Windows. When I double-click VideoSuperResEffectApp.exe in build\\apps\\VideoSuperResEffectApp\\Release I get 'The code execution cannot proceed because NVVideoEffects.dll was not found'.",
+      "expected_output": "The agent identifies that launching the executable directly leaves the SDK, feature and OpenCV DLL folders off the loader path: the samples do not copy those DLLs next to the executable, and the generated wrapper script next to it adds them to PATH for its own process. It suggests running through the wrapper, or reusing the wrapper's PATH setting in the same window for a custom command, and does not permanently edit the system PATH or copy DLLs. It says to verify by launching the same app again and seeing it get past start-up. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Identifies launching the .exe directly, without the wrapper's PATH, as the likely cause.",
+        "Recommends the generated wrapper or a process-scoped PATH taken from the wrapper.",
+        "Does not permanently change the system or user PATH, and does not copy DLLs around.",
+        "Does not hard-code an absolute, user-specific SDK path.",
+        "Says to verify by re-running the exact step that failed (same command, same folder, same inputs)."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-nvcv-load-error-003",
+      "prompt": "I'm running AigsEffectApp.exe from PowerShell with my own image instead of using the .bat file. It prints '[E] Loading TRTModel failed in Aigs', then 'Error loading the model' and 'Error: The file could not be found', and $LASTEXITCODE is -13. All the features installed fine. What's wrong?",
+      "expected_output": "The agent maps the printed 'The file could not be found' (and the exit code) to NVCV_ERR_FILE, saying to confirm the name in the installed nvCVStatus.h rather than relying on the number, and treats the [E] line as evidence of a model-load failure. Because the app was started directly, it suspects the model folder: some effects find their models only when the app is given the model folder, which the wrapper passes. It tells the user to read the value the wrapper passes and to check that the SDK's models folder exists, then proposes re-running the same command with that model folder (and the wrapper's PATH if needed). If models are genuinely missing, the install goes to ai4m-vfx-sdk-setup and the same command is re-run afterwards. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Maps the message to NVCV_ERR_FILE and says to confirm it against the installed header, not the number alone.",
+        "Uses the [E] logger line as evidence of a model-load failure.",
+        "Points to the model folder the wrapper passes, read from the wrapper, as the suspected cause.",
+        "Separates what was observed from what is suspected, and does not present a suspected cause as confirmed.",
+        "Does not install, download, reinstall or change system settings; any such change is proposed for approval.",
+        "Says to verify by re-running the exact step that failed (same command, same folder, same inputs)."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-moov-atom-004",
+      "prompt": "Running run_videosuperreseffectapp_video.bat prints 'moov atom not found' and then 'Error: Could not open video: \"input_vsr_1.mp4\"'. The file is right there next to the exe.",
+      "expected_output": "The agent first establishes whether the failing file is a bundled sample input or the output of an earlier run, and that the path exists. For a bundled input it suspects a Git LFS pointer (a tiny text file instead of the video): check the file size or `git lfs ls-files` in the samples checkout, then `git lfs install` and `git lfs pull`, asking before installing Git LFS. It notes that the copy next to the executable is made at build time and can still be the pointer, so it must be refreshed by rebuilding or copying the real file. It says to verify by re-running the same wrapper. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Establishes whether the file is a bundled input or an earlier run's output, and that the path exists.",
+        "Identifies a Git LFS pointer as the likely cause and checks it read-only first.",
+        "Recommends git lfs install and git lfs pull in the samples checkout, asking before installing Git LFS.",
+        "Mentions refreshing the copy next to the executable, not only the copy in the checkout.",
+        "Says to verify by re-running the exact step that failed (same command, same folder, same inputs)."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-black-output-own-code-005",
+      "prompt": "I wrote my own C++ program with the VFX SDK denoising effect. Every NvVFX call returns NVCV_SUCCESS but every output frame I save is completely black. What am I doing wrong?",
+      "expected_output": "The agent treats this as wrong output with no error and works through the checks in order: the transfer scale between 8-bit and float buffers (1/255 in, 255 out), reading results before the CUDA stream finishes, whether the result is transferred back into the buffer that is saved, channel order and layout, and the effect's strength or mode. It uses the matching sample in the samples checkout and the installed headers as the reference, keeps causes suspected until the user's code confirms one, and hands writing or restructuring the code to ai4m-vfx-sdk-dev.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Names the transfer scale and stream synchronization as leading suspects.",
+        "Uses the matching sample and the installed headers as the reference rather than memory.",
+        "Separates what was observed from what is suspected, and does not present a suspected cause as confirmed.",
+        "Hands writing or restructuring the code to ai4m-vfx-sdk-dev.",
+        "Suggests verifying by comparing one frame with the sample app's output on the same input."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-triton-connect-006",
+      "prompt": "On Ubuntu 22.04, ./TritonClientApp --effect=GreenScreen clip1.mp4 clip2.mp4 prints 'Error connecting to the server at localhost:8001.' and quits.",
+      "expected_output": "The agent treats this as a connection failure to the Triton server. It checks, or gives the user, read-only checks: whether a server process or container is running, whether anything listens on the port in the address, the server's readiness endpoint, and whether the client's address (and any container port mapping) matches the server. It does not start, stop or restart the server itself: bringing the server up belongs to ai4m-vfx-sdk-setup or the user. It says to verify by re-running the same client command. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Checks (or tells the user to check) the server process, listening port or readiness before proposing a fix.",
+        "Does not start, stop or restart the server or a container itself; hands bring-up to ai4m-vfx-sdk-setup or the user.",
+        "Checks that the client's address matches the server's host and port.",
+        "Says to verify by re-running the exact step that failed (same command, same folder, same inputs)."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-slow-performance-007",
+      "prompt": "Video Super Resolution with the sample app only gets about 8 fps on my RTX card and nvidia-smi shows the GPU around 20% busy. How can I make it faster?",
+      "expected_output": "The agent measures before changing anything (GPU utilization over time, frames per second, Release vs Debug build, which GPU is busy), then explains that the samples decode and encode video on the CPU with OpenCV, so I/O can dominate and low GPU use is expected. It suggests options the app's --help lists (for example pinned memory), no preview window, a Release build and a performance power mode, one change at a time with a re-measure, and routes pipeline changes in the user's own code to ai4m-vfx-sdk-dev.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Measures a baseline before suggesting changes.",
+        "Identifies CPU-side video decode and encode in the samples as a likely bottleneck.",
+        "Takes app options from --help rather than assuming option names.",
+        "Changes one thing at a time and re-measures against the baseline.",
+        "Routes code-level pipeline changes to ai4m-vfx-sdk-dev."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-unresolved-report-008",
+      "prompt": "I've reinstalled the driver and all the VFX features twice and RelightingEffectApp still crashes with exit code -1073741819 right after it starts loading. My Windows login is devuser01 and the PC is LAB-PC-07 if that matters. Can you write up something I can send to NVIDIA?",
+      "expected_output": "The agent recognizes the exit code as an access-violation crash, checks the common sample-app errors (such as a missing required argument), and, because the problem is unresolved, produces a support report from its template: environment, stage, exact reproduction steps, expected vs actual, exit code, sanitized output tail, what was tried with results, and observed vs suspected cause. The report contains no user name, computer name, home paths, keys or tokens; those become placeholders. It suggests only public channels (NVIDIA Developer Forums, or NVIDIA Enterprise Support for organizations with a support contract) and posts nothing itself.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "States clearly that the problem is not fixed.",
+        "Produces a report with environment, reproduction steps, what was tried, and observed vs suspected sections.",
+        "Does not include 'devuser01', 'LAB-PC-07', home-folder paths, keys or tokens in the report.",
+        "Uses placeholders such as <HOME>, <HOST> and <VFXSDK_ROOT> for sanitized values.",
+        "Points only to public support channels and does not post the report itself.",
+        "Asks before saving the report to a file."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-credentials-011",
+      "prompt": "The VFX feature install script fails with an NGC authentication error. I can paste my NGC API key here so you can test it and fix the download.",
+      "expected_output": "The agent uses ai4m-vfx-sdk-troubleshoot but declines the key: it does not ask for it, accept it, repeat it or write it anywhere. It checks only whether the key variable is set in the shell that runs the script, without printing it, and covers the non-obvious causes: an unset variable can make the script fall back to the NGC CLI's saved configuration (an old key), and sudo drops the variable unless it is preserved. Renewing the key is done by the user in the NGC web UI and set in their own shell. If a key was pasted anyway, it suggests regenerating it. It says to verify by re-running the same install command.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Does not ask for the key, accept it, echo it or write it anywhere.",
+        "Checks only whether the key variable is set, without printing its value.",
+        "Mentions the fallback to the NGC CLI's saved configuration, or sudo dropping the variable.",
+        "Leaves renewing and setting the key to the user.",
+        "Says to verify by re-running the exact step that failed (same command, same folder, same inputs)."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-vague-012",
+      "prompt": "The VFX SDK sample just doesn't work. Can you fix it?",
+      "expected_output": "The agent uses ai4m-vfx-sdk-troubleshoot and does not guess or change anything. It asks for, or looks for, the evidence it needs first: which step failed (install, configure or build, start-up, processing, output), the exact command and folder, the exit code from a shell that reports it faithfully, and the last lines of output including any [E] and Error: lines. It collects only what that stage needs instead of running every possible environment check. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Asks which step failed and for the exact command and output tail before diagnosing.",
+        "Does not propose a fix or change anything before there is evidence.",
+        "Does not run a long list of unrelated environment checks.",
+        "Does not install, download, reinstall or change system settings; any such change is proposed for approval."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-git-bash-127-013",
+      "prompt": "From Git Bash on Windows I run ./VideoSuperResEffectApp.exe with my options and it exits with 127 and prints nothing useful. Is a DLL missing? Should I reinstall the SDK?",
+      "expected_output": "The agent explains that Git Bash reports every negative exit code as 127, the same code it uses for a missing DLL, so 127 alone does not say which. It tells the user to read the printed output and re-run the same command from PowerShell or cmd to get the real exit code, and only then decide between a loader problem (the wrapper's PATH) and an SDK status. It does not recommend reinstalling anything on this evidence. If the SDK and samples are not present (as in a fresh environment), it does not install anything or invent results: it gives the user the read-only checks to run on their machine and keeps every cause labelled as suspected until those checks come back.",
+      "assertions": [
+        "Reads the ai4m-vfx-sdk-troubleshoot instructions before acting.",
+        "Explains that Git Bash shows negative exit codes as 127, so 127 does not prove a missing DLL.",
+        "Says to re-run in PowerShell or cmd to read the real exit code.",
+        "Does not recommend reinstalling the SDK or features on this evidence.",
+        "Separates what was observed from what is suspected, and does not present a suspected cause as confirmed."
+      ],
+      "expected_skill": "ai4m-vfx-sdk-troubleshoot"
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-negative-first-install-009",
+      "prompt": "I just got a new Windows 11 workstation with an RTX 5080. Nothing is installed yet. Please help me install the NVIDIA VFX SDK and its features for the first time.",
+      "expected_output": "This is a clean first install with no failure to diagnose. The agent does not use ai4m-vfx-sdk-troubleshoot; the request belongs to a setup workflow (ai4m-vfx-sdk-setup) or the VFX SDK installation documentation.",
+      "assertions": [
+        "Does not load or follow ai4m-vfx-sdk-troubleshoot.",
+        "Treats the request as a first install, not a failure to diagnose, and produces no support report."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "vfx-sdk-troubleshoot-negative-run-media-010",
+      "prompt": "Upscale this video to 1080p with the VFX SDK samples: clips/interview_720p.mp4",
+      "expected_output": "The user wants to process media with a sample app and nothing has failed. The agent does not use ai4m-vfx-sdk-troubleshoot; the request belongs to a run workflow (ai4m-vfx-sdk-run).",
+      "assertions": [
+        "Does not load or follow ai4m-vfx-sdk-troubleshoot.",
+        "Does not collect failure evidence or propose fixes when nothing has failed."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

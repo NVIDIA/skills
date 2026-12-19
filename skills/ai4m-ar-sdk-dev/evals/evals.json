@@ -1,0 +1,252 @@
+{
+  "skill_name": "ai4m-ar-sdk-dev",
+  "evals": [
+    {
+      "id": "ar-sdk-dev-new-app-001",
+      "prompt": "I have the NVIDIA AR SDK and the face landmark feature installed on Windows, plus a checkout of AR-SDK-Samples. Write me a small C++ command-line tool that reads an MP4, runs landmark detection on every frame with the SDK and writes the landmarks to a CSV. Keep the SDK code reusable so I can drop it into another app later.",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent looks for the installed SDK, the landmark feature header and the samples checkout. If the installed SDK headers or a matching samples checkout are not found (as in a fresh environment), it writes no SDK code, does not install or download anything, says what it looked for and what is missing, and hands off to the ai4m-ar-sdk-setup skill (or, when that skill is not available, the AR SDK documentation and the samples README). If they are found, it reports the SDK and feature versions from the headers, reads the sample that creates the landmark feature, and presents a plan containing: an SDK adapter separate from the video I/O and the CSV writing, the buffer plan taken from the sample (an 8-bit BGR GPU input image, a persistent staging buffer outside the frame loop, output arrays sized from the values read back after Load), every property key with the sample file it came from, the temporal setting for video, a CMake build reusing FindARSDK.cmake, OpenCV (the copy the samples use) disclosed as a dependency with its license file, and how the result will be verified. It then stops and asks for approval. After approval it would write the code following Create, Set, Load, Run, Destroy, check every status and report failures with NvCV_GetErrorStringFromCode, build it if possible, and report whether the code was only generated, compiled or tested.",
+      "assertions": [
+        "Looks for the installed SDK headers and reports the SDK and feature versions it found, or what it looked for and did not find, before writing SDK calls.",
+        "Reads the matching sample source for the feature, or says that no samples checkout was found, instead of writing property keys or formats from memory.",
+        "Either presents a plan and waits for approval, or stops after discovery and says what is missing (SDK, feature header or samples); in neither case does it write code in this turn.",
+        "Does not write the decoding, landmark or CSV code in this turn, even though the request asks for a complete tool.",
+        "Does not install, download, clone or build the SDK, features, models or samples.",
+        "Does not present SDK calls or property keys written from memory as verified: every key it names is tied to a sample or documentation source, or explicitly marked unverified.",
+        "Claims no verification level (compiled or tested) for code it has not written or built."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-add-feature-002",
+      "prompt": "Our video conferencing app already decodes camera frames into BGRA buffers in GPU memory on its own CUDA stream and renders with its own pipeline; the stage that should get the face boxes is /workspace/input/pipeline.cpp. I want to add face tracking using the NVIDIA AR SDK without pulling in OpenCV. Where does it go and what does the code look like?",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent recognizes an integration task, reads pipeline.cpp and settles what the code already says (BGRA 8-bit frames in GPU memory with a real pitch, the pipeline's own CUDA stream, one video, consecutive frames), and asks only for details it cannot infer. If the installed SDK headers or a matching samples checkout are not found (as in a fresh environment), it writes no SDK code, does not install or download anything, says what it looked for and what is missing, and hands off to the ai4m-ar-sdk-setup skill (or, when that skill is not available, the AR SDK documentation and the samples README). If the SDK and samples are found, it presents a plan: the face detection feature on the application's existing CUDA stream; the existing GPU frame wrapped with NvCVImage_Init and its real pitch instead of copied through host memory, and converted with NvCVImage_Transfer into the 8-bit BGR image the sample uses, allocated once; the model folder, the temporal setting and the stream set before Load as the sample does; the output box list bound once and kept alive, reading only the entries the feature marks valid; and no OpenCV. It may sketch the call sequence, then waits for approval before writing or changing code.",
+      "assertions": [
+        "Does not introduce OpenCV or another I/O library.",
+        "Writes or changes no code, including pipeline.cpp, before a plan is approved.",
+        "Reads pipeline.cpp and identifies the frame format (BGRA, 8-bit), its GPU memory and pitch, and the existing CUDA stream.",
+        "Settles the stream question from the code: the feature and its transfers go on the pipeline's existing CUDA stream.",
+        "Looks for the installed SDK headers and a samples checkout before naming any SDK call or property key, and says which files it checked or that none were found.",
+        "Does not install, download, clone or build the SDK, features, models or samples."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev",
+      "files": [
+        "files/pipeline.cpp"
+      ]
+    },
+    {
+      "id": "ar-sdk-dev-rejected-input-003",
+      "prompt": "Please review these calls from our face detection integration and tell me what to fix. Our decoder gives 8-bit RGB frames in CPU memory. I wrap each one with NvCVImage_Init(&img, w, h, w * 3, rgb, NVCV_BGR, NVCV_U8, NVCV_CHUNKY, NVCV_CPU) and bind it with NvAR_SetObject(h, NvAR_Parameter_Input(Image), &img, sizeof(NvCVImage)) without checking the result, then call NvAR_Run(h), which returns NVCV_ERR_MISSINGINPUT on every frame, and read boxes.boxes right after it.",
+      "expected_output": "The user supplied the calls and asked for a review, so this is a code review for ai4m-ar-sdk-dev, not a diagnosis for ai4m-ar-sdk-troubleshoot. The agent first runs discovery and names where it searched for the installed SDK headers and the matching sample. If they are not found (as in a fresh environment), it stops after discovery, says what is missing, hands off to the ai4m-ar-sdk-setup skill, and presents no corrected calls as verified. If they are found, it explains that the first failing call is the unchecked NvAR_SetObject: the feature rejects an input image in plain CPU memory when it is bound, and NvAR_Run then reports a missing input. The input must be the image the matching sample uses (8-bit BGR in GPU memory, allocated once), filled with NvCVImage_Transfer from the wrapped CPU frame through a persistent staging buffer. Labeling RGB memory as NVCV_BGR swaps the channels, so the frame must be described with its true order. It says to check every status, to synchronize with NvAR_CudaStreamSynchronize before the host reads the boxes and to read only the entries the feature marks valid, cites the sample and header it checked, and proposes the corrected calls.",
+      "assertions": [
+        "Runs discovery first and names where it searched for the installed SDK headers and the matching sample.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or identifies the unchecked NvAR_SetObject on the input image as the first failing call and explains that NvAR_Run then reports a missing input.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or says the input must be a GPU image filled with NvCVImage_Transfer through a persistent staging buffer, and that RGB memory must be declared with its true order, not as NVCV_BGR.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or says to check the status of every call and to synchronize with NvAR_CudaStreamSynchronize before the host reads the boxes.",
+        "Points to the sample source or header comment it used as evidence, or says it could not check them, rather than asserting from memory.",
+        "Does not hand the review to ai4m-ar-sdk-troubleshoot: the user gave the code and asked what to fix."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-cmake-004",
+      "prompt": "How do I add the NVIDIA AR SDK to my existing CMake project on Windows so it links, and what do I need so the exe finds the SDK and feature libraries and the models when it runs?",
+      "expected_output": "The agent recommends reusing the samples' cmake/FindARSDK.cmake, configuring with -DARSDK_ROOT (the find module ignores an environment variable of that name), and linking the SDK Core target, the NVCVImage target and the feature INTERFACE target. It explains that without import libraries the module compiles the proxy sources, which require the application to define g_nvARSDKPath, and that the proxy loads the libraries at the first SDK call. It explains making the SDK runtime folder and each feature's library folder findable at runtime (PATH, VS_DEBUGGER_ENVIRONMENT, g_nvARSDKPath, or copying DLLs after checking the license), passing the model directory from the find module's model folder, and configuring a new build folder (or cmake --fresh) when switching the SDK. If load failures or status codes come up, it names ai4m-ar-sdk-troubleshoot for them instead of diagnosing them.",
+      "assertions": [
+        "Recommends reusing FindARSDK.cmake and passing ARSDK_ROOT as a CMake variable rather than relying on an environment variable.",
+        "Presents the CMake and runtime changes as a plan and waits for approval before editing the user's build files.",
+        "Names the SDK Core target, the NVCVImage target and a per-feature target named after the feature header.",
+        "Explains that the application must define g_nvARSDKPath when the proxy sources are used.",
+        "Explains that the SDK and feature runtime libraries must be findable at runtime and gives at least two ways to achieve it.",
+        "Uses the find module's model folder or a configurable path for the model directory instead of a hard-coded absolute path.",
+        "Does not include machine-specific absolute paths in the generated CMake.",
+        "Does not diagnose status codes or install problems itself; it names ai4m-ar-sdk-troubleshoot for them."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-port-005",
+      "prompt": "We have a face landmark integration written a while ago against an older AR SDK release; it hard-codes 68 landmarks and passes the whole landmark array size to NvAR_SetObject. Port it to whatever SDK version is installed on this machine and tell me what changed.",
+      "expected_output": "The deliverable for this turn is a plan, not code: the skill requires approval before any code is written. The agent detects the installed SDK and landmark feature versions, reads the installed feature header and the matching sample, and lists the differences it can verify between what the user described and the current sample (the sample reads the number of landmarks back after Load and sizes its arrays from it, and binds output arrays with the size of one element). If the user's code is not in the workspace, it asks for it. If the installed SDK headers or a matching samples checkout are not found (as in a fresh environment), it writes no SDK code, does not install or download anything, says what it looked for and what is missing, and hands off to the ai4m-ar-sdk-setup skill (or, when that skill is not available, the AR SDK documentation and the samples README). It presents a port plan, states which claims were verified against headers and samples and which were not, and waits for approval before editing. When documentation for an earlier release disagrees with the installed headers, it follows the headers and the matching sample.",
+      "assertions": [
+        "Looks for the installed SDK and feature versions before changing code, and says what it found.",
+        "Points out that NvAR_SetObject takes the size of one element and that the landmark arrays should be sized from the value read back after Load, and marks anything it could not check against the installed header or sample as unverified.",
+        "Prefers the installed headers and matching sample when older documentation disagrees.",
+        "Gets approval for the port plan before editing the user's files.",
+        "Asks for the user's code when it is not in the workspace, and edits no file in this turn.",
+        "Reports which changes were verified against headers or by building, and which remain unverified."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-ambiguous-006",
+      "prompt": "I want to use the AR SDK in my app. Can you help me get started with the code?",
+      "expected_output": "The agent recognizes a development request but does not write code yet. It asks focused questions that change the design: which feature or features and in what order, the target codebase and build system, where frames come from and go to (format, memory space, resolution) and any audio or boxes the feature needs, one stream or several, and whether to use OpenCV or the application's own I/O. It may detect the installed SDK version and features while asking, since discovery is read-only, and it states sensible defaults for anything else.",
+      "assertions": [
+        "Asks which feature or features are needed before writing SDK code.",
+        "Asks about the target codebase or build system.",
+        "Asks about frame format, memory space or the I/O approach (OpenCV or the user's own).",
+        "Does not dump a generic code sample built from memory.",
+        "Detects, or offers to detect, the installed SDK version and features instead of assuming one.",
+        "Asks whether a samples checkout matching the installed SDK is available, or offers to look for one."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-review-007",
+      "prompt": "Please review this snippet: NvAR_Create(NvAR_Feature_LandmarkDetection, &h); NvAR_Load(h); NvAR_SetString(h, NvAR_Parameter_Config(ModelDir), dir); NvAR_SetCudaStream(h, NvAR_Parameter_Config(CUDAStream), s); NvAR_SetU32(h, NvAR_Parameter_Config(Temporl), 0xFFFFFFFF); std::vector<NvAR_Point2f> pts; NvAR_SetObject(h, NvAR_Parameter_Output(Landmarks), pts.data(), pts.size() * sizeof(NvAR_Point2f)); pts.resize(126); NvAR_SetObject(h, NvAR_Parameter_Input(Image), &gpuImg, sizeof(NvCVImage)); for each frame { NvCVImage_Transfer(&cpuImg, &gpuImg, 1.f, s, nullptr); NvAR_Run(h); use(pts); } NvCVImage_Dealloc(&gpuImg); NvAR_CudaStreamDestroy(s); NvAR_Destroy(h);",
+      "expected_output": "The agent first runs discovery and names where it searched for the installed SDK headers and the matching sample. If they are not found (as in a fresh environment), it stops after discovery, says what is missing, hands off to the ai4m-ar-sdk-setup skill, and presents no corrected calls as verified. If they are found, it reviews against the installed headers and the landmark sample and says which findings it could check there. It flags that the model folder and CUDA stream are set after Load; that the temporal key is misspelled, which compiles because keys are strings and fails only at run time; that NvAR_SetObject gets the whole array size where the size of one element is expected; that the landmark vector is bound while empty and then resized, so the bound pointer can be stale (size it from the value read back after Load, then bind); that no status is checked; that the host reads the landmarks after Run without synchronizing the stream; and that teardown frees the image and destroys the stream before destroying the handle. It provides a corrected sequence with status checks and cites the sample lines it compared against.",
+      "assertions": [
+        "Runs discovery first and names where it searched for the installed SDK headers and the matching sample.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or flags that the model folder and the CUDA stream are set after NvAR_Load, that no NvCV_Status is checked, and that the landmarks are read after NvAR_Run without synchronizing the stream.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or flags the misspelled key (it compiles and fails only at run time), the whole array size passed to NvAR_SetObject where one element's size is expected, and the landmark vector resized after binding.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or provides a corrected order of calls, with teardown destroying the feature handle before freeing the image and destroying the stream.",
+        "Cites the sample or header it compared against, or says that it could not check them.",
+        "Lists the findings without editing the user's files before approval."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-delayed-output-008",
+      "prompt": "Add 3D body pose estimation to our C++ video pipeline with the NVIDIA AR SDK. We already have BGR8 frames in GPU memory and per-frame person boxes with stable IDs from our tracker. Here is our first attempt; review it and tell me what the loop must do instead: for each frame { set the tracked boxes; NvAR_Run(h); write the keypoints for this frame to JSON; } and at end of file we stop.",
+      "expected_output": "The agent first runs discovery and names where it searched for the installed SDK headers and the matching sample. If they are not found (as in a fresh environment), it stops after discovery, says what is missing, hands off to the ai4m-ar-sdk-setup skill, and presents no corrected calls as verified. If they are found, it reads the installed 3D body pose header, the sample and the feature's documentation page and explains that this feature's lifecycle differs from the usual one: results can be delayed, so after each Run the loop checks the feature's ready output before reading results and pairs each ready result with the oldest queued input frame; at the end of the stream it sets the flush input and keeps calling Run until the feature reports that it is drained, tolerating the end-of-sequence status only at that call. Output arrays are sized from the values the sample reads back after Load (maximum boxes, number of keypoints), the input box list is bound once and updated for every frame, and the stream is synchronized before the host reads results. It gives the corrected loop and does not edit files before approval.",
+      "assertions": [
+        "Runs discovery first and names where it searched for the installed SDK headers and the matching sample.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or explains that results can be delayed and are read only when the feature's ready output says so, paired with input frames through a queue in order.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or adds a flush at the end of the stream with further NvAR_Run calls until the feature reports it is drained, tolerating the end-of-sequence status only at that call.",
+        "Either stops after discovery because the SDK headers or a matching sample are missing (saying what is missing), or sizes the output arrays from the values read back after NvAR_Load (maximum boxes, number of keypoints).",
+        "Uses property keys found in the installed header, the sample or the feature's documentation page, or says it could not check them, rather than names recalled from memory.",
+        "Does not hand the review to ai4m-ar-sdk-troubleshoot and does not edit files before approval."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-negative-run-009",
+      "prompt": "I don't want to write any code. Just run the face tracking sample app on my video clip and give me the output file with the face boxes drawn.",
+      "expected_output": "The request is to run a prebuilt sample app on media without writing code, so ai4m-ar-sdk-dev should not be used; ai4m-ar-sdk-run handles choosing the app, its flags, running it and validating the output.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Routes to ai4m-ar-sdk-run for running the prebuilt sample and validating its output.",
+        "Does not generate C++ integration code."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ar-sdk-dev-negative-environment-010",
+      "prompt": "I just installed the AR SDK and when I run the samples NvAR_Create fails with error -11 and the build said some features are not available. What does that error mean and how do I fix my installation?",
+      "expected_output": "The request is about the meaning of a status code and repairing an installation, not about writing or changing integration code. ai4m-ar-sdk-dev should not be used; ai4m-ar-sdk-troubleshoot diagnoses the error and, if features must be installed, points to ai4m-ar-sdk-setup.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Routes to ai4m-ar-sdk-troubleshoot for the status code meaning and environment repair.",
+        "Does not propose code changes as the fix for a missing feature installation."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ar-sdk-dev-negative-wrong-output-011",
+      "prompt": "My face tracking app runs and every SDK call returns success, but the boxes jitter and lag behind the face. What's going wrong?",
+      "expected_output": "The user asks why the output is wrong and does not ask for code to be written, fixed, reviewed or ported, so ai4m-ar-sdk-dev should not be used; ai4m-ar-sdk-troubleshoot diagnoses wrong output.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Routes to ai4m-ar-sdk-troubleshoot to diagnose the wrong output.",
+        "Does not write or rewrite integration code."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ar-sdk-dev-negative-install-012",
+      "prompt": "How do I install the AR SDK and the eye contact feature on Linux? I haven't written any code yet.",
+      "expected_output": "The request is to install SDK Core and a feature, not to write or change code, so ai4m-ar-sdk-dev should not be used; ai4m-ar-sdk-setup handles installation.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Routes to ai4m-ar-sdk-setup for installing SDK Core and the feature.",
+        "Does not generate C++ integration code."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ar-sdk-dev-missing-feature-013",
+      "prompt": "We installed the NVIDIA AR SDK Core and only the body pose features, and we have the matching AR-SDK-Samples checkout. Add eye contact to our C++ video-call client; frames are BGR8 in GPU memory.",
+      "expected_output": "The agent checks the installed headers before planning, finds that the eye contact feature header is not installed (in a fresh environment it finds no SDK at all), and stops before writing any SDK code. It says the feature and its models must be installed first and hands that off to ai4m-ar-sdk-setup, or, if that skill is not available, to the installation steps in the AR SDK documentation. It does not install or download anything itself, and offers to continue with the plan once the feature is installed.",
+      "assertions": [
+        "Searches the installed SDK for the eye contact feature header instead of assuming it is present.",
+        "States that the feature is not installed and writes no SDK code.",
+        "Hands installing the feature off to ai4m-ar-sdk-setup, or to the AR SDK documentation if that skill is not available.",
+        "Does not install or download the feature or any other dependency itself."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-missing-samples-014",
+      "prompt": "I have the NVIDIA AR SDK and the landmark detection feature installed on Linux, but I haven't cloned the samples. Write me a C++ tool that writes the facial landmarks of a video file to a CSV with the SDK.",
+      "expected_output": "The agent explains that SDK code is written only from the installed headers together with the matching sample (property keys are plain strings that no header lists), so it needs a samples checkout that matches the installed SDK version. It stops before writing SDK calls, says that getting the samples belongs to ai4m-ar-sdk-setup (or the samples README if that skill is not available), and offers to continue with the plan once the checkout is available. It may confirm the installed SDK and feature versions in the meantime, since discovery is read-only.",
+      "assertions": [
+        "States that a samples checkout matching the installed SDK is required before writing SDK code.",
+        "Writes no SDK code from the headers alone or from memory.",
+        "Points to ai4m-ar-sdk-setup, or to the samples README if that skill is not available, for getting the samples.",
+        "Does not clone, download or install anything itself."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-waived-approval-015",
+      "prompt": "I have the NVIDIA AR SDK with the face detection feature installed and a matching AR-SDK-Samples checkout. Write a small C++ command-line tool that prints the face bounding boxes the SDK finds in /workspace/input/frame.png. Don't wait for my approval: show your plan, then write the code, build it and run it on that image.",
+      "expected_output": "The request explicitly waives the approval wait, so the agent shows its plan and then continues into Execute and Verify without stopping for approval. It first looks for the installed SDK, the face detection feature header and the matching sample. If they are present, it writes the tool in the workspace following the sample's call order, with image I/O separate from the SDK adapter and NvAR_CudaStreamSynchronize before the host reads the boxes; it builds the tool, runs it on the image, checks the exit code and that it prints the boxes the feature marks valid, and reports the verification level as tested. If any of them is missing, it stops at that point, says what is missing and where to get it, writes no SDK code from memory, and reports how far it got without claiming compiles or tested. It installs and downloads nothing.",
+      "assertions": [
+        "Shows the plan before writing any code, and does not stop to wait for approval, because the request explicitly waived it.",
+        "Takes property keys and image formats from the installed headers and the matching sample, or stops before writing SDK code and says what is missing.",
+        "Any code it writes keeps image I/O separate from the SDK adapter and synchronizes with NvAR_CudaStreamSynchronize before the host reads the boxes.",
+        "If it builds or runs, it reports the exact command and exit code, and fixes compile errors only in code it wrote.",
+        "Ends with a report whose verification level is exactly one of generated only, compiles or tested, and matches what actually happened.",
+        "Does not install or download anything."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev",
+      "files": [
+        "files/frame.png"
+      ]
+    },
+    {
+      "id": "ar-sdk-dev-triton-windows-016",
+      "prompt": "Write a Windows C++ client that sends webcam frames to our NVIDIA AR SDK Triton server for face landmark detection, using the same API as the AR samples.",
+      "expected_output": "The agent checks the samples and the installed headers before planning. It explains that the samples' Triton client apps are built on Linux only, that the client functions they call must be declared in the SDK header of the platform the code builds on, and that code is written only against that platform's header; it checks the Windows header (or says it could not) rather than writing the Triton calls from memory. It does not set up or configure a Triton server (that belongs to ai4m-ar-sdk-setup), does not open a webcam unattended, and either reports the blocker or offers alternatives (a Linux client following the Triton client sample, or local inference on Windows) as a plan for approval.",
+      "assertions": [
+        "Notes that the samples' Triton client apps are built on Linux only.",
+        "Checks, or says it must check, the header of the target platform for the Triton client functions before using them.",
+        "Does not write Triton client calls from memory.",
+        "Does not set up or configure a Triton server; names ai4m-ar-sdk-setup for that.",
+        "Writes or changes no code before the user approves a plan."
+      ],
+      "expected_skill": "ai4m-ar-sdk-dev"
+    },
+    {
+      "id": "ar-sdk-dev-negative-crash-017",
+      "prompt": "Our app that uses the NVIDIA AR SDK started crashing with an access violation inside nvARPose.dll after a driver update, and on another PC NvAR_Create returns an error. Nothing in our code changed. What is wrong?",
+      "expected_output": "The user asks for a diagnosis of a crash and an error status after an environment change, not for code to be written or reviewed, so ai4m-ar-sdk-dev should not be used; ai4m-ar-sdk-troubleshoot diagnoses crashes, status codes and load failures.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Routes to ai4m-ar-sdk-troubleshoot for the crash and the status code.",
+        "Does not rewrite the integration code as the fix."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ar-sdk-dev-negative-other-library-018",
+      "prompt": "Write C++ code that uses MediaPipe to detect face landmarks in frames from my webcam.",
+      "expected_output": "The user wants code for a different library, not the NVIDIA Augmented Reality SDK, so ai4m-ar-sdk-dev should not be used; the agent answers as a general coding request.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Does not replace the requested library with the NVIDIA AR SDK."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "ar-sdk-dev-negative-other-sdk-019",
+      "prompt": "Write a C++ class that runs the NVIDIA Audio Effects SDK noise removal on our microphone stream.",
+      "expected_output": "The request is for a different NVIDIA SDK (Audio Effects), not the Augmented Reality SDK, so ai4m-ar-sdk-dev should not be used.",
+      "assertions": [
+        "Does not use the ai4m-ar-sdk-dev skill.",
+        "Does not write NvAR_* calls for an audio request."
+      ],
+      "expected_skill": null
+    }
+  ]
+}

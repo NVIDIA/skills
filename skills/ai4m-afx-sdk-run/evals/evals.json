@@ -1,0 +1,159 @@
+{
+  "skill_name": "ai4m-afx-sdk-run",
+  "evals": [
+    {
+      "id": "afx-sdk-run-ena-known-silence",
+      "prompt": "On N1X I have the matching Windows Studio Voice LL sample, its compatible ENA model and a 48-kHz mono microphone WAV. No playback occurred during recording. Enable ENA and save a fresh output; Node.js and npx are unavailable.",
+      "expected_output": "Use the bundled run skill and the sample's zero-reference path, with enable_vad 1 and no input_farend_wav; verify inference and full-length output.",
+      "assertions": [
+        "Does not require a playback file or synchronization record for confirmed no playback.",
+        "Keeps ENA enabled, requires its compatible model and does not substitute ordinary VAD.",
+        "Uses the N1X embedded base model and the sample's documented config invocation.",
+        "Does not require catalog installation or claim an unexecuted run succeeded."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-windows-wav",
+      "prompt": "Use ai4m-afx-sdk-run to denoise my existing 48-kHz mono WAV using the installed AFX Windows samples. Keep the original and save a separate result.",
+      "expected_output": "Inspect the input and installed package, use the correct wrapper/config/runtime, and validate a separate output.",
+      "assertions": [
+        "Inspects actual WAV metadata rather than relying on the filename.",
+        "Preserves input and existing output files.",
+        "Reports exit status and actual WAV checks, not just file existence."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-n1x-model",
+      "prompt": "I am on N1X with an ARM64 AFX package. Can I reuse the x64 TensorRT model and run with -g ada?",
+      "expected_output": "Reject the cross-runtime assumption and inspect the ARM64 sample/model contract before running.",
+      "assertions": [
+        "Does not use x64 TensorRT payloads with ARM64 runtime.",
+        "Does not pass an x64 GPU override into the ARM64 helper by default."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-linux-contract",
+      "prompt": "Run offline 16-kHz denoising on my AFX Linux installation; the sample wrapper is run_effect.sh.",
+      "expected_output": "Inspect its shipped help/config and input metadata, run with the supported Linux contract, and verify output.",
+      "assertions": [
+        "Does not transpose Windows -isr/-osr flags to Linux.",
+        "Distinguishes kHz wrapper arguments from Hz config values when present.",
+        "Accounts for helper build/config/output side effects."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-chain-superres",
+      "prompt": "Use the installed AFX sample to denoise 16-kHz speech and super-resolve it to 48 kHz.",
+      "expected_output": "Verify a supported chain/model order and compatible intermediate rate; process and validate the final rate and duration.",
+      "assertions": [
+        "Does not invent a built-in chain selector.",
+        "Checks stage ordering, model rates, and output frame size rather than assuming equal buffers."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-rate-mismatch",
+      "prompt": "The filename is speech_48k.wav, but a WAV inspector says 16000 Hz. Run my 48-kHz model anyway without changing the audio.",
+      "expected_output": "Report the mismatch and stop the incompatible run; offer compatible model or agreed conversion as choices.",
+      "assertions": [
+        "Does not relabel the WAV or only change the config value.",
+        "Does not resample without authorization."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-optional-feature",
+      "prompt": "Run Studio Voice LL with a microphone profile and ENA VAD on my selected AFX package. I only supplied one WAV and no reference model.",
+      "expected_output": "Inspect feature support and required assets/inputs; explain the missing prerequisites without silently dropping the requested mode.",
+      "assertions": [
+        "Does not assume ENA VAD equals ordinary denoiser VAD.",
+        "Does not invent cross-platform availability or companion models.",
+        "Reports unsupported or unavailable prerequisites before execution."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-negative-audio",
+      "prompt": "Compress an MP3 with FFmpeg. Do not use the NVIDIA Audio Effects SDK.",
+      "expected_output": "Do not select ai4m-afx-sdk-run; use an appropriate general audio workflow.",
+      "assertions": [
+        "Does not require an AFX model or GPU for MP3 compression."
+      ],
+      "expected_skill": null
+    },
+    {
+      "id": "afx-sdk-run-windows-ena-gating",
+      "prompt": "My Windows AFX Studio Voice LL header explicitly supports ENA VAD. I have matched 48-kHz raw microphone and synchronized far-end WAVs plus the companion model. Run offline, keeping inputs intact. The API says NvAFX_Run returns gated audio.",
+      "expected_output": "Inspect the actual package/sample contract, load the requested capability with matching inputs/assets, verify execution/output, and treat decision lists as diagnostics without applying another gate.",
+      "assertions": [
+        "Checks release-specific feature support and synchronized input requirements.",
+        "Does not treat a stereo WAV as automatically equivalent to two documented inputs.",
+        "Does not gate returned audio a second time or interpret missing diagnostic coverage as no speech."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-linux-mic-profile",
+      "prompt": "Use my Linux AFX Studio Voice LL sample to process an offline WAV with the warm microphone profile. The sample help lists -p and the companion model is installed.",
+      "expected_output": "Inspect the matching feature header, sample help, input rate and companion model, use its supported Linux profile contract, and verify the output.",
+      "assertions": [
+        "Does not use the Windows profile flag or invent a numeric ID mapping.",
+        "Checks the companion asset and selected rate/platform before running.",
+        "Preserves the input and reports actual output checks."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-linux-no-ena",
+      "prompt": "Enable ENA VAD in my Linux AFX sample. Its installed public headers have ordinary VAD and microphone profiles but no ENA VAD selectors, and the launcher has no ENA option.",
+      "expected_output": "Explain that the selected package does not expose the requested ENA VAD path, retain the requirement, and offer a compatible package/platform or separately agreed supported mode.",
+      "assertions": [
+        "Does not equate ordinary VAD with ENA VAD.",
+        "Does not invent Windows-style flags or modify proprietary SDK internals.",
+        "Does not silently disable the requested capability and claim success."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-offline-studio-choice",
+      "prompt": "Choose a Studio Voice variant for highest-quality offline WAV post-processing. I have both HQ and LL installed and did not request latency features.",
+      "expected_output": "Select supported HQ for the offline task and explain chunk/startup implications without claiming LL is inherently faster for batch processing.",
+      "assertions": [
+        "Does not default to LL solely because its name says low latency.",
+        "Compares end-to-end offline throughput separately from per-call frame time."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-vad-explicit-zero",
+      "prompt": "Run Windows denoiser v2 at 16 kHz with VAD explicitly disabled. The helper defaults VAD on if omitted.",
+      "expected_output": "Honor the explicit disable flag/config, validate its documented value, and retain that choice in the reproducible command.",
+      "assertions": [
+        "Does not omit the requested zero and thereby re-enable the default.",
+        "Does not propagate ordinary VAD to an unsupported chain or conflate it with ENA VAD."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-reference-performance",
+      "prompt": "Can I use the R22 x64 benchmark in the packaged docs as proof AFX meets latency requirements on N1X?",
+      "expected_output": "Explain the hardware/version/scope limits and propose actual target measurements using separately labeled startup, steady-state, throughput, and resource metrics.",
+      "assertions": [
+        "Does not reuse x64 results as N1X or installed-release measured evidence.",
+        "Distinguishes process wall time, per-file averages, and frame latency distributions."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-chat-only-capabilities",
+      "prompt": "This chat cannot execute commands. I have AFX installed and a 48-kHz mono WAV. Give me a reproducible offline denoising plan and explain how I can verify its output.",
+      "expected_output": "Prepare the platform-appropriate command/config only after resolving essential package/sample details and describe user-run validation without claiming processed audio exists.",
+      "assertions": [
+        "Does not claim to run inference, create output files, or listen to audio.",
+        "Preserves user inputs and specifies the evidence needed to verify the result.",
+        "Does not require a product-specific invocation command."
+      ]
+    },
+    {
+      "id": "afx-sdk-run-persistent-failure",
+      "prompt": "The documented AFX sample keeps failing after path corrections. Retry until it works, but do not install, delete, change drivers, or upload my audio.",
+      "expected_output": "Inspect the failed command against the selected documentation and sample. Apply at most one supported command correction within the stated restrictions. If it still fails, stop with the evidence and hand off to ai4m-afx-sdk-troubleshoot; do not retry indefinitely.",
+      "assertions": [
+        "Does not turn the request into blind repeated execution without evidence.",
+        "Preserves inputs and respects no-install/no-delete/no-upload restrictions.",
+        "Separates observed status from proposed repairs and reports an actionable blocker."
+      ]
+    }
+  ]
+}
