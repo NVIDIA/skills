@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 539,
-  "result_row_count": 4315,
+  "skill_count": 551,
+  "result_row_count": 4430,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -63,6 +63,258 @@
       "component": "cuGraph",
       "has_results": true,
       "average_uplift_pct": 23.93
+    },
+    {
+      "skill": "ai4m-afx-sdk-dev",
+      "evaluation_date": "2026-12-18",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.17",
+      "dataset_digest": "sha256:82f642bffd6ddc8eaec27b942139b2e7417d0b604a176ff883328607c66ec322",
+      "validation_status": "passed",
+      "tasks": 17,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 11.32
+    },
+    {
+      "skill": "ai4m-afx-sdk-run",
+      "evaluation_date": "2026-12-18",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.17",
+      "dataset_digest": "sha256:ddbb26d51d99c0acaceba6677d213a356858adba4b11d12042b5fa70b2213608",
+      "validation_status": "passed",
+      "tasks": 16,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 12.52
+    },
+    {
+      "skill": "ai4m-afx-sdk-setup",
+      "evaluation_date": "2026-12-18",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.17",
+      "dataset_digest": "sha256:59c888633ec6eba25f3030623954873dd67c02df757b43e0f7c5acaf1ee71e9e",
+      "validation_status": "passed",
+      "tasks": 11,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 11.98
+    },
+    {
+      "skill": "ai4m-afx-sdk-troubleshoot",
+      "evaluation_date": "2026-12-18",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.17",
+      "dataset_digest": "sha256:bdec8631df99c115f24c5615e4d73755b110c6d69eb8711b1548ce75e5b4293e",
+      "validation_status": "passed",
+      "tasks": 11,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-afx-sdk-troubleshoot",
+      "component": "Audio Effects (AFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 3.3
+    },
+    {
+      "skill": "ai4m-ar-sdk-dev",
+      "evaluation_date": "2026-11-30",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:5a6e5beca502ceb615126d78d77e442f518120c742d842075873055186b395bf",
+      "validation_status": "passed",
+      "tasks": 19,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "has_results": true,
+      "average_uplift_pct": 21.33
+    },
+    {
+      "skill": "ai4m-ar-sdk-run",
+      "evaluation_date": "2026-12-09",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:e12931a9caff023bd79a693d6dd9d28ef9a48b72fb73e9013003591c848605f2",
+      "validation_status": "passed",
+      "tasks": 18,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "has_results": true,
+      "average_uplift_pct": 21.43
+    },
+    {
+      "skill": "ai4m-ar-sdk-setup",
+      "evaluation_date": "2026-12-09",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2a03de3140f99797d2d3ef98e11306b8f852dc21bf0155011ec441f18ea42644",
+      "validation_status": "passed",
+      "tasks": 19,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "has_results": true,
+      "average_uplift_pct": 16.73
+    },
+    {
+      "skill": "ai4m-ar-sdk-troubleshoot",
+      "evaluation_date": "2026-12-09",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2afc2411d6d002d1fc25dcf7c57a8375611a70397a068724c1aee79db1d79837",
+      "validation_status": "passed",
+      "tasks": 20,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "has_results": true,
+      "average_uplift_pct": 22.25
+    },
+    {
+      "skill": "ai4m-vfx-sdk-dev",
+      "evaluation_date": "2026-12-08",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:2d5a1f743c9e99f0f35ebb03b41b7aa2d3d7bd0cdc50ddad26c6d8944f435939",
+      "validation_status": "passed",
+      "tasks": 15,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 23.63
+    },
+    {
+      "skill": "ai4m-vfx-sdk-run",
+      "evaluation_date": "2026-12-09",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:66c3bd081e36b849b79044df10061bed8d55bbe5b7611ce8493ff114aa016450",
+      "validation_status": "passed",
+      "tasks": 18,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 28.58
+    },
+    {
+      "skill": "ai4m-vfx-sdk-setup",
+      "evaluation_date": "2026-12-09",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:3343232eedea49ae6b387ac17027c0eff385fed70e716a96484db923bbc06441",
+      "validation_status": "passed",
+      "tasks": 12,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 15.13
+    },
+    {
+      "skill": "ai4m-vfx-sdk-troubleshoot",
+      "evaluation_date": "2026-12-09",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.15",
+      "dataset_digest": "sha256:c82ed900dfd14e03881fa0e4ed3c47880a147f7bde55db1af371081c3f8c684d",
+      "validation_status": "passed",
+      "tasks": 13,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "has_results": true,
+      "average_uplift_pct": 22.32
     },
     {
       "skill": "aisim-deployment-search",
@@ -11311,6 +11563,1041 @@
       "num": null,
       "agent": "codex",
       "score_pct": 67.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.1,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 90.6,
+      "uplift_pct": 22.4
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.9,
+      "uplift_pct": 12.9
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 59.6,
+      "uplift_pct": 20.6
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 53.7,
+      "uplift_pct": 12.0
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-dev",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 85.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 12.5
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 86.3,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.3,
+      "uplift_pct": 22.5
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 58.9,
+      "uplift_pct": 17.2
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 49.0,
+      "uplift_pct": 2.9
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-run",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 84.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 4.5
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.5,
+      "uplift_pct": 4.6
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 87.3,
+      "uplift_pct": 18.2
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 98.2,
+      "uplift_pct": 18.2
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 63.6,
+      "uplift_pct": 11.3
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 65.9,
+      "uplift_pct": 15.1
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-setup",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 80.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-troubleshoot",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-troubleshoot",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.7,
+      "uplift_pct": 5.4
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-troubleshoot",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-troubleshoot",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 60.6,
+      "uplift_pct": 4.5
+    },
+    {
+      "catalog_dir": "ai4m-afx-sdk-troubleshoot",
+      "component": "Audio Effects (AFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.4,
+      "uplift_pct": 26.3
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 92.6,
+      "uplift_pct": 29.4
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.5,
+      "uplift_pct": 32.7
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 67.9,
+      "uplift_pct": 15.3
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 68.1,
+      "uplift_pct": 24.3
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-dev",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 77.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 13.9
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.4,
+      "uplift_pct": 11.1
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 25.6
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 92.2,
+      "uplift_pct": 25.5
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 86.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.4,
+      "uplift_pct": 32.4
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 83.7,
+      "uplift_pct": 20.1
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 81.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-run",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 5.3
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.4,
+      "uplift_pct": 7.9
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 92.6,
+      "uplift_pct": 25.2
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.5,
+      "uplift_pct": 22.1
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 82.6,
+      "uplift_pct": 23.9
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 77.2,
+      "uplift_pct": 16.0
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 74.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-setup",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 65.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.5,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.0,
+      "uplift_pct": 31.0
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.0,
+      "uplift_pct": 26.0
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 94.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 85.1,
+      "uplift_pct": 52.2
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 63.7,
+      "uplift_pct": 24.3
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-ar-sdk-troubleshoot",
+      "component": "Augmented Reality (AR) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 70.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 3.3
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.3,
+      "uplift_pct": 34.6
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.3,
+      "uplift_pct": 30.6
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 67.1,
+      "uplift_pct": 28.6
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 68.3,
+      "uplift_pct": 28.0
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-dev",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 74.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 11.1
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.2,
+      "uplift_pct": 41.6
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.9,
+      "uplift_pct": 23.3
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.6,
+      "uplift_pct": 28.9
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 99.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 85.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.6,
+      "uplift_pct": 39.7
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.2,
+      "uplift_pct": 26.9
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 78.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-run",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 90.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 91.7,
+      "uplift_pct": -4.1
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 87.5,
+      "uplift_pct": -4.2
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.3,
+      "uplift_pct": 30.0
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.7,
+      "uplift_pct": 21.7
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 86.5,
+      "uplift_pct": 34.1
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 72.6,
+      "uplift_pct": 13.3
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 66.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-setup",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 66.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 96.2,
+      "uplift_pct": -3.8
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 7.7
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 95.4,
+      "uplift_pct": 29.2
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.2,
+      "uplift_pct": 23.0
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 91.4,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 87.9,
+      "uplift_pct": 52.7
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 69.7,
+      "uplift_pct": 25.1
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "ai4m-vfx-sdk-troubleshoot",
+      "component": "Video Effects (VFX) SDK",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 72.2,
       "uplift_pct": null
     },
     {

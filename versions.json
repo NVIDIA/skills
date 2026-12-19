@@ -16,6 +16,90 @@
       "last_modified": "2026-11-30"
     },
     {
+      "name": "ai4m-afx-sdk-dev",
+      "path": "skills/ai4m-afx-sdk-dev",
+      "content_digest": "sha256:0eef30dedb32cdc1d692c012afc13773720875eca3df2b53b96cffcd457c96be",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-afx-sdk-run",
+      "path": "skills/ai4m-afx-sdk-run",
+      "content_digest": "sha256:d626e619f63ab9b7a146a07f7ad3a7c262455b6ba6144d5e24528efbb2654b7a",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-afx-sdk-setup",
+      "path": "skills/ai4m-afx-sdk-setup",
+      "content_digest": "sha256:640ac04973ea527a6dd19f43d82250773f58c3fb50d368173fed430132f9543f",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-afx-sdk-troubleshoot",
+      "path": "skills/ai4m-afx-sdk-troubleshoot",
+      "content_digest": "sha256:e2000fe3dc3bbaa98833e93d4e0c2e0da7fe17caf76d89458590c9e2677849ab",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-ar-sdk-dev",
+      "path": "skills/ai4m-ar-sdk-dev",
+      "content_digest": "sha256:95293252e69ce8c1dd4b3904b601596753eaad59309280e61c09125972455588",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-ar-sdk-run",
+      "path": "skills/ai4m-ar-sdk-run",
+      "content_digest": "sha256:10dae7db8d2a721df5513f186f515b6e15b387d9071b37e6a24b2301f815c6ba",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-ar-sdk-setup",
+      "path": "skills/ai4m-ar-sdk-setup",
+      "content_digest": "sha256:f39c8d37b5791b9ad34196e17b3720aef18226fbc55e2571204251676c2e49d0",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-ar-sdk-troubleshoot",
+      "path": "skills/ai4m-ar-sdk-troubleshoot",
+      "content_digest": "sha256:f61baf2356b3509e8611d3a8198da34e245e351003d82bcc1d7586c452a6a5c8",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-vfx-sdk-dev",
+      "path": "skills/ai4m-vfx-sdk-dev",
+      "content_digest": "sha256:e69908e6304510184ddf3f9eea4744365a00d6f0ef945a4f86167e54c3f380aa",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-vfx-sdk-run",
+      "path": "skills/ai4m-vfx-sdk-run",
+      "content_digest": "sha256:51a04e90eeabf01c5408bdfa93e07c7af2b5cec1327a351c5f6d4a6946da2ded",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-vfx-sdk-setup",
+      "path": "skills/ai4m-vfx-sdk-setup",
+      "content_digest": "sha256:bd35d79fdd1ef2f719fc1befea698fc9b0e48d717a05ca954326a57cff36a5ef",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
+      "name": "ai4m-vfx-sdk-troubleshoot",
+      "path": "skills/ai4m-vfx-sdk-troubleshoot",
+      "content_digest": "sha256:ff71922c26993e93266bb4cdbccdcdc6fbc5f2b84a59dd695d08923610cae75d",
+      "last_commit": "1e5bdf75a713cf5a888f0ed6ed0172bfb9a753c7",
+      "last_modified": "2026-12-18"
+    },
+    {
       "name": "aisim-deployment-search",
       "path": "skills/aisim-deployment-search",
       "content_digest": "sha256:de353581b870d400c9090807910e07016240ada88ea9c6464c7013f20b7d7992",
