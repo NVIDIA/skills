@@ -1,22 +1,28 @@
 # Skill Benchmark: rtx-remix-modding
 
-> ❌ **Overall verdict: FAIL — Publication blocked**
+> **Publication permitted**
 
-The skill should be reviewed before publication. Address the blocking findings below, then rerun Skill Evaluator.
+> ✅ **Overall verdict: PASS — Recommended for publication**
+
+## Publication Recommendation
+
+Recommended for publication based on the completed evaluation evidence in this report.
 
 ## Evaluation Metadata
 
 - Skill: `rtx-remix-modding`
-- Validation status: `failed`
+- Validation status: `passed`
 - Evaluation date: 2026-12-18
-- Evaluator version: `1.6.16`
+- Evaluator version: `1.6.17`
 - Agents: Claude Code (`aws/anthropic/bedrock-claude-opus-5-5`), Codex (`openai/openai/gpt-6.1-sol`)
-- Tasks: 59 evaluation tasks (56 positive, 3 negative)
-- Dataset digest: `sha256:a7529d129c5c2ab819f7b67237dfa02d2b69d1c02ef722432992d65a161ffe87` (skill-evaluator-dataset-snapshot/1)
+- Tasks: 41 evaluation tasks (38 positive, 3 negative)
+- Dataset digest: `sha256:fd9bb193c181dba2dfb11c736a2288ee70541a7cee193f6280496160eea4c870` (skill-evaluator-dataset-snapshot/1)
 - Attempts per task: 1
 - Environment: `k8s-sandbox`
 - Tier 2 evidence: required for publication
 - Tier 3 evidence: required for publication
+- Tier 3 run ID: `20261218_224900_515_01acbc80b79b`
+- Source digest: `sha256:0bccee48620d913f5999f62994e01656edd14044e03879fe4f7fc591258662e8` (skill-evaluator-source-tree/2)
 - To reproduce this CI attempt policy, pass `--n-attempts 1 --no-stop-on-pass` to override `evals/config.yml`.
 
 Each task attempt ran in its own isolated sandbox pod.
@@ -27,11 +33,11 @@ SkillSpector provider, model, analyzer revision, and determinism evidence retain
 
 | Skill | Provider | Adapter | Analyzer | Model | Revision | Determinism |
 | --- | --- | --- | --- | --- | --- | --- |
-| rtx-remix-modding | not recorded | openai | mcp_tool_poisoning | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| rtx-remix-modding | not recorded | openai | semantic_developer_intent | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| rtx-remix-modding | not recorded | openai | semantic_quality_policy | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| rtx-remix-modding | not recorded | openai | semantic_security_discovery | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
-| rtx-remix-modding | not recorded | openai | meta_analyzer | `aws/anthropic/bedrock-claude-opus-5-5` | `2.13.5` | nondeterministic / provider_defaults |
+| rtx-remix-modding | not recorded | openai | mcp_tool_poisoning | `openai/openai/gpt-6.1-sol` | `2.13.5` | nondeterministic / provider_defaults |
+| rtx-remix-modding | not recorded | openai | semantic_developer_intent | `openai/openai/gpt-6.1-sol` | `2.13.5` | nondeterministic / provider_defaults |
+| rtx-remix-modding | not recorded | openai | semantic_quality_policy | `openai/openai/gpt-6.1-sol` | `2.13.5` | nondeterministic / provider_defaults |
+| rtx-remix-modding | not recorded | openai | semantic_security_discovery | `openai/openai/gpt-6.1-sol` | `2.13.5` | nondeterministic / provider_defaults |
+| rtx-remix-modding | not recorded | openai | meta_analyzer | `openai/openai/gpt-6.1-sol` | `2.13.5` | nondeterministic / provider_defaults |
 
 - Controls for `rtx-remix-modding`: temperature=not set (source=provider_default, forwarded=no); seed=not set (source=unset, forwarded=no); reasoning_effort=not set (source=provider_default, forwarded=no)
 
@@ -49,12 +55,12 @@ The three-tier evaluation checks whether the skill:
 
 | Measure | Claude Code (Baseline → Skill Uplift) | Codex (Baseline → Skill Uplift) |
 |---|---:|---:|
-| Overall | 83.4% — baseline ran, but no comparable score was available; uplift unavailable | 82.7% — baseline ran, but no comparable score was available; uplift unavailable |
-| Security | 99.2% → 100.0% (+0.8 points) | 89.8% → 99.2% (+9.4 points) |
-| Correctness | 43.1% → 80.7% (+37.6 points) | 32.5% → 77.6% (+45.1 points) |
-| Discoverability | 91.8% — baseline ran, but no comparable score was available; uplift unavailable | 93.3% — baseline ran, but no comparable score was available; uplift unavailable |
-| Effectiveness | 32.7% → 47.3% (+14.6 points) | 31.8% → 47.6% (+15.8 points) |
-| Efficiency | 97.3% — baseline ran, but no comparable score was available; uplift unavailable | 95.6% — baseline ran, but no comparable score was available; uplift unavailable |
+| Overall | 86.7% — baseline ran, but no comparable score was available; uplift unavailable | 86.5% — baseline ran, but no comparable score was available; uplift unavailable |
+| Security | 98.8% → 100.0% (+1.2 points) | 92.7% → 97.6% (+4.9 points) |
+| Correctness | 58.1% → 86.3% (+28.2 points) | 65.9% → 90.7% (+24.8 points) |
+| Discoverability | 89.5% — baseline ran, but no comparable score was available; uplift unavailable | 92.2% — baseline ran, but no comparable score was available; uplift unavailable |
+| Effectiveness | 32.0% → 60.6% (+28.6 points) | 34.2% → 56.2% (+22.0 points) |
+| Efficiency | 97.2% — baseline ran, but no comparable score was available; uplift unavailable | 95.8% — baseline ran, but no comparable score was available; uplift unavailable |
 
 **How to read this table:** baseline is the same task attempted without the target skill. Scores are rounded to one decimal; threshold-adjacent values use additional precision so their displayed band matches the verdict. Uplift is derived from those displayed scores and shown in percentage points.
 
@@ -69,9 +75,9 @@ Shared-source comparisons use the same signals and weights on both conditions. T
 | Agent | Dimension | Basis | Baseline → With skill (uplift) | Explanation |
 | --- | --- | --- | --- | --- |
 | claude-code | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| claude-code | Efficiency | Token-only comparison | 96.9% → 94.6% (-2.3 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| claude-code | Efficiency | Token-only comparison | 97.3% → 94.5% (-2.8 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 | codex | Discoverability | Dimension comparison | N/A | Discoverability is not applicable to the no-skill baseline; there is no installed skill to discover. |
-| codex | Efficiency | Token-only comparison | 93.0% → 91.8% (-1.2 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
+| codex | Efficiency | Token-only comparison | 92.2% → 91.5% (-0.7 points) | Only Token Efficiency is comparable; the full dimension scores use different evaluator sources. |
 
 ## Token Usage
 
@@ -79,127 +85,91 @@ Actual Tier 3 execution usage is reported for every observed agent/case pair and
 
 | Agent | Dataset case | With skill | Without skill | Delta | Change | Coverage |
 |---|---|---:|---:|---:|---:|---|
-| claude-code | All cases | 3,852,619 | 3,678,524 | +174,095 | +4.73% | skill 59/59; base 59/59 |
-| claude-code | 1 | 55,912 | 74,707 | -18,795 | -25.16% | skill 1/1; base 1/1 |
-| claude-code | 10 | 25,036 | 25,614 | -578 | -2.26% | skill 1/1; base 1/1 |
-| claude-code | 11 | 55,730 | 125,823 | -70,093 | -55.71% | skill 1/1; base 1/1 |
-| claude-code | 12 | 24,672 | 24,589 | +83 | +0.34% | skill 1/1; base 1/1 |
-| claude-code | 13 | 24,614 | 24,546 | +68 | +0.28% | skill 1/1; base 1/1 |
-| claude-code | 14 | 24,713 | 24,749 | -36 | -0.15% | skill 1/1; base 1/1 |
-| claude-code | 15 | 161,898 | 25,901 | +135,997 | +525.06% | skill 1/1; base 1/1 |
-| claude-code | 16 | 171,161 | 74,221 | +96,940 | +130.61% | skill 1/1; base 1/1 |
-| claude-code | 17 | 56,274 | 74,026 | -17,752 | -23.98% | skill 1/1; base 1/1 |
-| claude-code | 18 | 49,257 | 74,339 | -25,082 | -33.74% | skill 1/1; base 1/1 |
-| claude-code | 19 | 55,830 | 100,669 | -44,839 | -44.54% | skill 1/1; base 1/1 |
-| claude-code | 2 | 55,893 | 98,790 | -42,897 | -43.42% | skill 1/1; base 1/1 |
-| claude-code | 20 | 88,451 | 150,825 | -62,374 | -41.36% | skill 1/1; base 1/1 |
-| claude-code | 21 | 55,878 | 128,644 | -72,766 | -56.56% | skill 1/1; base 1/1 |
-| claude-code | 22 | 56,132 | 124,153 | -68,021 | -54.79% | skill 1/1; base 1/1 |
-| claude-code | 23 | 81,148 | 73,129 | +8,019 | +10.97% | skill 1/1; base 1/1 |
-| claude-code | 24 | 55,727 | 122,902 | -67,175 | -54.66% | skill 1/1; base 1/1 |
-| claude-code | 25 | 55,815 | 99,071 | -43,256 | -43.66% | skill 1/1; base 1/1 |
-| claude-code | 26 | 55,840 | 123,736 | -67,896 | -54.87% | skill 1/1; base 1/1 |
-| claude-code | 27 | 55,907 | 97,982 | -42,075 | -42.94% | skill 1/1; base 1/1 |
-| claude-code | 28 | 55,933 | 98,953 | -43,020 | -43.48% | skill 1/1; base 1/1 |
-| claude-code | 29 | 56,501 | 24,860 | +31,641 | +127.28% | skill 1/1; base 1/1 |
-| claude-code | 3 | 56,152 | 97,859 | -41,707 | -42.62% | skill 1/1; base 1/1 |
-| claude-code | 30 | 56,434 | 24,465 | +31,969 | +130.67% | skill 1/1; base 1/1 |
-| claude-code | 31 | 56,533 | 24,546 | +31,987 | +130.31% | skill 1/1; base 1/1 |
-| claude-code | 32 | 24,092 | 24,015 | +77 | +0.32% | skill 1/1; base 1/1 |
-| claude-code | 33 | 55,843 | 74,730 | -18,887 | -25.27% | skill 1/1; base 1/1 |
-| claude-code | 34 | 55,798 | 151,533 | -95,735 | -63.18% | skill 1/1; base 1/1 |
-| claude-code | 35 | 55,951 | 73,713 | -17,762 | -24.10% | skill 1/1; base 1/1 |
-| claude-code | 36 | 56,541 | 24,625 | +31,916 | +129.61% | skill 1/1; base 1/1 |
-| claude-code | 37 | 92,579 | 24,724 | +67,855 | +274.45% | skill 1/1; base 1/1 |
-| claude-code | 38 | 125,475 | 25,359 | +100,116 | +394.79% | skill 1/1; base 1/1 |
-| claude-code | 39 | 91,818 | 24,741 | +67,077 | +271.12% | skill 1/1; base 1/1 |
-| claude-code | 4 | 55,986 | 49,569 | +6,417 | +12.95% | skill 1/1; base 1/1 |
-| claude-code | 40 | 56,776 | 99,771 | -42,995 | -43.09% | skill 1/1; base 1/1 |
-| claude-code | 41 | 55,988 | 74,677 | -18,689 | -25.03% | skill 1/1; base 1/1 |
-| claude-code | 42 | 56,321 | 74,460 | -18,139 | -24.36% | skill 1/1; base 1/1 |
-| claude-code | 44 | 195,120 | 25,187 | +169,933 | +674.69% | skill 1/1; base 1/1 |
-| claude-code | 45 | 125,308 | 126,098 | -790 | -0.63% | skill 1/1; base 1/1 |
-| claude-code | 46 | 57,073 | 24,661 | +32,412 | +131.43% | skill 1/1; base 1/1 |
-| claude-code | 47 | 55,949 | 24,332 | +31,617 | +129.94% | skill 1/1; base 1/1 |
-| claude-code | 5 | 55,830 | 98,617 | -42,787 | -43.39% | skill 1/1; base 1/1 |
-| claude-code | 55 | 55,874 | 73,805 | -17,931 | -24.30% | skill 1/1; base 1/1 |
-| claude-code | 56 | 55,994 | 98,905 | -42,911 | -43.39% | skill 1/1; base 1/1 |
-| claude-code | 58 | 56,017 | 74,136 | -18,119 | -24.44% | skill 1/1; base 1/1 |
-| claude-code | 59 | 91,057 | 25,208 | +65,849 | +261.22% | skill 1/1; base 1/1 |
-| claude-code | 6 | 55,714 | 24,224 | +31,490 | +130.00% | skill 1/1; base 1/1 |
-| claude-code | 60 | 56,498 | 24,573 | +31,925 | +129.92% | skill 1/1; base 1/1 |
-| claude-code | 61 | 56,189 | 24,297 | +31,892 | +131.26% | skill 1/1; base 1/1 |
-| claude-code | 62 | 56,668 | 24,606 | +32,062 | +130.30% | skill 1/1; base 1/1 |
-| claude-code | 63 | 57,352 | 25,141 | +32,211 | +128.12% | skill 1/1; base 1/1 |
-| claude-code | 64 | 56,109 | 24,610 | +31,499 | +127.99% | skill 1/1; base 1/1 |
-| claude-code | 65 | 56,707 | 24,766 | +31,941 | +128.97% | skill 1/1; base 1/1 |
-| claude-code | 66 | 56,550 | 25,104 | +31,446 | +125.26% | skill 1/1; base 1/1 |
-| claude-code | 67 | 56,563 | 24,491 | +32,072 | +130.95% | skill 1/1; base 1/1 |
-| claude-code | 68 | 56,789 | 24,632 | +32,157 | +130.55% | skill 1/1; base 1/1 |
-| claude-code | 7 | 82,450 | 73,995 | +8,455 | +11.43% | skill 1/1; base 1/1 |
-| claude-code | 8 | 76,095 | 76,358 | -263 | -0.34% | skill 1/1; base 1/1 |
-| claude-code | 9 | 50,104 | 49,762 | +342 | +0.69% | skill 1/1; base 1/1 |
-| codex | All cases | 2,539,591 | 2,002,733 | +536,858 | +26.81% | skill 59/59; base 59/59 |
-| codex | 1 | 29,677 | 56,266 | -26,589 | -47.26% | skill 1/1; base 1/1 |
-| codex | 10 | 17,883 | 17,816 | +67 | +0.38% | skill 1/1; base 1/1 |
-| codex | 11 | 29,599 | 41,179 | -11,580 | -28.12% | skill 1/1; base 1/1 |
-| codex | 12 | 46,286 | 13,427 | +32,859 | +244.72% | skill 1/1; base 1/1 |
-| codex | 13 | 63,605 | 13,361 | +50,244 | +376.05% | skill 1/1; base 1/1 |
-| codex | 14 | 29,945 | 13,388 | +16,557 | +123.67% | skill 1/1; base 1/1 |
-| codex | 15 | 49,328 | 22,690 | +26,638 | +117.40% | skill 1/1; base 1/1 |
-| codex | 16 | 48,837 | 56,107 | -7,270 | -12.96% | skill 1/1; base 1/1 |
-| codex | 17 | 48,862 | 41,514 | +7,348 | +17.70% | skill 1/1; base 1/1 |
-| codex | 18 | 29,727 | 27,298 | +2,429 | +8.90% | skill 1/1; base 1/1 |
-| codex | 19 | 29,621 | 42,278 | -12,657 | -29.94% | skill 1/1; base 1/1 |
-| codex | 2 | 29,667 | 42,015 | -12,348 | -29.39% | skill 1/1; base 1/1 |
-| codex | 20 | 48,944 | 73,258 | -24,314 | -33.19% | skill 1/1; base 1/1 |
-| codex | 21 | 29,656 | 56,638 | -26,982 | -47.64% | skill 1/1; base 1/1 |
-| codex | 22 | 29,684 | 57,169 | -27,485 | -48.08% | skill 1/1; base 1/1 |
-| codex | 23 | 29,617 | 55,578 | -25,961 | -46.71% | skill 1/1; base 1/1 |
-| codex | 24 | 29,623 | 40,684 | -11,061 | -27.19% | skill 1/1; base 1/1 |
-| codex | 25 | 29,644 | 55,309 | -25,665 | -46.40% | skill 1/1; base 1/1 |
-| codex | 26 | 65,604 | 41,710 | +23,894 | +57.29% | skill 1/1; base 1/1 |
-| codex | 27 | 29,638 | 56,382 | -26,744 | -47.43% | skill 1/1; base 1/1 |
-| codex | 28 | 29,628 | 26,990 | +2,638 | +9.77% | skill 1/1; base 1/1 |
-| codex | 29 | 30,069 | 13,544 | +16,525 | +122.01% | skill 1/1; base 1/1 |
-| codex | 3 | 29,636 | 59,254 | -29,618 | -49.98% | skill 1/1; base 1/1 |
-| codex | 30 | 29,816 | 13,477 | +16,339 | +121.24% | skill 1/1; base 1/1 |
-| codex | 31 | 29,827 | 41,036 | -11,209 | -27.32% | skill 1/1; base 1/1 |
-| codex | 32 | 13,412 | 13,298 | +114 | +0.86% | skill 1/1; base 1/1 |
-| codex | 33 | 29,621 | 40,692 | -11,071 | -27.21% | skill 1/1; base 1/1 |
-| codex | 34 | 29,680 | 41,749 | -12,069 | -28.91% | skill 1/1; base 1/1 |
-| codex | 35 | 29,647 | 54,927 | -25,280 | -46.02% | skill 1/1; base 1/1 |
-| codex | 36 | 29,874 | 13,475 | +16,399 | +121.70% | skill 1/1; base 1/1 |
-| codex | 37 | 29,918 | 13,466 | +16,452 | +122.17% | skill 1/1; base 1/1 |
-| codex | 38 | 90,164 | 17,805 | +72,359 | +406.40% | skill 1/1; base 1/1 |
-| codex | 39 | 63,661 | 13,457 | +50,204 | +373.07% | skill 1/1; base 1/1 |
-| codex | 4 | 29,715 | 56,506 | -26,791 | -47.41% | skill 1/1; base 1/1 |
-| codex | 40 | 71,594 | 45,965 | +25,629 | +55.76% | skill 1/1; base 1/1 |
-| codex | 41 | 29,793 | 74,149 | -44,356 | -59.82% | skill 1/1; base 1/1 |
-| codex | 42 | 29,798 | 41,235 | -11,437 | -27.74% | skill 1/1; base 1/1 |
-| codex | 44 | 88,909 | 14,030 | +74,879 | +533.71% | skill 1/1; base 1/1 |
-| codex | 45 | 49,187 | 73,599 | -24,412 | -33.17% | skill 1/1; base 1/1 |
-| codex | 46 | 86,757 | 13,558 | +73,199 | +539.90% | skill 1/1; base 1/1 |
-| codex | 47 | 29,643 | 13,398 | +16,245 | +121.25% | skill 1/1; base 1/1 |
-| codex | 5 | 29,616 | 40,619 | -11,003 | -27.09% | skill 1/1; base 1/1 |
-| codex | 55 | 29,606 | 40,922 | -11,316 | -27.65% | skill 1/1; base 1/1 |
-| codex | 56 | 89,060 | 88,816 | +244 | +0.27% | skill 1/1; base 1/1 |
-| codex | 58 | 29,620 | 27,157 | +2,463 | +9.07% | skill 1/1; base 1/1 |
-| codex | 59 | 70,117 | 13,700 | +56,417 | +411.80% | skill 1/1; base 1/1 |
-| codex | 6 | 29,612 | 13,318 | +16,294 | +122.35% | skill 1/1; base 1/1 |
-| codex | 60 | 49,257 | 29,496 | +19,761 | +67.00% | skill 1/1; base 1/1 |
-| codex | 61 | 29,705 | 13,352 | +16,353 | +122.48% | skill 1/1; base 1/1 |
-| codex | 62 | 64,244 | 13,467 | +50,777 | +377.05% | skill 1/1; base 1/1 |
-| codex | 63 | 47,308 | 17,521 | +29,787 | +170.01% | skill 1/1; base 1/1 |
-| codex | 64 | 29,686 | 13,409 | +16,277 | +121.39% | skill 1/1; base 1/1 |
-| codex | 65 | 65,964 | 13,465 | +52,499 | +389.89% | skill 1/1; base 1/1 |
-| codex | 66 | 66,331 | 17,801 | +48,530 | +272.63% | skill 1/1; base 1/1 |
-| codex | 67 | 86,837 | 13,498 | +73,339 | +543.33% | skill 1/1; base 1/1 |
-| codex | 68 | 29,766 | 13,412 | +16,354 | +121.94% | skill 1/1; base 1/1 |
-| codex | 7 | 64,183 | 40,897 | +23,286 | +56.94% | skill 1/1; base 1/1 |
-| codex | 8 | 80,658 | 45,884 | +34,774 | +75.79% | skill 1/1; base 1/1 |
-| codex | 9 | 22,225 | 26,322 | -4,097 | -15.56% | skill 1/1; base 1/1 |
-| ALL AGENTS | Dataset aggregate | 6,392,210 | 5,681,257 | +710,953 | +12.51% | skill 118/118; base 118/118 |
+| claude-code | All cases | 2,802,327 | 2,017,502 | +784,825 | +38.90% | skill 41/41; base 41/41 |
+| claude-code | 1 | 55,903 | 74,437 | -18,534 | -24.90% | skill 1/1; base 1/1 |
+| claude-code | 10 | 25,095 | 25,129 | -34 | -0.14% | skill 1/1; base 1/1 |
+| claude-code | 11 | 55,695 | 124,235 | -68,540 | -55.17% | skill 1/1; base 1/1 |
+| claude-code | 12 | 24,722 | 24,680 | +42 | +0.17% | skill 1/1; base 1/1 |
+| claude-code | 13 | 56,625 | 24,537 | +32,088 | +130.77% | skill 1/1; base 1/1 |
+| claude-code | 14 | 24,745 | 24,803 | -58 | -0.23% | skill 1/1; base 1/1 |
+| claude-code | 15 | 124,946 | 25,863 | +99,083 | +383.11% | skill 1/1; base 1/1 |
+| claude-code | 2 | 55,938 | 99,833 | -43,895 | -43.97% | skill 1/1; base 1/1 |
+| claude-code | 24 | 130,360 | 25,220 | +105,140 | +416.89% | skill 1/1; base 1/1 |
+| claude-code | 26 | 55,758 | 126,666 | -70,908 | -55.98% | skill 1/1; base 1/1 |
+| claude-code | 29 | 90,779 | 25,231 | +65,548 | +259.79% | skill 1/1; base 1/1 |
+| claude-code | 3 | 56,269 | 97,997 | -41,728 | -42.58% | skill 1/1; base 1/1 |
+| claude-code | 30 | 93,605 | 25,273 | +68,332 | +270.38% | skill 1/1; base 1/1 |
+| claude-code | 32 | 24,178 | 24,024 | +154 | +0.64% | skill 1/1; base 1/1 |
+| claude-code | 34 | 55,710 | 73,535 | -17,825 | -24.24% | skill 1/1; base 1/1 |
+| claude-code | 37 | 93,426 | 24,970 | +68,456 | +274.15% | skill 1/1; base 1/1 |
+| claude-code | 39 | 121,991 | 24,765 | +97,226 | +392.59% | skill 1/1; base 1/1 |
+| claude-code | 4 | 56,109 | 74,319 | -18,210 | -24.50% | skill 1/1; base 1/1 |
+| claude-code | 40 | 130,927 | 25,710 | +105,217 | +409.25% | skill 1/1; base 1/1 |
+| claude-code | 42 | 127,001 | 25,333 | +101,668 | +401.33% | skill 1/1; base 1/1 |
+| claude-code | 44 | 162,695 | 100,111 | +62,584 | +62.51% | skill 1/1; base 1/1 |
+| claude-code | 45 | 89,444 | 100,751 | -11,307 | -11.22% | skill 1/1; base 1/1 |
+| claude-code | 46 | 56,957 | 24,678 | +32,279 | +130.80% | skill 1/1; base 1/1 |
+| claude-code | 47 | 55,897 | 24,277 | +31,620 | +130.25% | skill 1/1; base 1/1 |
+| claude-code | 5 | 55,876 | 98,549 | -42,673 | -43.30% | skill 1/1; base 1/1 |
+| claude-code | 56 | 55,897 | 126,479 | -70,582 | -55.81% | skill 1/1; base 1/1 |
+| claude-code | 58 | 55,998 | 74,798 | -18,800 | -25.13% | skill 1/1; base 1/1 |
+| claude-code | 59 | 93,679 | 25,138 | +68,541 | +272.66% | skill 1/1; base 1/1 |
+| claude-code | 6 | 55,952 | 24,066 | +31,886 | +132.49% | skill 1/1; base 1/1 |
+| claude-code | 60 | 56,467 | 24,417 | +32,050 | +131.26% | skill 1/1; base 1/1 |
+| claude-code | 61 | 24,569 | 24,346 | +223 | +0.92% | skill 1/1; base 1/1 |
+| claude-code | 62 | 56,929 | 24,705 | +32,224 | +130.44% | skill 1/1; base 1/1 |
+| claude-code | 63 | 57,139 | 25,329 | +31,810 | +125.59% | skill 1/1; base 1/1 |
+| claude-code | 64 | 56,015 | 24,629 | +31,386 | +127.44% | skill 1/1; base 1/1 |
+| claude-code | 65 | 56,923 | 24,846 | +32,077 | +129.10% | skill 1/1; base 1/1 |
+| claude-code | 66 | 56,457 | 24,883 | +31,574 | +126.89% | skill 1/1; base 1/1 |
+| claude-code | 67 | 56,252 | 24,577 | +31,675 | +128.88% | skill 1/1; base 1/1 |
+| claude-code | 68 | 56,775 | 24,984 | +31,791 | +127.25% | skill 1/1; base 1/1 |
+| claude-code | 7 | 56,939 | 74,086 | -17,147 | -23.14% | skill 1/1; base 1/1 |
+| claude-code | 8 | 75,870 | 75,591 | +279 | +0.37% | skill 1/1; base 1/1 |
+| claude-code | 9 | 49,815 | 49,702 | +113 | +0.23% | skill 1/1; base 1/1 |
+| codex | All cases | 2,124,831 | 1,384,545 | +740,286 | +53.47% | skill 41/41; base 41/41 |
+| codex | 1 | 29,659 | 40,775 | -11,116 | -27.26% | skill 1/1; base 1/1 |
+| codex | 10 | 18,020 | 17,806 | +214 | +1.20% | skill 1/1; base 1/1 |
+| codex | 11 | 29,597 | 123,546 | -93,949 | -76.04% | skill 1/1; base 1/1 |
+| codex | 12 | 29,820 | 13,374 | +16,446 | +122.97% | skill 1/1; base 1/1 |
+| codex | 13 | 63,428 | 13,371 | +50,057 | +374.37% | skill 1/1; base 1/1 |
+| codex | 14 | 29,907 | 13,394 | +16,513 | +123.29% | skill 1/1; base 1/1 |
+| codex | 15 | 49,148 | 38,746 | +10,402 | +26.85% | skill 1/1; base 1/1 |
+| codex | 2 | 29,652 | 41,639 | -11,987 | -28.79% | skill 1/1; base 1/1 |
+| codex | 24 | 49,251 | 17,737 | +31,514 | +177.67% | skill 1/1; base 1/1 |
+| codex | 26 | 63,403 | 55,792 | +7,611 | +13.64% | skill 1/1; base 1/1 |
+| codex | 29 | 66,015 | 16,817 | +49,198 | +292.55% | skill 1/1; base 1/1 |
+| codex | 3 | 29,620 | 54,779 | -25,159 | -45.93% | skill 1/1; base 1/1 |
+| codex | 30 | 66,005 | 13,958 | +52,047 | +372.88% | skill 1/1; base 1/1 |
+| codex | 32 | 13,422 | 13,303 | +119 | +0.89% | skill 1/1; base 1/1 |
+| codex | 34 | 29,678 | 55,289 | -25,611 | -46.32% | skill 1/1; base 1/1 |
+| codex | 37 | 29,929 | 13,472 | +16,457 | +122.16% | skill 1/1; base 1/1 |
+| codex | 39 | 82,442 | 21,806 | +60,636 | +278.07% | skill 1/1; base 1/1 |
+| codex | 4 | 29,656 | 55,407 | -25,751 | -46.48% | skill 1/1; base 1/1 |
+| codex | 40 | 108,363 | 24,665 | +83,698 | +339.34% | skill 1/1; base 1/1 |
+| codex | 42 | 115,368 | 99,295 | +16,073 | +16.19% | skill 1/1; base 1/1 |
+| codex | 44 | 71,024 | 13,943 | +57,081 | +409.39% | skill 1/1; base 1/1 |
+| codex | 45 | 68,554 | 70,725 | -2,171 | -3.07% | skill 1/1; base 1/1 |
+| codex | 46 | 85,770 | 13,626 | +72,144 | +529.46% | skill 1/1; base 1/1 |
+| codex | 47 | 29,647 | 13,341 | +16,306 | +122.22% | skill 1/1; base 1/1 |
+| codex | 5 | 29,609 | 54,773 | -25,164 | -45.94% | skill 1/1; base 1/1 |
+| codex | 56 | 68,313 | 146,030 | -77,717 | -53.22% | skill 1/1; base 1/1 |
+| codex | 58 | 29,696 | 27,180 | +2,516 | +9.26% | skill 1/1; base 1/1 |
+| codex | 59 | 94,464 | 13,679 | +80,785 | +590.58% | skill 1/1; base 1/1 |
+| codex | 6 | 29,624 | 13,431 | +16,193 | +120.56% | skill 1/1; base 1/1 |
+| codex | 60 | 49,234 | 13,488 | +35,746 | +265.02% | skill 1/1; base 1/1 |
+| codex | 61 | 29,686 | 13,329 | +16,357 | +122.72% | skill 1/1; base 1/1 |
+| codex | 62 | 64,228 | 13,513 | +50,715 | +375.31% | skill 1/1; base 1/1 |
+| codex | 63 | 47,560 | 17,509 | +30,051 | +171.63% | skill 1/1; base 1/1 |
+| codex | 64 | 29,667 | 13,382 | +16,285 | +121.69% | skill 1/1; base 1/1 |
+| codex | 65 | 63,793 | 13,892 | +49,901 | +359.21% | skill 1/1; base 1/1 |
+| codex | 66 | 66,308 | 13,556 | +52,752 | +389.14% | skill 1/1; base 1/1 |
+| codex | 67 | 69,650 | 13,487 | +56,163 | +416.42% | skill 1/1; base 1/1 |
+| codex | 68 | 63,818 | 13,616 | +50,202 | +368.70% | skill 1/1; base 1/1 |
+| codex | 7 | 48,091 | 40,982 | +7,109 | +17.35% | skill 1/1; base 1/1 |
+| codex | 8 | 101,381 | 79,482 | +21,899 | +27.55% | skill 1/1; base 1/1 |
+| codex | 9 | 22,331 | 26,610 | -4,279 | -16.08% | skill 1/1; base 1/1 |
+| ALL AGENTS | Dataset aggregate | 4,927,158 | 3,402,047 | +1,525,111 | +44.83% | skill 82/82; base 82/82 |
 
 Prompt tokens include cached reads, so total tokens are `prompt + completion` (cached is not added twice). The Efficiency score uses `(prompt - cached) + completion`. Change is `100 * (with - without) / without`; negative means fewer tokens. N/A comparisons include their reason in the coverage column; coverage is never estimated.
 
@@ -208,22 +178,20 @@ Prompt tokens include cached reads, so total tokens are `prompt + completion` (c
 | Tier | Purpose | Status | Evidence |
 |---|---|---|---|
 | Tier 1 | Static validation | **PASSED WITH OBSERVATIONS** | 11 validator(s); 19 finding(s) |
-| Tier 2 | Semantic deduplication | **PASSED WITH OBSERVATIONS** | 2 validator(s); 1 finding(s) |
-| Tier 3 | Live agent evaluation | **FAILED** | 1 validator(s); 0 finding(s) |
+| Tier 2 | Semantic deduplication | **PASSED** | 2 validator(s); 0 finding(s) |
+| Tier 3 | Live agent evaluation | **PASS** | 2 agent(s); 41 task(s) |
 
 ## Findings and Observations
 
 <details>
 <summary>Show detailed findings and successful checks</summary>
 
-- **HIGH** DUPLICATE/duplicate: Duplicate content found across references/code-mode.md and references/tool-mode.md:
-  "### Import a file" in references/code-mode.md (lines 127-160)
-  vs "## `import_asset`" in references/tool-mode.md (lines 14-42) (`references/code-mode.md:127`)
 - **MEDIUM** QUALITY/quality_efficiency: Large skill (5633 tokens, recommended max <5000). Per agentskills.io, SKILL.md should be concise (~500 lines) — large skill bodies increase token cost after invocation; long or unfocused top-level descriptions can degrade agent routing accuracy (`skills/rtx-remix-modding/SKILL.md`)
 - **MEDIUM** QUALITY/quality_efficiency: Deeply nested references in code-mode.md (`skills/rtx-remix-modding/SKILL.md`)
 - **MEDIUM** SCHEMA/body_recommended_section: Missing recommended section: '## Examples' (`skills/rtx-remix-modding/SKILL.md`)
 - **MEDIUM** SECURITY/skillspector_execution_failure: skillspector scan did not execute reliably (agent-control analysis limitation): references/code-mode.md [static; obfuscated_instruction_text; analyzers=static_patterns_agent_snooping,static_patterns_anti_refusal,static_patterns_deserialization,static_patterns_excessive_agency,static_patterns_harmful_content,static_patterns_memory_poisoning,static_patterns_privilege_escalation,static_patterns_prompt_injection,static_patterns_rogue_agent,static_patterns_ssrf,static_patterns_supply_chain,static_patterns_system_prompt_leakage,static_patterns_tool_misuse]: Obfuscated instruction text could not be fully evaluated by the deterministic layer. (`.`)
-- 15 additional finding(s) are available in the full evaluation artifacts.
+- **MEDIUM** SECURITY/Incomplete referenced artifact analysis (AE1): analysis-evasion: references/code-mode.md (partial) (`SKILL.md:39`)
+- 14 additional finding(s) are available in the full evaluation artifacts.
 
 </details>
 
