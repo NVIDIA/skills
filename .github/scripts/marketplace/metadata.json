@@ -25,6 +25,150 @@
       }
     },
     {
+      "path": "skills/ai4m-afx-sdk-dev",
+      "name": "ai4m-afx-sdk-dev",
+      "description": "Use for NVIDIA Audio Effects (AFX) C/C++ integration, code review or fixes: NvAFX_* lifecycle, buffers, streams and sample I/O.",
+      "metadata": {
+        "product.primary": "Audio Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "inference-ai",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "integrate,debug,troubleshoot,configure,validate"
+      }
+    },
+    {
+      "path": "skills/ai4m-afx-sdk-run",
+      "name": "ai4m-afx-sdk-run",
+      "description": "Use for NVIDIA Audio Effects (AFX) WAV sample runs, effect or chain selection, and Windows or Linux sample configuration.",
+      "metadata": {
+        "product.primary": "Audio Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "inference-ai",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "inference,configure,select,validate,transform"
+      }
+    },
+    {
+      "path": "skills/ai4m-afx-sdk-setup",
+      "name": "ai4m-afx-sdk-setup",
+      "description": "Use to set up NVIDIA Audio Effects (AFX) Core, features, models and samples, build a sample, or stage an offline bundle.",
+      "metadata": {
+        "product.primary": "Audio Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "inference-ai",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "get_started,configure,package,deploy,validate"
+      }
+    },
+    {
+      "path": "skills/ai4m-afx-sdk-troubleshoot",
+      "name": "ai4m-afx-sdk-troubleshoot",
+      "description": "Use to diagnose NVIDIA AFX setup, loader, API, audio and performance failures; chat-only hypotheses, user-run checks and retry/verification plans.",
+      "metadata": {
+        "product.primary": "Audio Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "conversational-ai",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "troubleshoot,debug,validate,configure"
+      }
+    },
+    {
+      "path": "skills/ai4m-ar-sdk-dev",
+      "name": "ai4m-ar-sdk-dev",
+      "description": "Use when writing or reviewing C or C++ code calling the NVIDIA Augmented Reality (AR) SDK. Not for install (ai4m-ar-sdk-setup), sample runs (ai4m-ar-sdk-run) or errors (ai4m-ar-sdk-troubleshoot).",
+      "metadata": {
+        "product.primary": "Augmented Reality (AR) SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "extended-reality",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "integrate,generate,validate,migrate"
+      }
+    },
+    {
+      "path": "skills/ai4m-ar-sdk-run",
+      "name": "ai4m-ar-sdk-run",
+      "description": "Use when running NVIDIA Augmented Reality (AR) SDK sample apps on videos without code. Not for install (ai4m-ar-sdk-setup), code (ai4m-ar-sdk-dev) or errors (ai4m-ar-sdk-troubleshoot).",
+      "metadata": {
+        "product.primary": "Augmented Reality (AR) SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,developer,ai_engineer",
+        "discovery.activity_tags": "inference,transform,select,validate,orchestrate"
+      }
+    },
+    {
+      "path": "skills/ai4m-ar-sdk-setup",
+      "name": "ai4m-ar-sdk-setup",
+      "description": "Use when installing the NVIDIA Augmented Reality (AR) SDK, features and models, or building samples. Not for runs (ai4m-ar-sdk-run), code (ai4m-ar-sdk-dev) or errors (ai4m-ar-sdk-troubleshoot).",
+      "metadata": {
+        "product.primary": "Augmented Reality (AR) SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "extended-reality",
+        "audience": "application_developer,developer,hands_on_builder",
+        "discovery.activity_tags": "get_started,configure,deploy,validate"
+      }
+    },
+    {
+      "path": "skills/ai4m-ar-sdk-troubleshoot",
+      "name": "ai4m-ar-sdk-troubleshoot",
+      "description": "Use when the NVIDIA Augmented Reality (AR) SDK or samples fail: errors, crashes, bad output, slowness. Not for new installs (ai4m-ar-sdk-setup), runs (ai4m-ar-sdk-run) or code (ai4m-ar-sdk-dev).",
+      "metadata": {
+        "product.primary": "Augmented Reality (AR) SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "extended-reality",
+        "audience": "application_developer,developer",
+        "discovery.activity_tags": "troubleshoot,debug,recover,inspect"
+      }
+    },
+    {
+      "path": "skills/ai4m-vfx-sdk-dev",
+      "name": "ai4m-vfx-sdk-dev",
+      "description": "Use when writing, fixing, reviewing or porting C or C++ code that calls the NVIDIA Video Effects (VFX) SDK (NvVFX_* and NvCVImage_* functions): a new app, an effect added to an existing pipeline, or a CMake integration. Produces code checked against the installed headers and samples. Do not use for installing (ai4m-vfx-sdk-setup), diagnosing errors or wrong output (ai4m-vfx-sdk-troubleshoot) or running the sample apps without code (ai4m-vfx-sdk-run).",
+      "metadata": {
+        "product.primary": "Video Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,developer,ai_engineer",
+        "discovery.activity_tags": "integrate,generate,migrate,extend,configure"
+      }
+    },
+    {
+      "path": "skills/ai4m-vfx-sdk-run",
+      "name": "ai4m-vfx-sdk-run",
+      "description": "Use when running NVIDIA Video Effects (VFX) SDK sample apps on images or videos without code. Not for install (ai4m-vfx-sdk-setup), code (ai4m-vfx-sdk-dev) or errors (ai4m-vfx-sdk-troubleshoot).",
+      "metadata": {
+        "product.primary": "Video Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,developer,hands_on_builder",
+        "discovery.activity_tags": "transform,inference,validate,orchestrate,select"
+      }
+    },
+    {
+      "path": "skills/ai4m-vfx-sdk-setup",
+      "name": "ai4m-vfx-sdk-setup",
+      "description": "Use when installing or setting up the NVIDIA Video Effects (VFX) SDK: SDK Core, features and models from NGC, building the VFX SDK samples, Triton client setup, and a first smoke test. Not for running samples on the user's own media (ai4m-vfx-sdk-run), diagnosing errors after setup (ai4m-vfx-sdk-troubleshoot) or writing code (ai4m-vfx-sdk-dev).",
+      "metadata": {
+        "product.primary": "Video Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,developer,ai_engineer",
+        "discovery.activity_tags": "get_started,configure,deploy,test,validate"
+      }
+    },
+    {
+      "path": "skills/ai4m-vfx-sdk-troubleshoot",
+      "name": "ai4m-vfx-sdk-troubleshoot",
+      "description": "Use when diagnosing errors, crashes, wrong output or slow performance in the NVIDIA Video Effects (VFX) SDK or its samples. Not for install (ai4m-vfx-sdk-setup), runs (ai4m-vfx-sdk-run) or code (ai4m-vfx-sdk-dev).",
+      "metadata": {
+        "product.primary": "Video Effects SDK",
+        "classification.category.primary": "graphics_and_media",
+        "catalog.subdomain": "vision-ai",
+        "audience": "application_developer,developer,ai_engineer",
+        "discovery.activity_tags": "troubleshoot,debug,recover,inspect,optimize"
+      }
+    },
+    {
       "path": "skills/aisim-deployment-search",
       "name": "aisim-deployment-search",
       "description": "Ranks serving configs for one model on a GPU type and budget already chosen, simulated on CPU with AISim. Not for sizing (how many GPUs a load needs, or whether a GPU count can carry it); use aisim-gpu-selection-and-sizing. Not for published recipes or running deployments.",

@@ -132,6 +132,11 @@
       "title": "Vision AI",
       "description": "Build vision and video AI workflows for analytics, search, summarization, alerts, real-time understanding, and model integration.",
       "skills": [
+        "ai4m-ar-sdk-run",
+        "ai4m-vfx-sdk-dev",
+        "ai4m-vfx-sdk-run",
+        "ai4m-vfx-sdk-setup",
+        "ai4m-vfx-sdk-troubleshoot",
         "amc-run-rtsp-calibration",
         "amc-run-sample-calibration",
         "amc-run-video-calibration",
@@ -224,6 +229,7 @@
       "title": "Conversational AI",
       "description": "Build and deploy speech, voice, dialogue, and multimodal conversational AI workflows, including real-time assistant and voice-agent experiences.",
       "skills": [
+        "ai4m-afx-sdk-troubleshoot",
         "ambient-healthcare-agent-with-nemotron-voice-agent",
         "digital-health-clinical-asr-build",
         "digital-health-clinical-asr-eval",
@@ -416,6 +422,9 @@
       "title": "Inference AI",
       "description": "Deploy, serve, optimize, and evaluate models for production inference, including quantization, runtime performance, and serving configuration.",
       "skills": [
+        "ai4m-afx-sdk-dev",
+        "ai4m-afx-sdk-run",
+        "ai4m-afx-sdk-setup",
         "aisim-deployment-search",
         "aisim-gpu-selection-and-sizing",
         "bench-perf-oss",
@@ -666,6 +675,15 @@
         "nvat-corim-attestation",
         "nvat-install-and-guide",
         "nvat-troubleshooting"
+      ]
+    },
+    {
+      "title": "Extended Reality",
+      "description": "Build immersive augmented, virtual, and mixed-reality workflows for visualization, simulation, and interactive experiences.",
+      "skills": [
+        "ai4m-ar-sdk-dev",
+        "ai4m-ar-sdk-setup",
+        "ai4m-ar-sdk-troubleshoot"
       ]
     },
     {
