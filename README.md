@@ -53,10 +53,10 @@ A skill is available the next time your agent loads skills and encounters a rele
 Use this when you already know the skill name and want to skip prompts.
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --yes
+npx skills add nvidia/skills --skill cuopt --yes
 ```
 
-Replace `cuopt-numerical-optimization-api` with any skill name from the [Skill Catalog](#skill-catalog).
+Replace `cuopt` with any skill name from the [Skill Catalog](#skill-catalog).
 
 ### Install for a Specific Agent
 
@@ -65,50 +65,50 @@ Use `--agent` to target a specific AI coding agent. Initially, we'll support com
 **Claude Code**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent claude-code
+npx skills add nvidia/skills --skill cuopt --agent claude-code
 ```
 
 **Codex**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent codex
+npx skills add nvidia/skills --skill cuopt --agent codex
 ```
 
 **Snowflake CoCo**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent cortex
+npx skills add nvidia/skills --skill cuopt --agent cortex
 ```
 
 **Cursor**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent cursor
+npx skills add nvidia/skills --skill cuopt --agent cursor
 ```
 
 **Kiro**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent kiro-cli
+npx skills add nvidia/skills --skill cuopt --agent kiro-cli
 ```
 
 **Gemini CLI**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent gemini-cli
+npx skills add nvidia/skills --skill cuopt --agent gemini-cli
 ```
 
 **Google Antigravity**
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent antigravity
+npx skills add nvidia/skills --skill cuopt --agent antigravity
 ```
 
 Use `--agent` more than once to install the same skill into multiple agents.
 
 ```bash
 npx skills add nvidia/skills \
-  --skill cuopt-numerical-optimization-api \
+  --skill cuopt \
   --agent claude-code \
   --agent codex \
   --agent cursor \
