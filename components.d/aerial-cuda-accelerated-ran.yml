@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+name: Aerial CUDA-Accelerated RAN
+repo: NVIDIA/aerial-cuda-accelerated-ran
+description: GPU-accelerated 5G/6G RAN software (Aerial SDK, cuBB), including troubleshooting of build, container deploy and runtime failures such as nvIPC attach, cell configuration, test vectors, and host setup (hugepages, PTP, CUDA).
+skills:
+  - path: skills/aerial-sdk-troubleshooting/
+    catalog_dir: aerial-sdk-troubleshooting
