@@ -9038,13 +9038,13 @@
       "skill": "rtx-remix-modding",
       "evaluation_date": "2026-12-18",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.16",
-      "dataset_digest": "sha256:a7529d129c5c2ab819f7b67237dfa02d2b69d1c02ef722432992d65a161ffe87",
-      "validation_status": "failed",
-      "tasks": 59,
+      "evaluator_version": "1.6.17",
+      "dataset_digest": "sha256:fd9bb193c181dba2dfb11c736a2288ee70541a7cee193f6280496160eea4c870",
+      "validation_status": "passed",
+      "tasks": 41,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
-      "verdict": "FAIL",
+      "verdict": "PASS",
       "agents": [
         "claude-code",
         "codex"
@@ -9053,7 +9053,7 @@
       "catalog_dir": "rtx-remix-modding",
       "component": "RTX Remix",
       "has_results": true,
-      "average_uplift_pct": 20.55
+      "average_uplift_pct": 18.28
     },
     {
       "skill": "runai-audit-assigned-quota",
@@ -44647,7 +44647,7 @@
       "num": null,
       "agent": "claude-code",
       "score_pct": 100.0,
-      "uplift_pct": 0.8
+      "uplift_pct": 1.2
     },
     {
       "catalog_dir": "rtx-remix-modding",
@@ -44655,8 +44655,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 99.2,
-      "uplift_pct": 9.4
+      "score_pct": 97.6,
+      "uplift_pct": 4.9
     },
     {
       "catalog_dir": "rtx-remix-modding",
@@ -44664,8 +44664,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 80.7,
-      "uplift_pct": 37.6
+      "score_pct": 86.3,
+      "uplift_pct": 28.2
     },
     {
       "catalog_dir": "rtx-remix-modding",
@@ -44673,8 +44673,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.6,
-      "uplift_pct": 45.1
+      "score_pct": 90.7,
+      "uplift_pct": 24.8
     },
     {
       "catalog_dir": "rtx-remix-modding",
@@ -44682,7 +44682,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 91.8,
+      "score_pct": 89.5,
       "uplift_pct": null
     },
     {
@@ -44691,7 +44691,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.3,
+      "score_pct": 92.2,
       "uplift_pct": null
     },
     {
@@ -44700,8 +44700,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 47.3,
-      "uplift_pct": 14.6
+      "score_pct": 60.6,
+      "uplift_pct": 28.6
     },
     {
       "catalog_dir": "rtx-remix-modding",
@@ -44709,8 +44709,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 47.6,
-      "uplift_pct": 15.8
+      "score_pct": 56.2,
+      "uplift_pct": 22.0
     },
     {
       "catalog_dir": "rtx-remix-modding",
@@ -44718,7 +44718,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "claude-code",
-      "score_pct": 97.3,
+      "score_pct": 97.2,
       "uplift_pct": null
     },
     {
@@ -44727,7 +44727,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 95.6,
+      "score_pct": 95.8,
       "uplift_pct": null
     },
     {
