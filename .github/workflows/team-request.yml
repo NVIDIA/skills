@@ -150,9 +150,84 @@ jobs:
             page=$((page + 1))
           done
 
-          # Plugin validation can still be requested even though the required
-          # status check excludes plugins/. Watch plugin.json at the PR
-          # head or base. Any answer other than 200 or 404 counts as a plugin.
+          # Inspect Git objects only; never check out or execute source PR code.
+          # The base tree retains deleted/renamed roots. Fail closed on API errors
+          # or truncated trees, rather than silently exempting unclassified skills.
+          discover_plugin_skill_dirs() {
+            local files_file="$1" output_file="$2"
+            local scratch ref code entry plugin_dir tree_sha
+            scratch="$(mktemp -d)"
+            printf '[]' > "${output_file}"
+            jq '[.[] | (.filename, (.previous_filename // empty)) |
+              capture("^(?<d>plugins/[^/]+)(/|$)").d] | unique' \
+              "${files_file}" > "${scratch}/candidates.json"
+            if [ "$(jq 'length' "${scratch}/candidates.json")" -eq 0 ]; then
+              rm -rf "${scratch}"
+              return 0
+            fi
+            for ref in "${head_sha}" "${base_sha}"; do
+              [ -n "${ref}" ] || continue
+              if ! code="$(curl -sSL --retry 3 --retry-delay 2 \
+                -o "${scratch}/listing.json" -w '%{http_code}' \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/${owner}/${repo}/contents/plugins?ref=${ref}")"; then
+                echo "Could not inspect plugin skill roots at ${ref}." >&2
+                rm -rf "${scratch}"
+                return 1
+              fi
+              case "${code}" in
+                404) continue ;;
+                200) ;;
+                *)
+                  echo "Could not inspect plugin skill roots at ${ref} (HTTP ${code})." >&2
+                  rm -rf "${scratch}"
+                  return 1
+                  ;;
+              esac
+              if ! jq -e 'type == "array" and length < 1000' "${scratch}/listing.json" >/dev/null; then
+                echo "Plugin directory listing is invalid or reaches the 1000-entry API limit at ${ref}." >&2
+                rm -rf "${scratch}"
+                return 1
+              fi
+              jq -c --slurpfile candidates "${scratch}/candidates.json" \
+                '.[] | select(.type == "dir") |
+                  select(.path as $path | any($candidates[0][]; . == $path))' \
+                "${scratch}/listing.json" > "${scratch}/selected.jsonl"
+              while IFS= read -r entry; do
+                plugin_dir="$(printf '%s' "${entry}" | jq -r '.path')"
+                tree_sha="$(printf '%s' "${entry}" | jq -r '.sha')"
+                if ! curl -fsSL --retry 3 --retry-delay 2 \
+                  -H "Authorization: Bearer ${GH_TOKEN}" \
+                  -H "Accept: application/vnd.github+json" \
+                  "https://api.github.com/repos/${owner}/${repo}/git/trees/${tree_sha}?recursive=1" \
+                  > "${scratch}/tree.json" ||
+                  ! jq -e '.truncated == false and (.tree | type == "array")' \
+                    "${scratch}/tree.json" >/dev/null; then
+                  echo "Could not completely inspect ${plugin_dir} at ${ref}." >&2
+                  rm -rf "${scratch}"
+                  return 1
+                fi
+                jq --arg dir "${plugin_dir}" '[.tree[] |
+                  select(.type == "blob" and (.mode == "100644" or .mode == "100755")) |
+                  .path | select(test("(^|/)(SKILL|skill)\\.md$")) |
+                  sub("(^|/)(SKILL|skill)\\.md$"; "") |
+                  $dir + (if . == "" then "" else "/" + . end)]' \
+                  "${scratch}/tree.json" > "${scratch}/roots.json"
+                jq -s 'add | unique' "${output_file}" "${scratch}/roots.json" \
+                  > "${scratch}/combined.json"
+                mv "${scratch}/combined.json" "${output_file}"
+              done < "${scratch}/selected.jsonl"
+            done
+            rm -rf "${scratch}"
+          }
+
+          plugin_skill_dirs_file="$(mktemp)"
+          discover_plugin_skill_dirs "${pr_files_file}" "${plugin_skill_dirs_file}"
+
+          # Keep existing plugin-manifest dispatch behavior. Nested skills also
+          # work in Python plugins that have no plugin.json at their root.
+          # Any answer other than 200 or 404 still counts as a plugin here.
           is_plugin_dir_at() {
             local encoded code
             encoded="$(jq -rn --arg d "$1" '$d | split("/") | map(@uri) | join("/")')"
@@ -183,24 +258,28 @@ jobs:
           ' "${pr_files_file}")
 
           has_watched_change=false
-          if jq -e --argjson plugins "${plugin_dirs}" '
+          if jq -e --argjson plugins "${plugin_dirs}" \
+            --slurpfile plugin_skills "${plugin_skill_dirs_file}" '
             def watched($plugins):
               (. // "") as $f |
               ($f | startswith("skills/")) or
               ($f | startswith("team-skills/")) or
+              any($plugin_skills[0][]; . as $root |
+                $f == $root or ($f | startswith($root + "/")) or
+                ($root | startswith($f + "/"))) or
               ([$f | capture("^(?<d>plugins/[^/]+)/").d][0] as $d |
                 $d != null and any($plugins[]; . == $d));
             any(.[]; (.filename | watched($plugins)) or (.previous_filename | watched($plugins)))
           ' "${pr_files_file}" >/dev/null; then
             has_watched_change=true
           fi
-          rm -f "${pr_files_file}" "${pr_files_file}.page"
+          rm -f "${pr_files_file}" "${pr_files_file}.page" "${plugin_skill_dirs_file}"
 
           if [ "${has_watched_change}" != "true" ]; then
             {
               echo "## NVSkills CI request"
               echo
-              echo "Skipped: no changes under \`skills/\`, \`team-skills/\`, or a plugin folder (\`plugins/<name>/\` with a \`plugin.json\`)."
+              echo "Skipped: no changes under \`skills/\`, \`team-skills/\`, nested plugin skill roots, or a plugin folder with \`plugin.json\`."
             } >> "${GITHUB_STEP_SUMMARY}"
             exit 0
           fi
