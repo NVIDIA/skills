@@ -144,6 +144,7 @@ For non-interactive installs, global installs, agent-specific installs, updates,
 <!-- skills-table-start -->
 | Product | Description | Skills |
 |---------|-------------|--------|
+| **Aerial CUDA-Accelerated RAN** | GPU-accelerated 5G/6G RAN software (Aerial SDK, cuBB), including troubleshooting of build, container deploy and runtime failures such as nvIPC attach, cell configuration, test vectors, and host setup (hugepages, PTP, CUDA). | [`aerial-sdk-troubleshooting`](skills/aerial-sdk-troubleshooting/SKILL.md) |
 | **AISim** | Plan LLM inference serving offline with the AISim simulator, on CPU only — size how many GPUs of which type a request rate and latency SLA need, and rank serving configurations for a chosen GPU type and budget. | [`aisim-deployment-search`](skills/aisim-deployment-search/SKILL.md), [`aisim-gpu-selection-and-sizing`](skills/aisim-gpu-selection-and-sizing/SKILL.md) |
 | **ALCHEMI Toolkit** | GPU-accelerated atomistic simulation and machine-learned interatomic potential workflows, including batched relaxation, molecular dynamics, training and fine-tuning, and Zarr datasets. | [`nvalchemi-toolkit`](skills/nvalchemi-toolkit/SKILL.md) |
 | **Audio Effects (AFX) SDK** | Install the NVIDIA Audio Effects SDK, run sample apps, build C/C++ applications using its APIs, and troubleshoot. | [`ai4m-afx-sdk-setup`](skills/ai4m-afx-sdk-setup/SKILL.md), [`ai4m-afx-sdk-run`](skills/ai4m-afx-sdk-run/SKILL.md), [`ai4m-afx-sdk-dev`](skills/ai4m-afx-sdk-dev/SKILL.md), [`ai4m-afx-sdk-troubleshoot`](skills/ai4m-afx-sdk-troubleshoot/SKILL.md) |
@@ -277,6 +278,7 @@ Per-product source repo links for skills:
 <!-- help-table-start -->
 | Product | Issues | Discussions | Contributing | Security |
 |---------|--------|-------------|--------------|----------|
+| **Aerial CUDA-Accelerated RAN** | [Issues](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/issues) | [Discussions](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/discussions) | [Contributing](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/aerial-cuda-accelerated-ran/blob/main/SECURITY.md) |
 | **AISim** | [Issues](https://github.com/ai-dynamo/aisim/issues) | — | [Contributing](https://github.com/ai-dynamo/aisim/blob/main/CONTRIBUTING.md) | [Security](https://github.com/ai-dynamo/aisim/blob/main/SECURITY.md) |
 | **ALCHEMI Toolkit** | [Issues](https://github.com/NVIDIA/nvalchemi-toolkit/issues) | [Discussions](https://github.com/NVIDIA/nvalchemi-toolkit/discussions) | [Contributing](https://github.com/NVIDIA/nvalchemi-toolkit/blob/main/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA/nvalchemi-toolkit/blob/main/SECURITY.md) |
 | **Audio Effects (AFX) SDK** | [Issues](https://github.com/NVIDIA-Maxine/AFX-SDK-Samples/issues) | — | [Contributing](https://github.com/NVIDIA-Maxine/AFX-SDK-Samples/blob/3.1.0/CONTRIBUTING.md) | [Security](https://github.com/NVIDIA-Maxine/AFX-SDK-Samples/blob/3.1.0/SECURITY.md) |
