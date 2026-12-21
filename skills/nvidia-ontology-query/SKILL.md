@@ -7,14 +7,13 @@ description: >-
   lineage, joins, source columns, or truncation.
 license: Apache-2.0
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
   author: "NVIDIA <opensource@nvidia.com>"
   tags:
     - nvidia-ontology
     - mcp
     - api
     - agents
-    - aiq
 ---
 
 <!--
@@ -74,11 +73,10 @@ Sequence (the server also advertises this so models do not jump straight to
 
 1. `check_readiness` — compiled semantic layer **and** a live DB connection.
 2. `search_terms` — what the nouns mean here.
-3. `check_answerable` — cheap coverage check.
-4. `ask_question` — the answering agent; tens of seconds. Returns `answer`,
+3. `ask_question` — the answering agent; tens of seconds. Returns `answer`,
    `sql`, `rows` (capped at 100, with `row_count` / `truncated`), and
    `reasoning`, one line per step the agent took.
-5. For a claim-bearing answer, validate material intent, generated SQL, returned
+4. For a claim-bearing answer, validate material intent, generated SQL, returned
    rows, truncation, and prose using
    [query-validation.md](references/query-validation.md).
 
@@ -107,8 +105,6 @@ Auth (any of these; resolved in one place):
 - API token: `x-api-key: $AUTO_ONTOLOGY_API_TOKEN` (`Authorization: Bearer` works for
   `auto_ontology_…` tokens too). Token acts as its owner.
 - OAuth bearer issued by Auto Ontology (MCP sign-in)
-- SSO id token (`Authorization: Bearer <jwt>`), e.g. AI-Q — see
-  [stack.md](references/stack.md)
 
 Shapes: `docs/openapi/auto-ontology-api.json`. Do not scrape all ~87 operations. A write
 request hands off to `nvidia-ontology-management`; this skill does not turn a read-only
@@ -127,23 +123,21 @@ needs `conversation:write`, or it gets 403.
   **`409 Conversation in progress`**.
 - A 404 on a conversation id means it belongs to another user.
 
-Python (from the Auto Ontology README; no extra SDK):
+For a Python streaming client, see the
+[REST API example](https://github.com/NVIDIA/auto-ontology#rest-api).
+Use your deployment's web origin. Check the HTTP status, then read the SSE
+events through `[DONE]`. Stop on an `error` event. If the stream ends early
+or returns no `result`, report the incomplete response.
 
-```python
-import os
-import requests
+Suppose the user asks “How many orders shipped last week?”
 
-session = requests.Session()
-session.headers["x-api-key"] = os.environ["AUTO_ONTOLOGY_API_TOKEN"]
-
-terms = session.get("https://ontology.example.com/api/terms").json()
-
-answer = session.post(
-    "https://ontology.example.com/api/chat/completions",
-    json={"question": "How many orders shipped last week?"},
-)
-# response is SSE, not a single JSON object
-```
+1. Confirm the definition of a shipped order and the reporting week.
+2. Inspect `answer.sql_code` in the `result` event. Check the shipment date
+   range and ensure each order counts once, even if it shipped in two parcels.
+3. Compare the count in `answer.sql_response_from_db` with `answer.response`
+   using [query-validation.md](references/query-validation.md). If the SQL
+   counts parcels or the rows cannot support the claim, withhold the count
+   and explain the gap.
 
 Open an API-created thread in the UI at `/chat?focus=<conversation_id>` when
 it belongs to the signed-in user.
@@ -179,8 +173,8 @@ one in two cases:
   value.
 - **Unanswered:** "I couldn't write a query that answers this question…" means
   the agent found no query it could stand behind. Treat it as a gap: run
-  `check_answerable` and `search_terms` for the question's nouns instead of
-  retrying the same wording.
+  `search_terms` for the question's nouns instead of retrying the same
+  wording.
 
 ## Empty or failed answers
 
@@ -191,8 +185,8 @@ troubleshooting.
 
 ## Examples
 
-- For a grounded count, run `check_readiness`, `search_terms`,
-  `check_answerable`, and then `ask_question`.
+- For a grounded count, run `check_readiness`, `search_terms`, and then
+  `ask_question`.
 - If a response is truncated or violates measure grain, refuse the complete
   claim and follow [query-validation.md](references/query-validation.md).
 
@@ -204,7 +198,7 @@ conversation ownership before retrying.
 
 ## See also
 
-- [stack.md](references/stack.md) — AI-Q, Nemotron, cuOpt (what exists vs
+- [stack.md](references/stack.md) — Nemotron, cuOpt (what exists vs
   what partners wire)
 - [query-validation.md](references/query-validation.md) — material intent, SQL,
   rows, and answer checks

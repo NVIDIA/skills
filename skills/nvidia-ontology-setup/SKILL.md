@@ -6,7 +6,7 @@ description: >-
   deployment.
 license: Apache-2.0
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   author: "NVIDIA <opensource@nvidia.com>"
   tags:
     - nvidia-ontology
@@ -248,7 +248,7 @@ end-to-end rather than implying it is.
    the left navigation. Missing nav → stale cookie; see
    [troubleshooting.md](references/troubleshooting.md).
 2. `GET /api/semantic-compilation/status` on the **web** origin authenticates
-   (cookie, `x-api-key`, or SSO bearer) and returns JSON. `calculated: false`
+   (cookie, `x-api-key`, or OAuth bearer) and returns JSON. `calculated: false`
    means the glossary is empty — ingest / compile, do not keep retrying chat.
 3. MCP: OAuth discovery returns 200 (above). Then `check_readiness` once a
    client is connected.
