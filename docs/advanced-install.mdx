@@ -24,7 +24,7 @@ Use this when you want to inspect the catalog before selecting a skill.
 ## Install One Skill
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api
+npx skills add nvidia/skills --skill cuopt
 ```
 
 Use the skill name from the `name:` field in the skill's `SKILL.md`. In this catalog, names usually match the skill's folder name under `skills/`.
@@ -32,18 +32,18 @@ Use the skill name from the `name:` field in the skill's `SKILL.md`. In this cat
 ## Install to a Specific Agent
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent codex
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent claude-code
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent cursor
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent gemini-cli
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api --agent antigravity
+npx skills add nvidia/skills --skill cuopt --agent codex
+npx skills add nvidia/skills --skill cuopt --agent claude-code
+npx skills add nvidia/skills --skill cuopt --agent cursor
+npx skills add nvidia/skills --skill cuopt --agent gemini-cli
+npx skills add nvidia/skills --skill cuopt --agent antigravity
 ```
 
 You can pass `--agent` more than once:
 
 ```bash
 npx skills add nvidia/skills \
-  --skill cuopt-numerical-optimization-api \
+  --skill cuopt \
   --agent codex \
   --agent claude-code
 ```
@@ -53,14 +53,14 @@ npx skills add nvidia/skills \
 Project installs are the default. They place links under the current project's agent-specific skills directory so the skills travel with that project.
 
 ```bash
-npx skills add nvidia/skills --skill cuopt-numerical-optimization-api
+npx skills add nvidia/skills --skill cuopt
 ```
 
 Global installs make the skill available across projects for the selected agent:
 
 ```bash
 npx skills add nvidia/skills \
-  --skill cuopt-numerical-optimization-api \
+  --skill cuopt \
   --agent codex \
   --global
 ```
@@ -71,7 +71,7 @@ Use `--yes` when scripting setup or bootstrapping a development environment:
 
 ```bash
 npx skills add nvidia/skills \
-  --skill cuopt-numerical-optimization-api \
+  --skill cuopt \
   --agent codex \
   --global \
   --yes
@@ -112,7 +112,7 @@ npx skills check
 npx skills update
 
 # Remove a skill
-npx skills remove cuopt-numerical-optimization-api
+npx skills remove cuopt
 ```
 
 For plugins in Claude Code:
