@@ -1,0 +1,21 @@
+# SkillSpector suppression baseline: flashinfer-get-started
+#
+# Audited false positives only. NVSkills applies this file during Tier 1 and
+# keeps the suppressed findings, with this reason, in its report.
+version: 2
+
+rules:
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: >-
+      Reviewed false positive (FlashInfer, 2026-12-18). This skill has no
+      bundled scripts: SKILL.md tells the agent to ask for the model, GPU,
+      precision and workload, then route to the right FlashInfer API, and
+      shows one example call (a paged-KV decode wrapper). SkillSpector TP4
+      compares the full description with that one example, which covers a
+      single route, and reports the difference as a mismatch. The example does
+      nothing outside the description. NVSkills CI on e69e28ee: 2 TP4
+      findings, both at SKILL.md:1; the secrets, PII, code-risk and Unicode
+      checks pass.
+
+fingerprints: []

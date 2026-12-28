@@ -1,0 +1,22 @@
+# SkillSpector suppression baseline: flashinfer-add-cuda-kernel
+#
+# Audited false positives only. NVSkills applies this file during Tier 1 and
+# keeps the suppressed findings, with this reason, in its report.
+version: 2
+
+rules:
+  - id: "TP4"
+    path: "SKILL.md"
+    reason: >-
+      Reviewed false positive (FlashInfer, 2026-12-18). This skill has no
+      bundled scripts: SKILL.md is a step-by-step guide to adding a CUDA
+      kernel, with a short example for each step (kernel in include/, launcher
+      and TVM-FFI binding in csrc/, JIT generator, Python API, TraceTemplate,
+      tests, AOT registration, export, benchmark). SkillSpector TP4 compares
+      the full description with one example at a time, so each example covers
+      only one step and is reported as a mismatch. No example does anything
+      outside the steps the description lists. NVSkills CI on e69e28ee: 25 TP4
+      findings, all at SKILL.md:1; the secrets, PII, code-risk and Unicode
+      checks pass.
+
+fingerprints: []
