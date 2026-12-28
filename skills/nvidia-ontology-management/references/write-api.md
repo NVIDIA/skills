@@ -70,6 +70,27 @@ through compilation, ingest, or model import.
 | POST | `/api/model/export` | `modelInterchange:export` | JSON body `ExportRequest`: catalog database **IDs** in `databases` (empty = all), `format` `auto_ontology` \| `ossie`. Response is YAML. |
 | POST | `/api/model/import` | `modelInterchange:import` | YAML import; request forms and query parameters are in the OpenAPI spec. Pitfall: `replace` defaults to true, so confirm with the user before importing over existing definitions. |
 
+### Import conflicts (HTTP 409)
+
+If an import returns HTTP 409 with `detail.code: model_import_conflict`, inspect
+`detail.conflicts` for the proposed IDs, existing IDs, and object paths. Export
+the target catalog and use its IDs for the matching objects, updating all
+references in the incoming document as well. Same-name catalog objects are never
+implicitly merged. Catalog and semantic identity conflicts are checked before
+writes; integrity conflicts encountered during the import roll back the entire
+transaction.
+
+If export omits an object, confirm that the reported path is the intended match
+before binding the document to its single `existing_ids` value. Do not apply
+that shortcut to `identity_path_mismatch`: inspect the existing object's
+exported path first, then either correct the incoming object's parent path and
+references or give a genuinely new object a distinct ID and path. When the
+conflict is ambiguous or requires catalog repair, follow `detail.resolution`
+instead. The same applies to `duplicate_payload_path` with an empty
+`existing_ids`, such as two new terms with different IDs and the same name: the
+export has no ID to bind to, so remove the duplicate or give each distinct
+object its own ID and path.
+
 For mutation and publication safeguards, use
 [publication.md](publication.md). Request success is not persisted parity.
 
@@ -100,8 +121,7 @@ All `catalog:read`:
 ## Verify after a write
 
 For model import, first re-export the same database-ID scope and compare exact
-persisted structure and properties. Then use MCP `check_answerable` and
-`ask_question` for positive and negative behavior checks. REST equivalents:
+persisted structure and properties. Then use MCP `search_terms` and
+`ask_question` for positive and negative behavior checks. REST equivalent:
 
-- `POST /api/question-entity-coverage`
 - `POST /api/chat/completions` (SSE; `chat:use`)

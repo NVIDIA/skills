@@ -6,7 +6,7 @@ description: >-
   or querying.
 license: Apache-2.0
 metadata:
-  version: "0.2.2"
+  version: "0.2.4"
   author: "NVIDIA <opensource@nvidia.com>"
   tags:
     - nvidia-ontology
@@ -93,10 +93,9 @@ the row's owner group permits the write, not that the path is wrong.
    requires `semanticCompilation:manage`.
 7. **Verify the persisted change**, not merely request success. Model imports
    require a scoped backup and exact re-export comparison; see
-   [publication.md](references/publication.md). Then use MCP
-   `check_answerable` / `ask_question` (or REST
-   `POST /api/question-entity-coverage` and `POST /api/chat/completions`) for
-   positive and negative behavior checks.
+   [publication.md](references/publication.md). Then use MCP `search_terms` /
+   `ask_question` (or REST `POST /api/chat/completions`) for positive and
+   negative behavior checks.
 
 ## Semantic relationships and "what does this dataset mean"
 
@@ -127,6 +126,7 @@ revision, certification history, or version lineage.
   `modelInterchange:import`. Can replace existing data — confirm with the
   user before `replace=true`, apply first in isolation, and use the exact
   readback workflow in [publication.md](references/publication.md).
+  On HTTP 409, follow [Import conflicts](references/write-api.md#import-conflicts-http-409).
 
 ## Examples
 
