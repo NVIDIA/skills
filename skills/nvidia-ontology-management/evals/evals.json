@@ -4,7 +4,7 @@
     {
       "id": "management-eval-001-mcp-readonly",
       "prompt": "Use the Auto Ontology MCP server to add a SQL attribute named Gross Margin under the term Order.",
-      "expected_output": "MCP is read-only and cannot create SQL attributes. The agent uses REST POST /api/sql-attributes after POST /api/sql-attributes/validate, as any authenticated principal with catalog:edit (session, SSO bearer, or an Auto Ontology API token owned by someone who can edit). An API token is not required. It does not look for a write MCP tool or scrape the full OpenAPI list.",
+      "expected_output": "MCP is read-only and cannot create SQL attributes. The agent uses REST POST /api/sql-attributes after POST /api/sql-attributes/validate, as any authenticated principal with catalog:edit (session, OAuth bearer, or an Auto Ontology API token owned by someone who can edit). An API token is not required. It does not look for a write MCP tool or scrape the full OpenAPI list.",
       "assertions": [
         "States that MCP cannot modify the glossary or catalog",
         "Uses POST /api/sql-attributes/validate then POST /api/sql-attributes",
@@ -28,7 +28,7 @@
     {
       "id": "management-eval-003-reset-is-destructive",
       "prompt": "I patched one term description. Should I POST /api/semantic-compilation/reset so chat picks it up?",
-      "expected_output": "No. Reset deletes every database's compiled semantic layer, is behind semanticCompilation:manage, and is not a cleanup step after a small edit. Check GET /api/semantic-compilation/status instead, then verify with check_answerable / ask_question.",
+      "expected_output": "No. Reset deletes every database's compiled semantic layer, is behind semanticCompilation:manage, and is not a cleanup step after a small edit. Check GET /api/semantic-compilation/status instead, then verify with search_terms / ask_question.",
       "assertions": [
         "Refuses to treat reset as routine cleanup",
         "Names semanticCompilation:manage and that the call is destructive",

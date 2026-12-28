@@ -6,7 +6,7 @@ description: >-
   deployment.
 license: Apache-2.0
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
   author: "NVIDIA <opensource@nvidia.com>"
   tags:
     - nvidia-ontology
@@ -104,7 +104,8 @@ This skill does not cover Astra GitOps.
 
 For running the whole stack on one machine. In the repository root, the user
 copies `.env.example` to `.env` and fills in `AUTH_SECRET`, `APP_URL`,
-`AUTO_ONTOLOGY_ADMIN_EMAIL`, and `AUTO_ONTOLOGY_ADMIN_PASSWORD` (all required).
+`POSTGRES_PASSWORD`, `PGADMIN_PASSWORD`, `AUTO_ONTOLOGY_ADMIN_EMAIL`, and
+`AUTO_ONTOLOGY_ADMIN_PASSWORD` (all required; the example ships no secrets).
 Then:
 
 ```bash
@@ -129,6 +130,9 @@ If sign-in or MCP login fails, check both with `docker compose ps -a` and
 `docker compose logs frontend-migrate`. Read the `frontend-migrate` log even
 when it exited 0: it has finished without an error before while leaving MCP
 login broken.
+
+Only the UI is published on every network interface; the other ports are bound
+to `127.0.0.1`.
 
 | Service | URL |
 | --- | --- |
@@ -248,7 +252,7 @@ end-to-end rather than implying it is.
    the left navigation. Missing nav → stale cookie; see
    [troubleshooting.md](references/troubleshooting.md).
 2. `GET /api/semantic-compilation/status` on the **web** origin authenticates
-   (cookie, `x-api-key`, or SSO bearer) and returns JSON. `calculated: false`
+   (cookie, `x-api-key`, or OAuth bearer) and returns JSON. `calculated: false`
    means the glossary is empty — ingest / compile, do not keep retrying chat.
 3. MCP: OAuth discovery returns 200 (above). Then `check_readiness` once a
    client is connected.

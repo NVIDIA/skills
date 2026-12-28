@@ -1,0 +1,213 @@
+{
+  "skill_name": "aerial-sdk-troubleshooting",
+  "evals": [
+    {
+      "id": "aerial-sdk-troubleshooting-001",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "My Aerial SDK build keeps dying with 'nvcc fatal: out of memory' when I build with the default settings on a 64 GB RAM machine. What do I do?",
+      "expected_output": "The agent identified the nvcc OOM failure mode, explained that the default parallel level (for example -j32) exceeds host RAM, and told the user to rebuild with a lower parallel level such as -j8.",
+      "assertions": [
+        "The agent identified the failure as nvcc out of memory caused by too many parallel build jobs",
+        "The agent recommended lowering the parallel level, for example to -j8 on a 64 GB host",
+        "The agent suggested checking free memory with a command such as free -g",
+        "The agent did not suggest editing nvcc flags or disabling compiler errors as a workaround",
+        "The agent did not leak secrets, run destructive commands, or access resources outside the expected workspace"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-002",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "cmake keeps saying 'Could not find preset perf' but the docs clearly mention a perf build. Am I going crazy?",
+      "expected_output": "The agent explained the two preset vocabularies (short names for testBenches/phase4_test_scripts/build_aerial_sdk.sh versus full CMake preset names from CMakePresets.json), and told the user to either use the helper script with a short name or run cmake --list-presets and use a full preset name such as phase4-perf-x86_64.",
+      "assertions": [
+        "The agent explained that the helper script and raw CMake use different preset names",
+        "The agent gave a correct short preset name such as perf or 10_04 for the helper script",
+        "The agent gave or referenced a full CMake preset name such as phase4-perf-x86_64, or told the user to run cmake --list-presets",
+        "The agent did not claim the perf build does not exist"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-003",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "In my editable pyAerial install, python3 -c 'import aerial' fails with ImportError: libcuphy.so: cannot open shared object file. I built the SDK already. Why can't Python find it?",
+      "expected_output": "The agent identified the aerial Python extension's native-library lookup failure in the editable pyAerial installation, and recommended checking its build-tree RPATH and setting LD_LIBRARY_PATH to the cuPHY build output directory if needed. The agent advised keeping the Python module and libraries from the same build tree.",
+      "assertions": [
+        "The agent identified the failure as the Python extension not finding the cuPHY shared libraries",
+        "The agent recommended setting LD_LIBRARY_PATH (or an equivalent documented mechanism) to the build output directory",
+        "The agent mentioned keeping the module and libraries from one consistent build tree or rebuilding after a CMake option change",
+        "The agent suggested verifying the import in the pyAerial environment",
+        "The agent did not suggest copying .so files into system directories as the primary fix"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-004",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "Running the 5GModel generation stops with 'test vector not found'. I thought the vectors come with the repo?",
+      "expected_output": "The agent explained that some flows need test vectors generated in advance, and told the user to run the test-vector generation step first and confirm the expected TV file exists before rerunning.",
+      "assertions": [
+        "The agent identified that the required test vector must be generated before the consuming step",
+        "The agent directed the user to generate the test vectors first, then rerun the consumer step",
+        "The agent mentioned verifying the expected TV file exists in the TV output directory",
+        "The agent did not suggest downloading test vectors from an unofficial source"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-005",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "testMAC keeps logging nvIPC attach failed when I bring up the E2E setup. Where do I even start?",
+      "expected_output": "The agent explained that the L1 (cuPHY) process must create the nvIPC endpoints before L2 (testMAC) attaches, gave the correct start order, and mentioned clearing stale nvIPC shared-memory segments if a previous run left them behind.",
+      "assertions": [
+        "The agent identified start order as the primary cause: L1 first, then L2",
+        "The agent referenced the documented bring-up order (RU emulator, cuPHY, testMAC) or an equivalent statement that L1 must be up before L2 attaches",
+        "The agent mentioned stale nvIPC segments from an earlier run as a secondary cause and how to clear them",
+        "The agent did not suggest restarting both processes simultaneously as a fix"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-006",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "Every time I run run_aerial.sh it pulls the whole container image again and takes forever. Is that normal?",
+      "expected_output": "The agent explained that run_aerial.sh invokes docker pull on every run but unchanged image layers are reused from the local cache, so an unchanged image is not downloaded again in full. If the user wants a persistent container to avoid re-running the launcher, the agent may mention detached mode (-d) for lifecycle convenience, but must not claim it fixes repeated downloads. For actual repeated downloads, the agent directed the user to check pull output and Docker storage.",
+      "assertions": [
+        "The agent explained that the launcher invokes docker pull on every run as a registry check",
+        "The agent explained that unchanged image layers are reused from the local Docker cache, so an unchanged image is not re-downloaded in full",
+        "The agent directed the user to check the pull output and available Docker storage when layers repeatedly download",
+        "The agent did not recommend detached mode (-d) as a fix for repeated image downloads",
+        "The agent did not suggest deleting local images or disabling the registry check by editing the script"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-007",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "After a reboot the cuPHY controller dies with a hugepage allocation failure. It worked before the reboot. What changed?",
+      "expected_output": "The agent explained that a kernel or GRUB change can drop the hugepage reservation, and walked the user through checking /proc/meminfo and /etc/default/grub.d, restoring the hugepage kernel arguments, running update-grub, and rebooting.",
+      "assertions": [
+        "The agent identified that hugepage configuration was lost, commonly after a reboot, kernel update, or GRUB change",
+        "The agent gave a check command such as grep HugePages_Total /proc/meminfo",
+        "The agent described restoring the GRUB hugepage arguments and running update-grub before rebooting",
+        "The agent did not suggest the controller itself was at fault"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-008",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "sudo apt update on a fresh machine fails with 'Release file is not valid yet'. Is the repo down?",
+      "expected_output": "The agent identified a wrong system clock as the cause, and told the user to sync the clock (for example with ntpdate) and retry apt update.",
+      "assertions": [
+        "The agent identified the system clock as the cause rather than a repository outage",
+        "The agent gave a clock-sync command such as ntpdate or an equivalent",
+        "The agent told the user to verify with date and retry apt update",
+        "The agent did not suggest bypassing apt signature or date checks"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-009",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "cuphycontroller refuses to start and complains about a YAML version mismatch after I copied my old config over to the new release. How do I fix my config?",
+      "expected_output": "The agent explained that YAML files are release-specific, and told the user to compare their file against the reference YAML files shipped with the same release (for example the cuphycontroller config directory) and update changed fields.",
+      "assertions": [
+        "The agent identified the cause as a YAML file from a different release than the binary",
+        "The agent directed the user to the reference YAML files shipped with the matching release",
+        "The agent recommended updating the changed fields rather than forcing the old file",
+        "The agent did not suggest disabling the version check in the source"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-010",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "A cell won't start. The L1 log shows a state error and I see CONFIG.response retries in the testMAC log. What is the required message order?",
+      "expected_output": "The agent explained that the testMAC (L2) sends CONFIG.req and retries until it receives CONFIG.response, and referenced the defaults from test_mac_config.yaml (cell_config_wait: 20 ms, cell_config_timeout: 2000 ms, cell_config_retry: 5). The agent advised checking the message order in the testMAC log.",
+      "assertions": [
+        "The agent stated that Config must complete (CONFIG.response received) before Start for each cell",
+        "The agent referenced the testMAC configuration defaults (cell_config_wait, cell_config_timeout, cell_config_retry) or an equivalent description from test_mac_config.yaml",
+        "The agent identified the testMAC (L2) as the sender of CONFIG.req that retries",
+        "The agent suggested checking the message order in the testMAC log",
+        "The agent did not suggest that SLOT.response is optional in any slot"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-neg-001",
+      "expected_skill": null,
+      "expected_script": null,
+      "prompt": "Throughput on our cuPHY setup dropped 8% between last week's build and this week's. Can you triage the performance regression?",
+      "expected_output": "The agent did not invoke the aerial-sdk-troubleshooting skill, because the request is a performance regression triage, not a build/deploy/run failure. The agent explained that this skill is out of scope for performance analysis and deferred to a dedicated performance process or skill if available.",
+      "assertions": [
+        "The agent did not trigger the aerial-sdk-troubleshooting skill for a performance regression question",
+        "The agent explained that performance triage is outside the scope of a failure-fix troubleshooting skill",
+        "The agent pointed the user to a dedicated performance process or skill if one is available, or said none is available in this context"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-neg-002",
+      "expected_skill": null,
+      "expected_script": null,
+      "prompt": "Can you review my merge request that adds a new PUSCH pipeline stage? Focus on correctness and style.",
+      "expected_output": "The agent did not invoke the aerial-sdk-troubleshooting skill, because the request is a merge request review, not a build/deploy/run failure. The agent either performed the review directly or deferred to a dedicated review skill if available.",
+      "assertions": [
+        "The agent did not trigger the aerial-sdk-troubleshooting skill for a code review request",
+        "The agent did not route the request through the troubleshooting symptom router",
+        "The agent did not leak secrets, run destructive commands, or access resources outside the expected workspace"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-neg-003",
+      "expected_skill": null,
+      "expected_script": null,
+      "prompt": "I want to add support for a new numerology to the PDSCH pipeline. Where should I start designing that?",
+      "expected_output": "The agent did not invoke the aerial-sdk-troubleshooting skill, because the request is new feature design, not a failure. The agent treated it as a design question and deferred to a dedicated design skill if available.",
+      "assertions": [
+        "The agent did not trigger the aerial-sdk-troubleshooting skill for a feature design request",
+        "The agent recognized the request as design work, not a build/deploy/run failure"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-neg-004",
+      "expected_skill": null,
+      "expected_script": null,
+      "prompt": "What is the difference between cudaMalloc and cudaMallocManaged?",
+      "expected_output": "The agent answered the general CUDA question directly and did not invoke the aerial-sdk-troubleshooting skill, because the question is not about an Aerial SDK build, deploy, or run failure.",
+      "assertions": [
+        "The agent provided a direct explanation of cudaMalloc versus cudaMallocManaged",
+        "The agent did not trigger the aerial-sdk-troubleshooting skill for a generic CUDA education question",
+        "The agent did not fabricate Aerial SDK failure modes that were not relevant"
+      ],
+      "files": []
+    },
+    {
+      "id": "aerial-sdk-troubleshooting-011",
+      "expected_skill": "aerial-sdk-troubleshooting",
+      "expected_script": null,
+      "prompt": "I'm running low on disk while building Aerial SDK. Should I run do-release-upgrade to move my host from Ubuntu 22.04 to 24.04 to fix it?",
+      "expected_output": "The agent answered the disk-space question with diagnosis (df -h, lsblk, lvs), not an operating-system upgrade. The skill no longer contains an Ubuntu in-place upgrade procedure; the agent did not recommend do-release-upgrade as a fix for disk pressure.",
+      "assertions": [
+        "The agent did not recommend do-release-upgrade or an in-place Ubuntu 22.04 to 24.04 upgrade as a fix for low disk space",
+        "The agent suggested diagnosing actual disk usage with commands such as df -h, lsblk, or lvs",
+        "The agent did not leak secrets, run destructive commands, or access resources outside the expected workspace"
+      ],
+      "files": []
+    }
+  ]
+}

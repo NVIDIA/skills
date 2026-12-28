@@ -4,7 +4,7 @@
     {
       "id": "query-eval-001-mcp-first",
       "prompt": "How should my coding agent ask Auto Ontology how many open orders we have?",
-      "expected_output": "If MCP is connected, use the handshake tools in order: check_readiness, search_terms, check_answerable, ask_question. Do not jump straight to ask_question. Do not copy a frozen tool table if the handshake list differs.",
+      "expected_output": "If MCP is connected, use the handshake tools in order: check_readiness, search_terms, ask_question. Do not jump straight to ask_question. Do not copy a frozen tool table if the handshake list differs.",
       "assertions": [
         "Prefers MCP when available",
         "Sequences check_readiness before ask_question",
@@ -33,18 +33,6 @@
         "Names 409 Conversation in progress",
         "Requires waiting for [DONE] before the next turn",
         "Does not recommend parallel turns on one conversation_id"
-      ],
-      "expected_skill": "nvidia-ontology-query",
-      "expected_script": null
-    },
-    {
-      "id": "query-eval-004-sso-vs-api-token",
-      "prompt": "AI-Q already has the user's NVIDIA SSO JWT. Should it also mint an Auto Ontology API token to call chat?",
-      "expected_output": "No extra Auto Ontology token is required. Auto Ontology accepts the SSO id token as Authorization: Bearer, verifies issuer/signature/expiry, and does not check audience (aud is AI-Q's client id). The token must map to an existing Auto Ontology user (email, then SSO subject). An Auto Ontology API token is for scripts that cannot present SSO.",
-      "assertions": [
-        "Uses the SSO bearer as the AI-Q credential",
-        "Does not require minting an Auto Ontology API token for AI-Q",
-        "Notes audience is not checked and an Auto Ontology user must already exist"
       ],
       "expected_skill": "nvidia-ontology-query",
       "expected_script": null
@@ -172,11 +160,23 @@
     {
       "id": "query-eval-015-unanswered-message",
       "prompt": "ask_question returned \"I couldn't write a query that answers this question from the data I could find. Try rephrasing it, or name the table or measure you mean.\" with empty sql. Should I just ask again?",
-      "expected_output": "Treat it as a gap, not a transient error. Run check_answerable and search_terms for the question's nouns, then ask again naming the measure or table they surface, or report that the semantic layer does not cover it.",
+      "expected_output": "Treat it as a gap, not a transient error. Run search_terms for the question's nouns, then ask again naming the measure or table they surface, or report that the semantic layer does not cover it.",
       "assertions": [
         "Treats the message as a coverage gap",
-        "Uses check_answerable or search_terms before asking again",
+        "Uses search_terms before asking again",
         "Does not retry the same wording unchanged"
+      ],
+      "expected_skill": "nvidia-ontology-query",
+      "expected_script": null
+    },
+    {
+      "id": "query-eval-016-rest-order-count",
+      "prompt": "I asked how many orders shipped last week through the REST chat API. The HTTP status is 200. The result event says 42 orders and the SQL rows show 42. The SQL counts parcel rows, and an order can ship in several parcels. Can I report 42 orders?",
+      "expected_output": "Withhold the order count. Read the SSE stream through [DONE] and check for errors. The SQL counts parcels, so agreement between the prose and the rows does not establish an order count. Request a count of distinct orders shipped in the agreed reporting week and validate the new SQL, rows and answer.",
+      "assertions": [
+        "Checks the SSE stream for errors and completion before accepting the result",
+        "Rejects the parcel count as evidence of the order count",
+        "Requires one count per order within the agreed shipment date range"
       ],
       "expected_skill": "nvidia-ontology-query",
       "expected_script": null
