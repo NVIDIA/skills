@@ -16,6 +16,13 @@
       "last_modified": "2026-11-30"
     },
     {
+      "name": "aerial-sdk-troubleshooting",
+      "path": "skills/aerial-sdk-troubleshooting",
+      "content_digest": "sha256:6610a7311eecf53bbd1046c14458d788564e8a893abd347dfc064235513abfb4",
+      "last_commit": "6429130021455c6f54553cb4a8cd0ca9759603a4",
+      "last_modified": "2026-12-29"
+    },
+    {
       "name": "ai4m-afx-sdk-dev",
       "path": "skills/ai4m-afx-sdk-dev",
       "content_digest": "sha256:0eef30dedb32cdc1d692c012afc13773720875eca3df2b53b96cffcd457c96be",
@@ -2769,23 +2776,23 @@
     {
       "name": "nvidia-ontology-management",
       "path": "skills/nvidia-ontology-management",
-      "content_digest": "sha256:9830e7ddb64145d4f918ba33d05cfbee59a6fd591391ccbf65e5a62ef1f9c1f7",
-      "last_commit": "9cebd0162f76b5e1a7e8de1f1ed6219f33677922",
-      "last_modified": "2026-12-03"
+      "content_digest": "sha256:a97b1eb2969ddf9a27db481de862224d385c29019c2145d295ba1dafb3e0ead2",
+      "last_commit": "6429130021455c6f54553cb4a8cd0ca9759603a4",
+      "last_modified": "2026-12-29"
     },
     {
       "name": "nvidia-ontology-query",
       "path": "skills/nvidia-ontology-query",
-      "content_digest": "sha256:13bb7691ce602626715e2fc18ead7e51ee32901101caae9a308b88fd40f1a2df",
-      "last_commit": "eeaf2daa3134155f2b3d702f5b3d5ddccfd5b4f5",
-      "last_modified": "2026-11-19"
+      "content_digest": "sha256:218bfeb0977458445f9643a1423e07d3c400ead2dd4a232d00eb9b0a433437bd",
+      "last_commit": "6429130021455c6f54553cb4a8cd0ca9759603a4",
+      "last_modified": "2026-12-29"
     },
     {
       "name": "nvidia-ontology-setup",
       "path": "skills/nvidia-ontology-setup",
-      "content_digest": "sha256:f5210849fcd35b1a404d32d6b70eeab79de9e3297f33dfe17b37825416a8c052",
-      "last_commit": "eeaf2daa3134155f2b3d702f5b3d5ddccfd5b4f5",
-      "last_modified": "2026-11-19"
+      "content_digest": "sha256:ada9caea65350b12f0cfdf9f838d993888370448203dd81b089f7bf0a35aaf28",
+      "last_commit": "6429130021455c6f54553cb4a8cd0ca9759603a4",
+      "last_modified": "2026-12-29"
     },
     {
       "name": "nvidia-skill-finder",

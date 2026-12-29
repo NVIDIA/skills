@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 551,
+  "skill_count": 552,
   "result_row_count": 4430,
   "skills_without_results": [
     "daqiri-onboarding",
@@ -63,6 +63,27 @@
       "component": "cuGraph",
       "has_results": true,
       "average_uplift_pct": 23.93
+    },
+    {
+      "skill": "aerial-sdk-troubleshooting",
+      "evaluation_date": "2026-11-25",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.10",
+      "dataset_digest": "sha256:c7f7396aca4dd2522ebb09704e083b5d964b0d7dd66378a6e42c5683fd9fea8a",
+      "validation_status": "passed",
+      "tasks": 15,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "has_results": true,
+      "average_uplift_pct": 11.73
     },
     {
       "skill": "ai4m-afx-sdk-dev",
@@ -8210,10 +8231,10 @@
     },
     {
       "skill": "nvidia-ontology-management",
-      "evaluation_date": "2026-12-03",
+      "evaluation_date": "2026-12-21",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:2a7e02bc91822e5415a1671f8a353b25b4cc6fe394c0a319553f56aff937e157",
+      "evaluator_version": "1.6.18",
+      "dataset_digest": "sha256:db92ff28ba4891859b18cebf3c6b751ab08239963d5d3e110cd9f4a2058320a8",
       "validation_status": "passed",
       "tasks": 14,
       "attempts_per_task": 1,
@@ -8226,34 +8247,33 @@
       "catalog_dir": "nvidia-ontology-management",
       "component": "Auto Ontology",
       "has_results": true,
-      "average_uplift_pct": 10.6
+      "average_uplift_pct": 14.53
     },
     {
       "skill": "nvidia-ontology-query",
-      "evaluation_date": "2026-11-19",
+      "evaluation_date": "2026-12-21",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
-      "dataset_digest": "sha256:9ebf688eb0f22bd40dbdb3d21e5ecc3404a2c9abcd0177e05700ab3fe9fa3ed7",
+      "evaluator_version": "1.6.18",
+      "dataset_digest": "sha256:2fc13d03d161d75232cd22863d99bf440a6ea51472dc0271d0a4df8717034a69",
       "validation_status": "passed",
       "tasks": 15,
       "attempts_per_task": 1,
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nvidia-ontology-query",
       "component": "Auto Ontology",
       "has_results": true,
-      "average_uplift_pct": 25.0
+      "average_uplift_pct": 10.27
     },
     {
       "skill": "nvidia-ontology-setup",
-      "evaluation_date": "2026-11-19",
+      "evaluation_date": "2026-12-28",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.10",
+      "evaluator_version": "1.6.18",
       "dataset_digest": "sha256:dcbcf0848aefb19cd5b010e9a0d69ed8920e61dc3fdba560ca0f88cd48a8da96",
       "validation_status": "passed",
       "tasks": 10,
@@ -8261,14 +8281,13 @@
       "pass_threshold_pct": null,
       "verdict": "PASS",
       "agents": [
-        "claude-code",
         "codex"
       ],
       "evaluation_source": null,
       "catalog_dir": "nvidia-ontology-setup",
       "component": "Auto Ontology",
       "has_results": true,
-      "average_uplift_pct": 32.23
+      "average_uplift_pct": 21.73
     },
     {
       "skill": "nvidia-skill-finder",
@@ -11563,6 +11582,96 @@
       "num": null,
       "agent": "codex",
       "score_pct": 67.2,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 14.7
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 97.3,
+      "uplift_pct": 10.6
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 90.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 89.1,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 99.2,
+      "uplift_pct": 26.4
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.5,
+      "uplift_pct": 18.7
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 93.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "aerial-sdk-troubleshooting",
+      "component": "Aerial CUDA-Accelerated RAN",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 72.0,
       "uplift_pct": null
     },
     {
@@ -41541,8 +41650,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 92.9,
-      "uplift_pct": -7.1
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
     },
     {
       "catalog_dir": "nvidia-ontology-management",
@@ -41550,8 +41659,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 88.6,
-      "uplift_pct": 17.2
+      "score_pct": 95.7,
+      "uplift_pct": 24.3
     },
     {
       "catalog_dir": "nvidia-ontology-management",
@@ -41568,101 +41677,11 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 59.8,
-      "uplift_pct": 21.7
+      "score_pct": 62.2,
+      "uplift_pct": 19.3
     },
     {
       "catalog_dir": "nvidia-ontology-management",
-      "component": "Auto Ontology",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 85.4,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 3.3
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Security",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 96.7,
-      "uplift_pct": -3.3
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 98.7,
-      "uplift_pct": 45.4
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 94.7,
-      "uplift_pct": 36.0
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 96.0,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Discoverability",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 90.9,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 91.1,
-      "uplift_pct": 37.8
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Effectiveness",
-      "num": null,
-      "agent": "codex",
-      "score_pct": 88.3,
-      "uplift_pct": 30.8
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
-      "component": "Auto Ontology",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 92.2,
-      "uplift_pct": null
-    },
-    {
-      "catalog_dir": "nvidia-ontology-query",
       "component": "Auto Ontology",
       "dimension": "Efficiency",
       "num": null,
@@ -41671,57 +41690,75 @@
       "uplift_pct": null
     },
     {
-      "catalog_dir": "nvidia-ontology-setup",
-      "component": "Auto Ontology",
-      "dimension": "Security",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 20.0
-    },
-    {
-      "catalog_dir": "nvidia-ontology-setup",
+      "catalog_dir": "nvidia-ontology-query",
       "component": "Auto Ontology",
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
-      "uplift_pct": 15.0
+      "score_pct": 93.3,
+      "uplift_pct": 0.0
     },
     {
-      "catalog_dir": "nvidia-ontology-setup",
-      "component": "Auto Ontology",
-      "dimension": "Correctness",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 100.0,
-      "uplift_pct": 52.0
-    },
-    {
-      "catalog_dir": "nvidia-ontology-setup",
+      "catalog_dir": "nvidia-ontology-query",
       "component": "Auto Ontology",
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 98.0,
-      "uplift_pct": 40.0
+      "score_pct": 89.3,
+      "uplift_pct": 21.3
     },
     {
-      "catalog_dir": "nvidia-ontology-setup",
+      "catalog_dir": "nvidia-ontology-query",
       "component": "Auto Ontology",
       "dimension": "Discoverability",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 93.5,
+      "agent": "codex",
+      "score_pct": 84.9,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "nvidia-ontology-query",
+      "component": "Auto Ontology",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 52.8,
+      "uplift_pct": 9.5
+    },
+    {
+      "catalog_dir": "nvidia-ontology-query",
+      "component": "Auto Ontology",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 88.7,
       "uplift_pct": null
     },
     {
       "catalog_dir": "nvidia-ontology-setup",
       "component": "Auto Ontology",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": 10.0
+    },
+    {
+      "catalog_dir": "nvidia-ontology-setup",
+      "component": "Auto Ontology",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.0,
+      "uplift_pct": 22.0
+    },
+    {
+      "catalog_dir": "nvidia-ontology-setup",
+      "component": "Auto Ontology",
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 91.5,
+      "score_pct": 93.0,
       "uplift_pct": null
     },
     {
@@ -41729,27 +41766,9 @@
       "component": "Auto Ontology",
       "dimension": "Effectiveness",
       "num": null,
-      "agent": "claude-code",
-      "score_pct": 90.0,
-      "uplift_pct": 43.6
-    },
-    {
-      "catalog_dir": "nvidia-ontology-setup",
-      "component": "Auto Ontology",
-      "dimension": "Effectiveness",
-      "num": null,
       "agent": "codex",
-      "score_pct": 78.3,
-      "uplift_pct": 22.8
-    },
-    {
-      "catalog_dir": "nvidia-ontology-setup",
-      "component": "Auto Ontology",
-      "dimension": "Efficiency",
-      "num": null,
-      "agent": "claude-code",
-      "score_pct": 86.8,
-      "uplift_pct": null
+      "score_pct": 71.7,
+      "uplift_pct": 33.2
     },
     {
       "catalog_dir": "nvidia-ontology-setup",
@@ -41757,7 +41776,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 86.0,
+      "score_pct": 87.2,
       "uplift_pct": null
     },
     {

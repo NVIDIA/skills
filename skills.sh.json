@@ -612,6 +612,7 @@
       "title": "Networking",
       "description": "Configure, operate, optimize, and troubleshoot networking workflows for data centers, clusters, edge systems, and accelerated infrastructure.",
       "skills": [
+        "aerial-sdk-troubleshooting",
         "daqiri-onboarding",
         "doca-aes-gcm",
         "doca-argp",
