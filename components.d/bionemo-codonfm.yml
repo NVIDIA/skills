@@ -3,7 +3,7 @@
 
 name: BioNeMo Open Models
 repo: NVIDIA-BioNeMo/CodonFM
-ref: main
+ref: v1.1
 description: >-
   Apply BioNeMo open models to molecular property prediction and generative
   protein design.

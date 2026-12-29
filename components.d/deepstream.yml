@@ -5,14 +5,8 @@ product_primary: DeepStream SDK
 repo: NVIDIA/DeepStream
 description: Agentic skills for guided DeepStream development.
 skills:
-  - path: skills/amc-run-rtsp-calibration/
-    catalog_dir: amc-run-rtsp-calibration
-  - path: skills/amc-run-sample-calibration/
-    catalog_dir: amc-run-sample-calibration
-  - path: skills/amc-run-video-calibration/
-    catalog_dir: amc-run-video-calibration
-  - path: skills/amc-setup-calibration-stack/
-    catalog_dir: amc-setup-calibration-stack
+  - path: skills/amc-run-auto-calibration/
+    catalog_dir: amc-run-auto-calibration
   - path: skills/deepstream-dev/
     catalog_dir: deepstream-dev
   - path: skills/deepstream-generate-pipeline/
