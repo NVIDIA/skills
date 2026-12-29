@@ -25,6 +25,18 @@
       }
     },
     {
+      "path": "skills/aerial-sdk-troubleshooting",
+      "name": "aerial-sdk-troubleshooting",
+      "description": "Diagnose and fix Aerial SDK (cuBB) build, deploy, and run failures. Use when the user reports build errors such as nvcc out of memory or \"could not find preset\", runtime errors such as pyaerial ImportError (libcuphy.so), nvIPC attach failures, cell configuration errors, YAML version mismatch, container start failures, missing test vectors, or host setup problems such as hugepages, PTP sync, or CUDA install issues. Not for performance regression triage, merge request review, or new feature design; defer to a dedicated skill for those tasks when one is available.",
+      "metadata": {
+        "product.primary": "Aerial CUDA Accelerated RAN",
+        "classification.category.primary": "accelerated_computing",
+        "catalog.subdomain": "networking",
+        "audience": "developer,devops_engineer,platform_engineer,hpc_developer",
+        "discovery.activity_tags": "troubleshoot,debug,configure,deploy,recover"
+      }
+    },
+    {
       "path": "skills/ai4m-afx-sdk-dev",
       "name": "ai4m-afx-sdk-dev",
       "description": "Use for NVIDIA Audio Effects (AFX) C/C++ integration, code review or fixes: NvAFX_* lifecycle, buffers, streams and sample I/O.",
