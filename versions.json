@@ -737,6 +737,13 @@
       "last_modified": "2026-11-30"
     },
     {
+      "name": "dali",
+      "path": "skills/dali",
+      "content_digest": "sha256:0847b2473f83b24dda202d186f9d46e59843fbb701ff9c9c6975930719d92d41",
+      "last_commit": "a409c42b240744c66bbdbad2ca647e70bbd9dca1",
+      "last_modified": "2026-12-30"
+    },
+    {
       "name": "dali-dynamic-mode",
       "path": "skills/dali-dynamic-mode",
       "content_digest": "sha256:921624692bb8b7fd70a93212f0808ab95746f2e480952051e9058ff0f85877aa",
@@ -756,6 +763,13 @@
       "content_digest": "sha256:99a666705cbe85a36f9338a3e6c677fb44d486f6a536be3688ec660cefa8a6cb",
       "last_commit": "fea423859bdc70e92d95d0b1e84ac4e0c630db24",
       "last_modified": "2026-11-03"
+    },
+    {
+      "name": "data-loading-bottleneck",
+      "path": "skills/data-loading-bottleneck",
+      "content_digest": "sha256:e709061c6de5d9105035fbeda0b686854e8c062209d7219e7a843b7dfc3743ef",
+      "last_commit": "a409c42b240744c66bbdbad2ca647e70bbd9dca1",
+      "last_modified": "2026-12-30"
     },
     {
       "name": "deepstream-dev",
