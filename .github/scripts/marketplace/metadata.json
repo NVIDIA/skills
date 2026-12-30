@@ -1261,6 +1261,18 @@
       }
     },
     {
+      "path": "skills/dali",
+      "name": "dali",
+      "description": "Use when writing or changing DL data loading, decoding, preprocessing or augmentation, or when DL training or inference is slow. Picks the DALI API. Not for generic ETL, bug fixes or model-side optimization.",
+      "metadata": {
+        "product.primary": "DALI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,ai_engineer,data_scientist,developer",
+        "discovery.activity_tags": "optimize,select,migrate,integrate,transform"
+      }
+    },
+    {
       "path": "skills/dali-dynamic-mode",
       "name": "dali-dynamic-mode",
       "description": "DALI imperative dynamic mode (`nvidia.dali.experimental.dynamic`, ndd): use when working on ndd code or migrating pipelines; skip pipeline-only tasks.",
@@ -1294,6 +1306,18 @@
         "catalog.subdomain": "training-ai",
         "audience": "developer,ai_engineer,ml_engineer,data_engineer",
         "discovery.activity_tags": "generate,synthesize,configure,validate"
+      }
+    },
+    {
+      "path": "skills/data-loading-bottleneck",
+      "name": "data-loading-bottleneck",
+      "description": "Diagnose input-bound PyTorch training. Use for low or bursty GPU utilization, slow batches, num_workers tuning, preprocessing regressions, or input stalls. Not for model/kernel optimization.",
+      "metadata": {
+        "product.primary": "DALI",
+        "classification.category.primary": "ai_and_machine_learning",
+        "catalog.subdomain": "training-ai",
+        "audience": "ml_engineer,ai_engineer,data_scientist,developer",
+        "discovery.activity_tags": "troubleshoot,profile,debug,benchmark,optimize"
       }
     },
     {

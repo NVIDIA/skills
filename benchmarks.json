@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "source": "skills/*/BENCHMARK.md",
-  "skill_count": 552,
-  "result_row_count": 4430,
+  "skill_count": 554,
+  "result_row_count": 4450,
   "skills_without_results": [
     "daqiri-onboarding",
     "deepstream-generate-pipeline",
@@ -2224,6 +2224,27 @@
       "average_uplift_pct": 7.13
     },
     {
+      "skill": "dali",
+      "evaluation_date": "2026-12-15",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:83fba056d0b91cf8a6997baf5c884043514e1f715add985fc7d06771ec10b8bf",
+      "validation_status": "passed",
+      "tasks": 10,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "has_results": true,
+      "average_uplift_pct": 37.23
+    },
+    {
       "skill": "dali-dynamic-mode",
       "evaluation_date": "2026-08-11",
       "environment": "k8s-sandbox",
@@ -2284,6 +2305,27 @@
       "component": "NeMo Data Designer",
       "has_results": true,
       "average_uplift_pct": 11.67
+    },
+    {
+      "skill": "data-loading-bottleneck",
+      "evaluation_date": "2026-12-16",
+      "environment": "k8s-sandbox",
+      "evaluator_version": "1.6.16",
+      "dataset_digest": "sha256:e02f9812beae8f71077a59549911adc061d6b1e8959e904740791c89fb5517eb",
+      "validation_status": "passed",
+      "tasks": 3,
+      "attempts_per_task": 1,
+      "pass_threshold_pct": null,
+      "verdict": "PASS",
+      "agents": [
+        "claude-code",
+        "codex"
+      ],
+      "evaluation_source": null,
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "has_results": true,
+      "average_uplift_pct": 25.85
     },
     {
       "skill": "deepstream-dev",
@@ -20495,6 +20537,96 @@
       "uplift_pct": null
     },
     {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": 5.0
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 46.0
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 98.0,
+      "uplift_pct": 46.0
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.8,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 91.3,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 98.8,
+      "uplift_pct": 67.5
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 95.0,
+      "uplift_pct": 58.9
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 81.6,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "dali",
+      "component": "DALI",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 63.5,
+      "uplift_pct": null
+    },
+    {
       "catalog_dir": "dali-dynamic-mode",
       "component": "DALI",
       "dimension": "Security",
@@ -20672,6 +20804,96 @@
       "num": null,
       "agent": "codex",
       "score_pct": 93.7,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Security",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 0.0
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Security",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 100.0,
+      "uplift_pct": 16.7
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 100.0,
+      "uplift_pct": 26.7
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Correctness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 93.3,
+      "uplift_pct": 20.0
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 94.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Discoverability",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 75.0,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 97.8,
+      "uplift_pct": 48.1
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Effectiveness",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 96.7,
+      "uplift_pct": 43.6
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "claude-code",
+      "score_pct": 78.5,
+      "uplift_pct": null
+    },
+    {
+      "catalog_dir": "data-loading-bottleneck",
+      "component": "DALI",
+      "dimension": "Efficiency",
+      "num": null,
+      "agent": "codex",
+      "score_pct": 70.7,
       "uplift_pct": null
     },
     {
