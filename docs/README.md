@@ -8,6 +8,7 @@ Long-form documentation for the NVIDIA Agent Skills catalog. Pages are authored 
 ## Layout
 
 - `index.mdx` — landing page
+- `skill-index.mdx` — generated from catalog metadata at publish time (not committed)
 - `advanced-install.mdx` — advanced skills CLI usage
 - `agent-skill-trust-pipeline.mdx` — trust pipeline overview
 - `scanning-agent-skills.mdx` — pre-install scanning guide
@@ -21,13 +22,16 @@ Navigation order and slugs are defined in [`../fern/docs.yml`](../fern/docs.yml)
 
 You only need to build locally if you are editing the documentation. The site is published automatically from `main` via the Fern GitHub integration.
 
-Prerequisites: Node.js 18+ and npm.
+Prerequisites: Node.js 18+, npm, and Python 3.
 
 ```bash
 # Install the Fern CLI
 npm install -g fern-api
 
-# From the repo root, preview the site with live reload
+# From the repo root, generate the skill index
+python3 .github/scripts/marketplace/generate-skill-index.py
+
+# Preview the site with live reload
 fern docs dev
 
 # Validate the docs configuration and links

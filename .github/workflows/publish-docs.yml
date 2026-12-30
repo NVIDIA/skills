@@ -16,6 +16,9 @@ jobs:
       - name: Install Fern
         run: npm install -g fern-api
 
+      - name: Generate skill index
+        run: python3 .github/scripts/marketplace/generate-skill-index.py
+
       - name: Publish Docs
         env:
           FERN_TOKEN: ${{ secrets.FERN_TOKEN }}
