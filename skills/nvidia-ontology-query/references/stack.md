@@ -28,8 +28,9 @@ Triplets: `<PREFIX>_ENDPOINT`, `<PREFIX>_API_KEY`, `<PREFIX>_MODEL`. Unset
 fields fall back to `DEFAULT_MODELS_*`. Prefixes: `DEFAULT_MODELS`,
 `REASONING` (the answering agent, semantic compilation,
 PII detection), `NON_REASONING` (follow-up rewrites, charts, PQL, interactive
-analysis), `EMBED`, `RERANK` (bridge-table compilation only). `*_API_KEY` also
-falls back to `NVIDIA_API_KEY`.
+analysis), `EMBED`, `RERANK` (bridge-table compilation only), `PARSE` (pages and pictures
+of uploaded documents; only its key falls back to `DEFAULT_MODELS_*`).
+`*_API_KEY` also falls back to `NVIDIA_API_KEY`.
 
 `EMBED_ENDPOINT` + `EMBED_MODEL` must be the same at ingest and query.
 Defaults in `.env.example` include a Nemotron embed model id; changing it
