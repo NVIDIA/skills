@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+name: Test NVSkills request workflows
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/team-request.yml
+      - .github/workflows/require-nvskills-status.yml
+      - .github/workflows/test-request-workflows.yml
+      - .github/scripts/tests/test_nested_plugin_workflows.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/team-request.yml
+      - .github/workflows/require-nvskills-status.yml
+      - .github/workflows/test-request-workflows.yml
+      - .github/scripts/tests/test_nested_plugin_workflows.py
+
+permissions:
+  contents: read
+
+jobs:
+  request-workflow-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run workflow regressions against isolated GitHub fixtures
+        run: python3 -m unittest discover -s .github/scripts/tests -p test_nested_plugin_workflows.py -v
