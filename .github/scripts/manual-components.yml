@@ -49,3 +49,10 @@ components:
     catalog_dirs:
       - ue-profile-gpu
       - ue-run
+  - name: FlashInfer
+    description: Get started with FlashInfer, and add, benchmark and debug CUDA kernels in it.
+    catalog_dirs:
+      - flashinfer-add-cuda-kernel
+      - flashinfer-benchmark-kernel
+      - flashinfer-debug-cuda-crash
+      - flashinfer-get-started
