@@ -7,6 +7,8 @@ parses these files and (re)generates:
 - `plugins/<name>/.claude-plugin/plugin.json`
 - `plugins/<name>/.codex-plugin/plugin.json`
 - `plugins/<name>/.cursor-plugin/plugin.json`
+- `plugins/<name>/.antigravity-plugin/plugin.json` (Google Antigravity)
+- `plugins/<name>/gemini-extension.json` (Gemini CLI)
 - `plugins/<name>/plugin.json` ([Agent Plugins 1.0.0](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) manifest, read by Agent Plugins compatible clients such as Hermes; skipped when the spec sets `agent_plugin: false`)
 - `plugins/<name>/skills/<skill-basename>/` &nbsp;**symlinks** into the canonical `skills/` catalog
 - `.claude-plugin/marketplace.json` (top-level Claude marketplace registry)
@@ -17,6 +19,18 @@ Files whose names start with `_` are treated as includes and are not
 themselves built into plugins. `_defaults.yml` provides shared author /
 license / capability defaults; per-plugin yaml fields override the defaults
 (shallow merge).
+
+## Install a catalog plugin locally
+
+From the repository root, install the bundled skills with either command:
+
+```sh
+gemini extensions install ./plugins/nvidia-skills
+agy plugin install ./plugins/nvidia-skills
+```
+
+Antigravity also reads an optional `mcp_config.json` in the plugin root.
+Gemini CLI reads MCP servers from the extension manifest's `mcpServers` field.
 
 ## Source of truth
 

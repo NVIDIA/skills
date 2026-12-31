@@ -94,6 +94,19 @@ class AgentPluginFlagTest(unittest.TestCase):
                 mock.patch.object(bp, "log", lambda _m: None):
             bp.build_catalog_plugin({**spec, "include_skills": []})
 
+    def test_google_manifests_with_portable_manifest_disabled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plugins = Path(tmp)
+            self.build(plugins, {**HOOKED, "agent_plugin": False})
+            plugin = plugins / "demo"
+            gemini = json.loads((plugin / "gemini-extension.json").read_text())
+            self.assertEqual(gemini, {"name": "demo", "version": "1.0.0"})
+            antigravity = json.loads((plugin / ".antigravity-plugin" / "plugin.json").read_text())
+            self.assertEqual(antigravity, {
+                "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+                **BASE,
+            })
+
     def test_default_writes_root_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             plugins = Path(tmp)

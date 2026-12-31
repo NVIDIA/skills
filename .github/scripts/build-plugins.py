@@ -572,6 +572,13 @@ def build_catalog_plugin(spec: dict[str, Any]) -> str:
     log("  ✓ .codex-plugin/plugin.json")
     write_json(plugin_dir / ".cursor-plugin" / "plugin.json", render_cursor_plugin_json(spec))
     log("  ✓ .cursor-plugin/plugin.json")
+    extension = {"name": name, "version": str(spec.get("version", "1.0.0"))}
+    write_json(plugin_dir / "gemini-extension.json", extension)
+    write_json(plugin_dir / ".antigravity-plugin" / "plugin.json", {
+        "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+        **extension,
+        "description": spec["description"],
+    })
     agent_manifest = plugin_dir / "plugin.json"
     if spec.get("agent_plugin") is False:
         # Some hosts read a root Agent Plugins plugin.json in preference to
