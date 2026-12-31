@@ -2580,9 +2580,9 @@
     {
       "name": "nixl-docs",
       "path": "skills/nixl-docs",
-      "content_digest": "sha256:e7c7a46d0d8772ee4949f2d93d2cca1091732b56cda0770b4dc9355e54e2477f",
-      "last_commit": "32fcb8b24ca1255d5ed507504d0689ec3b40533d",
-      "last_modified": "2026-12-07"
+      "content_digest": "sha256:77e3dbe2d0cb6fa525c81d3bc6f943bbdd3338a5efd23b4b5d6e10b3f21aa5c5",
+      "last_commit": "21d44a79552f60a71e6626acad74d868aa218245",
+      "last_modified": "2026-12-31"
     },
     {
       "name": "nixl-install",
@@ -2797,9 +2797,9 @@
     {
       "name": "nvidia-ontology-query",
       "path": "skills/nvidia-ontology-query",
-      "content_digest": "sha256:218bfeb0977458445f9643a1423e07d3c400ead2dd4a232d00eb9b0a433437bd",
-      "last_commit": "6429130021455c6f54553cb4a8cd0ca9759603a4",
-      "last_modified": "2026-12-29"
+      "content_digest": "sha256:69ac9e4ed5a7deb86dae4bf63d1d62235231901b48a4b315d728f197080391ed",
+      "last_commit": "21d44a79552f60a71e6626acad74d868aa218245",
+      "last_modified": "2026-12-31"
     },
     {
       "name": "nvidia-ontology-setup",

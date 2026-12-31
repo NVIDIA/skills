@@ -7656,9 +7656,9 @@
     },
     {
       "skill": "nixl-docs",
-      "evaluation_date": "2026-12-07",
+      "evaluation_date": "2026-12-30",
       "environment": "k8s-sandbox",
-      "evaluator_version": "1.6.15",
+      "evaluator_version": "1.6.18",
       "dataset_digest": "sha256:0fac1cee47214d06c42d07dec03ba91af781c867621b04639baf1ee27bffc8c4",
       "validation_status": "passed",
       "tasks": 5,
@@ -7672,7 +7672,7 @@
       "catalog_dir": "nixl-docs",
       "component": "NIXL",
       "has_results": true,
-      "average_uplift_pct": 3.77
+      "average_uplift_pct": -3.1
     },
     {
       "skill": "nixl-install",
@@ -8293,7 +8293,7 @@
     },
     {
       "skill": "nvidia-ontology-query",
-      "evaluation_date": "2026-12-21",
+      "evaluation_date": "2026-12-29",
       "environment": "k8s-sandbox",
       "evaluator_version": "1.6.18",
       "dataset_digest": "sha256:2fc13d03d161d75232cd22863d99bf440a6ea51472dc0271d0a4df8717034a69",
@@ -8309,7 +8309,7 @@
       "catalog_dir": "nvidia-ontology-query",
       "component": "Auto Ontology",
       "has_results": true,
-      "average_uplift_pct": 10.27
+      "average_uplift_pct": 18.8
     },
     {
       "skill": "nvidia-ontology-setup",
@@ -39992,7 +39992,7 @@
       "num": null,
       "agent": "codex",
       "score_pct": 92.0,
-      "uplift_pct": 8.0
+      "uplift_pct": 4.0
     },
     {
       "catalog_dir": "nixl-docs",
@@ -40000,7 +40000,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 90.0,
+      "score_pct": 92.0,
       "uplift_pct": null
     },
     {
@@ -40009,8 +40009,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 80.0,
-      "uplift_pct": 3.3
+      "score_pct": 66.7,
+      "uplift_pct": -13.3
     },
     {
       "catalog_dir": "nixl-docs",
@@ -40018,7 +40018,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 77.0,
+      "score_pct": 76.4,
       "uplift_pct": null
     },
     {
@@ -41917,8 +41917,8 @@
       "dimension": "Security",
       "num": null,
       "agent": "codex",
-      "score_pct": 93.3,
-      "uplift_pct": 0.0
+      "score_pct": 96.7,
+      "uplift_pct": 3.4
     },
     {
       "catalog_dir": "nvidia-ontology-query",
@@ -41926,8 +41926,8 @@
       "dimension": "Correctness",
       "num": null,
       "agent": "codex",
-      "score_pct": 89.3,
-      "uplift_pct": 21.3
+      "score_pct": 97.3,
+      "uplift_pct": 28.0
     },
     {
       "catalog_dir": "nvidia-ontology-query",
@@ -41935,7 +41935,7 @@
       "dimension": "Discoverability",
       "num": null,
       "agent": "codex",
-      "score_pct": 84.9,
+      "score_pct": 91.6,
       "uplift_pct": null
     },
     {
@@ -41944,8 +41944,8 @@
       "dimension": "Effectiveness",
       "num": null,
       "agent": "codex",
-      "score_pct": 52.8,
-      "uplift_pct": 9.5
+      "score_pct": 66.1,
+      "uplift_pct": 25.0
     },
     {
       "catalog_dir": "nvidia-ontology-query",
@@ -41953,7 +41953,7 @@
       "dimension": "Efficiency",
       "num": null,
       "agent": "codex",
-      "score_pct": 88.7,
+      "score_pct": 88.8,
       "uplift_pct": null
     },
     {
