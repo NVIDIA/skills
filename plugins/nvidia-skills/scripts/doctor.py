@@ -568,6 +568,22 @@ def check_cursor(report, env):
 
 
 # ------------------------------------------------------------------ Hermes
+def _yaml_item(text):
+    """One YAML list item or flow list without a trailing ``# comment`` or the quote pair around it."""
+    text, quote = text.strip(), None
+    for i, ch in enumerate(text):
+        if quote:
+            quote = None if ch == quote else quote
+        elif ch in "'\"" and (i == 0 or text[i - 1] in " \t[,"):
+            quote = ch
+        elif ch == "#" and i and text[i - 1] in " \t":
+            text = text[:i].rstrip()
+            break
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "'\"":
+        text = text[1:-1]
+    return text
+
+
 def hermes_enabled(config_text):
     """True, False or None (unknown) for this plugin in Hermes's config.yaml ``plugins.enabled`` list."""
     in_plugins = in_list = saw_plugins = False
@@ -585,13 +601,13 @@ def hermes_enabled(config_text):
             continue
         if line.startswith("enabled:"):
             in_list = True
-            rest = line[len("enabled:"):].strip()
+            rest = _yaml_item(line[len("enabled:"):])
             if rest.startswith("[") and rest.endswith("]"):
-                listed.extend(x.strip().strip("'\"") for x in rest[1:-1].split(",") if x.strip())
+                listed.extend(_yaml_item(x) for x in rest[1:-1].split(",") if x.strip())
                 in_list = False
             continue
         if in_list and line.startswith("- "):
-            listed.append(line[2:].strip().strip("'\""))
+            listed.append(_yaml_item(line[2:]))
         elif in_list and not line.startswith("-"):
             in_list = False
     return PLUGIN in listed if saw_plugins else None

@@ -146,6 +146,24 @@ class ReleaseHooksTest(unittest.TestCase):
             self.assertIs(doctor.hermes_enabled(text.replace("nvidia-skills", "other")), False)
         self.assertIsNone(doctor.hermes_enabled("model:\n  default: local\n"))
 
+    def test_hermes_enabled_ignores_quotes_and_trailing_comments(self):
+        cases = (
+            ("    - nvidia-skills  # GPU prompts", True),
+            ('    - "nvidia-skills"  # GPU prompts', True),
+            ("    - 'nvidia-skills' # x", True),
+            ("    - other  # nvidia-skills", False),
+            ("    - nvidia-skills#x", False),
+            ("    - nvidia-skills'", False),
+        )
+        for item, expected in cases:
+            with self.subTest(item=item):
+                self.assertIs(doctor.hermes_enabled("plugins:\n  enabled:\n" + item + "\nmodel: x\n"), expected)
+        for flow, expected in (("[nvidia-skills]", True), ("[nvidia-skills]  # GPU prompts", True),
+                               ("[other, nvidia-skills]  # x", True), ("[other]  # nvidia-skills", False)):
+            with self.subTest(flow=flow):
+                self.assertIs(doctor.hermes_enabled("plugins:\n  enabled: " + flow + "\n"), expected)
+        self.assertIs(doctor.hermes_enabled("plugins:\n  enabled:  # ours\n    - nvidia-skills\n"), True)
+
 
 if __name__ == "__main__":
     unittest.main()
