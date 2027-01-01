@@ -30,3 +30,6 @@ credentials.json
 # in the tree, which is how a .pyc reached PR #539.
 __pycache__/
 *.py[cod]
+
+# Generated at docs publish time
+/docs/skill-index.mdx

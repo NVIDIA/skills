@@ -24,6 +24,9 @@ navigation:
   - section: Documentation
     skip-slug: true 
     contents:
+      - page: Skill Index
+        path: ../docs/skill-index.mdx
+        slug: skill-index
       - page: A Trust Pipeline for Agent Skills and Plugins
         path: ../docs/agent-skill-trust-pipeline.mdx
         slug: agent-skill-trust-pipeline
