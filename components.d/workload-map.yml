@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 NVIDIA Corporation. All rights reserved.
+name: Karta
+product_primary: Run:ai
+repo: dsx-ai-factory/workload-map
+description: Write, validate, and verify Karta definitions that map a Kubernetes workload type to its components, statuses, scale, and suspend.
+skills:
+  - path: skills/workload-map-add-workload-type/
+    catalog_dir: workload-map-add-workload-type
