@@ -9,5 +9,7 @@ skills:
     catalog_dir: compute-sanitizer-diagnose-cuda-bugs
   - path: skills/nsight-port-cpu-to-gpu/
     catalog_dir: nsight-port-cpu-to-gpu
+  - path: skills/nsight-systems/
+    catalog_dir: nsight-systems
 links:
   discussions: false
